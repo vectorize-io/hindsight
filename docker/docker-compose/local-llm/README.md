@@ -22,7 +22,7 @@ This pattern follows
 ### Why a sidecar and not the in-process `llamacpp` provider?
 
 Hindsight does ship an in-process `llamacpp` provider that spawns
-`llama-cpp-python`, but the **published `ghcr.io/vectorize-io/hindsight`
+`llama-cpp-python`, but the **published `images.hindsight.ai/hindsight`
 image deliberately omits `llama-cpp-python`** to keep the image small and
 avoid bundling native inference libraries that most users don't need.
 Trying to set `HINDSIGHT_API_LLM_PROVIDER=llamacpp` against the published

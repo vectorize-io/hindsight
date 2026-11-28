@@ -14,6 +14,15 @@ permissions:
   packages: write
   id-token: write
 
+# Images and the Helm chart are published to ghcr.io/vectorize-io and served to
+# users as images.hindsight.ai/<name>. The namespace is fixed rather than taken
+# from the repository owner, so the published paths do not change if the
+# repository moves. Pushing to a namespace owned by another account needs a
+# classic token with write:packages in GHCR_PUBLISH_TOKEN; when that secret is
+# unset, GITHUB_TOKEN is used.
+env:
+  IMAGE_REGISTRY: ghcr.io/vectorize-io
+
 jobs:
   sign:
     name: Sign ${{ matrix.image }}:${{ inputs.version }}${{ matrix.suffix }}
@@ -37,7 +46,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ secrets.GHCR_PUBLISH_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Install cosign
         uses: sigstore/cosign-installer@v3
@@ -45,7 +54,7 @@ jobs:
       - name: Resolve image digest
         id: resolve
         env:
-          IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
+          IMAGE: ${{ env.IMAGE_REGISTRY }}/${{ matrix.image }}
           TAG: ${{ inputs.version }}${{ matrix.suffix }}
         run: |
           set -euo pipefail

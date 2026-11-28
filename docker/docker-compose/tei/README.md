@@ -6,7 +6,7 @@ sidecars** instead of the in-process local models.
 
 Because embeddings and reranking run outside the API, Hindsight itself needs
 no baked-in models, so this uses the **slim** image
-(`ghcr.io/vectorize-io/hindsight:latest-slim`). Only the LLM — used for
+(`images.hindsight.ai/hindsight:latest-slim`). Only the LLM — used for
 retain/recall/reflect — still needs a provider and API key.
 
 ## When to use this
@@ -27,7 +27,7 @@ sidecars required.
 | --------------- | ------------------------------------------------------ | ---------------------------------------- |
 | `tei-embedding` | `ghcr.io/huggingface/text-embeddings-inference:cpu-1.8.3` | `BAAI/bge-small-en-v1.5` (384-dim)       |
 | `tei-reranker`  | `ghcr.io/huggingface/text-embeddings-inference:cpu-1.8.3` | `BAAI/bge-reranker-base`                 |
-| `hindsight`     | `ghcr.io/vectorize-io/hindsight:latest-slim`           | — (slim; talks to the sidecars)          |
+| `hindsight`     | `images.hindsight.ai/hindsight:latest-slim`           | — (slim; talks to the sidecars)          |
 
 This is a prod-like configuration: the embedding model is Hindsight's default
 (`bge-small-en-v1.5`), the reranker is the `bge-reranker-base` cross-encoder

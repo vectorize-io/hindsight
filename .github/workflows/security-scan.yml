@@ -20,6 +20,15 @@ on:
 permissions:
   contents: read
 
+# Images and the Helm chart are published to ghcr.io/vectorize-io and served to
+# users as images.hindsight.ai/<name>. The namespace is fixed rather than taken
+# from the repository owner, so the published paths do not change if the
+# repository moves. Pushing to a namespace owned by another account needs a
+# classic token with write:packages in GHCR_PUBLISH_TOKEN; when that secret is
+# unset, GITHUB_TOKEN is used.
+env:
+  IMAGE_REGISTRY: ghcr.io/vectorize-io
+
 jobs:
   scan-published:
     name: Scan published ${{ matrix.image }} (${{ matrix.platform }})
@@ -40,7 +49,7 @@ jobs:
     - name: Scan ${{ matrix.image }}
       uses: aquasecurity/trivy-action@v0.36.0
       with:
-        image-ref: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
+        image-ref: ${{ env.IMAGE_REGISTRY }}/${{ matrix.image }}
         scanners: vuln
         severity: HIGH,CRITICAL
         ignore-unfixed: true

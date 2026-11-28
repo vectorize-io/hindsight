@@ -1,6 +1,6 @@
 # Optional CUDA ONNX embeddings, outside the official release pipeline.
 # BASE_IMAGE must contain the opt-in ONNX device configuration (issue #4780).
-ARG BASE_IMAGE=ghcr.io/vectorize-io/hindsight:latest-slim
+ARG BASE_IMAGE=images.hindsight.ai/hindsight:latest-slim
 FROM $BASE_IMAGE
 
 USER root

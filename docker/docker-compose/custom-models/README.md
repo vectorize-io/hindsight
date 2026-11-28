@@ -17,7 +17,7 @@ runtime dependency on HuggingFace).
   re-downloading models.
 
 If you're using the **default** local models, the published full image
-(`ghcr.io/vectorize-io/hindsight:latest`) already bakes them in — you don't
+(`images.hindsight.ai/hindsight:latest`) already bakes them in — you don't
 need this example.
 
 If you're using **external** providers (TEI, OpenAI, Cohere, ...) for

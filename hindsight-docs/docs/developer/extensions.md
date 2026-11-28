@@ -760,7 +760,7 @@ Calls are recorded in the API and in every worker, from whichever event loop mad
 Extensions are not bundled in the image. Build one on top of Hindsight that installs your extension's dependencies and copies it in. Install into the image's virtualenv explicitly — it was created by `uv sync` and ships no `pip` of its own, so a bare `pip install` lands where the server can't see it:
 
 ```dockerfile
-FROM ghcr.io/vectorize-io/hindsight:latest
+FROM images.hindsight.ai/hindsight:latest
 
 RUN uv pip install --python /app/api/.venv/bin/python --no-cache \
       'PyJWT[crypto]>=2.12.0' 'httpx>=0.27.0'
