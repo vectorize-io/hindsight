@@ -10,7 +10,6 @@ Implements hierarchical retrieval:
 import json
 import logging
 import uuid
-from dataclasses import replace
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any, cast
 
@@ -435,7 +434,7 @@ async def tool_search_observations(
     # user-facing operation. The reflect caller is already billed for the
     # overall reflect operation; double-billing the sub-recalls would
     # overcharge the customer.
-    internal_ctx = replace(request_context, internal=True)
+    internal_ctx = request_context.derive(internal=True)
     result = await memory_engine.recall_async(
         bank_id=bank_id,
         query=query,
@@ -525,7 +524,7 @@ async def tool_recall(
     """
     # Only world/experience are valid for raw recall (observation is handled by search_observations)
     recall_fact_type = [ft for ft in (fact_types or ["experience", "world"]) if ft in ("world", "experience")]
-    internal_ctx = replace(request_context, internal=True)
+    internal_ctx = request_context.derive(internal=True)
     result = await memory_engine.recall_async(
         bank_id=bank_id,
         query=query,
@@ -604,7 +603,7 @@ async def _knowledge_pictures(
     from ...knowledge.service import get_knowledge_service
 
     service = get_knowledge_service(engine)
-    caller = replace(request_context, internal=False)
+    caller = request_context.derive(internal=False)
     pictures: dict[int, EvidenceImage] = {}
     for position, hit in enumerate(hits):
         if len(pictures) >= limit:

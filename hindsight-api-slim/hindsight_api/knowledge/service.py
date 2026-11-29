@@ -2590,7 +2590,7 @@ async def documents_for_memory_bank(
     # behalf: the validator must see the caller (``internal=False``), not a background job it would
     # let through. ``sub_operation`` marks it as part of the reflect the caller is already accounted
     # for, so a metering extension does not charge these linked searches a second time.
-    caller = replace(request_context, internal=False, sub_operation=True)
+    caller = request_context.derive(internal=False, sub_operation=True)
     try:
         return await _linked_documents(engine, bank_id, linked, query, max_tokens, filters, caller)
     except Exception as exc:
