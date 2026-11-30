@@ -22,7 +22,16 @@ CLI_INSTALL_DIRS = [
     Path.home() / ".local" / "bin",  # Standard location from get-cli installer
     Path.home() / ".hindsight" / "bin",  # Alternative location
 ]
-CLI_INSTALLER_URL = "https://hindsight.ai/get-cli"
+# The installer, tried in order: its current address, then the previous one, which
+# still serves it (or redirects to it), so an install works while either is up.
+CLI_INSTALLER_URLS = ("https://hindsight.ai/get-cli", "https://hindsight.vectorize.io/get-cli")
+CLI_INSTALLER_URL = CLI_INSTALLER_URLS[0]
+
+
+def cli_installer_command(urls: tuple[str, ...] = CLI_INSTALLER_URLS) -> str:
+    """Shell command that downloads the installer from the first URL that answers and runs it."""
+    download = " || ".join(f"curl -fsSL {url}" for url in urls)
+    return f"({download}) | bash"
 
 
 def get_daemon_url(profile: str | None = None) -> str:
@@ -204,7 +213,7 @@ def install_cli() -> bool:
         env["HINDSIGHT_CLI_VERSION"] = cli_version
 
         result = subprocess.run(
-            ["bash", "-c", f"curl -fsSL {CLI_INSTALLER_URL} | bash"],
+            ["bash", "-c", cli_installer_command()],
             capture_output=True,
             text=True,
             env=env,
