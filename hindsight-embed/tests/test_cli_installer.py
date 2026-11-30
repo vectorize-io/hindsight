@@ -1,6 +1,10 @@
 """The CLI installer is fetched from its current address, falling back to the previous one."""
 
+import shutil
 import subprocess
+import sys
+
+import pytest
 
 from hindsight_embed.daemon_client import CLI_INSTALLER_URL, CLI_INSTALLER_URLS, cli_installer_command
 
@@ -10,10 +14,18 @@ def test_current_address_first_then_previous():
     assert CLI_INSTALLER_URL == CLI_INSTALLER_URLS[0]
 
 
+# The installer is a bash script fetched with curl; these run the real command.
+needs_bash = pytest.mark.skipif(
+    sys.platform == "win32" or shutil.which("bash") is None or shutil.which("curl") is None,
+    reason="runs the installer command with bash and curl (POSIX)",
+)
+
+
 def _run(urls):
     return subprocess.run(["bash", "-c", cli_installer_command(urls)], capture_output=True, text=True)
 
 
+@needs_bash
 def test_falls_back_when_the_first_address_fails(tmp_path):
     installer = tmp_path / "get-cli"
     installer.write_text("echo installed-from-fallback\n")
@@ -22,6 +34,7 @@ def test_falls_back_when_the_first_address_fails(tmp_path):
     assert result.stdout.strip() == "installed-from-fallback"
 
 
+@needs_bash
 def test_uses_the_first_address_when_it_answers(tmp_path):
     first, second = tmp_path / "a", tmp_path / "b"
     first.write_text("echo first\n")
@@ -30,6 +43,7 @@ def test_uses_the_first_address_when_it_answers(tmp_path):
     assert result.stdout.strip() == "first"
 
 
+@needs_bash
 def test_fails_when_no_address_answers(tmp_path):
     result = _run((f"file://{tmp_path}/missing-1", f"file://{tmp_path}/missing-2"))
     assert result.stdout == ""
