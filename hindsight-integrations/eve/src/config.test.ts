@@ -75,14 +75,23 @@ describe("isHindsightCloudUrl", () => {
   });
 
   it("does not match look-alikes or self-hosted servers", () => {
-    for (const url of ["https://nothindsight.ai", "https://hindsight.ai.example.com", "http://localhost:8000", "not a url"]) {
+    for (const url of [
+      "https://nothindsight.ai",
+      "https://hindsight.ai.example.com",
+      "http://localhost:8000",
+      "not a url",
+    ]) {
       expect(isHindsightCloudUrl(url), url).toBe(false);
     }
   });
 
   it("requires a key for Cloud on either domain", () => {
-    expect(() => resolveAutoMemory({ apiUrl: "https://api.hindsight.vectorize.io" }, EMPTY_ENV)).toThrow(/API key/);
-    expect(() => resolveAutoMemory({ apiUrl: "https://api.hindsight.ai" }, EMPTY_ENV)).toThrow(/API key/);
+    expect(() =>
+      resolveAutoMemory({ apiUrl: "https://api.hindsight.vectorize.io" }, EMPTY_ENV)
+    ).toThrow(/API key/);
+    expect(() => resolveAutoMemory({ apiUrl: "https://api.hindsight.ai" }, EMPTY_ENV)).toThrow(
+      /API key/
+    );
   });
 });
 

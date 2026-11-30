@@ -81,10 +81,7 @@ test("apply creates, then reports unchanged, then merges", () => {
     const merged = applyToSettings(p, server2);
     assert.equal(merged.action, "merged");
     const data = JSON.parse(readFileSync(p, "utf-8"));
-    assert.equal(
-      data.context_servers[SERVER_NAME].url,
-      "https://api.hindsight.ai/mcp/other-bank/"
-    );
+    assert.equal(data.context_servers[SERVER_NAME].url, "https://api.hindsight.ai/mcp/other-bank/");
   } finally {
     rmSync(join(p, ".."), { recursive: true, force: true });
   }

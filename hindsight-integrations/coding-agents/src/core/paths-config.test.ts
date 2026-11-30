@@ -56,9 +56,7 @@ describe("paths.<prefix> overrides", () => {
     const work = resolve(raw, clientRepo).cfg;
     expect(work.apiUrl).toBe("http://self-hosted:8888");
     expect(work.apiToken).toBe("work-key");
-    expect(resolve({ ...raw, paths: {} }, clientRepo).cfg.apiUrl).toBe(
-      "https://api.hindsight.ai"
-    );
+    expect(resolve({ ...raw, paths: {} }, clientRepo).cfg.apiUrl).toBe("https://api.hindsight.ai");
   });
 
   it("moves a daemon-mode config to Cloud when a path entry leaves daemon mode", () => {

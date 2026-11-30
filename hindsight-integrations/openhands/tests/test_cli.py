@@ -11,9 +11,7 @@ class TestBuildInstall:
     def test_writes_config_and_rule(self, tmp_path):
         config = tmp_path / "config.toml"
         agents = tmp_path / "AGENTS.md"
-        cfg = OpenHandsConfig(
-            hindsight_api_url="https://api.hindsight.ai", hindsight_api_token="k", bank_id="proj"
-        )
+        cfg = OpenHandsConfig(hindsight_api_url="https://api.hindsight.ai", hindsight_api_token="k", bank_id="proj")
         outcome = build_install(cfg, config, agents)
         assert outcome.config.action == "created"
         doc = tomlkit.parse(config.read_text())

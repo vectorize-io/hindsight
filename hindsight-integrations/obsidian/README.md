@@ -50,20 +50,20 @@ hindsight-api
 
 Open **Settings → Hindsight**:
 
-| Setting                   | Default                              | Description                                                                                                      |
-| ------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Setting                   | Default                    | Description                                                                                                      |
+| ------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | API URL                   | `https://api.hindsight.ai` | Hindsight server (use `http://localhost:8888` for self-hosted)                                                   |
-| API key                   | —                                    | Hindsight Cloud API key                                                                                          |
-| Bank name                 | `obsidian`                           | Shared bank for all your vaults (separated by `vault:` tags)                                                     |
-| Include / exclude folders | —                                    | Limit which notes sync                                                                                           |
-| Exclude tags              | —                                    | Notes whose frontmatter `tags` include one of these (e.g. `private`) never sync; already-synced ones are removed |
-| Retain strategy           | bank default                         | Named retain strategy on the bank for every note; a note's frontmatter `hindsight_retain_strategy` overrides it  |
-| Sync on edit              | on                                   | Re-ingest notes automatically as you edit                                                                        |
-| Observation consolidation | server default                       | Optional named observation scope for newly ingested content                                                      |
-| Date facts by             | creation time                        | Last-edit time dates facts by frontmatter `updated`/`modified`, else the file's modified time                    |
-| Default chat depth        | low                                  | Reflect budget for chat answers                                                                                  |
-| Remember conversations    | **off**                              | When on, chat turns are stored in Hindsight (creates memory outside your vault)                                  |
-| Prefix document IDs       | on                                   | Vault-prefixes ids so shared-bank vaults don't collide; turn off only for a single-vault setup                   |
+| API key                   | —                          | Hindsight Cloud API key                                                                                          |
+| Bank name                 | `obsidian`                 | Shared bank for all your vaults (separated by `vault:` tags)                                                     |
+| Include / exclude folders | —                          | Limit which notes sync                                                                                           |
+| Exclude tags              | —                          | Notes whose frontmatter `tags` include one of these (e.g. `private`) never sync; already-synced ones are removed |
+| Retain strategy           | bank default               | Named retain strategy on the bank for every note; a note's frontmatter `hindsight_retain_strategy` overrides it  |
+| Sync on edit              | on                         | Re-ingest notes automatically as you edit                                                                        |
+| Observation consolidation | server default             | Optional named observation scope for newly ingested content                                                      |
+| Date facts by             | creation time              | Last-edit time dates facts by frontmatter `updated`/`modified`, else the file's modified time                    |
+| Default chat depth        | low                        | Reflect budget for chat answers                                                                                  |
+| Remember conversations    | **off**                    | When on, chat turns are stored in Hindsight (creates memory outside your vault)                                  |
+| Prefix document IDs       | on                         | Vault-prefixes ids so shared-bank vaults don't collide; turn off only for a single-vault setup                   |
 
 ## Commands
 

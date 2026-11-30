@@ -15,9 +15,7 @@ from hindsight_copilot.mcp_config import (
 
 class TestBuildServer:
     def test_endpoint_url_embeds_bank(self):
-        assert mcp_endpoint_url("https://api.hindsight.ai", "proj") == (
-            "https://api.hindsight.ai/mcp/proj/"
-        )
+        assert mcp_endpoint_url("https://api.hindsight.ai", "proj") == ("https://api.hindsight.ai/mcp/proj/")
         assert mcp_endpoint_url("http://localhost:8888/", "b") == "http://localhost:8888/mcp/b/"
 
     def test_cloud_server_http_with_auth_header(self):
