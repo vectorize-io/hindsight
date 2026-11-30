@@ -421,16 +421,6 @@ const config: Config = {
             },
           ],
         },
-        ...(EMBEDDED
-          ? [
-              {
-                href: `${MAIN_SITE_URL}/pricing`,
-                target: '_self',
-                position: 'left' as const,
-                label: 'Pricing',
-              },
-            ]
-          : []),
         {
           href: 'https://github.com/hindsightai/hindsight',
           position: 'right',
