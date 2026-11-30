@@ -289,7 +289,7 @@ class ClaudeCodeLLM(LLMInterface):
                 "Claude Code provider runs automated model calls on your Claude subscription, which may "
                 "conflict with Anthropic's terms. Read the notice before using it beyond personal local "
                 "development, and prefer the 'anthropic' provider with an API key for servers: "
-                "https://hindsight.vectorize.io/developer/models#claude-code-setup-claude-promax"
+                "https://hindsight.ai/oss/developer/models#claude-code-setup-claude-promax"
             )
         except Exception as e:
             raise RuntimeError(

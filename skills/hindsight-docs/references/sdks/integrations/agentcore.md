@@ -39,13 +39,13 @@ pip install hindsight-agentcore
 
 > **💡 Recommended: Hindsight Cloud**
 >
-[Sign up free](https://ui.hindsight.vectorize.io) and grab an API key — no self-hosting required.
+[Sign up free](https://ui.hindsight.ai) and grab an API key — no self-hosting required.
 ```python
 import os
 from hindsight_agentcore import HindsightRuntimeAdapter, TurnContext, configure
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key=os.environ["HINDSIGHT_API_KEY"],
 )
 

@@ -3,13 +3,13 @@
 
 [View Changelog →](../../changelog/integrations/omo.md)
 
-Persistent memory for [oh-my-openagent](https://github.com/code-yeongyu/oh-my-openagent) (OMO) using [Hindsight](https://vectorize.io/hindsight). Five lifecycle hooks automatically recall relevant context before each prompt and retain conversations after each turn — no changes to your OMO workflow required.
+Persistent memory for [oh-my-openagent](https://github.com/code-yeongyu/oh-my-openagent) (OMO) using [Hindsight](https://hindsight.ai). Five lifecycle hooks automatically recall relevant context before each prompt and retain conversations after each turn — no changes to your OMO workflow required.
 
 ## Quick Start
 
 > **💡 Recommended: Hindsight Cloud**
 >
-[Sign up free](https://ui.hindsight.vectorize.io) for a Hindsight Cloud API key — no self-hosting, no local daemon to manage.
+[Sign up free](https://ui.hindsight.ai) for a Hindsight Cloud API key — no self-hosting, no local daemon to manage.
 From the `hindsight-integrations/omo/` directory:
 
 ```bash
@@ -91,7 +91,7 @@ No setup beyond an API key:
 
 ```json
 {
-  "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+  "hindsightApiUrl": "https://api.hindsight.ai",
   "hindsightApiToken": "hsk_your_token"
 }
 ```
@@ -128,7 +128,7 @@ Settings are loaded from three sources in order (later wins):
 
 | Setting | Env Var | Default | Description |
 |---------|---------|---------|-------------|
-| `hindsightApiUrl` | `HINDSIGHT_API_URL` | `https://api.hindsight.vectorize.io` | API endpoint. |
+| `hindsightApiUrl` | `HINDSIGHT_API_URL` | `https://api.hindsight.ai` | API endpoint. |
 | `hindsightApiToken` | `HINDSIGHT_API_TOKEN` | — | API key for authentication. Required for Hindsight Cloud. |
 
 ---

@@ -17,7 +17,7 @@ If you're picking a memory layer you can run yourself, that gap matters more tha
 
 <!-- truncate -->
 
-New to the category? Start with [what agent memory is](https://vectorize.io/what-is-agent-memory). This post is the open-source cut of the [full comparison of all major frameworks](https://vectorize.io/articles/best-ai-agent-memory-systems); here we only cover systems you can self-host.
+New to the category? Start with [what agent memory is](https://hindsight.ai/what-is-agent-memory). This post is the open-source cut of the [full comparison of all major frameworks](https://hindsight.ai/articles/best-ai-agent-memory-systems); here we only cover systems you can self-host.
 
 Fair warning on the genre: most "best open-source memory" roundups are published by one of the vendors and, conveniently, rank that vendor first. This one is written by one too. So instead of asserting a winner, it leans on two things you can check yourself: **published benchmark numbers** and **what each system actually requires to run**.
 
@@ -126,12 +126,12 @@ LangMem is the in-ecosystem choice if you're already on LangGraph. Memobase (~2.
 
 There's no universal winner, only the best fit for what you're optimizing. If you want the biggest community, Mem0. If you're building audit-grade temporal reasoning, Graphiti. If you want the whole agent framework, Letta. If you want a configurable graph pipeline, Cognee.
 
-And if you're self-hosting and what you care about is retrieval accuracy plus a boring, single-container deployment you can stand up in a minute and forget, Hindsight is built for exactly that. It self-hosts with one Docker command and embedded PostgreSQL, MIT-licensed, or runs managed on [Hindsight Cloud](https://hindsight.vectorize.io) with the same feature set. Whichever you choose, choose it on a benchmark you can reproduce and a deployment you've actually priced, not on whose blog ranked whom first.
+And if you're self-hosting and what you care about is retrieval accuracy plus a boring, single-container deployment you can stand up in a minute and forget, Hindsight is built for exactly that. It self-hosts with one Docker command and embedded PostgreSQL, MIT-licensed, or runs managed on [Hindsight Cloud](https://hindsight.ai) with the same feature set. Whichever you choose, choose it on a benchmark you can reproduce and a deployment you've actually priced, not on whose blog ranked whom first.
 
 ---
 
 **Further reading:**
-- [What Is Agent Memory?](https://vectorize.io/what-is-agent-memory) — foundational concepts
-- [Best AI Agent Memory Systems in 2026](https://vectorize.io/articles/best-ai-agent-memory-systems) — all major frameworks, not just open source
+- [What Is Agent Memory?](https://hindsight.ai/what-is-agent-memory) — foundational concepts
+- [Best AI Agent Memory Systems in 2026](https://hindsight.ai/articles/best-ai-agent-memory-systems) — all major frameworks, not just open source
 - [How to Evaluate an Agent-Memory System](/blog/2026/07/31/evaluate-agent-memory-system) — the criteria in depth
 - [The Case Against External Vector Databases](/blog/2026/05/12/case-against-external-vector-dbs-agent-memory) — why the deployment shape matters

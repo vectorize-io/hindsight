@@ -11,7 +11,7 @@ hide_table_of_contents: true
 
 ![Hindsight Academy: a free, hands-on path from why agents forget to a production memory-powered agent](/img/blog/hindsight-academy.png)
 
-Agent memory is easy to talk about and genuinely fiddly to wire up. You can read a hundred posts about retain, recall, and reflect and still stall at the first real question: what do I actually run, and in what order? So we built the thing that answers it by doing. Today we're launching **[Hindsight Academy](https://learn.hindsight.vectorize.io)**: a free, hands-on course that takes you from "why does my agent forget" to a production memory-powered agent, one runnable step at a time.
+Agent memory is easy to talk about and genuinely fiddly to wire up. You can read a hundred posts about retain, recall, and reflect and still stall at the first real question: what do I actually run, and in what order? So we built the thing that answers it by doing. Today we're launching **[Hindsight Academy](https://learn.hindsight.ai)**: a free, hands-on course that takes you from "why does my agent forget" to a production memory-powered agent, one runnable step at a time.
 
 The tagline says the method out loud: **give your agent a memory, by hand.**
 
@@ -23,7 +23,7 @@ The tagline says the method out loud: **give your agent a memory, by hand.**
 - **Four courses, 20 lessons, about 1.3 hours**, ordered from concept to production.
 - Lessons are interactive and short, with animated explainers and real `retain` / `recall` / `reflect` calls, not slides.
 - You track progress across the Academy and earn a certificate per course.
-- Start now at [learn.hindsight.vectorize.io](https://learn.hindsight.vectorize.io).
+- Start now at [learn.hindsight.ai](https://learn.hindsight.ai).
 
 ## The path: four courses, in order
 
@@ -58,11 +58,11 @@ It is a small thing, but it turns "I should learn agent memory sometime" into a 
 
 If you have never given an agent memory, start at course one and you will have a working retain-recall-reflect loop before the coffee is cold. If you already run agents in production, skip ahead to **Take It to Production** for the self-hosting, monitoring, and migration material. Either way it is free, and everything you run is real, not a sandbox that resets.
 
-Agent memory should not be something you piece together from scattered docs. Spend an hour doing it end to end instead. **[Start Hindsight Academy](https://learn.hindsight.vectorize.io)** with a free Hindsight Cloud account, and give your agent a memory by hand.
+Agent memory should not be something you piece together from scattered docs. Spend an hour doing it end to end instead. **[Start Hindsight Academy](https://learn.hindsight.ai)** with a free Hindsight Cloud account, and give your agent a memory by hand.
 
 ---
 
 **Learn more:**
-- [Hindsight Academy](https://learn.hindsight.vectorize.io) — the free, hands-on course
-- [Recall vs. Reflect](https://hindsight.vectorize.io/blog/2026/07/24/recall-vs-reflect) — the difference between fetching a fact and reasoning over memory
+- [Hindsight Academy](https://learn.hindsight.ai) — the free, hands-on course
+- [Recall vs. Reflect](https://hindsight.ai/oss/blog/2026/07/24/recall-vs-reflect) — the difference between fetching a fact and reasoning over memory
 - [Hindsight on GitHub](https://github.com/vectorize-io/hindsight) — the open-source memory engine underneath

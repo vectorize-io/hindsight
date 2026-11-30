@@ -14,7 +14,7 @@ PROMPT = (INTEGRATION_DIR / "connect-prompt.md").read_text()
 def test_prompt_uses_the_root_cloud_url() -> None:
     # The root URL is multi-bank: Muse keeps its own `muse` bank and reads the others.
     # A bank-scoped URL (/mcp/<bank>/) would hand it exactly one, which is the fallback, not the default.
-    assert "https://api.hindsight.vectorize.io/mcp\n" in PROMPT
+    assert "https://api.hindsight.ai/mcp\n" in PROMPT
     assert "/mcp/" not in PROMPT
 
 

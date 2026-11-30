@@ -40,7 +40,7 @@ hindsight-aider -m "add retry logic"    # one-shot; recall uses the message
 hindsight-aider src/app.py tests/       # any aider args
 ```
 
-Use [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+Use [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 with `HINDSIGHT_API_URL=http://localhost:8888`.
 
 ## Configuration
@@ -49,7 +49,7 @@ Settings come from `~/.hindsight/aider.json` or environment variables:
 
 | Setting | Env var | Default |
 | --- | --- | --- |
-| API URL | `HINDSIGHT_API_URL` | `https://api.hindsight.vectorize.io` |
+| API URL | `HINDSIGHT_API_URL` | `https://api.hindsight.ai` |
 | API token | `HINDSIGHT_API_TOKEN` | _(none; required for Cloud)_ |
 | Bank id | `HINDSIGHT_AIDER_BANK_ID` | _(git repo name)_ |
 | Auto-recall | `HINDSIGHT_AIDER_AUTO_RECALL` | `true` |

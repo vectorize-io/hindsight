@@ -28,13 +28,13 @@ So this is the other view. Not what changed in which version, but what Hindsight
 
 ## Memory that writes its own documentation
 
-The biggest idea of the summer arrived in [0.9.0](https://hindsight.vectorize.io/blog/2026/08/07/version-0-9-0): **knowledge pages**.
+The biggest idea of the summer arrived in [0.9.0](https://hindsight.ai/oss/blog/2026/08/07/version-0-9-0): **knowledge pages**.
 
 A knowledge page is a living document a bank writes about itself, answering one question like "What's our error-handling convention?" and rewriting itself as the bank learns more. Pages sit in a folder tree like a wiki, and `hindsight fs mount` projects that tree onto disk as real markdown files, so `ls`, `grep`, your editor and an agent's file tools all just work.
 
 The part that makes it more than a wiki: a page is a projection, not storage. Delete one and nothing is lost, because it's rebuilt from memory that's already been extracted, deduplicated and reconciled. A page reflects what holds *now*, not every contradictory thing anyone ever said.
 
-Two releases later, [0.9.2](https://hindsight.vectorize.io/blog/2026/08/24/version-0-9-2) made the knowledge base a native MCP surface: seven tools for browsing, searching and maintaining pages, so an agent can keep its own wiki over the same connection it already uses to retain and recall. And [0.10.0](https://hindsight.vectorize.io/blog/2026/09/14/version-0-10-0) made the whole synthesized layer portable: knowledge pages and mental models now travel with a whole-bank export instead of being rebuilt from scratch on the other side.
+Two releases later, [0.9.2](https://hindsight.ai/oss/blog/2026/08/24/version-0-9-2) made the knowledge base a native MCP surface: seven tools for browsing, searching and maintaining pages, so an agent can keep its own wiki over the same connection it already uses to retain and recall. And [0.10.0](https://hindsight.ai/oss/blog/2026/09/14/version-0-10-0) made the whole synthesized layer portable: knowledge pages and mental models now travel with a whole-bank export instead of being rebuilt from scratch on the other side.
 
 ## One memory for every coding agent
 
@@ -48,7 +48,7 @@ Claude Code, Codex CLI, Cursor CLI, GitHub Copilot CLI, opencode, Qwen Code, Cli
 
 The premise behind it is worth repeating: most of a real fix is derivable from the code, but the last mile often hinges on a decision that isn't in the code at all, like a rounding rule or a retry policy. Those live in git history and past conversations, and the plugin puts them in front of the agent when it starts working, alongside knowledge pages it keeps current about your architecture and conventions.
 
-[Four more agents joined in early September](https://hindsight.vectorize.io/blog/2026/09/02/coding-agents-050-four-new-harnesses), and [Knowledge Pages for Coding Agents](https://hindsight.vectorize.io/blog/2026/08/13/knowledge-pages-coding-agents) covers the curated layer in depth.
+[Four more agents joined in early September](https://hindsight.ai/oss/blog/2026/09/02/coding-agents-050-four-new-harnesses), and [Knowledge Pages for Coding Agents](https://hindsight.ai/oss/blog/2026/08/13/knowledge-pages-coding-agents) covers the curated layer in depth.
 
 ## Memory that can see
 
@@ -56,21 +56,21 @@ Until 0.10.0, a screenshot in a support thread was invisible to memory. The requ
 
 Now `content` can be an ordered list of text, image and file blocks. An image is read in the position it occupies, so a chart between two paragraphs is read as the chart between those two paragraphs. And provenance is per fact: recall can return a fact alongside the exact screenshot it was extracted from, not just every image in the chunk.
 
-The design decision worth knowing is what happens when attribution is uncertain. The extractor is asked which image each fact needed, and an answer that doesn't resolve is dropped rather than rounded to the nearest image. A fact with no citation beats a fact with the wrong one. [The full story is here](https://hindsight.vectorize.io/blog/2026/09/16/screenshot-agent-memory).
+The design decision worth knowing is what happens when attribution is uncertain. The extractor is asked which image each fact needed, and an answer that doesn't resolve is dropped rather than rounded to the nearest image. A fact with no citation beats a fact with the wrong one. [The full story is here](https://hindsight.ai/oss/blog/2026/09/16/screenshot-agent-memory).
 
 ## Memory you can inspect
 
 A recurring theme this summer: less guessing about what your memory is actually doing.
 
-- **See the prompt before you spend a token.** The preview endpoint in 0.10.0 returns the exact messages retain, consolidation or reflect would send, split into blocks that name the setting behind each one, with no LLM call and no writes. It's how you find out, for example, that your retain mission lands in the user message, not the system prompt. [More on that here](https://hindsight.vectorize.io/blog/2026/09/17/prompt-preview).
+- **See the prompt before you spend a token.** The preview endpoint in 0.10.0 returns the exact messages retain, consolidation or reflect would send, split into blocks that name the setting behind each one, with no LLM call and no writes. It's how you find out, for example, that your retain mission lands in the user message, not the system prompt. [More on that here](https://hindsight.ai/oss/blog/2026/09/17/prompt-preview).
 - **Debug a mental model without touching it.** 0.9.0 added a dry-run refresh that computes the next version without persisting it, and keeps the trace of what it read and decided. 0.9.2 added a typed outcome on every refresh, so a refresh that produced identical content says so instead of claiming a write.
-- **Everything about one entity, in order.** [0.8.6](https://hindsight.vectorize.io/blog/2026/07/29/version-0-8-6) added an entity timeline: pick a person, company or project and see everything the bank knows about it from the first mention onward. It's backed by an API filter, so your own tools get the same view.
+- **Everything about one entity, in order.** [0.8.6](https://hindsight.ai/oss/blog/2026/07/29/version-0-8-6) added an entity timeline: pick a person, company or project and see everything the bank knows about it from the first mention onward. It's backed by an API filter, so your own tools get the same view.
 
 ## Memory that understands time
 
 Two changes made time a first-class input rather than something inferred from prose.
 
-[0.9.1](https://hindsight.vectorize.io/blog/2026/08/14/version-0-9-1) gave reflect the current date and time, so "last week" and "recently" resolve against the actual clock instead of staying ambiguous.
+[0.9.1](https://hindsight.ai/oss/blog/2026/08/14/version-0-9-1) gave reflect the current date and time, so "last week" and "recently" resolve against the actual clock instead of staying ambiguous.
 
 0.9.2 let you hand recall a `temporal_window` with an explicit start and end. Before, the only way to constrain time was to phrase it in the query and hope the date parser agreed. Now a date picker, or an agent that has already resolved "last quarter" against a real calendar, can just say the range. Setting it also skips the date extraction it replaces, which saves up to around 1.3 seconds on document-sized queries.
 
@@ -87,18 +87,18 @@ The least glamorous work of the summer, and possibly the most valuable.
 | Pure ASGI request path | 0.10.0 | Health-check throughput went from 2,476 to 7,917 requests per second on two CPUs |
 | Token counting without materializing IDs | 0.10.0 | One recall's counting stages dropped from 34.2 ms to 5.0 ms |
 
-None of these change what your agent remembers. They change what it costs to remember it, which matters more the more you run it. The [retain memory budget post](https://hindsight.vectorize.io/blog/2026/08/27/retain-memory-budget) goes deep on the memory ceiling.
+None of these change what your agent remembers. They change what it costs to remember it, which matters more the more you run it. The [retain memory budget post](https://hindsight.ai/oss/blog/2026/08/27/retain-memory-budget) goes deep on the memory ceiling.
 
 ## Where to go from here
 
 Everything above is in v0.10.0, which runs on Hindsight Cloud and on self-hosted deployments alike. The individual release notes have the full detail, including a few breaking changes in 0.10.0 worth reading before you upgrade.
 
-- [0.10.0](https://hindsight.vectorize.io/blog/2026/09/14/version-0-10-0): attachments, prompt preview, faster request path
-- [0.9.2](https://hindsight.vectorize.io/blog/2026/08/24/version-0-9-2): knowledge base over MCP, time windows, retain memory budget
-- [0.9.1](https://hindsight.vectorize.io/blog/2026/08/14/version-0-9-1): current-time reflect, portable transfers
-- [0.9.0](https://hindsight.vectorize.io/blog/2026/08/07/version-0-9-0): knowledge pages, redesigned control plane
-- [0.8.6](https://hindsight.vectorize.io/blog/2026/07/29/version-0-8-6): entity timeline, per-operation model control
-- [0.8.5](https://hindsight.vectorize.io/blog/2026/07/21/version-0-8-5): batch API, prompt caching, resilient model output
+- [0.10.0](https://hindsight.ai/oss/blog/2026/09/14/version-0-10-0): attachments, prompt preview, faster request path
+- [0.9.2](https://hindsight.ai/oss/blog/2026/08/24/version-0-9-2): knowledge base over MCP, time windows, retain memory budget
+- [0.9.1](https://hindsight.ai/oss/blog/2026/08/14/version-0-9-1): current-time reflect, portable transfers
+- [0.9.0](https://hindsight.ai/oss/blog/2026/08/07/version-0-9-0): knowledge pages, redesigned control plane
+- [0.8.6](https://hindsight.ai/oss/blog/2026/07/29/version-0-8-6): entity timeline, per-operation model control
+- [0.8.5](https://hindsight.ai/oss/blog/2026/07/21/version-0-8-5): batch API, prompt caching, resilient model output
 
 ## FAQ
 
@@ -106,7 +106,7 @@ Everything above is in v0.10.0, which runs on Hindsight Cloud and on self-hosted
 No. The release notes flag the breaking changes, and 0.10.0 has several worth reading first, including removed bank profile endpoints and `curl` no longer being in the Docker images.
 
 **Are these features on Hindsight Cloud?**
-Yes. Cloud runs 0.10.0, so everything listed here is available there, and the knowledge base has been since the [Cloud June to August roundup](https://hindsight.vectorize.io/blog/2026/09/01/hindsight-cloud-june-august-updates). Everything listed here is available today if you self-host v0.10.0.
+Yes. Cloud runs 0.10.0, so everything listed here is available there, and the knowledge base has been since the [Cloud June to August roundup](https://hindsight.ai/oss/blog/2026/09/01/hindsight-cloud-june-august-updates). Everything listed here is available today if you self-host v0.10.0.
 
 **Is the coding-agents plugin part of the core release?**
 It ships separately as `@vectorize-io/hindsight-coding-agents`, and works with Hindsight Cloud, a server you run, or a local daemon.

@@ -6,7 +6,7 @@ The Hindsight CLI provides command-line access to memory operations and bank man
 ## Installation
 
 ```bash
-curl -fsSL https://hindsight.vectorize.io/get-cli | bash
+curl -fsSL https://hindsight.ai/get-cli | bash
 ```
 
 ### Windows (x64)
@@ -49,7 +49,7 @@ named profiles. Each profile is a TOML file at
 ```bash
 # Create (or overwrite) a profile
 hindsight profile create prod \
-  --api-url https://api.hindsight.vectorize.io \
+  --api-url https://api.hindsight.ai \
   --api-key hsk_...
 
 # List and inspect profiles

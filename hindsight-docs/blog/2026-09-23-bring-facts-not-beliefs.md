@@ -135,7 +135,7 @@ A whole-bank restore requires a target that does not already exist, which is del
 
 ## Learn more
 
-- [How to Move Your Agent's Memory Off a Vector Database](https://hindsight.vectorize.io/blog/2026/07/28/migrate-agent-memory-off-vector-database) for getting a history in
-- [A Bank Is Now Something You Can Pick Up](https://hindsight.vectorize.io/blog/2026/09/22/move-a-memory-bank) on clone, transfer and rename in 0.10.1
-- [The Consolidation Problem in Agent Memory](https://hindsight.vectorize.io/blog/2026/05/21/agent-memory-consolidation) on importance, merge, decay and eviction as a framework
-- [One Bank or Many? A Field Guide to Structuring Agent Memory](https://hindsight.vectorize.io/blog/2026/07/16/bank-strategy-agent-memory) on keeping archives from bleeding into each other
+- [How to Move Your Agent's Memory Off a Vector Database](https://hindsight.ai/oss/blog/2026/07/28/migrate-agent-memory-off-vector-database) for getting a history in
+- [A Bank Is Now Something You Can Pick Up](https://hindsight.ai/oss/blog/2026/09/22/move-a-memory-bank) on clone, transfer and rename in 0.10.1
+- [The Consolidation Problem in Agent Memory](https://hindsight.ai/oss/blog/2026/05/21/agent-memory-consolidation) on importance, merge, decay and eviction as a framework
+- [One Bank or Many? A Field Guide to Structuring Agent Memory](https://hindsight.ai/oss/blog/2026/07/16/bank-strategy-agent-memory) on keeping archives from bleeding into each other

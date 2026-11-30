@@ -10,11 +10,11 @@ Usage:
 
 Required options:
   --sandbox <name>       NemoClaw sandbox name (e.g. my-assistant)
-  --api-token <token>    Hindsight API key from https://ui.hindsight.vectorize.io
+  --api-token <token>    Hindsight API key from https://ui.hindsight.ai
   --bank-prefix <prefix> Bank ID prefix (memories go to <prefix>-openclaw)
 
 Optional options:
-  --api-url <url>        Hindsight API URL (default: https://api.hindsight.vectorize.io)
+  --api-url <url>        Hindsight API URL (default: https://api.hindsight.ai)
   --skip-policy          Skip the openshell policy update
   --skip-plugin-install  Skip openclaw plugins install
   --dry-run              Print what would be changed without executing
@@ -48,7 +48,7 @@ function parseArgs(argv: string[]): CliArgs | null {
   };
 
   const sandbox = get("--sandbox");
-  const apiUrl = get("--api-url") ?? "https://api.hindsight.vectorize.io";
+  const apiUrl = get("--api-url") ?? "https://api.hindsight.ai";
   const apiToken = get("--api-token");
   const bankPrefix = get("--bank-prefix");
 

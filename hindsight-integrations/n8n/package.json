@@ -3,7 +3,7 @@
   "version": "0.1.4",
   "description": "n8n community nodes for Hindsight - persistent memory for any n8n workflow",
   "license": "MIT",
-  "homepage": "https://hindsight.vectorize.io",
+  "homepage": "https://hindsight.ai/oss",
   "author": {
     "name": "Vectorize",
     "email": "support@vectorize.io"

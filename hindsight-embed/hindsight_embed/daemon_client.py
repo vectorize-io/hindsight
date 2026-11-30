@@ -22,7 +22,7 @@ CLI_INSTALL_DIRS = [
     Path.home() / ".local" / "bin",  # Standard location from get-cli installer
     Path.home() / ".hindsight" / "bin",  # Alternative location
 ]
-CLI_INSTALLER_URL = "https://hindsight.vectorize.io/get-cli"
+CLI_INSTALLER_URL = "https://hindsight.ai/get-cli"
 
 
 def get_daemon_url(profile: str | None = None) -> str:

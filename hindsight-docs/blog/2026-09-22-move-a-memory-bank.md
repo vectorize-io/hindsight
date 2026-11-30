@@ -81,7 +81,7 @@ But a store-owned bank writes attachment rows without the document-attachment ro
 
 ## Templates are a different feature
 
-Hindsight has had [bank templates](https://hindsight.vectorize.io/blog/2026/04/10/templates-hub-hindsight-050) since 0.5.0, and it's easy to assume this is the same idea. It isn't.
+Hindsight has had [bank templates](https://hindsight.ai/oss/blog/2026/04/10/templates-hub-hindsight-050) since 0.5.0, and it's easy to assume this is the same idea. It isn't.
 
 A template is a hand-editable JSON manifest carrying config overrides, directives, and mental model *definitions* — the question a model answers, not its content. Importing one into a fresh bank regenerates those models by running reflect, which costs LLM calls. It upserts, so it applies to a bank that already exists.
 
@@ -99,7 +99,7 @@ One thing to note if you're scripting against it: there's no archive size cap an
 
 ## Learn more
 
-- [One Bank or Many? A Field Guide to Structuring Agent Memory](https://hindsight.vectorize.io/blog/2026/07/16/bank-strategy-agent-memory) on deciding what a bank should represent, which is now a reversible decision
-- [Per-User Memory for AI Products](https://hindsight.vectorize.io/blog/2026/08/04/per-user-multi-tenant-agent-memory) on tenant isolation, and why a seed bank cloned with its config may not be what you want
-- [How to Move Your Agent's Memory Off a Vector Database](https://hindsight.vectorize.io/blog/2026/07/28/migrate-agent-memory-off-vector-database) for moving memory in, rather than around
-- [What's new in Hindsight 0.10.1](https://hindsight.vectorize.io/blog/2026/09/21/version-0-10-1) for the rest of the release, including the TypeSafe Jev reranker
+- [One Bank or Many? A Field Guide to Structuring Agent Memory](https://hindsight.ai/oss/blog/2026/07/16/bank-strategy-agent-memory) on deciding what a bank should represent, which is now a reversible decision
+- [Per-User Memory for AI Products](https://hindsight.ai/oss/blog/2026/08/04/per-user-multi-tenant-agent-memory) on tenant isolation, and why a seed bank cloned with its config may not be what you want
+- [How to Move Your Agent's Memory Off a Vector Database](https://hindsight.ai/oss/blog/2026/07/28/migrate-agent-memory-off-vector-database) for moving memory in, rather than around
+- [What's new in Hindsight 0.10.1](https://hindsight.ai/oss/blog/2026/09/21/version-0-10-1) for the rest of the release, including the TypeSafe Jev reranker

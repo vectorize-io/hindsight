@@ -6,7 +6,7 @@ description: "Add long-term memory to Perplexity with Hindsight. Use OAuth-secur
 
 # Perplexity
 
-Add persistent, searchable memory to [Perplexity](https://www.perplexity.ai) using [Hindsight](https://vectorize.io/hindsight). Store research findings and automatically recall relevant context in future searches—all secured with OAuth.
+Add persistent, searchable memory to [Perplexity](https://www.perplexity.ai) using [Hindsight](https://hindsight.ai). Store research findings and automatically recall relevant context in future searches—all secured with OAuth.
 
 ## Overview
 
@@ -22,7 +22,7 @@ Perplexity excels at research and fact-checking, but you have to re-discover the
 
 ### 1. Create a Hindsight Cloud Account
 
-[Sign up free](https://ui.hindsight.vectorize.io) for Hindsight Cloud.
+[Sign up free](https://ui.hindsight.ai) for Hindsight Cloud.
 
 ### 2. Add Hindsight as a Connector in Perplexity
 
@@ -32,9 +32,9 @@ Requires **Perplexity Pro** subscription. Remote MCP connectors are a Pro featur
 2. Navigate to **Connectors → + Custom Connector**
 3. Fill in:
    - **Name:** `Hindsight`
-   - **MCP server URL:** `https://api.hindsight.vectorize.io/mcp/default/`
+   - **MCP server URL:** `https://api.hindsight.ai/mcp/default/`
 4. Click **Add** — a browser window opens for Hindsight Cloud login
-5. Sign in to [Hindsight Cloud](https://ui.hindsight.vectorize.io) and approve access
+5. Sign in to [Hindsight Cloud](https://ui.hindsight.ai) and approve access
 6. Return to Perplexity; the connector is now active
 
 OAuth auto-discovery handles authentication automatically. That's it!
@@ -132,7 +132,7 @@ Later, when you research *"What's the best LLM for my use case?"*, Hindsight rec
 
 Each connector accesses one memory bank. Simpler for most users.
 
-- **URL:** `https://api.hindsight.vectorize.io/mcp/default/`
+- **URL:** `https://api.hindsight.ai/mcp/default/`
 - **Setup:** Just enter the URL in the Connector settings
 - **Best for:** Dedicated memory per tool (e.g., Perplexity uses a `research` bank)
 
@@ -140,7 +140,7 @@ Each connector accesses one memory bank. Simpler for most users.
 
 Both tools access multiple banks via bank_id parameter.
 
-- **URL:** `https://api.hindsight.vectorize.io/mcp`
+- **URL:** `https://api.hindsight.ai/mcp`
 - **Setup:** Requires additional configuration in Hindsight Cloud
 - **Best for:** When ChatGPT and Perplexity collaborate on the same project
 

@@ -149,7 +149,7 @@ Without a fallback chain, the recall fails after its retries. Configure indexed 
 
 ## Learn more
 
-- [Cross-Encoder Reranking: The Last Stage of Agent Memory Recall](https://hindsight.vectorize.io/blog/2026/08/28/cross-encoder-reranking-agent-memory) on the stage itself, normalization and failing open
-- [Knowledge Graphs vs Vector Search](https://hindsight.vectorize.io/blog/2026/08/24/knowledge-graphs-vs-vector-search) on the retrieval arms that feed it
-- [Bring the Facts, Not the Beliefs](https://hindsight.vectorize.io/blog/2026/09/23/bring-facts-not-beliefs) on the deduplication reranking does not do
-- [What's new in Hindsight 0.10.1](https://hindsight.vectorize.io/blog/2026/09/21/version-0-10-1) for the rest of the release
+- [Cross-Encoder Reranking: The Last Stage of Agent Memory Recall](https://hindsight.ai/oss/blog/2026/08/28/cross-encoder-reranking-agent-memory) on the stage itself, normalization and failing open
+- [Knowledge Graphs vs Vector Search](https://hindsight.ai/oss/blog/2026/08/24/knowledge-graphs-vs-vector-search) on the retrieval arms that feed it
+- [Bring the Facts, Not the Beliefs](https://hindsight.ai/oss/blog/2026/09/23/bring-facts-not-beliefs) on the deduplication reranking does not do
+- [What's new in Hindsight 0.10.1](https://hindsight.ai/oss/blog/2026/09/21/version-0-10-1) for the rest of the release

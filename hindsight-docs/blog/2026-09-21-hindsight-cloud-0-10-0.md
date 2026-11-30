@@ -39,7 +39,7 @@ Neither string appears anywhere in the text we sent. The extractor read them out
 
 A recall result carries a reference rather than bytes: an id, the media type, the size, the original filename, and a URL. Fetch that URL with the same credentials your recall used and you get the image back under the content type you sent it as, cacheable forever because the id is derived from the content hash. That's enough to render a thumbnail as a citation next to an answer, or to hand the original back to a vision model on the next turn.
 
-For the design decisions underneath, including why an unresolvable citation is dropped rather than rounded to the nearest image, see [What It Takes to Put a Screenshot in an Agent's Memory](https://hindsight.vectorize.io/blog/2026/09/16/screenshot-agent-memory).
+For the design decisions underneath, including why an unresolvable citation is dropped rather than rounded to the nearest image, see [What It Takes to Put a Screenshot in an Agent's Memory](https://hindsight.ai/oss/blog/2026/09/16/screenshot-agent-memory).
 
 ## See the prompt before you send it
 
@@ -49,7 +49,7 @@ It costs nothing. There's no model call and nothing is written, which we also co
 
 Two things surprise people. The first is that a retain or consolidation mission lands in the **user** message rather than the system prompt, so a system-prompt-only view would show a configured mission as missing. The second is that settings you have switched off still come back, marked inactive, sitting in the position they would occupy if you turned them on.
 
-[Full details here](https://hindsight.vectorize.io/blog/2026/09/17/prompt-preview), including the settings that silently do nothing.
+[Full details here](https://hindsight.ai/oss/blog/2026/09/17/prompt-preview), including the settings that silently do nothing.
 
 ## Recall that forgives typos
 
@@ -79,11 +79,11 @@ Most of 0.10.0 is additive. Two changes can affect code you already have.
 
 Nothing here is Cloud-only. All of it shipped in v0.10.0, which has been available for self-hosted deployments since mid-September; Cloud has now caught up. The difference is that on Cloud you did not have to upgrade anything, and the vision-capable model that image retains require is already configured for you.
 
-If you run your own deployment, two upgrade notes matter more for you than for Cloud users: `curl` is no longer in the Docker images, so an exec-based health probe needs switching to an HTTP one, and the bank profile and background endpoints now return `410 Gone`. The [0.10.0 release notes](https://hindsight.vectorize.io/blog/2026/09/14/version-0-10-0) have the full list.
+If you run your own deployment, two upgrade notes matter more for you than for Cloud users: `curl` is no longer in the Docker images, so an exec-based health probe needs switching to an HTTP one, and the bank profile and background endpoints now return `410 Gone`. The [0.10.0 release notes](https://hindsight.ai/oss/blog/2026/09/14/version-0-10-0) have the full list.
 
 ## Learn more
 
-- [What It Takes to Put a Screenshot in an Agent's Memory](https://hindsight.vectorize.io/blog/2026/09/16/screenshot-agent-memory) on how per-fact provenance works
-- [See the Exact Prompt Before You Spend a Token](https://hindsight.vectorize.io/blog/2026/09/17/prompt-preview) on the preview endpoint
-- [What Hindsight Learned This Summer](https://hindsight.vectorize.io/blog/2026/09/18/what-hindsight-learned-this-summer) for the wider arc of the last few releases
-- [What's New in Hindsight Cloud: June to August](https://hindsight.vectorize.io/blog/2026/09/01/hindsight-cloud-june-august-updates) for the previous roundup, including the knowledge base and enterprise controls
+- [What It Takes to Put a Screenshot in an Agent's Memory](https://hindsight.ai/oss/blog/2026/09/16/screenshot-agent-memory) on how per-fact provenance works
+- [See the Exact Prompt Before You Spend a Token](https://hindsight.ai/oss/blog/2026/09/17/prompt-preview) on the preview endpoint
+- [What Hindsight Learned This Summer](https://hindsight.ai/oss/blog/2026/09/18/what-hindsight-learned-this-summer) for the wider arc of the last few releases
+- [What's New in Hindsight Cloud: June to August](https://hindsight.ai/oss/blog/2026/09/01/hindsight-cloud-june-august-updates) for the previous roundup, including the knowledge base and enterprise controls

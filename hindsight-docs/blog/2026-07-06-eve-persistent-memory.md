@@ -11,7 +11,7 @@ hide_table_of_contents: true
 
 ![Eve Persistent Memory with Hindsight](/img/blog/eve-persistent-memory.png)
 
-[Vercel Eve](https://vercel.com/eve) is an open-source, filesystem-first framework for building AI agents: an agent is a directory of files, a tool is one TypeScript file, and a skill is one Markdown file. Vercel [announced it](https://vercel.com/blog/introducing-eve) in June 2026, and it ships production features like durable execution, sandboxed compute, and OpenTelemetry tracing by default. What it does not ship is long-term memory, and that is where [Hindsight](https://hindsight.vectorize.io) comes in.
+[Vercel Eve](https://vercel.com/eve) is an open-source, filesystem-first framework for building AI agents: an agent is a directory of files, a tool is one TypeScript file, and a skill is one Markdown file. Vercel [announced it](https://vercel.com/blog/introducing-eve) in June 2026, and it ships production features like durable execution, sandboxed compute, and OpenTelemetry tracing by default. What it does not ship is long-term memory, and that is where [Hindsight](https://hindsight.ai/oss) comes in.
 
 The first version of the Hindsight integration for [Eve](https://github.com/vercel/eve) gave the agent memory *tools*: `recall`, `retain`, and `reflect`, exposed over MCP for the model to call. That works, but it has a catch common to every tool-based memory setup. The model has to *decide* to use it. If it doesn't reach for `recall`, the memory may as well not exist.
 
@@ -25,13 +25,13 @@ The first version of the Hindsight integration for [Eve](https://github.com/verc
 - Two authored files: an **instructions resolver** that recalls before each turn and injects the result as a system message, and a **hook** that retains after each turn.
 - Both call Hindsight's REST API directly, so memory never depends on the LLM deciding to act.
 - Recall is **profile-based, not per-message** (the resolver can't see the live user message). It is ideal for "the agent knows you," and tunable.
-- Works with [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server; retains run async and never block a turn.
+- Works with [Hindsight Cloud](https://hindsight.ai) or a self-hosted server; retains run async and never block a turn.
 
 ## Why Automatic Beats a Memory Tool
 
 A tool-based memory layer is only as reliable as the model's judgment about when to use it. Give an agent a `recall` tool and it will use it sometimes: when the prompt obviously calls for history, when it happens to think of it. The rest of the time it answers from a cold context and quietly forgets that you always want Python with type hints, or that this project standardised on a particular convention last week.
 
-That unreliability is the whole problem [agent memory](https://vectorize.io/what-is-agent-memory) is supposed to solve. If remembering is optional, you are back to a stateless agent that occasionally remembers. Making recall and retain automatic, on every turn, is what turns "has a memory tool" into "actually remembers."
+That unreliability is the whole problem [agent memory](https://hindsight.ai/what-is-agent-memory) is supposed to solve. If remembering is optional, you are back to a stateless agent that occasionally remembers. Making recall and retain automatic, on every turn, is what turns "has a memory tool" into "actually remembers."
 
 ## How Eve's Automatic Memory Works
 
@@ -87,7 +87,7 @@ What it is not is per-message semantic retrieval. Pulling the three most relevan
 
 ## Cloud or Self-Hosted
 
-For **Hindsight Cloud**, set `HINDSIGHT_API_KEY` to a key from your dashboard. `HINDSIGHT_API_URL` defaults to `https://api.hindsight.vectorize.io`, so there is nothing else to configure.
+For **Hindsight Cloud**, set `HINDSIGHT_API_KEY` to a key from your dashboard. `HINDSIGHT_API_URL` defaults to `https://api.hindsight.ai`, so there is nothing else to configure.
 
 For a **self-hosted** server, point at your own base URL. If it runs without auth, pass `apiKey: null`:
 
@@ -135,7 +135,7 @@ Retains run asynchronously and never block a turn; recall is a single call befor
 
 ## Further reading
 
-- [What is agent memory?](https://vectorize.io/what-is-agent-memory): the foundational concepts behind recall and retention.
-- [Best AI agent memory systems](https://vectorize.io/articles/best-ai-agent-memory-systems): how the major agent memory frameworks compare.
+- [What is agent memory?](https://hindsight.ai/what-is-agent-memory): the foundational concepts behind recall and retention.
+- [Best AI agent memory systems](https://hindsight.ai/articles/best-ai-agent-memory-systems): how the major agent memory frameworks compare.
 - [Vercel AI SDK persistent memory](/blog/2026/06/23/vercel-ai-sdk-persistent-memory): memory for the other Vercel agent stack.
 - [One memory for every AI tool](/blog/2026/04/07/one-memory-for-every-ai-tool): point Eve and your other agents at the same bank.

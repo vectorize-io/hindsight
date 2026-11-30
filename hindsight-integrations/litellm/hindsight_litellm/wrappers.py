@@ -1705,7 +1705,7 @@ def wrap_openai(
     Args:
         client: The OpenAI client instance to wrap
         hindsight_api_url: URL of the Hindsight API server
-            (default: https://api.hindsight.vectorize.io)
+            (default: https://api.hindsight.ai)
         api_key: API key for Hindsight authentication. If not provided,
             reads from HINDSIGHT_API_KEY environment variable.
         mission: Instructions guiding what Hindsight should learn and remember
@@ -1808,7 +1808,7 @@ def wrap_anthropic(
     Args:
         client: The Anthropic client instance to wrap
         hindsight_api_url: URL of the Hindsight API server
-            (default: https://api.hindsight.vectorize.io)
+            (default: https://api.hindsight.ai)
         api_key: API key for Hindsight authentication. If not provided,
             reads from HINDSIGHT_API_KEY environment variable.
         mission: Instructions guiding what Hindsight should learn and remember

@@ -14,7 +14,7 @@ If you want **Haystack memory with Hindsight**, the cleanest setup is the `hinds
 
 The package offers two complementary patterns. `create_hindsight_tools(...)` returns a list of Haystack `Tool`s — `retain_memory`, `recall_memory`, and `reflect_on_memory` — that the model can call directly inside a turn. `HindsightMemoryWrapper` is a Haystack `Toolset` that bundles the same tools and adds optional auto-recall (inject relevant memories into the system prompt before each turn) and auto-retain (store user and assistant messages after each turn).
 
-This guide walks through installing the package, pointing it at your Hindsight backend, wiring the tools into an `Agent`, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the package, pointing it at your Hindsight backend, wiring the tools into an `Agent`, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -33,7 +33,7 @@ Before you start, make sure you have:
 - Python 3.10+
 - A Haystack project using `haystack-ai >= 2.12.0`
 - `hindsight-client >= 0.4.0` (installed as a dependency of `hindsight-haystack`)
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 
 ## Step 1: Install the package
 
@@ -55,7 +55,7 @@ from hindsight_client import Hindsight
 client = Hindsight(base_url="http://localhost:8888")
 ```
 
-For Hindsight Cloud, the API URL defaults to `https://api.hindsight.vectorize.io` and the API key falls back to the `HINDSIGHT_API_KEY` environment variable. You can also set connection defaults once with `configure()` so you can omit `client=` / `hindsight_api_url=` on every call:
+For Hindsight Cloud, the API URL defaults to `https://api.hindsight.ai` and the API key falls back to the `HINDSIGHT_API_KEY` environment variable. You can also set connection defaults once with `configure()` so you can omit `client=` / `hindsight_api_url=` on every call:
 
 ```python
 from hindsight_haystack import configure
@@ -142,7 +142,7 @@ result = toolset.run(agent, messages=[ChatMessage.from_user("I prefer dark mode"
 
 With `auto_recall=True`, relevant memories are injected into the system prompt before each turn. With `auto_retain=True`, the user and assistant messages are stored after each turn. To get that automatic behavior, call `toolset.run(agent, ...)` rather than `agent.run(...)`.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Verify that memory is working
 
@@ -176,7 +176,7 @@ With `create_hindsight_tools(...)` alone, memory is model-driven. If the system 
 
 ### Forgetting to point at the right backend
 
-The API URL defaults to Hindsight Cloud (`https://api.hindsight.vectorize.io`). For a self-hosted server, pass `base_url` on the client (or `hindsight_api_url` to `configure()`), or the calls go to Cloud.
+The API URL defaults to Hindsight Cloud (`https://api.hindsight.ai`). For a self-hosted server, pass `base_url` on the client (or `hindsight_api_url` to `configure()`), or the calls go to Cloud.
 
 ## FAQ
 
@@ -198,9 +198,9 @@ Yes. Pass `include_reflect=False` to `create_hindsight_tools(...)` to get just `
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Haystack integration docs](https://hindsight.vectorize.io/docs/integrations/haystack)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Haystack integration docs](https://hindsight.ai/oss/docs/integrations/haystack)

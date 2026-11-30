@@ -14,7 +14,7 @@ If you want **Obsidian memory with Hindsight**, the setup is the Hindsight plugi
 
 This is a good fit for Obsidian because your knowledge already lives there. Sync is one-way, Obsidian → Hindsight, so your vault stays canonical. Every answer cites the note it came from so you can fix things at the source, and chat conversations are not stored by default. Edit a note, and Hindsight reconverges on the next sync — Hindsight never becomes a second source of truth.
 
-This guide walks through installing the plugin, pointing it at your Hindsight backend, understanding how vault sync and scoping work, and a quick verification flow so you can confirm chat is grounded on your notes. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the plugin, pointing it at your Hindsight backend, understanding how vault sync and scoping work, and a quick verification flow so you can confirm chat is grounded on your notes. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -32,7 +32,7 @@ Before you start, make sure you have:
 
 - Obsidian installed with an existing vault
 - [BRAT](https://github.com/TfTHacker/obsidian42-brat) available to install beta plugins
-- A reachable Hindsight backend, [Hindsight Cloud](https://ui.hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://ui.hindsight.ai) or a self-hosted server
 
 ## Step 1: Install the plugin
 
@@ -52,7 +52,7 @@ Open **Settings → Hindsight** and configure the connection:
 
 | Setting                   | Default                              | Description                                                                     |
 | ------------------------- | ------------------------------------ | ------------------------------------------------------------------------------- |
-| API URL                   | `https://api.hindsight.vectorize.io` | Hindsight server (use `http://localhost:8888` for self-hosted)                  |
+| API URL                   | `https://api.hindsight.ai` | Hindsight server (use `http://localhost:8888` for self-hosted)                  |
 | API key                   | —                                    | Hindsight Cloud API key                                                         |
 | Bank name                 | `obsidian`                           | Shared bank for all vaults (separated by `vault:` tags)                         |
 | Include / exclude folders | —                                    | Limit which notes sync                                                          |
@@ -81,7 +81,7 @@ The plugin works at the two points Obsidian exposes: your notes and a chat panel
 
 Because sync is one-way, your vault stays the source of truth. Every answer cites its source note so you fix things at the source, and chat conversations are not stored by default — edit a note and Hindsight reconverges on the next sync.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Implicit scoping
 
@@ -152,9 +152,9 @@ Not by default. **Remember conversations** is off unless you turn it on.
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Obsidian integration docs](https://hindsight.vectorize.io/docs/integrations/obsidian)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Obsidian integration docs](https://hindsight.ai/oss/docs/integrations/obsidian)

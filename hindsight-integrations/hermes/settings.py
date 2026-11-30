@@ -17,7 +17,7 @@ from typing import Any, List
 # Log under the plugin package's own logger name (loader-path independent).
 logger = logging.getLogger(__name__.rpartition(".")[0])
 
-_DEFAULT_API_URL = "https://api.hindsight.vectorize.io"
+_DEFAULT_API_URL = "https://api.hindsight.ai"
 _DEFAULT_LOCAL_URL = "http://localhost:8888"
 # Keep in sync with plugin.yaml and pyproject.toml. Raised to 0.10.1 with the embed
 # floor (see pyproject.toml): _maybe_upgrade_client() then pulls the 0.10.0 cohort's

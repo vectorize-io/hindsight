@@ -14,7 +14,7 @@ If you want **SmolAgents persistent memory with Hindsight**, the cleanest setup 
 
 This pattern fits SmolAgents well because the integration uses native Tool subclasses. You keep the familiar CodeAgent flow while adding a durable memory layer behind it.
 
-If you want the underlying reference open while you work, keep [the SmolAgents integration docs](https://hindsight.vectorize.io/docs/integrations/smolagents), [the docs home](https://hindsight.vectorize.io/docs), [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart), [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall), and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain) nearby.
+If you want the underlying reference open while you work, keep [the SmolAgents integration docs](https://hindsight.ai/oss/docs/integrations/smolagents), [the docs home](https://hindsight.ai/oss/docs), [the quickstart guide](https://hindsight.ai/oss/docs/quickstart), [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall), and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain) nearby.
 
 <!-- truncate -->
 
@@ -44,13 +44,13 @@ pip install hindsight-smolagents
 
 ## Step 2: Connect SmolAgents to Hindsight
 
-> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.vectorize.io) — free tier, no self-hosting required.
+> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.ai) — free tier, no self-hosting required.
 
 ```python
 from hindsight_smolagents import configure
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",  # or set HINDSIGHT_API_KEY env var
     budget="mid",
     max_tokens=4096,
@@ -69,13 +69,13 @@ from hindsight_smolagents import create_hindsight_tools, memory_instructions
 
 tools = create_hindsight_tools(
     bank_id="user-123",
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
 )
 
 memories = memory_instructions(
     bank_id="user-123",
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
 )
 
@@ -123,9 +123,9 @@ No. The integration follows the SmolAgents tool model, so the same memory tools 
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted memory backend
-- Read [the full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Compare a related workflow in [Agno persistent memory](https://hindsight.vectorize.io/blog/agno-persistent-memory)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted memory backend
+- Read [the full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow [the quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Compare a related workflow in [Agno persistent memory](https://hindsight.ai/oss/blog/agno-persistent-memory)

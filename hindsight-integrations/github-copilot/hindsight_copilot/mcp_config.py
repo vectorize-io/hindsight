@@ -8,7 +8,7 @@ endpoint connects with no bridge::
       "servers": {
         "hindsight": {
           "type": "http",
-          "url": "https://api.hindsight.vectorize.io/mcp/<bank>/",
+          "url": "https://api.hindsight.ai/mcp/<bank>/",
           "headers": { "Authorization": "Bearer hsk_..." }
         }
       }

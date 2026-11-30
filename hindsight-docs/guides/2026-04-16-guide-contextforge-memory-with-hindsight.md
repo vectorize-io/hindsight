@@ -14,7 +14,7 @@ If you want **ContextForge memory with Hindsight**, the core idea is simple: reg
 
 This is a strong pattern for teams because ContextForge already solves gateway problems like auth, RBAC, and central endpoint management. Hindsight adds the memory layer on top: retain for storing durable context, recall for searching it, and reflect for synthesizing what the system has learned over time.
 
-This guide walks through the registration flow, explains when single-bank vs multi-bank mode matters, and shows how to verify that Hindsight tools are actually surfacing through ContextForge. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through the registration flow, explains when single-bank vs multi-bank mode matters, and shows how to verify that Hindsight tools are actually surfacing through ContextForge. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -35,7 +35,7 @@ Before you start, make sure you have:
 - Network connectivity from ContextForge to Hindsight
 - Admin access to the ContextForge registration flow
 
-If you are still deciding how to run Hindsight itself, start with [Hindsight Cloud](https://hindsight.vectorize.io) or the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) before adding the gateway layer.
+If you are still deciding how to run Hindsight itself, start with [Hindsight Cloud](https://hindsight.ai) or the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) before adding the gateway layer.
 
 ## Why pair ContextForge with Hindsight
 
@@ -122,7 +122,7 @@ Use this when:
 - you want simpler client behavior
 - you want tighter isolation by configuration
 
-For deeper recall behavior, see [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall). For storage semantics, see [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For deeper recall behavior, see [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall). For storage semantics, see [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Connect clients to ContextForge
 
@@ -204,9 +204,9 @@ For teams with many tools, usually yes. For a single client, direct setup is oft
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want the easiest managed backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Compare cross-tool memory patterns in [Team Shared Memory for AI Coding Agents](https://hindsight.vectorize.io/blog/team-shared-memory-ai-coding-agents)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want the easiest managed backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Compare cross-tool memory patterns in [Team Shared Memory for AI Coding Agents](https://hindsight.ai/oss/blog/team-shared-memory-ai-coding-agents)

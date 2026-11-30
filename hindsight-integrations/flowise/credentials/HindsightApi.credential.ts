@@ -18,7 +18,7 @@ class HindsightApi implements INodeCredential {
         label: "API URL",
         name: "apiUrl",
         type: "string",
-        default: "https://api.hindsight.vectorize.io",
+        default: "https://api.hindsight.ai",
         description:
           "Base URL of the Hindsight API. Defaults to Hindsight Cloud; change for self-hosted instances (e.g. http://localhost:8888).",
       },

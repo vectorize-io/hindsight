@@ -11,7 +11,7 @@ hide_table_of_contents: true
 
 ![One fact, consolidated under a different mission for each scope: full detail for the user, trends only for the company](/img/blog/per-scope-consolidation.png)
 
-In July we wrote a [field guide to structuring agent memory](https://hindsight.vectorize.io/blog/2026/07/16/bank-strategy-agent-memory), and framed the central decision as a trap with two jaws:
+In July we wrote a [field guide to structuring agent memory](https://hindsight.ai/oss/blog/2026/07/16/bank-strategy-agent-memory), and framed the central decision as a trap with two jaws:
 
 > Scope it too wide and one user's memory bleeds into another's; scope it too narrow and the agent cannot reach the thing it needs, because that thing lives in a different bank it cannot see.
 
@@ -171,7 +171,7 @@ The control plane shows the owning strategy per scope, and the scopes endpoint e
 
 ## Learn more
 
-- [One Bank or Many? A Field Guide to Structuring Agent Memory](https://hindsight.vectorize.io/blog/2026/07/16/bank-strategy-agent-memory) on choosing the boundary in the first place
-- [Bring the Facts, Not the Beliefs](https://hindsight.vectorize.io/blog/2026/09/23/bring-facts-not-beliefs) on what consolidation does and does not collapse
-- [The Consolidation Problem in Agent Memory](https://hindsight.vectorize.io/blog/2026/05/21/agent-memory-consolidation) on importance, merge, decay and eviction as a framework
-- [What's new in Hindsight 0.10.2](https://hindsight.vectorize.io/blog/2026/09/29/version-0-10-2) for the rest of the release
+- [One Bank or Many? A Field Guide to Structuring Agent Memory](https://hindsight.ai/oss/blog/2026/07/16/bank-strategy-agent-memory) on choosing the boundary in the first place
+- [Bring the Facts, Not the Beliefs](https://hindsight.ai/oss/blog/2026/09/23/bring-facts-not-beliefs) on what consolidation does and does not collapse
+- [The Consolidation Problem in Agent Memory](https://hindsight.ai/oss/blog/2026/05/21/agent-memory-consolidation) on importance, merge, decay and eviction as a framework
+- [What's new in Hindsight 0.10.2](https://hindsight.ai/oss/blog/2026/09/29/version-0-10-2) for the rest of the release

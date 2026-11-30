@@ -14,7 +14,7 @@ LangGraph's checkpointer gives your graph **short-term state**: it persists the 
 
 **Long-term memory** is the missing layer. Hindsight stores facts, preferences, and experiences that outlive any single thread, so an agent can recall in a fresh session what a user told it last week. The two are complementary, not competing: the checkpointer owns the *working set* of the current run, and Hindsight owns the *durable knowledge* that should follow the user everywhere.
 
-This guide explains what the checkpointer remembers and what it forgets, how short-term state and long-term memory compose, why the `BaseStore` adapter is the natural bridge between them, and a decision guide for which layer to reach for. It builds on the existing [LangGraph setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-langgraph-memory-with-hindsight) and the [LangGraph integration docs](https://hindsight.vectorize.io/docs/integrations/langgraph) — keep both nearby.
+This guide explains what the checkpointer remembers and what it forgets, how short-term state and long-term memory compose, why the `BaseStore` adapter is the natural bridge between them, and a decision guide for which layer to reach for. It builds on the existing [LangGraph setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-langgraph-memory-with-hindsight) and the [LangGraph integration docs](https://hindsight.ai/oss/docs/integrations/langgraph) — keep both nearby.
 
 <!-- truncate -->
 
@@ -53,7 +53,7 @@ Here is the split, layer by layer:
 
 They compose cleanly because they answer different questions. In a single graph run, the checkpointer supplies the working set — the messages so far — while a Hindsight recall injects the durable facts that make the agent feel like it already knows you. After the run, a Hindsight retain distills what was worth remembering into long-term memory, ready for the next thread.
 
-The [LangGraph integration](https://hindsight.vectorize.io/docs/integrations/langgraph) offers three patterns for adding that long-term layer:
+The [LangGraph integration](https://hindsight.ai/oss/docs/integrations/langgraph) offers three patterns for adding that long-term layer:
 
 - **Tools** — `create_hindsight_tools()` exposes retain, recall, and reflect as LangChain `@tool` functions. Agent-controlled: the model decides when to remember or look something up. Works with plain LangChain too.
 - **Nodes** — `create_recall_node()` and `create_retain_node()` sit around your LLM node. The recall node injects matching memories before the model runs; the retain node stores messages after. Automatic, deterministic placement in the graph.
@@ -92,7 +92,7 @@ If you want tighter prompt control or agent-driven memory instead, the nodes and
 
 ## Connect LangGraph to Hindsight
 
-This guide is about the *state vs memory* distinction, not installation. For the full install and wiring walkthrough — `pip install hindsight-langgraph`, connecting the client, adding recall/retain nodes, and resolving dynamic bank IDs — follow the [LangGraph setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-langgraph-memory-with-hindsight). Once that is in place, the rest of this guide applies directly.
+This guide is about the *state vs memory* distinction, not installation. For the full install and wiring walkthrough — `pip install hindsight-langgraph`, connecting the client, adding recall/retain nodes, and resolving dynamic bank IDs — follow the [LangGraph setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-langgraph-memory-with-hindsight). Once that is in place, the rest of this guide applies directly.
 
 ## Which layer to use when
 
@@ -139,7 +139,7 @@ A new `thread_id` is a fresh checkpoint — that's expected. Continuity comes fr
 
 ### Do I need Hindsight Cloud?
 
-No. A self-hosted Hindsight server works too — point the client at your own URL (for example `http://localhost:8888`). [Hindsight Cloud](https://hindsight.vectorize.io) is just a hosted backend option.
+No. A self-hosted Hindsight server works too — point the client at your own URL (for example `http://localhost:8888`). [Hindsight Cloud](https://hindsight.ai) is just a hosted backend option.
 
 ### Does Hindsight replace the checkpointer?
 
@@ -155,10 +155,10 @@ Use nodes for automatic recall/retain around the graph, tools for agent-controll
 
 ## Next Steps
 
-- Follow the [LangGraph setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-langgraph-memory-with-hindsight) to install and wire the integration
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted memory backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [LangGraph integration docs](https://hindsight.vectorize.io/docs/integrations/langgraph)
+- Follow the [LangGraph setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-langgraph-memory-with-hindsight) to install and wire the integration
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted memory backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [LangGraph integration docs](https://hindsight.ai/oss/docs/integrations/langgraph)

@@ -20,7 +20,7 @@ VS Code Copilot supports two things this integration uses:
     "servers": {
       "hindsight": {
         "type": "http",
-        "url": "https://api.hindsight.vectorize.io/mcp/my-project/",
+        "url": "https://api.hindsight.ai/mcp/my-project/",
         "headers": { "Authorization": "Bearer hsk_..." }
       }
     }
@@ -42,7 +42,7 @@ hindsight-copilot init --api-token YOUR_HINDSIGHT_API_KEY --bank-id my-project
 into `./.github/copilot-instructions.md`. Reload VS Code, open Copilot Chat in
 **agent mode**, and start the `hindsight` MCP server from the chat's tools menu.
 
-Use a [Hindsight Cloud](https://hindsight.vectorize.io) key, or a self-hosted
+Use a [Hindsight Cloud](https://hindsight.ai) key, or a self-hosted
 server with `--api-url http://localhost:8888` (no token needed for an open local
 server). If `mcp.json` has comments, `init` prints the snippet to paste instead
 of touching the file — or run `hindsight-copilot init --print-only` anytime.
@@ -59,7 +59,7 @@ of touching the file — or run `hindsight-copilot init --print-only` anytime.
 
 | Setting | Env var | Default |
 | --- | --- | --- |
-| API URL | `HINDSIGHT_API_URL` | `https://api.hindsight.vectorize.io` |
+| API URL | `HINDSIGHT_API_URL` | `https://api.hindsight.ai` |
 | API token | `HINDSIGHT_API_TOKEN` | _(none; required for Cloud)_ |
 | Bank id | `HINDSIGHT_COPILOT_BANK_ID` | `copilot` |
 

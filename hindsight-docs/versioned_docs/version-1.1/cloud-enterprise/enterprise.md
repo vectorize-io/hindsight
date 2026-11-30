@@ -7,7 +7,7 @@ description: Hindsight Enterprise is a single-tenant Hindsight deployment, in ou
 
 Hindsight Enterprise is Hindsight for organizations that need their own deployment. Instead of sharing the multi-tenant Hindsight Cloud, you get a **single-tenant** installation that Vectorize sets up and runs with you. It includes everything in Hindsight Cloud, plus the security, compliance, networking and scale features below.
 
-**[Book a call](https://calendly.com/d/dvy5-v3f-jhg?utm_source=oss_docs&utm_campaign=enterprise_docs)** · **[Hindsight Enterprise docs](https://docs.hindsight.vectorize.io/enterprise)**
+**[Book a call](https://calendly.com/d/dvy5-v3f-jhg?utm_source=oss_docs&utm_campaign=enterprise_docs)** · **[Hindsight Enterprise docs](https://docs.hindsight.ai/enterprise)**
 
 ## Deployment options
 
@@ -18,7 +18,7 @@ Hindsight Enterprise is Hindsight for organizations that need their own deployme
 | **Bring your own cloud (BYOC)** | Your AWS, Google Cloud or Azure account | Vectorize, through access you grant |
 | **On-premises** | Your Kubernetes infrastructure, including air-gapped | You, with Vectorize's help |
 
-Private cloud and BYOC can be reached over private networking (AWS PrivateLink, Google Cloud Private Service Connect, Azure Private Link), so traffic never crosses the public internet. See [Choosing a deployment option](https://docs.hindsight.vectorize.io/enterprise/deployment/overview) for a full comparison, including who is responsible for what.
+Private cloud and BYOC can be reached over private networking (AWS PrivateLink, Google Cloud Private Service Connect, Azure Private Link), so traffic never crosses the public internet. See [Choosing a deployment option](https://docs.hindsight.ai/enterprise/deployment/overview) for a full comparison, including who is responsible for what.
 
 ## What Enterprise adds
 
@@ -45,10 +45,10 @@ Memlake keeps memories in **object storage** (S3, Google Cloud Storage, Azure Bl
 
 If your banks stay under roughly 50,000 memories each, PostgreSQL is a good fit and Memlake is not needed. Memlake is available on private cloud, BYOC and on-premises deployments.
 
-Read more: [Hindsight Memlake overview](https://docs.hindsight.vectorize.io/enterprise/memlake), [architecture](https://docs.hindsight.vectorize.io/enterprise/memlake/architecture), [performance and cost](https://docs.hindsight.vectorize.io/enterprise/memlake/performance) and [tradeoffs](https://docs.hindsight.vectorize.io/enterprise/memlake/tradeoffs).
+Read more: [Hindsight Memlake overview](https://docs.hindsight.ai/enterprise/memlake), [architecture](https://docs.hindsight.ai/enterprise/memlake/architecture), [performance and cost](https://docs.hindsight.ai/enterprise/memlake/performance) and [tradeoffs](https://docs.hindsight.ai/enterprise/memlake/tradeoffs).
 
 ## Learn more
 
-- [Hindsight Enterprise documentation](https://docs.hindsight.vectorize.io/enterprise)
+- [Hindsight Enterprise documentation](https://docs.hindsight.ai/enterprise)
 - [Ways to run Hindsight](./overview.md): self-hosted, Cloud and Enterprise compared
 - [Book a call](https://calendly.com/d/dvy5-v3f-jhg?utm_source=oss_docs&utm_campaign=enterprise_docs) with the Hindsight team

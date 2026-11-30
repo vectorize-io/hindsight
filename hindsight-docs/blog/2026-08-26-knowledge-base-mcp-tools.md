@@ -11,7 +11,7 @@ hide_table_of_contents: true
 
 ![The Hindsight knowledge base as a native MCP surface: seven agent-facing tools to read, search, and maintain a self-healing wiki over the same connection an agent uses to retain and recall](/img/blog/knowledge-base-mcp-tools.png)
 
-A [Hindsight](https://hindsight.vectorize.io) knowledge base is the readable, self-healing wiki sitting on top of your agent's memory: pages that distill what the agent knows into something a human can skim, and that rebuild themselves as the underlying memory changes.
+A [Hindsight](https://hindsight.ai/oss) knowledge base is the readable, self-healing wiki sitting on top of your agent's memory: pages that distill what the agent knows into something a human can skim, and that rebuild themselves as the underlying memory changes.
 
 Until now there was an odd asymmetry. An agent could `retain` and `recall` over MCP all day, but to browse or maintain that wiki it had to drop down to a separate HTTP path. The memory was native; the knowledge base was a second integration.
 
@@ -82,13 +82,13 @@ That is also why `export_knowledge_base` is not in the MCP set at all. It exists
 
 ## Who it's for
 
-If you already run an agent against Hindsight over MCP, this is the upgrade that lets it own its documentation instead of just reading it. Coding agents get the tightest loop: survey the repo, write the pages, and correct them in place as the codebase moves, which is the pattern behind [Claude Code building and reading its own knowledge base](https://hindsight.vectorize.io/blog/2026/08/13/knowledge-pages-coding-agents). Support and research agents get a place to file what they learn so the next session starts from it.
+If you already run an agent against Hindsight over MCP, this is the upgrade that lets it own its documentation instead of just reading it. Coding agents get the tightest loop: survey the repo, write the pages, and correct them in place as the codebase moves, which is the pattern behind [Claude Code building and reading its own knowledge base](https://hindsight.ai/oss/blog/2026/08/13/knowledge-pages-coding-agents). Support and research agents get a place to file what they learn so the next session starts from it.
 
 And if you were holding off because wiring the knowledge base meant a second integration, that reason is gone. It is the same connection, the same auth, the same bank.
 
 ## Setup
 
-The tools register automatically for MCP clients on 0.9.2. Connect your agent to Hindsight's MCP server as you already do for `retain` and `recall`, and the seven knowledge base tools appear alongside them, scoped to the bank you point at. To hand out narrower access, set a bank's enabled tools to the subset you want that bank to expose. The [MCP server guide](https://hindsight.vectorize.io/docs/developer/mcp-server) has the connection details, and the [knowledge pages docs](https://hindsight.vectorize.io/docs/developer/knowledge-pages) cover the pages themselves.
+The tools register automatically for MCP clients on 0.9.2. Connect your agent to Hindsight's MCP server as you already do for `retain` and `recall`, and the seven knowledge base tools appear alongside them, scoped to the bank you point at. To hand out narrower access, set a bank's enabled tools to the subset you want that bank to expose. The [MCP server guide](https://hindsight.ai/oss/docs/developer/mcp-server) has the connection details, and the [knowledge pages docs](https://hindsight.ai/oss/docs/developer/knowledge-pages) cover the pages themselves.
 
 ## Frequently asked questions
 
@@ -129,6 +129,6 @@ Yes. Auditable MCP tool runs are wrapped with audit logging, so a create, update
 ---
 
 **Learn more:**
-- [Claude Code Builds and Reads Its Own Knowledge Base](https://hindsight.vectorize.io/blog/2026/08/13/knowledge-pages-coding-agents) — the coding-agent pattern this capability powers
-- [MCP server guide](https://hindsight.vectorize.io/docs/developer/mcp-server) — connect an agent and scope its tools
-- [What's new in Hindsight 0.9.2](https://hindsight.vectorize.io/blog/2026/08/24/version-0-9-2) — the release this shipped in
+- [Claude Code Builds and Reads Its Own Knowledge Base](https://hindsight.ai/oss/blog/2026/08/13/knowledge-pages-coding-agents) — the coding-agent pattern this capability powers
+- [MCP server guide](https://hindsight.ai/oss/docs/developer/mcp-server) — connect an agent and scope its tools
+- [What's new in Hindsight 0.9.2](https://hindsight.ai/oss/blog/2026/08/24/version-0-9-2) — the release this shipped in

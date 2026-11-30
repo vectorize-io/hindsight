@@ -52,7 +52,7 @@ class TestResolveHindsightClient:
             mock_cls.return_value = MagicMock()
             resolve_hindsight_client(None, None, None)
             call_kwargs = mock_cls.call_args.kwargs
-            assert call_kwargs["base_url"] == "https://api.hindsight.vectorize.io"
+            assert call_kwargs["base_url"] == "https://api.hindsight.ai"
 
     def test_explicit_args_override_config(self) -> None:
         configure(hindsight_api_url="http://config:8888", api_key="config-key")

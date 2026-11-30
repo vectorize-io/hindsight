@@ -1,6 +1,6 @@
 # @vectorize-io/n8n-nodes-hindsight
 
-[Hindsight](https://hindsight.vectorize.io) memory nodes for [n8n](https://n8n.io) — give any n8n workflow persistent long-term memory with **retain**, **recall**, and **reflect** operations.
+[Hindsight](https://hindsight.ai/oss) memory nodes for [n8n](https://n8n.io) — give any n8n workflow persistent long-term memory with **retain**, **recall**, and **reflect** operations.
 
 Drop a Hindsight node anywhere in a workflow to:
 
@@ -27,12 +27,12 @@ Restart n8n and the **Hindsight** node appears in the node panel.
 
 ## Setup
 
-> ✨ **Recommended: [Hindsight Cloud](https://ui.hindsight.vectorize.io)** — free tier, no self-hosting required. Sign up and grab an API key in under a minute.
+> ✨ **Recommended: [Hindsight Cloud](https://ui.hindsight.ai)** — free tier, no self-hosting required. Sign up and grab an API key in under a minute.
 
-1. **Create a Hindsight account** at [Hindsight Cloud](https://ui.hindsight.vectorize.io) (free tier available) — or self-host with the [Hindsight installer](https://hindsight.vectorize.io/developer/installation)
+1. **Create a Hindsight account** at [Hindsight Cloud](https://ui.hindsight.ai) (free tier available) — or self-host with the [Hindsight installer](https://hindsight.ai/oss/developer/installation)
 2. **Get an API key** from the Hindsight dashboard
 3. **In n8n**, create a new **Hindsight API** credential:
-   - **API URL**: `https://api.hindsight.vectorize.io` (or your self-hosted URL)
+   - **API URL**: `https://api.hindsight.ai` (or your self-hosted URL)
    - **API Key**: your `hsk_...` key (leave blank for unauthenticated self-hosted)
 
 ## Operations

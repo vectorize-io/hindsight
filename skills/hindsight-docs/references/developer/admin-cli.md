@@ -531,7 +531,7 @@ Import restores a **whole bank** (config, facts, mental models, …) — it is *
 
 ### cloud
 
-Sign in to Hindsight Cloud and save an API key for the `hindsight` [decision model](./decision-models.md) provider ([Hindsight Inference](https://inference.hindsight.vectorize.io), `hs-decide-1-flash`). The login opens your browser; you sign in (or sign up), pick an organization and approve. Hindsight Cloud creates a key and the CLI saves it to `~/.hindsight/cloud/credentials.json`, readable only by you. Unlike the other commands, it does not touch the database.
+Sign in to Hindsight Cloud and save an API key for the `hindsight` [decision model](./decision-models.md) provider ([Hindsight Inference](https://inference.hindsight.ai), `hs-decide-1-flash`). The login opens your browser; you sign in (or sign up), pick an organization and approve. Hindsight Cloud creates a key and the CLI saves it to `~/.hindsight/cloud/credentials.json`, readable only by you. Unlike the other commands, it does not touch the database.
 
 ```bash
 hindsight-admin cloud login [OPTIONS]

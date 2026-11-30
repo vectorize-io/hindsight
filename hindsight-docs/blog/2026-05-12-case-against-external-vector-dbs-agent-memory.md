@@ -18,7 +18,7 @@ Most of the time, none of that is necessary.
 
 This isn't an argument against vector databases. [Pinecone](https://www.pinecone.io), [Weaviate](https://weaviate.io), and [Qdrant](https://qdrant.tech) are well-engineered for the workload they were designed for: read-heavy similarity search over large, mostly-static corpora. That workload is usually called RAG. Agent memory is something else, and treating the two as the same problem is what produced the bad default in the first place.
 
-The argument is narrower: for most agent-memory workloads, the operational complexity of running a second stateful service does not pay for itself. And what the tax buys — a fast similarity search — is the wrong layer to optimize. Most of the work that turns a stream of conversations into useful [agent memory](https://vectorize.io/what-is-agent-memory) happens on the write side: fact extraction, entity resolution, contradiction handling, invalidation, and synthesis. A vector database sees none of that. It sees embeddings going in and embeddings coming out. The actual memory lives above it.
+The argument is narrower: for most agent-memory workloads, the operational complexity of running a second stateful service does not pay for itself. And what the tax buys — a fast similarity search — is the wrong layer to optimize. Most of the work that turns a stream of conversations into useful [agent memory](https://hindsight.ai/what-is-agent-memory) happens on the write side: fact extraction, entity resolution, contradiction handling, invalidation, and synthesis. A vector database sees none of that. It sees embeddings going in and embeddings coming out. The actual memory lives above it.
 
 ---
 
@@ -41,7 +41,7 @@ The retrieval pattern is different too. RAG queries are mostly one-shot semantic
 
 Per-tenant footprint is the third difference. A typical agent-memory corpus is a few hundred thousand to a few million facts per tenant. That is two to three orders of magnitude smaller than the RAG workloads that justify running Pinecone in production. The thing that makes a dedicated vector database worth its operational cost (billion-vector scale) usually isn't present.
 
-For a longer treatment of how these two systems differ, the [key architectural differences](https://vectorize.io/articles/agent-memory-vs-rag) are worth a read.
+For a longer treatment of how these two systems differ, the [key architectural differences](https://hindsight.ai/articles/agent-memory-vs-rag) are worth a read.
 
 ---
 
@@ -93,7 +93,7 @@ Consider the four retrieval strategies that Hindsight runs in parallel against e
 
 That isn't a Hindsight-specific observation. Any sufficiently complete agent-memory system ends up with at least three of those four retrieval modes, because that's what the queries demand. Zep's temporal knowledge graph is the strongest example of someone who took graph and time seriously, and the trade-off is that Zep's graph database also stops being "a vector database problem" the moment you walk it. The architectural argument cuts in more than one direction.
 
-The empirical result follows the architecture. On the [LongMemEval benchmark](https://arxiv.org/abs/2410.10813), the standard evaluation for long-term conversational memory, vector-primary systems score lower. Mem0 publishes 49.0%. Multi-strategy systems score higher. Hindsight publishes 91.4% on the same benchmark. SuperMemory, which also runs multiple retrieval modes, publishes 81.6%. The accuracy gap is the visible artifact of the architectural one. For a deeper architectural comparison, [how Hindsight compares to Mem0](https://vectorize.io/articles/hindsight-vs-mem0) walks through the same trade-offs in detail.
+The empirical result follows the architecture. On the [LongMemEval benchmark](https://arxiv.org/abs/2410.10813), the standard evaluation for long-term conversational memory, vector-primary systems score lower. Mem0 publishes 49.0%. Multi-strategy systems score higher. Hindsight publishes 91.4% on the same benchmark. SuperMemory, which also runs multiple retrieval modes, publishes 81.6%. The accuracy gap is the visible artifact of the architectural one. For a deeper architectural comparison, [how Hindsight compares to Mem0](https://hindsight.ai/articles/hindsight-vs-mem0) walks through the same trade-offs in detail.
 
 ---
 
@@ -182,7 +182,7 @@ The default that fits most agent-memory workloads:
 - Cross-encoder reranking on the merged results, run in the application
 - Deployed as one container, backed up like any other Postgres
 
-This is the architecture Hindsight ships, and it isn't a coincidence. The architecture was chosen because the workload demands it, and the workload demands it because agent memory is not RAG. Self-hosting is one Docker command. Storage is embedded PostgreSQL. There is no external vector DB to provision and no graph database to operate alongside it. If [how Hindsight compares to Zep](https://vectorize.io/articles/hindsight-vs-zep) is the right next question (graph-first versus multi-strategy on Postgres), that's the comparison to read.
+This is the architecture Hindsight ships, and it isn't a coincidence. The architecture was chosen because the workload demands it, and the workload demands it because agent memory is not RAG. Self-hosting is one Docker command. Storage is embedded PostgreSQL. There is no external vector DB to provision and no graph database to operate alongside it. If [how Hindsight compares to Zep](https://hindsight.ai/articles/hindsight-vs-zep) is the right next question (graph-first versus multi-strategy on Postgres), that's the comparison to read.
 
 ---
 
@@ -193,7 +193,7 @@ The right question isn't "which vector database should I run for agent memory?" 
 External vector databases remain excellent at what they were built for. Agent memory just isn't usually it — and the part that least resembles RAG is the learning layer, not the search.
 
 **Further reading:**
-- [What Is Agent Memory?](https://vectorize.io/what-is-agent-memory) for the foundational concepts
-- [Agent Memory vs RAG](https://vectorize.io/articles/agent-memory-vs-rag) on the key architectural differences
-- [Best AI Agent Memory Systems in 2026](https://vectorize.io/articles/best-ai-agent-memory-systems) for the full landscape
-- [Hindsight vs Mem0](https://vectorize.io/articles/hindsight-vs-mem0) on accuracy and architecture
+- [What Is Agent Memory?](https://hindsight.ai/what-is-agent-memory) for the foundational concepts
+- [Agent Memory vs RAG](https://hindsight.ai/articles/agent-memory-vs-rag) on the key architectural differences
+- [Best AI Agent Memory Systems in 2026](https://hindsight.ai/articles/best-ai-agent-memory-systems) for the full landscape
+- [Hindsight vs Mem0](https://hindsight.ai/articles/hindsight-vs-mem0) on accuracy and architecture

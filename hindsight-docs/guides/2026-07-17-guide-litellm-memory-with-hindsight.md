@@ -14,7 +14,7 @@ If you want **LiteLLM memory with Hindsight**, the cleanest setup is the `hindsi
 
 This is a good fit for LiteLLM because LiteLLM already normalizes 100+ providers behind one `completion()` interface. The `hindsight-litellm` package adds a memory layer at the same seam: it works with OpenAI, Anthropic, Groq, Azure, AWS Bedrock, Google Vertex AI, and any other LiteLLM-supported provider, with just a few lines of setup. Memory is scoped per bank, so different agents or users stay isolated.
 
-This guide walks through installing the package, pointing it at your Hindsight backend, setting your bank and memory mode, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the package, pointing it at your Hindsight backend, setting your bank and memory mode, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the package, pointing it at your Hindsight b
 Before you start, make sure you have:
 
 - Python >= 3.10 and `litellm` >= 1.83.0
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - Credentials for at least one LLM provider that LiteLLM supports
 
 ## Step 1: Install the package
@@ -56,7 +56,7 @@ hindsight_litellm.configure(
 )
 ```
 
-For [Hindsight Cloud](https://hindsight.vectorize.io), set the Cloud API URL and pass your key as `api_key`. For a self-hosted server, point `hindsight_api_url` at your instance (for example `http://localhost:8888`).
+For [Hindsight Cloud](https://hindsight.ai), set the Cloud API URL and pass your key as `api_key`. For a self-hosted server, point `hindsight_api_url` at your instance (for example `http://localhost:8888`).
 
 ## Step 3: Set your bank and memory mode
 
@@ -74,7 +74,7 @@ Choose a memory mode:
 - **Recall mode** (`use_reflect=False`, the default): retrieves raw memory facts and injects them as a numbered list. Best when you need precise, individual memories.
 - **Reflect mode** (`use_reflect=True`): synthesizes memories into a coherent context paragraph. Best for natural, conversational memory context.
 
-You can also tune retrieval with defaults like `budget` (`"low"`, `"mid"`, `"high"`), `max_memories`, `max_memory_tokens`, and `fact_types`. See the [LiteLLM integration docs](https://hindsight.vectorize.io/docs/integrations/litellm) for the full list.
+You can also tune retrieval with defaults like `budget` (`"low"`, `"mid"`, `"high"`), `max_memories`, `max_memory_tokens`, and `fact_types`. See the [LiteLLM integration docs](https://hindsight.ai/oss/docs/integrations/litellm) for the full list.
 
 ## Step 4: Enable and call completion
 
@@ -111,7 +111,7 @@ When you call `completion()`, the following happens automatically:
 - **LLM call:** the enriched prompt is sent to the LLM through LiteLLM.
 - **Conversation storage (after):** the conversation is stored to Hindsight for future recall — async by default for performance.
 
-You can also call the memory APIs directly without going through `completion()`: `recall()` for raw memories, `reflect()` for synthesized context, and `retain()` to store content. Each has an async variant (`arecall()`, `areflect()`, `aretain()`). For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+You can also call the memory APIs directly without going through `completion()`: `recall()` for raw memories, `reflect()` for synthesized context, and `retain()` to store content. Each has an async variant (`arecall()`, `areflect()`, `aretain()`). For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Per-bank memory
 
@@ -173,9 +173,9 @@ Yes. There are native client wrappers, `wrap_openai()` and `wrap_anthropic()`, t
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [LiteLLM integration docs](https://hindsight.vectorize.io/docs/integrations/litellm)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [LiteLLM integration docs](https://hindsight.ai/oss/docs/integrations/litellm)

@@ -103,6 +103,6 @@ tools = create_hindsight_tools(bank_id="user-123")
 
 ## Documentation
 
-- [Integration docs](https://hindsight.vectorize.io/sdks/integrations/haystack)
-- [Hindsight API docs](https://docs.hindsight.vectorize.io)
+- [Integration docs](https://hindsight.ai/oss/sdks/integrations/haystack)
+- [Hindsight API docs](https://docs.hindsight.ai)
 

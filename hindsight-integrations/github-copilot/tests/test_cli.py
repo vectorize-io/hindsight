@@ -12,12 +12,12 @@ class TestBuildInstall:
         mcp = tmp_path / "mcp.json"
         instr = tmp_path / "copilot-instructions.md"
         cfg = CopilotConfig(
-            hindsight_api_url="https://api.hindsight.vectorize.io", hindsight_api_token="k", bank_id="proj"
+            hindsight_api_url="https://api.hindsight.ai", hindsight_api_token="k", bank_id="proj"
         )
         outcome = build_install(cfg, mcp, instr)
         assert outcome.mcp.action == "created"
         server = json.loads(mcp.read_text())["servers"][SERVER_NAME]
-        assert server["url"] == "https://api.hindsight.vectorize.io/mcp/proj/"
+        assert server["url"] == "https://api.hindsight.ai/mcp/proj/"
         assert server["headers"]["Authorization"] == "Bearer k"
         assert "HINDSIGHT:BEGIN" in instr.read_text()
 

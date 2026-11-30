@@ -38,7 +38,7 @@ Muse agent (Meta cloud)
         |
         | HTTPS + MCP (Streamable HTTP), OAuth 2.1
         v
-Hindsight Cloud  api.hindsight.vectorize.io/mcp
+Hindsight Cloud  api.hindsight.ai/mcp
         |
         +-- muse         <- what Muse learns about you
         +-- work         <- written by Claude, ChatGPT
@@ -65,7 +65,7 @@ What Muse does have is a Linux VM in Meta's cloud that it can write and run code
 
 The practical consequence: **remote endpoints only.** A Hindsight instance on your laptop is not reachable from Meta's cloud.
 
-Once connected, Muse calls the memory tools on its own judgement, with one caveat worth knowing before you form expectations. **By default every call stops for an approval.** Connecting and running the setup took six separate "Allow Cosmo to share information with api.hindsight.vectorize.io?" prompts, each naming the specific operation. You can pick "Always allow this site" and they stop, but out of the box this is memory with a confirmation dialog in front of it rather than memory that happens quietly.
+Once connected, Muse calls the memory tools on its own judgement, with one caveat worth knowing before you form expectations. **By default every call stops for an approval.** Connecting and running the setup took six separate "Allow Cosmo to share information with api.hindsight.ai?" prompts, each naming the specific operation. You can pick "Always allow this site" and they stop, but out of the box this is memory with a confirmation dialog in front of it rather than memory that happens quietly.
 
 The tools it has:
 
@@ -121,7 +121,7 @@ You also lose the cross-bank reading, which is the main reason to connect Muse a
 
 ## Setting it up
 
-1. Sign up at [vectorize.io/hindsight](https://vectorize.io/hindsight/).
+1. Sign up at [vectorize.io/hindsight](https://hindsight.ai).
 2. Open Muse and paste the [connect prompt](https://github.com/vectorize-io/hindsight/blob/main/hindsight-integrations/meta-muse/connect-prompt.md).
 3. Muse shows a **Connect** button. Click it and approve access on Hindsight's sign-in page.
 4. Muse lists the banks it can see, creates its `muse` bank plus the "About me" mental model and the nightly task, then tells you three things it found about you.
@@ -192,7 +192,7 @@ No, and they are easy to confuse. Hindsight can also *use* Meta's models for ext
 
 ## Learn more
 
-- [Meta Muse integration reference](https://hindsight.vectorize.io/sdks/integrations/meta-muse) for the full setup and configuration
-- [The MCP server](https://hindsight.vectorize.io/developer/mcp-server) on bank-scoped and root endpoints
-- [One Bank or Many? A Field Guide to Structuring Agent Memory](https://hindsight.vectorize.io/blog/2026/07/16/bank-strategy-agent-memory) on deciding what each bank should hold
-- [Bring the Facts, Not the Beliefs](https://hindsight.vectorize.io/blog/2026/09/23/bring-facts-not-beliefs) on what happens when several tools write into the same memory
+- [Meta Muse integration reference](https://hindsight.ai/oss/sdks/integrations/meta-muse) for the full setup and configuration
+- [The MCP server](https://hindsight.ai/oss/developer/mcp-server) on bank-scoped and root endpoints
+- [One Bank or Many? A Field Guide to Structuring Agent Memory](https://hindsight.ai/oss/blog/2026/07/16/bank-strategy-agent-memory) on deciding what each bank should hold
+- [Bring the Facts, Not the Beliefs](https://hindsight.ai/oss/blog/2026/09/23/bring-facts-not-beliefs) on what happens when several tools write into the same memory

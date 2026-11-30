@@ -22,7 +22,7 @@ import TabItem from '@theme/TabItem';
 - **Memory, extended.** Link a knowledge bank to a memory bank and one reflect call reads both, with the documents as the reference. On a support-agent benchmark: 85% right, against 75% with everything in memory and 71% with everything in documents.
 - **State-of-the-art multimodal search.** First on LegalBench-RAG (contracts, 87.2) and ATM-Bench (a person's photos, videos and emails, 93.1). Second on ViDoRe V3 (enterprise PDFs), 1.5 points behind Mixedbread with its reranker.
 - **A fraction of the cost.** No LLM reads your documents: on the support benchmark, the manuals cost about $0.61 in LLM calls to put in a memory bank, and none in a knowledge bank, only the embedding. A hosted search costs $4.50 per 1,000, against $7.50 for Mixedbread with its reranker, and both models run on Hindsight Inference at $0.05 per million tokens.
-- **Open source, in Hindsight Cloud, and at scale on Enterprise.** In Hindsight 1.3, in [Hindsight Cloud](https://hindsight.vectorize.io) for every account, and on Hindsight Enterprise, where knowledge banks can live on Memlake, in object storage.
+- **Open source, in Hindsight Cloud, and at scale on Enterprise.** In Hindsight 1.3, in [Hindsight Cloud](https://hindsight.ai) for every account, and on Hindsight Enterprise, where knowledge banks can live on Memlake, in object storage.
 
 <!-- truncate -->
 
@@ -162,7 +162,7 @@ The full picture is in the [Knowledge Banks docs](/developer/knowledge-banks).
 
 A knowledge bank is only useful if it finds the right page. On contracts and on a person's photos, videos and emails it ranks first. On enterprise PDFs it ranks second, behind Mixedbread with its reranker.
 
-We ran every benchmark with [Agent Memory Benchmark](https://agentmemorybenchmark.ai), the open harness we maintain at Vectorize, against a fresh Hindsight server through the public API. The results are on [benchmarks.hindsight.vectorize.io](https://benchmarks.hindsight.vectorize.io/benchmarks), and every query and hit is in the raw runs on Agent Memory Benchmark.
+We ran every benchmark with [Agent Memory Benchmark](https://agentmemorybenchmark.ai), the open harness we maintain at Vectorize, against a fresh Hindsight server through the public API. The results are on [benchmarks.hindsight.ai](https://benchmarks.hindsight.ai/benchmarks), and every query and hit is in the raw runs on Agent Memory Benchmark.
 
 - **Search only.** Each benchmark scores the ranking a knowledge bank returns against the dataset's own human labels, with the leaderboard's own metric. No LLM writes an answer and no LLM judges one.
 - **Every query, on the full corpus each benchmark defines.**
@@ -212,7 +212,7 @@ Memexa v2's recall counts the items it passes to its answer model, which may not
 
 ### New on Hindsight Inference: the embedder and a reranker
 
-Both models a knowledge bank needs are now on [Hindsight Inference](https://inference.hindsight.vectorize.io), next to the models we [released this month](/blog/2026/11/03/hindsight-models), each at **$0.05 per million input tokens**:
+Both models a knowledge bank needs are now on [Hindsight Inference](https://inference.hindsight.ai), next to the models we [released this month](/blog/2026/11/03/hindsight-models), each at **$0.05 per million input tokens**:
 
 - **`embeddinggemma-2`:** Google's multimodal EmbeddingGemma, text, images, audio and video in one 768-dimension space. 1,000 images cost about $0.014. On Inference a video is read from its frames; the in-process model also hears its soundtrack.
 - **`hs-decide-1-flash-mm`:** our decision reranker, for text and images. Reranking 1,000 PDF pages costs about $0.11.
@@ -237,9 +237,9 @@ hindsight kb search manuals "the pump keeps losing pressure"
 hindsight bank set-config support-agent --knowledge-banks manuals
 ```
 
-EmbeddingGemma 2 runs inside the Hindsight API process by default. To call it on [Hindsight Inference](https://inference.hindsight.vectorize.io) with `hs-decide-1-flash-mm` as the reranker, or to use Gemini, Vertex, Voyage, Cohere or any OpenAI-compatible server, see [Configuration](/developer/configuration#knowledge-banks).
+EmbeddingGemma 2 runs inside the Hindsight API process by default. To call it on [Hindsight Inference](https://inference.hindsight.ai) with `hs-decide-1-flash-mm` as the reranker, or to use Gemini, Vertex, Voyage, Cohere or any OpenAI-compatible server, see [Configuration](/developer/configuration#knowledge-banks).
 
 - **Hindsight Cloud:** knowledge banks are on for every account. Open **Knowledge Banks** in the console, drop in your files and search.
 - **Every endpoint:** [Knowledge Banks API](/developer/api/knowledge-banks), with examples for Python, Node.js, Go, the CLI and HTTP.
-- **Every result:** [benchmarks.hindsight.vectorize.io](https://benchmarks.hindsight.vectorize.io/benchmarks), and [Agent Memory Benchmark](https://agentmemorybenchmark.ai) to run them yourself.
+- **Every result:** [benchmarks.hindsight.ai](https://benchmarks.hindsight.ai/benchmarks), and [Agent Memory Benchmark](https://agentmemorybenchmark.ai) to run them yourself.
 - Star us on [GitHub](https://github.com/vectorize-io/hindsight).

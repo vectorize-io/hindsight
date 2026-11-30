@@ -13,7 +13,7 @@ hide_table_of_contents: true
 
 Tell a [Vercel Eve](https://eve.dev) agent that revenue is net of refunds and a week starts Monday, and for the rest of that conversation it gets your numbers right. Tomorrow it asks again. The colleague sitting next to you never gets the benefit at all.
 
-Eve gives memory a first-class home — a slot, a scope, and a provider — and [Hindsight](https://vectorize.io/hindsight) is one you can drop into it. Here are four things that get easier once an agent's memory outlives the session, and what each one takes.
+Eve gives memory a first-class home — a slot, a scope, and a provider — and [Hindsight](https://hindsight.ai) is one you can drop into it. Here are four things that get easier once an agent's memory outlives the session, and what each one takes.
 
 <!-- truncate -->
 
@@ -146,4 +146,4 @@ Eve 0.69.0 or later is worth insisting on. Versions 0.51.0 through 0.68.x never 
 - [Hindsight for Eve](/sdks/integrations/eve): install, options, and how scopes map to banks.
 - [Eve memory](https://eve.dev/docs/memory) and [multi-tenant memory](https://github.com/vercel/eve/blob/main/docs/patterns/multi-tenant-memory.md): the slot, scope and visibility model these examples use.
 - [One memory for every AI tool](/blog/2026/04/07/one-memory-for-every-ai-tool): the shared-bank idea behind the fourth use case.
-- [What is agent memory?](https://vectorize.io/what-is-agent-memory): what ends up in the store, and why it is not a transcript.
+- [What is agent memory?](https://hindsight.ai/what-is-agent-memory): what ends up in the store, and why it is not a transcript.

@@ -6,7 +6,7 @@ Provides `FunctionTool` instances that give [AutoGen](https://microsoft.github.i
 
 ## Prerequisites
 
-- A running Hindsight instance ([self-hosted via Docker](https://github.com/vectorize-io/hindsight#quick-start) or [Hindsight Cloud](https://ui.hindsight.vectorize.io))
+- A running Hindsight instance ([self-hosted via Docker](https://github.com/vectorize-io/hindsight#quick-start) or [Hindsight Cloud](https://ui.hindsight.ai))
 - Python 3.10+
 
 ## Installation
@@ -150,6 +150,6 @@ tools = create_hindsight_tools(
 
 ## Documentation
 
-- [Integration docs](https://hindsight.vectorize.io/sdks/integrations/autogen)
-- [Cookbook: AutoGen assistant with memory](https://docs.hindsight.vectorize.io/cookbook/recipes/autogen-assistant-agent)
-- [Hindsight API docs](https://docs.hindsight.vectorize.io)
+- [Integration docs](https://hindsight.ai/oss/sdks/integrations/autogen)
+- [Cookbook: AutoGen assistant with memory](https://docs.hindsight.ai/cookbook/recipes/autogen-assistant-agent)
+- [Hindsight API docs](https://docs.hindsight.ai)

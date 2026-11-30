@@ -134,5 +134,5 @@ Yes, if you back it with a shared Hindsight setup.
 ## Next Steps
 
 - Read [what agent memory really means](/guides/2026/04/23/guide-what-agent-memory-really-means)
-- Review [Hermes integration docs](https://hindsight.vectorize.io/sdks/integrations/hermes)
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want the shortest path to long-term memory
+- Review [Hermes integration docs](https://hindsight.ai/oss/sdks/integrations/hermes)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want the shortest path to long-term memory

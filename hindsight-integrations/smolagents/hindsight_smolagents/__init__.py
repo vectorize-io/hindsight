@@ -10,7 +10,7 @@ Basic usage::
 
     tools = create_hindsight_tools(
         bank_id="user-123",
-        hindsight_api_url="https://api.hindsight.vectorize.io",
+        hindsight_api_url="https://api.hindsight.ai",
         api_key="hsk_...",
     )
 

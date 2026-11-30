@@ -15,7 +15,7 @@ support two native extension points that this integration uses:
 
 ## Prerequisites
 
-- A running Hindsight instance ([self-hosted via Docker](https://github.com/vectorize-io/hindsight#quick-start) or [Hindsight Cloud](https://ui.hindsight.vectorize.io))
+- A running Hindsight instance ([self-hosted via Docker](https://github.com/vectorize-io/hindsight#quick-start) or [Hindsight Cloud](https://ui.hindsight.ai))
 - Continue (VS Code or JetBrains extension)
 - Python 3.10+
 
@@ -85,7 +85,7 @@ MCP server and add a rule telling the agent to call it. Example assets are in
 | Env var | Description | Default |
 | --- | --- | --- |
 | `HINDSIGHT_API_KEY` | Hindsight API key | _(none; required for Cloud)_ |
-| `HINDSIGHT_API_URL` | Hindsight API URL | `https://api.hindsight.vectorize.io` |
+| `HINDSIGHT_API_URL` | Hindsight API URL | `https://api.hindsight.ai` |
 | `HINDSIGHT_CONTINUE_BANK_ID` | Default memory bank to recall against | _(none)_ |
 | `HINDSIGHT_CONTINUE_HOST` | Adapter bind host | `127.0.0.1` |
 | `HINDSIGHT_CONTINUE_PORT` | Adapter listen port | `8123` |

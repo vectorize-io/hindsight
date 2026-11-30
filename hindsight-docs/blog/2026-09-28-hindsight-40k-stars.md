@@ -13,7 +13,7 @@ hide_table_of_contents: true
 
 Hindsight just crossed **40,000 stars on GitHub**.
 
-We wrote a post at [20,000](https://hindsight.vectorize.io/blog/2026/08/14/hindsight-20k-stars) that walked the whole timeline version by version. That first 20,000 took about ten months.
+We wrote a post at [20,000](https://hindsight.ai/oss/blog/2026/08/14/hindsight-20k-stars) that walked the whole timeline version by version. That first 20,000 took about ten months.
 
 The second 20,000 took 45 days.
 
@@ -62,10 +62,10 @@ The number we pay attention to is **forks: 5,280, or about 13% of stars.** For a
 
 The doubling happened to overlap with the busiest stretch of shipping we have had. Since the 20,000 post: **24 releases**, 678 merged pull requests, and four core versions.
 
-- **[0.9.1](https://hindsight.vectorize.io/blog/2026/08/14/version-0-9-1)** gave reflect the current date and made transfers portable.
-- **[0.9.2](https://hindsight.vectorize.io/blog/2026/08/24/version-0-9-2)** put the knowledge base on MCP, added explicit time windows to recall, and flattened the retain memory ceiling.
-- **[0.10.0](https://hindsight.vectorize.io/blog/2026/09/14/version-0-10-0)** made images and files first-class memory, added a prompt preview so you can see exactly what an operation would send, and rebuilt the request path.
-- **[0.10.1](https://hindsight.vectorize.io/blog/2026/09/21/version-0-10-1)** added the [Jev reranker](https://hindsight.vectorize.io/blog/2026/09/24/adding-jev-reranker-what-we-learned) and made a [bank something you can pick up and move](https://hindsight.vectorize.io/blog/2026/09/22/move-a-memory-bank).
+- **[0.9.1](https://hindsight.ai/oss/blog/2026/08/14/version-0-9-1)** gave reflect the current date and made transfers portable.
+- **[0.9.2](https://hindsight.ai/oss/blog/2026/08/24/version-0-9-2)** put the knowledge base on MCP, added explicit time windows to recall, and flattened the retain memory ceiling.
+- **[0.10.0](https://hindsight.ai/oss/blog/2026/09/14/version-0-10-0)** made images and files first-class memory, added a prompt preview so you can see exactly what an operation would send, and rebuilt the request path.
+- **[0.10.1](https://hindsight.ai/oss/blog/2026/09/21/version-0-10-1)** added the [Jev reranker](https://hindsight.ai/oss/blog/2026/09/24/adding-jev-reranker-what-we-learned) and made a [bank something you can pick up and move](https://hindsight.ai/oss/blog/2026/09/22/move-a-memory-bank).
 
 The integrations moved faster than the core did, which is usually the sign that people are actually wiring this into things.
 
@@ -83,6 +83,6 @@ If you are running Hindsight and something about it annoys you, that is the most
 
 ## Learn more
 
-- [20,000 Stars: How Hindsight Got Here, Version by Version](https://hindsight.vectorize.io/blog/2026/08/14/hindsight-20k-stars) for the full timeline
-- [What Hindsight Learned This Summer](https://hindsight.vectorize.io/blog/2026/09/18/what-hindsight-learned-this-summer) for the capability arc rather than the version list
+- [20,000 Stars: How Hindsight Got Here, Version by Version](https://hindsight.ai/oss/blog/2026/08/14/hindsight-20k-stars) for the full timeline
+- [What Hindsight Learned This Summer](https://hindsight.ai/oss/blog/2026/09/18/what-hindsight-learned-this-summer) for the capability arc rather than the version list
 - [The repository](https://github.com/vectorize-io/hindsight)

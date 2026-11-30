@@ -14,7 +14,7 @@ If you want **Continue memory with Hindsight**, the cleanest setup is the `hinds
 
 This is a good fit for Continue because Continue has no hook that runs before a message is sent, but it does support two native extension points the package uses. The HTTP context provider gives precise, on-demand recall through `@hindsight`. An optional MCP server plus a rules file gives automatic recall and retain in agent mode, subject to the agent following the rule.
 
-This guide walks through installing the adapter, pointing it at your Hindsight backend, registering it in Continue's config, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the adapter, pointing it at your Hindsight backend, registering it in Continue's config, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -32,7 +32,7 @@ Before you start, make sure you have:
 
 - Continue installed (VS Code or JetBrains extension)
 - Python 3.10+ for the adapter
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 
 ## Step 1: Install the adapter
 
@@ -91,7 +91,7 @@ Continue has no pre-prompt hook, so the adapter works at the extension points Co
 - **Recall (HTTP context provider):** type `@hindsight <query>` (or a bare `@hindsight`) and the adapter receives Continue's request (`{query, fullInput, options, workspacePath}`), recalls from Hindsight, and returns context items shaped `{name, description, content}`. Recall happens at query time, on demand.
 - **Recall and retain (optional, MCP + rules):** point Continue's agent mode at the Hindsight MCP server for `retain`/`recall`/`reflect` tools, with a rules file that tells the agent to recall at the start of every task and retain durable facts.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Automatic recall in agent mode
 
@@ -162,9 +162,9 @@ Yes. Set `HINDSIGHT_CONTINUE_HOST` and `HINDSIGHT_CONTINUE_PORT`, then update th
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Continue integration docs](https://hindsight.vectorize.io/docs/integrations/continue)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Continue integration docs](https://hindsight.ai/oss/docs/integrations/continue)

@@ -77,7 +77,7 @@ Requires Python 3.10+, `google-adk>=2.0`, and `hindsight-client>=0.4.0`.
 
 ### 2. Pick a Hindsight Deployment
 
-**Hindsight Cloud** is the fastest path — [sign up free](https://ui.hindsight.vectorize.io), grab an API key, point your code at `https://api.hindsight.vectorize.io`. The integration defaults to the Cloud URL.
+**Hindsight Cloud** is the fastest path — [sign up free](https://ui.hindsight.ai), grab an API key, point your code at `https://api.hindsight.ai`. The integration defaults to the Cloud URL.
 
 **Self-hosted**:
 
@@ -96,7 +96,7 @@ from google.adk.sessions import InMemorySessionService
 from hindsight_google_adk import HindsightMemoryService
 
 memory = HindsightMemoryService.from_url(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_your_token_here",
 )
 
@@ -126,7 +126,7 @@ from hindsight_google_adk import create_hindsight_tools
 
 tools = create_hindsight_tools(
     bank_id="user-123",
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
 )
 
@@ -157,7 +157,7 @@ Two cases where you'd change it:
 
 ```python
 HindsightMemoryService.from_url(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
     bank_id_template="user::{user_id}",
 )
@@ -167,7 +167,7 @@ HindsightMemoryService.from_url(
 
 ```python
 HindsightMemoryService.from_url(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
     bank_id_template="my-shared-bank",
 )
@@ -183,7 +183,7 @@ Pulled straight from the integration:
 
 | Argument | Default | What it does |
 |---|---|---|
-| `hindsight_api_url` | `https://api.hindsight.vectorize.io` | Hindsight API URL (Cloud by default) |
+| `hindsight_api_url` | `https://api.hindsight.ai` | Hindsight API URL (Cloud by default) |
 | `api_key` | `HINDSIGHT_API_KEY` env | Bearer token for Hindsight Cloud |
 | `bank_id_template` | `"{app_name}::{user_id}"` | Format string to derive the bank id |
 | `budget` | `"mid"` | Recall budget: `low` / `mid` / `high` |
@@ -202,7 +202,7 @@ For app-wide defaults, call `configure(...)` once at startup. Subsequent `Hindsi
 from hindsight_google_adk import configure
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key=None,           # falls back to HINDSIGHT_API_KEY env var
     budget="mid",
     max_tokens=4096,
@@ -218,7 +218,7 @@ configure(
 
 ```python
 HindsightMemoryService.from_url(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
     tags=["env:prod"],
     recall_tags=["env:prod"],
@@ -233,7 +233,7 @@ When a new user shows up, you don't always want to wait for the first retained s
 
 ```python
 HindsightMemoryService.from_url(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
     mission=(
         "Extract user preferences, ongoing tasks, and project context. "
@@ -297,18 +297,18 @@ No retrieval code to write, no vector store to manage, no schema to design up fr
 
 ## Next Steps
 
-- **Start with Hindsight Cloud**: [sign up](https://ui.hindsight.vectorize.io), grab a key, point your `Runner` at it
-- **Read the [Google ADK integration docs](https://hindsight.vectorize.io/integrations/google-adk)** for the full configuration reference
+- **Start with Hindsight Cloud**: [sign up](https://ui.hindsight.ai), grab a key, point your `Runner` at it
+- **Read the [Google ADK integration docs](https://hindsight.ai/oss/integrations/google-adk)** for the full configuration reference
 - **Pick a `bank_id_template`** that matches your user model — per-user is the safe default
 - **Decide between automatic / explicit / both** — start with `BaseMemoryService` and add tools if and when the agent benefits from mid-turn calls
 - **Tune `budget`** if you're latency-sensitive (`low`) or doing deep reasoning (`high`)
-- **Browse the [full integration list](https://hindsight.vectorize.io/integrations/)** — Hermes, OpenAI Agents, n8n, Vapi, AgentCore, and 30+ others all share the same memory layer
+- **Browse the [full integration list](https://hindsight.ai/oss/integrations/)** — Hermes, OpenAI Agents, n8n, Vapi, AgentCore, and 30+ others all share the same memory layer
 
 ---
 
 **Further reading:**
 
-- [What Is Agent Memory?](https://vectorize.io/what-is-agent-memory/) — foundational concepts
-- [Hindsight Google ADK Integration docs](https://hindsight.vectorize.io/integrations/google-adk) — full configuration reference
+- [What Is Agent Memory?](https://hindsight.ai/what-is-agent-memory/) — foundational concepts
+- [Hindsight Google ADK Integration docs](https://hindsight.ai/oss/integrations/google-adk) — full configuration reference
 - [Multi-Turn Agent Memory with AWS AgentCore](/blog/2026/05/01/agentcore-persistent-memory) — comparable runtime-adapter pattern
-- [Best AI Agent Memory Systems in 2026](https://vectorize.io/articles/best-ai-agent-memory-systems/) — full landscape comparison
+- [Best AI Agent Memory Systems in 2026](https://hindsight.ai/articles/best-ai-agent-memory-systems/) — full landscape comparison

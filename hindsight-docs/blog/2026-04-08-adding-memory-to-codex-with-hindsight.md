@@ -18,8 +18,8 @@ hide_table_of_contents: true
 - The Hindsight plugin hooks into Codex via three Python scripts with zero `pip install` required. One curl command gets you running.
 - Auto-recall queries your memory bank before every prompt and injects relevant facts as invisible context. Codex sees them; you don't have to repeat them.
 - Auto-retain fires at the end of every session, extracts facts from the transcript, and stores them for future recall.
-- For teams, point everyone's config at a shared Hindsight server with a fixed `bankId`. See [Shared Memory for AI Coding Agents](https://hindsight.vectorize.io/blog/2026/03/31/team-shared-memory-ai-coding-agents).
-- Hindsight Cloud stores your memory bank server-side — no local daemon, and memory follows you across machines. [Sign up free.](https://ui.hindsight.vectorize.io)
+- For teams, point everyone's config at a shared Hindsight server with a fixed `bankId`. See [Shared Memory for AI Coding Agents](https://hindsight.ai/oss/blog/2026/03/31/team-shared-memory-ai-coding-agents).
+- Hindsight Cloud stores your memory bank server-side — no local daemon, and memory follows you across machines. [Sign up free.](https://ui.hindsight.ai)
 
 ## The Problem: Codex Has No Persistent Memory
 
@@ -57,7 +57,7 @@ Every session starts from nothing. Codex doesn't know which libraries your proje
 ## Installing
 
 ```bash
-curl -fsSL https://hindsight.vectorize.io/get-codex | bash
+curl -fsSL https://hindsight.ai/oss/get-codex | bash
 ```
 
 The installer guides you through choosing local or cloud mode and writes the hook scripts to `~/.hindsight/codex/`. It also enables `codex_hooks = true` in your `~/.codex/config.toml` automatically.
@@ -69,7 +69,7 @@ Start a new Codex session — memory is live immediately. The first few sessions
 To uninstall:
 
 ```bash
-curl -fsSL https://hindsight.vectorize.io/get-codex | bash -s -- --uninstall
+curl -fsSL https://hindsight.ai/oss/get-codex | bash -s -- --uninstall
 ```
 
 ## Hindsight Cloud (Recommended)
@@ -78,12 +78,12 @@ For most users, Hindsight Cloud is the easier option: no daemon to manage, memor
 
 ```json
 {
-  "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+  "hindsightApiUrl": "https://api.hindsight.ai",
   "hindsightApiToken": "hsk_your_token"
 }
 ```
 
-Create an account and API key at [hindsight.vectorize.io](https://ui.hindsight.vectorize.io). No daemon to manage — the cloud server handles extraction.
+Create an account and API key at [hindsight.ai/oss](https://ui.hindsight.ai). No daemon to manage — the cloud server handles extraction.
 
 ## What Gets Recalled
 
@@ -133,13 +133,13 @@ To configure team shared memory, set a fixed `bankId` in each developer's config
 
 ```json
 {
-  "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+  "hindsightApiUrl": "https://api.hindsight.ai",
   "hindsightApiToken": "hsk_your_token",
   "bankId": "my-team-project"
 }
 ```
 
-See [Shared Memory for AI Coding Agents](https://hindsight.vectorize.io/blog/2026/03/31/team-shared-memory-ai-coding-agents) for a full team setup guide including bank seeding, per-project isolation, and onboarding patterns.
+See [Shared Memory for AI Coding Agents](https://hindsight.ai/oss/blog/2026/03/31/team-shared-memory-ai-coding-agents) for a full team setup guide including bank seeding, per-project isolation, and onboarding patterns.
 
 ## Key Configuration Options
 
@@ -203,8 +203,8 @@ A few things worth knowing before you commit.
 
 ## Next Steps
 
-- **Hindsight Cloud**: [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io)
-- **Install**: `curl -fsSL https://hindsight.vectorize.io/get-codex | bash`
+- **Hindsight Cloud**: [ui.hindsight.ai](https://ui.hindsight.ai)
+- **Install**: `curl -fsSL https://hindsight.ai/oss/get-codex | bash`
 - **Config reference**: [Codex integration docs](/sdks/integrations/codex)
-- **Team memory**: [Shared Memory for AI Coding Agents](https://hindsight.vectorize.io/blog/2026/03/31/team-shared-memory-ai-coding-agents)
+- **Team memory**: [Shared Memory for AI Coding Agents](https://hindsight.ai/oss/blog/2026/03/31/team-shared-memory-ai-coding-agents)
 - **Cookbook**: [applications/codex-memory](https://github.com/vectorize-io/hindsight-cookbook/tree/main/applications/codex-memory)

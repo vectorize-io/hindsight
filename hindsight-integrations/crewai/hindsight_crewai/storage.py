@@ -56,7 +56,7 @@ class HindsightStorage(Storage):
         from crewai.memory.external.external_memory import ExternalMemory
 
         configure(
-            hindsight_api_url="https://api.hindsight.vectorize.io",
+            hindsight_api_url="https://api.hindsight.ai",
             api_key="hsk_...",
         )
         storage = HindsightStorage(bank_id="my-crew")

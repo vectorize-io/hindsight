@@ -17,7 +17,7 @@ Two other things landed the same week.
 
 **[Hindsight 1.0](https://github.com/vectorize-io/hindsight/releases/tag/v1.0.0).** A year in production, more than 30,000 users on Hindsight Cloud, first place on every dataset of the Agent Memory Benchmark. The architecture and the API are stable, and from here the API is a promise. It stays open source, stays free, and keeps running on Postgres.
 
-**[Hindsight Memlake](https://hindsight.vectorize.io/blog/2026/10/13/memlake).** A storage engine that keeps agent memory in object storage, in a bucket you control, searchable in milliseconds and built for a billion memories and beyond. 100 million memories at under 100ms p99. It is part of Hindsight Enterprise, and most of Hindsight Cloud already runs on it. If your banks are under about 50,000 memories each, Postgres is still the right answer and we will keep saying so.
+**[Hindsight Memlake](https://hindsight.ai/oss/blog/2026/10/13/memlake).** A storage engine that keeps agent memory in object storage, in a bucket you control, searchable in milliseconds and built for a billion memories and beyond. 100 million memories at under 100ms p99. It is part of Hindsight Enterprise, and most of Hindsight Cloud already runs on it. If your banks are under about 50,000 memories each, Postgres is still the right answer and we will keep saying so.
 
 <!-- truncate -->
 

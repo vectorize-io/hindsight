@@ -11,7 +11,7 @@ This is a complete, runnable application demonstrating Hindsight integration.
 :::
 
 
-A demo chat application with persistent per-user memory powered by [Hindsight Cloud](https://hindsight.vectorize.io). Supports OpenAI or Groq as the LLM provider. No local Hindsight server required.
+A demo chat application with persistent per-user memory powered by [Hindsight Cloud](https://hindsight.ai). Supports OpenAI or Groq as the LLM provider. No local Hindsight server required.
 
 ## Features
 
@@ -25,7 +25,7 @@ A demo chat application with persistent per-user memory powered by [Hindsight Cl
 
 ### 1. Get API Keys
 
-- **Hindsight** — Sign up at https://hindsight.vectorize.io
+- **Hindsight** — Sign up at https://hindsight.ai/oss
 - **OpenAI** — https://platform.openai.com/api-keys
 - **Groq** (alternative) — Free at https://console.groq.com/home
 
@@ -44,7 +44,7 @@ OPENAI_API_KEY=sk-your-key-here
 GROQ_API_KEY=gsk_your-key-here
 
 # Hindsight Cloud
-HINDSIGHT_API_URL=https://api.hindsight.vectorize.io
+HINDSIGHT_API_URL=https://api.hindsight.ai
 HINDSIGHT_API_KEY=hsk_your-key-here
 ```
 
@@ -108,7 +108,7 @@ Each user gets their own isolated memory bank with:
    - "I prefer VS Code over other editors"
    - "I'm working on a React project"
 
-4. **Memory Verification**: Log in to the [Hindsight dashboard](https://hindsight.vectorize.io) to see stored memories
+4. **Memory Verification**: Log in to the [Hindsight dashboard](https://ui.hindsight.ai) to see stored memories
 
 ## Configuration
 
@@ -118,5 +118,5 @@ Each user gets their own isolated memory bank with:
 | `LLM_MODEL` | auto | Model override (defaults: `gpt-4o` / `qwen/qwen3-32b`) |
 | `OPENAI_API_KEY` | — | Required when using OpenAI |
 | `GROQ_API_KEY` | — | Required when using Groq |
-| `HINDSIGHT_API_URL` | `https://api.hindsight.vectorize.io` | Hindsight API endpoint |
+| `HINDSIGHT_API_URL` | `https://api.hindsight.ai` | Hindsight API endpoint |
 | `HINDSIGHT_API_KEY` | — | Your Hindsight API key |

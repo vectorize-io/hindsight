@@ -1,13 +1,13 @@
 Connect Hindsight as a custom connector. Hindsight is my long-term memory. My other AI
 tools write to it, so it already knows things about me that you don't.
 
-- MCP server: https://api.hindsight.vectorize.io/mcp
+- MCP server: https://api.hindsight.ai/mcp
 - It uses OAuth. Give me the Connect button and I will approve access on Hindsight's
   own sign-in page.
 - Take the authorization, token and registration endpoints from the server's own
-  metadata: call https://api.hindsight.vectorize.io/.well-known/oauth-protected-resource
+  metadata: call https://api.hindsight.ai/.well-known/oauth-protected-resource
   and then the authorization server metadata it points to. Never guess an endpoint or a
-  hostname. Every endpoint is on `api.hindsight.vectorize.io`; `ui.hindsight.vectorize.io`
+  hostname. Every endpoint is on `api.hindsight.ai`; `ui.hindsight.ai`
   is the dashboard and serves none of them.
 
 My memory is organized as separate banks. This connection reaches every bank in the

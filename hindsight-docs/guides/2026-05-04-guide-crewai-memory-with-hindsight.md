@@ -14,7 +14,7 @@ If you want **CrewAI persistent memory with Hindsight**, the cleanest approach i
 
 This is especially useful for research, planning, and operational crews that repeat the same job over time. Hindsight preserves facts, entities, and relationships from earlier runs, so later runs can build on what the crew already learned.
 
-If you want the underlying reference open while you work, keep [the CrewAI integration docs](https://hindsight.vectorize.io/docs/integrations/crewai), [the docs home](https://hindsight.vectorize.io/docs), [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart), [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall), and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain) nearby.
+If you want the underlying reference open while you work, keep [the CrewAI integration docs](https://hindsight.ai/oss/docs/integrations/crewai), [the docs home](https://hindsight.ai/oss/docs), [the quickstart guide](https://hindsight.ai/oss/docs/quickstart), [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall), and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain) nearby.
 
 <!-- truncate -->
 
@@ -44,13 +44,13 @@ pip install hindsight-crewai
 
 ## Step 2: Connect CrewAI to Hindsight
 
-> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.vectorize.io) — free tier, no self-hosting required.
+> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.ai) — free tier, no self-hosting required.
 
 ```python
 from hindsight_crewai import configure
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",  # or set HINDSIGHT_API_KEY env var
     budget="mid",
     max_tokens=4096,
@@ -114,9 +114,9 @@ Use it when an agent needs a synthesized view of memory rather than a raw recall
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted memory backend
-- Read [the full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Compare a related workflow in [team shared memory for AI coding agents](https://hindsight.vectorize.io/blog/team-shared-memory-ai-coding-agents)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted memory backend
+- Read [the full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow [the quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Compare a related workflow in [team shared memory for AI coding agents](https://hindsight.ai/oss/blog/team-shared-memory-ai-coding-agents)

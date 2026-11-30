@@ -22,7 +22,7 @@ hide_table_of_contents: true
 - `hindsight-zed init` registers the Hindsight **MCP server** in Zed and adds a rule telling the agent to use it.
 - The agent gets three tools: `recall`, `retain`, and `reflect`.
 - Recall runs at **query time** against your actual message, so it pulls context relevant to what you just asked, with no lag.
-- Works with [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server. It is [agent memory](https://vectorize.io/what-is-agent-memory) that outlives the conversation.
+- Works with [Hindsight Cloud](https://hindsight.ai) or a self-hosted server. It is [agent memory](https://hindsight.ai/what-is-agent-memory) that outlives the conversation.
 
 ## The problem: a great assistant with no yesterday
 
@@ -62,7 +62,7 @@ That is the whole setup. Under the hood, the settings entry looks like this:
       "command": "npx",
       "args": [
         "-y", "mcp-remote",
-        "https://api.hindsight.vectorize.io/mcp/my-memory/",
+        "https://api.hindsight.ai/mcp/my-memory/",
         "--header", "Authorization: Bearer YOUR_HINDSIGHT_API_KEY"
       ]
     }
@@ -85,7 +85,7 @@ Prefix any of these with `npx ` if you did not install globally.
 
 ## Cloud or self-hosted
 
-For **Hindsight Cloud**, pass an API key from your dashboard. The API URL defaults to `https://api.hindsight.vectorize.io`, so there is nothing else to set.
+For **Hindsight Cloud**, pass an API key from your dashboard. The API URL defaults to `https://api.hindsight.ai`, so there is nothing else to set.
 
 For a **self-hosted** server, point at your own base URL with `--api-url http://localhost:8888`. An open local server needs no token.
 
@@ -93,7 +93,7 @@ Configuration resolves from flags, environment, or `~/.hindsight/zed.json` (writ
 
 | Setting | Env var | Default |
 | --- | --- | --- |
-| API URL | `HINDSIGHT_API_URL` | `https://api.hindsight.vectorize.io` |
+| API URL | `HINDSIGHT_API_URL` | `https://api.hindsight.ai` |
 | API token | `HINDSIGHT_API_TOKEN` | none (required for Cloud) |
 | Bank id | `HINDSIGHT_ZED_BANK_ID` | `zed` |
 
@@ -121,7 +121,7 @@ Alongside `recall` and `retain`, the agent can call `reflect` to consolidate and
 
 ## Further reading
 
-- [What is agent memory?](https://vectorize.io/what-is-agent-memory): the concepts behind recall and retention.
-- [Best AI agent memory systems](https://vectorize.io/articles/best-ai-agent-memory-systems): how the major memory frameworks compare.
+- [What is agent memory?](https://hindsight.ai/what-is-agent-memory): the concepts behind recall and retention.
+- [Best AI agent memory systems](https://hindsight.ai/articles/best-ai-agent-memory-systems): how the major memory frameworks compare.
 - [Cursor persistent memory](/blog/2026/06/12/cursor-persistent-memory): the same idea for the other AI-first editor.
 - [One memory for every AI tool](/blog/2026/04/07/one-memory-for-every-ai-tool): point Zed and your other agents at the same bank.

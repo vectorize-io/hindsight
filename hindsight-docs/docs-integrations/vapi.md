@@ -6,14 +6,14 @@ description: "Add persistent long-term memory to Vapi voice AI calls via Hindsig
 
 # Vapi
 
-Persistent long-term memory for [Vapi](https://vapi.ai) voice AI calls via [Hindsight](https://vectorize.io/hindsight). A single webhook handler recalls relevant memories at call start (injected as `assistantOverrides`) and retains the full transcript when the call ends.
+Persistent long-term memory for [Vapi](https://vapi.ai) voice AI calls via [Hindsight](https://hindsight.ai). A single webhook handler recalls relevant memories at call start (injected as `assistantOverrides`) and retains the full transcript when the call ends.
 
 [View Changelog →](/changelog/integrations/vapi)
 
 ## Quick Start
 
 :::tip Hindsight Cloud (recommended)
-[Sign up free](https://ui.hindsight.vectorize.io) — get an API key instantly, no infrastructure to run.
+[Sign up free](https://ui.hindsight.ai) — get an API key instantly, no infrastructure to run.
 :::
 
 ```bash
@@ -29,7 +29,7 @@ from hindsight_vapi import HindsightVapiWebhook
 app = FastAPI()
 memory = HindsightVapiWebhook(
     bank_id="user-123",
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_your_token_here",
 )
 
@@ -134,4 +134,4 @@ export HINDSIGHT_API_LLM_API_KEY=your-api-key
 hindsight-api  # starts on http://localhost:8888
 ```
 
-**Hindsight Cloud:** [Sign up](https://ui.hindsight.vectorize.io) — no self-hosting required.
+**Hindsight Cloud:** [Sign up](https://ui.hindsight.ai) — no self-hosting required.

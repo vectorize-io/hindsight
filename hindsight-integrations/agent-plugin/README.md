@@ -1,7 +1,7 @@
 # Hindsight — Agent Plugin
 
 A portable [Agent Plugin](https://agent-plugins.org) (spec `1.0.0`) that gives any
-compatible agent client long-term memory via [Hindsight](https://hindsight.vectorize.io).
+compatible agent client long-term memory via [Hindsight](https://hindsight.ai/oss).
 
 Agent Plugins is the vendor-neutral standard (AWS, Cursor, GitHub/Microsoft, OpenAI,
 Vercel) for packaging **Agent Skills + MCP servers** into one distributable plugin. At
@@ -27,7 +27,7 @@ agent-plugin/
 ```
 
 - **`mcp.json`** points the client at Hindsight's built-in MCP server (retain, recall,
-  reflect, pages, and more — see [MCP Server docs](https://hindsight.vectorize.io/developer/mcp-server)).
+  reflect, pages, and more — see [MCP Server docs](https://hindsight.ai/oss/developer/mcp-server)).
   The plugin is transport-only; all memory logic stays server-side.
 - **`skills/hindsight-memory/SKILL.md`** is loaded into the agent's context so it knows
   *when* to reach for memory, not just that the tools exist.
@@ -38,10 +38,10 @@ The plugin reads two environment variables (values are interpolated into `mcp.js
 
 | Variable | Required | Purpose |
 |----------|----------|---------|
-| `HINDSIGHT_API_KEY` | yes (Cloud) | Your `hsk_...` key from [ui.hindsight.vectorize.io/connect](https://ui.hindsight.vectorize.io/connect). Sent as `Authorization: Bearer`. |
+| `HINDSIGHT_API_KEY` | yes (Cloud) | Your `hsk_...` key from [ui.hindsight.ai/connect](https://ui.hindsight.ai/connect). Sent as `Authorization: Bearer`. |
 | `HINDSIGHT_BANK_ID` | no | Memory bank to scope to (sent as `X-Bank-Id`). Use one bank per user/project/team. |
 
-**Self-hosting:** replace the host in `mcp.json` (`https://api.hindsight.vectorize.io`)
+**Self-hosting:** replace the host in `mcp.json` (`https://api.hindsight.ai`)
 with your deployment's URL. A local server with the MCP endpoint open needs no API key.
 
 > Env-var interpolation syntax varies by client. Most use `${VAR}`; some (VS Code,

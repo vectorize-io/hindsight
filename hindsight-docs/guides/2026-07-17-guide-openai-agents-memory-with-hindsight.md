@@ -14,7 +14,7 @@ If you want **OpenAI Agents SDK memory with Hindsight**, the cleanest setup is t
 
 This is a good fit for the OpenAI Agents SDK because the SDK is async-native and tool-driven. The package uses the async Hindsight client directly (`aretain`, `arecall`, `areflect`), so it works seamlessly inside the Agents SDK runtime. You can let the agent call the memory tools itself, or auto-inject relevant memories into the system prompt on every turn with `memory_instructions()`.
 
-This guide walks through installing the package, pointing it at your Hindsight backend, wiring the tools into an agent, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the package, pointing it at your Hindsight backend, wiring the tools into an agent, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the package, pointing it at your Hindsight b
 Before you start, make sure you have:
 
 - Python 3.10 or newer
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - The OpenAI Agents SDK installed (`openai-agents`)
 
 ## Step 1: Install the package
@@ -134,7 +134,7 @@ agent = Agent(
 )
 ```
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Selecting tools and scoping memory
 
@@ -162,7 +162,7 @@ tools = create_hindsight_tools(
 )
 ```
 
-You can also configure once with `configure()` and then create tools anywhere without passing a client — see the [OpenAI Agents SDK integration docs](https://hindsight.vectorize.io/docs/integrations/openai-agents) for the full parameter reference.
+You can also configure once with `configure()` and then create tools anywhere without passing a client — see the [OpenAI Agents SDK integration docs](https://hindsight.ai/oss/docs/integrations/openai-agents) for the full parameter reference.
 
 ## Verify that memory is working
 
@@ -219,9 +219,9 @@ Give each agent its own `bank_id` for private memory, or share a `bank_id` acros
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [OpenAI Agents SDK integration docs](https://hindsight.vectorize.io/docs/integrations/openai-agents)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [OpenAI Agents SDK integration docs](https://hindsight.ai/oss/docs/integrations/openai-agents)

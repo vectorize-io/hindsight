@@ -84,7 +84,7 @@ function build() {
     // Repo-relative links 404 on the docs site; keep the label, drop the link.
     .replace(/\[([^\]]+)\]\((?!https?:|\/)[^)]+\)/g, '$1')
     // Our own absolute URLs -> site-relative, so the page stays within this build.
-    .replace(/https:\/\/hindsight\.vectorize\.io\/([^\s"')]+)/g, '/$1')
+    .replace(/https:\/\/(?:hindsight\.ai\/oss|hindsight\.vectorize\.io)\/([^\s"')]+)/g, '/$1')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
   return `${FRONTMATTER}\n${SITE_ONLY_INTRO}\n${body}\n`;

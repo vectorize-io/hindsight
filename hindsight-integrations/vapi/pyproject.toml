@@ -31,9 +31,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://vectorize.io/hindsight"
+Homepage = "https://hindsight.ai"
 Repository = "https://github.com/vectorize-io/hindsight"
-Documentation = "https://hindsight.vectorize.io/sdks/integrations/vapi"
+Documentation = "https://hindsight.ai/oss/sdks/integrations/vapi"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

@@ -6,7 +6,7 @@ mcpServers:
   # change `my-project` to your bank, and replace the token with your API key.
   - name: Hindsight
     type: streamable-http
-    url: https://api.hindsight.vectorize.io/mcp/my-project/
+    url: https://api.hindsight.ai/mcp/my-project/
     requestOptions:
       headers:
         Authorization: "Bearer YOUR_HINDSIGHT_API_KEY"

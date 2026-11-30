@@ -17,7 +17,7 @@ If you're building a multi-tenant AI product, memory is where the isolation guar
 
 <!-- truncate -->
 
-New to the category? Start with [what agent memory is](https://vectorize.io/what-is-agent-memory). This post assumes you're adding memory to a product with more than one customer and want their data to stay theirs.
+New to the category? Start with [what agent memory is](https://hindsight.ai/what-is-agent-memory). This post assumes you're adding memory to a product with more than one customer and want their data to stay theirs.
 
 ## Why multi-tenant memory is a different problem
 
@@ -148,7 +148,7 @@ Three things to take with you. Multi-tenant memory optimizes for recall and isol
 
 Get the boundary right and the rest gets easier, not harder. Deletion becomes a one-liner, personalization is free to be broad *inside* each user's own memory, and you stop hoping a filter was passed on every path through your code.
 
-If you want a storage-enforced boundary without standing up a database per tenant, Hindsight gives you banks as isolated recall boundaries on a single deployment, self-hosted with one Docker command or managed on [Hindsight Cloud](https://hindsight.vectorize.io). Whatever you build on, pick the boundary before you pick the schema.
+If you want a storage-enforced boundary without standing up a database per tenant, Hindsight gives you banks as isolated recall boundaries on a single deployment, self-hosted with one Docker command or managed on [Hindsight Cloud](https://hindsight.ai). Whatever you build on, pick the boundary before you pick the schema.
 
 ---
 
@@ -156,4 +156,4 @@ If you want a storage-enforced boundary without standing up a database per tenan
 - [One Bank or Many? A Field Guide to Structuring Agent Memory](/blog/2026/07/16/bank-strategy-agent-memory) — the banks-vs-tags model in depth
 - [The 10 Things to Look For in an Agent-Memory System](/blog/2026/07/31/evaluate-agent-memory-system) — where tenant isolation fits in evaluation
 - [How Hindsight Scales](/blog/2026/05/08/how-hindsight-scales) — many boundaries, one store
-- [Best AI Agent Memory Systems in 2026](https://vectorize.io/articles/best-ai-agent-memory-systems) — the broader landscape
+- [Best AI Agent Memory Systems in 2026](https://hindsight.ai/articles/best-ai-agent-memory-systems) — the broader landscape

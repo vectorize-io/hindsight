@@ -22,7 +22,7 @@ Earlier this week, Nous Research [announced that Hermes Agent is now natively su
 
 [Hermes Agent](https://github.com/NousResearch/hermes-agent) is a self-improving assistant with 40+ tools — chat, research, voice, gateway integrations into Telegram, Discord, Slack, and more. Out of the box, every conversation starts from zero: Hermes doesn't remember what you discussed yesterday, what project you were planning, or what preferences you've already shared. Hindsight closes that gap. Once configured, Hermes recalls relevant facts before every reply and retains the conversation afterward — across sessions, across platforms, across restarts.
 
-This post is the platform-neutral Windows guide. If you specifically want a coding assistant with codebase memory, see the [Hermes Coding Assistant on Windows](https://hindsight.vectorize.io/blog/2026/06/01/hermes-hindsight-windows) companion.
+This post is the platform-neutral Windows guide. If you specifically want a coding assistant with codebase memory, see the [Hermes Coding Assistant on Windows](https://hindsight.ai/oss/blog/2026/06/01/hermes-hindsight-windows) companion.
 
 <!-- truncate -->
 
@@ -61,7 +61,7 @@ Select mode
 
 What each mode asks for:
 
-- **Cloud** — your `hsk_...` token from [ui.hindsight.vectorize.io/connect](https://ui.hindsight.vectorize.io/connect). The default API URL (`https://api.hindsight.vectorize.io`) is correct — just accept it.
+- **Cloud** — your `hsk_...` token from [ui.hindsight.ai/connect](https://ui.hindsight.ai/connect). The default API URL (`https://api.hindsight.ai`) is correct — just accept it.
 - **Local Embedded** — the wizard downloads and runs Hindsight locally (~200MB on first install, including the embedded PostgreSQL binary). You'll be prompted for an LLM provider (OpenAI, Anthropic, Gemini, Groq, Ollama, etc.), an API key for that provider, and an optional model override. Nothing else to install — `uvx` handles fetching `hindsight-embed`, and the daemon spawns automatically.
 - **Local External** — point Hermes at a Hindsight instance you're already running (your own server, a teammate's, a self-hosted box). Provide the API URL and, if the instance requires it, an API key.
 
@@ -153,13 +153,13 @@ Session one, Hermes knows nothing about you. Session five, it knows the units yo
 
 Hermes just shipped native Windows. Hindsight has been there. Plug them together and your assistant gets a memory on the platform you already work on.
 
-Set it up with `hermes memory setup`, or start with the [Hindsight Windows installation guide](https://hindsight.vectorize.io/developer/installation#windows).
+Set it up with `hermes memory setup`, or start with the [Hindsight Windows installation guide](https://hindsight.ai/oss/developer/installation#windows).
 
 ---
 
 **Further reading:**
-- [Hermes Coding Assistant on Windows](https://hindsight.vectorize.io/blog/2026/06/01/hermes-hindsight-windows) — the codebase-memory companion to this post
+- [Hermes Coding Assistant on Windows](https://hindsight.ai/oss/blog/2026/06/01/hermes-hindsight-windows) — the codebase-memory companion to this post
 - [Building a Hermes Coding Assistant That Remembers Your Codebase](/blog/2026/05/25/hermes-coding-assistant-codebase-memory) — the platform-agnostic coding version
-- [What Is Agent Memory?](https://vectorize.io/what-is-agent-memory/) — foundational concepts
+- [What Is Agent Memory?](https://hindsight.ai/what-is-agent-memory/) — foundational concepts
 - [Hindsight v0.4.21 — Native Windows Support](/blog/2026/03/30/version-0-4-21) — the original Windows release
-- [Best AI Agent Memory Systems in 2026](https://vectorize.io/articles/best-ai-agent-memory-systems/) — full landscape comparison
+- [Best AI Agent Memory Systems in 2026](https://hindsight.ai/articles/best-ai-agent-memory-systems/) — full landscape comparison

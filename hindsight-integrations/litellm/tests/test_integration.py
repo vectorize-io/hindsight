@@ -1430,7 +1430,7 @@ class TestInjectionPathPassesApiKey:
         from hindsight_litellm import _inject_memories
 
         configure(
-            hindsight_api_url="https://api.hindsight.vectorize.io",
+            hindsight_api_url="https://api.hindsight.ai",
             api_key="hsk_test_key_for_cloud_auth_regression_pin",
         )
         set_defaults(bank_id="test")
@@ -1448,7 +1448,7 @@ class TestInjectionPathPassesApiKey:
         # Tolerate positional or keyword forms — both end up at the same callsite.
         url = call_args.kwargs.get("api_url") or (call_args.args[0] if call_args.args else None)
         key = call_args.kwargs.get("api_key") or (call_args.args[1] if len(call_args.args) > 1 else None)
-        assert url == "https://api.hindsight.vectorize.io", (
+        assert url == "https://api.hindsight.ai", (
             f"inject path did not forward configured URL to _get_client: got url={url!r}"
         )
         assert key == "hsk_test_key_for_cloud_auth_regression_pin", (

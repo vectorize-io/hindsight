@@ -276,7 +276,7 @@ Here's a complete loop using the Python client. Build a "User Preferences" model
 ```python
 from hindsight_client import Hindsight
 
-client = Hindsight(base_url="https://api.hindsight.vectorize.io", api_key="hsk_...")
+client = Hindsight(base_url="https://api.hindsight.ai", api_key="hsk_...")
 
 # Create the model
 mm = client.create_mental_model(
@@ -368,8 +368,8 @@ The performance win — instant retrieval, no per-turn synthesis — is the side
 
 **Further reading:**
 
-- [Mental Models API reference](https://hindsight.vectorize.io/developer/api/mental-models) — the official doc, with the full schema and endpoint reference
+- [Mental Models API reference](https://hindsight.ai/oss/developer/api/mental-models) — the official doc, with the full schema and endpoint reference
 - [Using Entity Labels to Automatically Tag Memories](/blog/2026/06/02/entity-labels-automatic-memory-tagging) — controlled-vocabulary tagging, which often determines what your mental models can see
 - [What's new in Hindsight 0.5.3](/blog/2026/04/17/version-0-5-3) — delta-mode refresh launch
 - [What's new in Hindsight 0.7.0](/blog/2026/05/27/version-0-7-0) — clear endpoint, history hardening
-- [What Is Agent Memory?](https://vectorize.io/what-is-agent-memory/) — foundational concepts
+- [What Is Agent Memory?](https://hindsight.ai/what-is-agent-memory/) — foundational concepts

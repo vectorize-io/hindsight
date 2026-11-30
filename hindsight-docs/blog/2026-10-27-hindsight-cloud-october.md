@@ -30,9 +30,9 @@ Underneath it, a lot moved. Here is the rest.
 
 ## Memlake runs most of Cloud now
 
-[Hindsight Memlake](https://hindsight.vectorize.io/blog/2026/10/13/memlake) is a new storage engine for agent memory, written in Rust, that keeps memory in object storage. It serves 100 million memories at under 100 ms p99, and every write is durable before it is acknowledged.
+[Hindsight Memlake](https://hindsight.ai/oss/blog/2026/10/13/memlake) is a new storage engine for agent memory, written in Rust, that keeps memory in object storage. It serves 100 million memories at under 100 ms p99, and every write is durable before it is acknowledged.
 
-Most of Hindsight Cloud already runs on it. Vectorize operates it, so there is nothing to enable, no migration to schedule and no setting to find. If you want the detail on how it works, the launch post has it, and [the Memlake docs](https://docs.hindsight.vectorize.io/enterprise/memlake) cover running it in your own cloud or data center with Hindsight Enterprise.
+Most of Hindsight Cloud already runs on it. Vectorize operates it, so there is nothing to enable, no migration to schedule and no setting to find. If you want the detail on how it works, the launch post has it, and [the Memlake docs](https://docs.hindsight.ai/enterprise/memlake) cover running it in your own cloud or data center with Hindsight Enterprise.
 
 This is the kind of change that only shows up as an absence: fewer slow queries on large banks, and headroom you do not have to think about.
 
@@ -84,7 +84,7 @@ The memories and documents APIs also filter and sort by time on the server now, 
 
 ## Learn more
 
-- [Hindsight Memlake](https://hindsight.vectorize.io/blog/2026/10/13/memlake) on the storage engine behind most of Cloud
-- [What's New in Hindsight Cloud](https://docs.hindsight.vectorize.io/cloud/whats-new) for the running list, with every item dated
-- [Billing](https://docs.hindsight.vectorize.io/cloud/billing) for the import rate and the rest of the pricing card
-- [What's New in Hindsight Cloud: Memory That Reads Screenshots](https://hindsight.vectorize.io/blog/2026/09/21/hindsight-cloud-0-10-0) for the previous roundup
+- [Hindsight Memlake](https://hindsight.ai/oss/blog/2026/10/13/memlake) on the storage engine behind most of Cloud
+- [What's New in Hindsight Cloud](https://docs.hindsight.ai/cloud/whats-new) for the running list, with every item dated
+- [Billing](https://docs.hindsight.ai/cloud/billing) for the import rate and the rest of the pricing card
+- [What's New in Hindsight Cloud: Memory That Reads Screenshots](https://hindsight.ai/oss/blog/2026/09/21/hindsight-cloud-0-10-0) for the previous roundup

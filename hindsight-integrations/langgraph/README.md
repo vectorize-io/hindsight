@@ -9,7 +9,7 @@ Provides three integration patterns:
 
 ## Prerequisites
 
-- A [Hindsight Cloud](https://ui.hindsight.vectorize.io) account or a [self-hosted](https://github.com/vectorize-io/hindsight#quick-start) Hindsight instance
+- A [Hindsight Cloud](https://ui.hindsight.ai) account or a [self-hosted](https://github.com/vectorize-io/hindsight#quick-start) Hindsight instance
 - Python 3.10+
 
 ## Installation
@@ -154,7 +154,7 @@ All factory functions accept `client`, `hindsight_api_url`, and `api_key` to ove
 
 | Parameter | Description | Default |
 |-----------|-------------|---------|
-| `hindsight_api_url` | Hindsight API URL | `https://api.hindsight.vectorize.io` |
+| `hindsight_api_url` | Hindsight API URL | `https://api.hindsight.ai` |
 | `api_key` | API key (or `HINDSIGHT_API_KEY` env var) | `None` |
 | `budget` | Recall budget: `low`, `mid`, `high` | `mid` |
 | `max_tokens` | Max tokens for recall results | `4096` |
@@ -171,6 +171,6 @@ All factory functions accept `client`, `hindsight_api_url`, and `api_key` to ove
 
 ## Documentation
 
-- [Integration docs](https://hindsight.vectorize.io/sdks/integrations/langgraph)
-- [Cookbook: ReAct agent with memory](https://docs.hindsight.vectorize.io/cookbook/recipes/langgraph-react-agent)
-- [Hindsight API docs](https://docs.hindsight.vectorize.io)
+- [Integration docs](https://hindsight.ai/oss/sdks/integrations/langgraph)
+- [Cookbook: ReAct agent with memory](https://docs.hindsight.ai/cookbook/recipes/langgraph-react-agent)
+- [Hindsight API docs](https://docs.hindsight.ai)

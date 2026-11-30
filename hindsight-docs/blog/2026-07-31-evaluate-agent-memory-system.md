@@ -17,7 +17,7 @@ Retrieval accuracy is table stakes. It's necessary and nowhere near sufficient. 
 
 <!-- truncate -->
 
-New to the category? Start with [what agent memory is](https://vectorize.io/what-is-agent-memory) and why it's a distinct problem from stuffing more tokens into the [context window](/blog/2026/07/22/context-window-is-not-memory). This piece assumes you already know you need memory and just want to judge which system is any good.
+New to the category? Start with [what agent memory is](https://hindsight.ai/what-is-agent-memory) and why it's a distinct problem from stuffing more tokens into the [context window](/blog/2026/07/22/context-window-is-not-memory). This piece assumes you already know you need memory and just want to judge which system is any good.
 
 ## Why "it retrieved the right chunk" is not an agent-memory evaluation
 
@@ -95,7 +95,7 @@ Here is where the buyer's guides and decision-tree posts go quiet. These dimensi
 
 Agent memory is the most sensitive data in your stack. It's a durable record of everything your agent has seen: conversations, decisions, code, customer details. That's exactly the data you least want to hand to a third-party service you can't inspect or host.
 
-Ask four concrete questions. Can you self-host it at all? What does self-hosting actually require — one container, or a vector DB plus a graph DB plus a queue you now operate? What is the license? And if you don't want to run infrastructure, is there a managed option that isn't feature-gated? Hindsight self-hosts with a single Docker command and embedded PostgreSQL, MIT-licensed, no external datastores — which is a deliberate design choice, because [external vector databases carry real costs](/blog/2026/05/12/case-against-external-vector-dbs-agent-memory) and teams increasingly want to [migrate off them](/blog/2026/07/28/migrate-agent-memory-off-vector-database). For teams that would rather not operate it, [Hindsight Cloud](https://hindsight.vectorize.io) is the managed option with full feature parity — no capabilities withheld from the self-hosted build, which is not something every vendor can say. Zep's community edition is deprecated, Mem0 expects an external vector store, and several hosted products cannot be self-hosted without an enterprise agreement. Those are not disqualifiers — they are trade-offs you should price in before, not after, you integrate.
+Ask four concrete questions. Can you self-host it at all? What does self-hosting actually require — one container, or a vector DB plus a graph DB plus a queue you now operate? What is the license? And if you don't want to run infrastructure, is there a managed option that isn't feature-gated? Hindsight self-hosts with a single Docker command and embedded PostgreSQL, MIT-licensed, no external datastores — which is a deliberate design choice, because [external vector databases carry real costs](/blog/2026/05/12/case-against-external-vector-dbs-agent-memory) and teams increasingly want to [migrate off them](/blog/2026/07/28/migrate-agent-memory-off-vector-database). For teams that would rather not operate it, [Hindsight Cloud](https://hindsight.ai) is the managed option with full feature parity — no capabilities withheld from the self-hosted build, which is not something every vendor can say. Zep's community edition is deprecated, Mem0 expects an external vector store, and several hosted products cannot be self-hosted without an enterprise agreement. Those are not disqualifiers — they are trade-offs you should price in before, not after, you integrate.
 
 ### Security: keeping secrets and PII out of memory
 
@@ -156,12 +156,12 @@ Three things to take away. Retrieval accuracy is the entry fee, not the evaluati
 
 Weight the dimensions by your use case. An audit-trail agent should over-index on temporal validity; a multi-user support product should over-index on isolation and PII handling; a coding assistant should over-index on entity resolution and conflict updates. There is no single best system, only the best fit for what you are building.
 
-If you want to run this checklist against something concrete, Hindsight is open source, MIT-licensed, and self-hosts in one Docker command — or runs managed on [Hindsight Cloud](https://hindsight.vectorize.io) with the same feature set — so you can benchmark it on your own data instead of trusting ours. Whatever you choose, choose it with an eval that tests the whole system — not the part that fits in a quickstart.
+If you want to run this checklist against something concrete, Hindsight is open source, MIT-licensed, and self-hosts in one Docker command — or runs managed on [Hindsight Cloud](https://hindsight.ai) with the same feature set — so you can benchmark it on your own data instead of trusting ours. Whatever you choose, choose it with an eval that tests the whole system — not the part that fits in a quickstart.
 
 ---
 
 **Further reading:**
-- [What Is Agent Memory?](https://vectorize.io/what-is-agent-memory) — foundational concepts
-- [Best AI Agent Memory Systems in 2026](https://vectorize.io/articles/best-ai-agent-memory-systems) — full framework comparison
+- [What Is Agent Memory?](https://hindsight.ai/what-is-agent-memory) — foundational concepts
+- [Best AI Agent Memory Systems in 2026](https://hindsight.ai/articles/best-ai-agent-memory-systems) — full framework comparison
 - [The Case Against External Vector Databases](/blog/2026/05/12/case-against-external-vector-dbs-agent-memory) — storage architecture trade-offs
 - [Recall vs Reflect](/blog/2026/07/24/recall-vs-reflect) — the two ways to read memory back

@@ -14,7 +14,7 @@ If you want **n8n memory with Hindsight**, the cleanest setup is the `@vectorize
 
 This is a good fit for n8n because n8n is the connective tissue of automation: triggers from Gmail, Slack, Sheets, Stripe, and Notion, with actions across hundreds of apps. Until now each workflow run has been stateless. With the Hindsight node you retain facts as they emerge in a workflow, recall relevant context before an LLM step, and reflect to get a synthesized answer over everything a bank has learned.
 
-This guide walks through installing the community node, creating a Hindsight API credential, using each operation, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the community node, creating a Hindsight API credential, using each operation, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the community node, creating a Hindsight API
 Before you start, make sure you have:
 
 - A running n8n instance (Cloud or self-hosted)
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - A Hindsight API key (`hsk_...`) if you are using Cloud
 
 ## Step 1: Install the community node
@@ -55,12 +55,12 @@ Restart n8n and the **Hindsight** node appears in the node panel.
 
 In n8n, create a new **Hindsight API** credential:
 
-- **API URL**: `https://api.hindsight.vectorize.io` (the default, Hindsight Cloud) or your self-hosted URL
+- **API URL**: `https://api.hindsight.ai` (the default, Hindsight Cloud) or your self-hosted URL
 - **API Key**: your `hsk_...` key. Leave it blank for an unauthenticated self-hosted instance.
 
 The credential applies the `Bearer` authorization header automatically, and it can be tested against the Hindsight `/health` endpoint, which works for both Cloud and self-hosted.
 
-If you do not have a key yet, [sign up for Hindsight Cloud](https://ui.hindsight.vectorize.io) (free tier) and grab one from the dashboard, or [self-host](https://hindsight.vectorize.io/developer/installation) instead.
+If you do not have a key yet, [sign up for Hindsight Cloud](https://ui.hindsight.ai) (free tier) and grab one from the dashboard, or [self-host](https://hindsight.ai/oss/developer/installation) instead.
 
 ## Step 3: Add a Hindsight node and pick an operation
 
@@ -106,7 +106,7 @@ The node ships with zero runtime dependencies and uses n8n's built-in authentica
 - **Recall** relevant context before an OpenAI, Anthropic, or Cohere step so the LLM sees prior history
 - **Reflect** to ask a synthesizing question ("What do we know about this customer?") right inside a workflow
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Verify that memory is working
 
@@ -158,9 +158,9 @@ Anything that benefits from persistent context — a customer-support assistant 
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [n8n integration docs](https://hindsight.vectorize.io/docs/integrations/n8n)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [n8n integration docs](https://hindsight.ai/oss/docs/integrations/n8n)

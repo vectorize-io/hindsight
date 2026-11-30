@@ -21,14 +21,14 @@ cat ~/.hindsight/config
 
 1. **Install the CLI** (if `hindsight` command not found):
    ```bash
-   curl -fsSL https://hindsight.vectorize.io/get-cli | bash
+   curl -fsSL https://hindsight.ai/get-cli | bash
    ```
 
-2. **Create the config file** - ask the user for their **API Key** (get it from https://ui.hindsight.vectorize.io):
+2. **Create the config file** - ask the user for their **API Key** (get it from https://ui.hindsight.ai):
    ```bash
    mkdir -p ~/.hindsight
    cat > ~/.hindsight/config << 'EOF'
-   api_url = "https://api.hindsight.vectorize.io"
+   api_url = "https://api.hindsight.ai"
    api_key = "<user's API key>"
    EOF
    chmod 600 ~/.hindsight/config

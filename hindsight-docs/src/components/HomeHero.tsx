@@ -7,10 +7,10 @@ import {useGitHubStars} from './useGitHubStars';
 import styles from './HomeHero.module.css';
 import {useSignupUrl} from './useSignupUrl';
 
-const REPO = 'https://github.com/vectorize-io/hindsight';
+const REPO = 'https://github.com/hindsightai/hindsight';
 
 /**
- * The first screen of hindsight.vectorize.io.
+ * The first screen of hindsight.ai/oss.
  *
  * The site root is the docs Overview page, so until this existed the highest
  * traffic page on the site opened on prose: no claim, no number, no call to

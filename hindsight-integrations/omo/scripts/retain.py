@@ -106,7 +106,7 @@ def run_retain(hook_input: dict, force: bool = False) -> None:
         return
 
     api_token = config.get("hindsightApiToken")
-    if not api_token and "api.hindsight.vectorize.io" in api_url:
+    if not api_token and "api.hindsight.ai" in api_url:
         return  # Cloud mode without token — silently skip
 
     try:

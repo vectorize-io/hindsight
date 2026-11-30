@@ -134,7 +134,7 @@ from langgraph.checkpoint.memory import MemorySaver
 
 client = Hindsight(base_url="http://localhost:8888")
 # For Hindsight Cloud:
-# client = Hindsight(base_url="https://api.hindsight.vectorize.io", api_key="...")
+# client = Hindsight(base_url="https://api.hindsight.ai", api_key="...")
 
 llm = ChatOpenAI(model="gpt-4o")
 checkpointer = MemorySaver()
@@ -237,10 +237,10 @@ One graph definition serves all users. Memory banks are created automatically an
 pip install hindsight-langgraph
 ```
 
-Works with both self-hosted Hindsight and [Hindsight Cloud](https://ui.hindsight.vectorize.io). For cloud, pass your API key when creating the client:
+Works with both self-hosted Hindsight and [Hindsight Cloud](https://ui.hindsight.ai). For cloud, pass your API key when creating the client:
 
 ```python
-client = Hindsight(base_url="https://api.hindsight.vectorize.io", api_key="your-key")
+client = Hindsight(base_url="https://api.hindsight.ai", api_key="your-key")
 # or
 from hindsight_client import configure
 configure(api_key="your-key")  # defaults to the cloud URL

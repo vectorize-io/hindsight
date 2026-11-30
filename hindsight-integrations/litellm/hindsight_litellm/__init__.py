@@ -1470,7 +1470,7 @@ def hindsight_memory(
 
     Args:
         hindsight_api_url: URL of the Hindsight API server
-            (default: https://api.hindsight.vectorize.io)
+            (default: https://api.hindsight.ai)
         bank_id: Memory bank ID for memory operations (required). For multi-user
             support, use different bank_ids per user (e.g., f"user-{user_id}")
         api_key: Optional API key for Hindsight authentication

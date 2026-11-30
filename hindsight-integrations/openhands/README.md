@@ -16,7 +16,7 @@ endpoint connects directly (no bridge):
 ```toml
 [mcp]
 shttp_servers = [
-    {url = "https://api.hindsight.vectorize.io/mcp/my-project/", api_key = "hsk_..."}
+    {url = "https://api.hindsight.ai/mcp/my-project/", api_key = "hsk_..."}
 ]
 ```
 
@@ -32,7 +32,7 @@ hindsight-openhands init --api-token YOUR_HINDSIGHT_API_KEY --bank-id my-project
 ```
 
 `init` merges the `[mcp]` entry into `./config.toml` and writes the rule into
-`./AGENTS.md`. Use [Hindsight Cloud](https://hindsight.vectorize.io), or a
+`./AGENTS.md`. Use [Hindsight Cloud](https://hindsight.ai), or a
 self-hosted server with `--api-url http://localhost:8888` (no token needed for an
 open local server).
 
@@ -66,7 +66,7 @@ when you open the project as a repository.
 
 | Setting | Env var | Default |
 | --- | --- | --- |
-| API URL | `HINDSIGHT_API_URL` | `https://api.hindsight.vectorize.io` |
+| API URL | `HINDSIGHT_API_URL` | `https://api.hindsight.ai` |
 | API token | `HINDSIGHT_API_TOKEN` | _(none; required for Cloud)_ |
 | Bank id | `HINDSIGHT_OPENHANDS_BANK_ID` | `openhands` |
 

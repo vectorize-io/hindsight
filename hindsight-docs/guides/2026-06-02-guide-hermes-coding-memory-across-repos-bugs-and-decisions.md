@@ -133,4 +133,4 @@ Yes. It captures the working knowledge that rarely makes it into docs.
 
 - Read [Building a Hermes Coding Assistant That Remembers Your Codebase](/blog/2026/05/25/hermes-coding-assistant-codebase-memory)
 - Review [Hermes memory bank strategy for production](/guides/2026/04/20/guide-hermes-memory-bank-strategy-for-production)
-- Start with [the Hermes integration docs](https://hindsight.vectorize.io/sdks/integrations/hermes)
+- Start with [the Hermes integration docs](https://hindsight.ai/oss/sdks/integrations/hermes)

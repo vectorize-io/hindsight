@@ -1,7 +1,7 @@
 
 # Obsidian
 
-Give your [Obsidian](https://obsidian.md) vault an agent that actually knows your notes, powered by [Hindsight](https://hindsight.vectorize.io). The plugin syncs your vault into a Hindsight bank and adds a chat panel whose answers are grounded on your notes — and cite them.
+Give your [Obsidian](https://obsidian.md) vault an agent that actually knows your notes, powered by [Hindsight](https://hindsight.ai/oss). The plugin syncs your vault into a Hindsight bank and adds a chat panel whose answers are grounded on your notes — and cite them.
 
 [View Changelog →](../../changelog/integrations/obsidian.md)
 
@@ -39,7 +39,7 @@ Your own frontmatter `tags`/`aliases` are carried through too.
 
 ## Installation
 
-> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.vectorize.io) — sign up free, get an API key, and skip self-hosting.
+> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.ai) — sign up free, get an API key, and skip self-hosting.
 
 While the plugin is in beta it installs via [BRAT](https://github.com/TfTHacker/obsidian42-brat): add the repository [`vectorize-io/hindsight-obsidian`](https://github.com/vectorize-io/hindsight-obsidian) (the dedicated plugin repo BRAT installs from) and enable it in **Settings → Community plugins**.
 
@@ -57,7 +57,7 @@ Open **Settings → Hindsight**:
 
 | Setting                   | Default                              | Description                                                                     |
 | ------------------------- | ------------------------------------ | ------------------------------------------------------------------------------- |
-| API URL                   | `https://api.hindsight.vectorize.io` | Hindsight server (use `http://localhost:8888` for self-hosted)                  |
+| API URL                   | `https://api.hindsight.ai` | Hindsight server (use `http://localhost:8888` for self-hosted)                  |
 | API key                   | —                                    | Hindsight Cloud API key                                                         |
 | Bank name                 | `obsidian`                           | Shared bank for all vaults (separated by `vault:` tags)                         |
 | Include / exclude folders | —                                    | Limit which notes sync                                                          |
@@ -84,7 +84,7 @@ npm install -g @vectorize-io/hindsight-obsidian
 # one-shot reconcile (cron-friendly)
 hindsight-obsidian-sync reconcile \
   --vault ~/Vaults/Brain --bank my-vault \
-  --api-url https://api.hindsight.vectorize.io --api-token hsk_...
+  --api-url https://api.hindsight.ai --api-token hsk_...
 
 # or keep it running and sync changes live
 hindsight-obsidian-sync reconcile --vault ~/Vaults/Brain --bank my-vault --watch

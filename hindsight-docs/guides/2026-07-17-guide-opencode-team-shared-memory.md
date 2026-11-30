@@ -14,7 +14,7 @@ If you run OpenCode across an engineering team, the highest-leverage move is **t
 
 Most OpenCode-with-Hindsight setups default to per-project or per-developer memory, which is the right choice for isolated work. But a coding convention learned by one developer, a footgun someone hit last month, or the reason a past architecture decision went the way it did are all things the *team* should remember, not just the person who was there. A shared bank turns those one-off discoveries into recall that shows up for everyone.
 
-This guide is about strategy, not installation. It covers when to share a bank versus isolate one, how static and dynamic bank IDs serve a team, and how to keep recall clean as the bank grows. The plugin setup itself is already covered — see [Add OpenCode Memory with Hindsight](https://hindsight.vectorize.io/guides/2026/04/16/guide-opencode-memory-with-hindsight) — so here we focus on the team-memory decisions on top of it.
+This guide is about strategy, not installation. It covers when to share a bank versus isolate one, how static and dynamic bank IDs serve a team, and how to keep recall clean as the bank grows. The plugin setup itself is already covered — see [Add OpenCode Memory with Hindsight](https://hindsight.ai/oss/guides/2026/04/16/guide-opencode-memory-with-hindsight) — so here we focus on the team-memory decisions on top of it.
 
 <!-- truncate -->
 
@@ -55,7 +55,7 @@ These are not mutually exclusive across a company — you might run a shared ban
 
 ## Static vs dynamic bank IDs for teams
 
-The plugin resolves which bank to use from its bank-ID configuration, and this is the lever that makes a bank team-wide or per-context. The full mechanics are in the [setup guide](https://hindsight.vectorize.io/guides/2026/04/16/guide-opencode-memory-with-hindsight) and the [integration docs](https://hindsight.vectorize.io/sdks/integrations/coding-agents); here is how each maps to team memory.
+The plugin resolves which bank to use from its bank-ID configuration, and this is the lever that makes a bank team-wide or per-context. The full mechanics are in the [setup guide](https://hindsight.ai/oss/guides/2026/04/16/guide-opencode-memory-with-hindsight) and the [integration docs](https://hindsight.ai/oss/sdks/integrations/coding-agents); here is how each maps to team memory.
 
 ### Static bank ID — the team default
 
@@ -100,7 +100,7 @@ Rule of thumb: **static** when the whole team should share exactly one bank; **d
 
 This guide assumes the Hindsight plugin is already installed and pointed at your backend. If it is not, follow the standard setup first — running `npx @vectorize-io/hindsight-coding-agents install opencode`, pointing it at a local server or Hindsight Cloud, and enabling auto-recall and auto-retain:
 
-- [Add OpenCode Memory with Hindsight](https://hindsight.vectorize.io/guides/2026/04/16/guide-opencode-memory-with-hindsight)
+- [Add OpenCode Memory with Hindsight](https://hindsight.ai/oss/guides/2026/04/16/guide-opencode-memory-with-hindsight)
 
 Once that is working, the only team-specific change is the bank-ID strategy above.
 
@@ -163,10 +163,10 @@ It can, which is why recall hygiene matters. Use tags, an appropriate recall bud
 
 ## Next Steps
 
-- Follow the plugin setup in [Add OpenCode Memory with Hindsight](https://hindsight.vectorize.io/guides/2026/04/16/guide-opencode-memory-with-hindsight)
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend for the team
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [OpenCode integration docs](https://hindsight.vectorize.io/sdks/integrations/coding-agents)
+- Follow the plugin setup in [Add OpenCode Memory with Hindsight](https://hindsight.ai/oss/guides/2026/04/16/guide-opencode-memory-with-hindsight)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend for the team
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [OpenCode integration docs](https://hindsight.ai/oss/sdks/integrations/coding-agents)

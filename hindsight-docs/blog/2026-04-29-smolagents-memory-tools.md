@@ -61,7 +61,7 @@ from smolagents import CodeAgent, DuckDuckGoSearchTool
 
 # Configure Hindsight (once, globally)
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="your-hindsight-key"
 )
 
@@ -91,7 +91,7 @@ from hindsight_smolagents import configure, create_hindsight_tools
 from smolagents import CodeAgent
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="your-hindsight-key"
 )
 
@@ -122,7 +122,7 @@ from hindsight_smolagents import configure, create_hindsight_tools
 from smolagents import CodeAgent
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="your-hindsight-key"
 )
 
@@ -156,7 +156,7 @@ from hindsight_smolagents import configure, create_hindsight_tools
 from smolagents import CodeAgent
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="your-hindsight-key"
 )
 
@@ -209,7 +209,7 @@ from smolagents import CodeAgent, DuckDuckGoSearchTool
 
 # Configure once globally
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="your-hindsight-key"
 )
 
@@ -272,7 +272,7 @@ Each task builds on the previous one. The agent recalls what it learned, applies
 
 ## Next Steps
 
-- [Hindsight Cloud](https://hindsight.vectorize.io)
+- [Hindsight Cloud](https://hindsight.ai)
 - [SmolAgents Documentation](https://github.com/huggingface/smolagents)
 - [Hindsight Recall API](/developer/api/recall)
 - [Hindsight Retain API](/developer/api/retain)

@@ -919,7 +919,7 @@ class HindsightMemoryProvider(MemoryProvider):
                 "description": "Hindsight Cloud API key",
                 "secret": True,
                 "env_var": "HINDSIGHT_API_KEY",
-                "url": "https://ui.hindsight.vectorize.io",
+                "url": "https://ui.hindsight.ai",
                 "when": {"mode": "cloud"},
             },
             # Local external mode

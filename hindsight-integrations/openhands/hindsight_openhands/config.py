@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Optional
 
 # Cross-integration cloud-default convention.
-DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.vectorize.io"
+DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.ai"
 DEFAULT_BANK_ID = "openhands"
 
 USER_CONFIG_FILE = Path.home() / ".hindsight" / "openhands.json"

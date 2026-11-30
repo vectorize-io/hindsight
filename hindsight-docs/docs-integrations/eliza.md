@@ -5,7 +5,7 @@ description: "Give elizaOS agents persistent long-term memory. The Hindsight plu
 
 # elizaOS
 
-The `@vectorize-io/hindsight-eliza` package gives [elizaOS](https://github.com/elizaOS/eliza) agents long-term memory backed by [Hindsight](https://hindsight.vectorize.io).
+The `@vectorize-io/hindsight-eliza` package gives [elizaOS](https://github.com/elizaOS/eliza) agents long-term memory backed by [Hindsight](https://hindsight.ai/oss).
 
 It registers two components on your agent:
 

@@ -23,7 +23,7 @@ This post is a walkthrough of the new Hindsight + Cline integration. It uses **C
 - The Hindsight integration installs four lifecycle hook scripts (`TaskStart`, `UserPromptSubmit`, `TaskComplete`, `TaskCancel`) plus a small Python lib. `pip install hindsight-cline`, one `install` command, and the hooks themselves run on stdlib Python 3 — no runtime dependencies.
 - **Recall is deterministic.** Because it runs on hooks, memory is injected automatically. There's no MCP tool the model can forget to use.
 - Recalled memories appear inside Cline as a `<hindsight_memories>` block, scoped to the current task description and your in-progress prompt.
-- Hindsight Cloud means no local daemon. Memory is stored server-side and follows you across machines. [Sign up free.](https://ui.hindsight.vectorize.io)
+- Hindsight Cloud means no local daemon. Memory is stored server-side and follows you across machines. [Sign up free.](https://ui.hindsight.ai)
 - **Platform note:** Cline hooks run on **macOS and Linux** only, with no Windows support.
 
 ## The Problem: Cline Has No Memory Between Tasks
@@ -69,7 +69,7 @@ Then, from your project directory:
 
 ```bash
 hindsight-cline install \
-  --api-url https://api.hindsight.vectorize.io \
+  --api-url https://api.hindsight.ai \
   --api-token YOUR_KEY
 ```
 
@@ -77,7 +77,7 @@ That installs to `.clinerules/hooks/`; commit it to share with your team. To ins
 
 ```bash
 hindsight-cline install --global \
-  --api-url https://api.hindsight.vectorize.io \
+  --api-url https://api.hindsight.ai \
   --api-token YOUR_KEY
 ```
 
@@ -93,12 +93,12 @@ The fastest path is Hindsight Cloud: no daemon to keep alive, memory syncs acros
 
 ```json
 {
-  "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+  "hindsightApiUrl": "https://api.hindsight.ai",
   "hindsightApiToken": "hsk_your_token"
 }
 ```
 
-Create an account and grab an API key at [hindsight.vectorize.io](https://ui.hindsight.vectorize.io).
+Create an account and grab an API key at [hindsight.ai/oss](https://ui.hindsight.ai).
 
 Self-hosting works exactly the same way: start the API locally and point the installer at it:
 
@@ -160,13 +160,13 @@ To configure team shared memory, set a fixed `bankId` in each developer's config
 
 ```json
 {
-  "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+  "hindsightApiUrl": "https://api.hindsight.ai",
   "hindsightApiToken": "hsk_your_token",
   "bankId": "my-team-project"
 }
 ```
 
-See [Shared Memory for AI Coding Agents](https://hindsight.vectorize.io/blog/2026/03/31/team-shared-memory-ai-coding-agents) for a full team setup guide.
+See [Shared Memory for AI Coding Agents](https://hindsight.ai/oss/blog/2026/03/31/team-shared-memory-ai-coding-agents) for a full team setup guide.
 
 ## Key Configuration Options
 
@@ -197,7 +197,7 @@ A focused `retainMission` makes the extracted memories meaningfully better:
 
 **No memories recalled in the first task.** Recall only returns results after something has been retained. Complete one real task first; the second one starts seeing recalled context.
 
-**Nothing happening on Windows.** Cline's hook runner is macOS/Linux only; there is currently no Windows path. (If you're on Windows and want persistent memory for a coding agent, the [Hermes + Hindsight](https://hindsight.vectorize.io/blog/2026/06/01/hermes-hindsight-windows-setup) setup is a good alternative.)
+**Nothing happening on Windows.** Cline's hook runner is macOS/Linux only; there is currently no Windows path. (If you're on Windows and want persistent memory for a coding agent, the [Hermes + Hindsight](https://hindsight.ai/oss/blog/2026/06/01/hermes-hindsight-windows-setup) setup is a good alternative.)
 
 **Smoke-testing a hook without Cline.** You can pipe a synthetic event into a hook script directly to make sure it works end-to-end:
 
@@ -228,8 +228,8 @@ echo '{"hookName":"UserPromptSubmit","prompt":"how do we authenticate?","taskId"
 
 ## Next Steps
 
-- **Hindsight Cloud:** [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io)
+- **Hindsight Cloud:** [ui.hindsight.ai](https://ui.hindsight.ai)
 - **Integration docs:** [Cline + Hindsight](/sdks/integrations/cline)
 - **Source:** [vectorize-io/hindsight/hindsight-integrations/cline](https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/cline)
-- **Team memory:** [Shared Memory for AI Coding Agents](https://hindsight.vectorize.io/blog/2026/03/31/team-shared-memory-ai-coding-agents)
-- **Windows alternative:** [Hermes Agent with Hindsight](https://hindsight.vectorize.io/blog/2026/06/01/hermes-hindsight-windows-setup)
+- **Team memory:** [Shared Memory for AI Coding Agents](https://hindsight.ai/oss/blog/2026/03/31/team-shared-memory-ai-coding-agents)
+- **Windows alternative:** [Hermes Agent with Hindsight](https://hindsight.ai/oss/blog/2026/06/01/hermes-hindsight-windows-setup)

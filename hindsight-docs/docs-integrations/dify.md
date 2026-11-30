@@ -6,7 +6,7 @@ description: "Add persistent long-term memory to any Dify workflow with Hindsigh
 
 # Dify
 
-Persistent memory for [Dify](https://dify.ai) workflows via [Hindsight](https://hindsight.vectorize.io). The Hindsight Dify plugin adds three tools — **Retain**, **Recall**, **Reflect** — that work alongside any other Dify node in workflows, chatflows, and agent apps.
+Persistent memory for [Dify](https://dify.ai) workflows via [Hindsight](https://hindsight.ai/oss). The Hindsight Dify plugin adds three tools — **Retain**, **Recall**, **Reflect** — that work alongside any other Dify node in workflows, chatflows, and agent apps.
 
 [View Changelog →](/changelog/integrations/dify)
 
@@ -31,13 +31,13 @@ After install, the **Hindsight** plugin appears under **Tools** in the workflow 
 ## Setup
 
 :::tip Recommended: Hindsight Cloud
-[Sign up free](https://ui.hindsight.vectorize.io) and grab an API key — no self-hosting required.
+[Sign up free](https://ui.hindsight.ai) and grab an API key — no self-hosting required.
 :::
 
-1. **Sign up** at [Hindsight Cloud](https://ui.hindsight.vectorize.io) (free tier) or [self-host](/developer/installation)
+1. **Sign up** at [Hindsight Cloud](https://ui.hindsight.ai) (free tier) or [self-host](/developer/installation)
 2. **Get an API key** from the Hindsight dashboard
 3. **In Dify**, open the Hindsight plugin and add credentials:
-   - **API URL** — defaults to `https://api.hindsight.vectorize.io` (Cloud); change for self-hosted
+   - **API URL** — defaults to `https://api.hindsight.ai` (Cloud); change for self-hosted
    - **API Key** — your `hsk_...` key (optional for self-hosted unauthenticated instances)
 
 ## Tools

@@ -41,7 +41,7 @@ describe("connection modes", () => {
   it("defaults to cloud, leaving today's behaviour unchanged", () => {
     const cfg = resolveConfig({});
     expect(cfg.serverMode).toBe("cloud");
-    expect(cfg.apiUrl).toBe("https://api.hindsight.vectorize.io");
+    expect(cfg.apiUrl).toBe("https://api.hindsight.ai");
   });
 
   it("self-hosted keeps the configured apiUrl", () => {

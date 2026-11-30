@@ -11,7 +11,7 @@ import sys
 # Default URL when no configuration is supplied — points at the hosted backend.
 # Users who self-host override via ``hindsightApiUrl`` or set
 # ``useLocalDaemon: True`` to fall back to the auto-managed local daemon path.
-DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.vectorize.io"
+DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.ai"
 
 DEFAULTS = {
     # Recall

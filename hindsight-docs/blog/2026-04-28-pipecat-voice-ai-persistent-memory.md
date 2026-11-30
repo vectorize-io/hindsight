@@ -40,7 +40,7 @@ Real voice agent memory is different:
 - Retrieving relevant context from days, weeks, or months of past conversations
 - Synthesizing coherent answers from scattered memory across multiple calls
 
-That's what [Hindsight](https://hindsight.vectorize.io/) provides. And with `hindsight-pipecat`, you get this without rebuilding your pipeline.
+That's what [Hindsight](https://hindsight.ai/oss/) provides. And with `hindsight-pipecat`, you get this without rebuilding your pipeline.
 
 ---
 
@@ -94,7 +94,7 @@ Pick either **Hindsight Cloud** (recommended, no self-hosting) or **Local** (run
 
 #### Option 2a: Hindsight Cloud (Recommended)
 
-[Sign up free](https://ui.hindsight.vectorize.io) for Hindsight Cloud — managed infrastructure, no daemon to run, memory syncs across your devices.
+[Sign up free](https://ui.hindsight.ai) for Hindsight Cloud — managed infrastructure, no daemon to run, memory syncs across your devices.
 
 #### Option 2b: Local Hindsight
 
@@ -120,7 +120,7 @@ from hindsight_pipecat import HindsightMemoryService
 
 memory = HindsightMemoryService(
     bank_id="user-123",
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_your_token_here",
 )
 
@@ -237,7 +237,7 @@ from hindsight_pipecat import HindsightMemoryService
 customer_id = "customer-abc-123"
 memory = HindsightMemoryService(
     bank_id=customer_id,
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key=os.getenv("HINDSIGHT_API_KEY"),
     recall_budget="mid",
 )
@@ -309,7 +309,7 @@ If a single pipeline handles multiple users (e.g., a shared bot), use the user I
 user_id = extract_user_from_request()
 memory = HindsightMemoryService(
     bank_id=f"user-{user_id}",
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key=os.getenv("HINDSIGHT_API_KEY"),
 )
 ```
@@ -369,7 +369,7 @@ If you need to delete all memories for a user (GDPR, user request), use the Hind
 
 ```bash
 # Via API
-curl -X DELETE https://api.hindsight.vectorize.io/banks/user-123 \
+curl -X DELETE https://api.hindsight.ai/banks/user-123 \
   -H "Authorization: Bearer hsk_..."
 ```
 
@@ -419,7 +419,7 @@ For Python developers building Pipecat voice agents that need persistent memory,
 ## Next Steps
 
 - **Try it locally**: `pip install hindsight-all hindsight-pipecat` and test with the interactive chat example
-- **Use Hindsight Cloud**: Skip self-hosting with a [free account](https://ui.hindsight.vectorize.io)
+- **Use Hindsight Cloud**: Skip self-hosting with a [free account](https://ui.hindsight.ai)
 - **Run the basic example**: `python examples/basic_pipeline.py` to see the full voice pipeline with memory
 - **Test interactive recall**: `python examples/interactive_chat.py --bank demo-user` to see recall in action
 - **Configure recall budget**: Tune "low", "mid", or "high" based on your latency requirements

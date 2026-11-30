@@ -14,7 +14,7 @@ If you want **Pydantic AI persistent memory with Hindsight**, the cleanest patte
 
 This integration is appealing because it is async native from end to end. Retain, recall, and reflect all use async paths directly, which keeps the setup simple in production services.
 
-If you want the underlying reference open while you work, keep [the Pydantic AI integration docs](https://hindsight.vectorize.io/docs/integrations/pydantic-ai), [the docs home](https://hindsight.vectorize.io/docs), [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart), [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall), and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain) nearby.
+If you want the underlying reference open while you work, keep [the Pydantic AI integration docs](https://hindsight.ai/oss/docs/integrations/pydantic-ai), [the docs home](https://hindsight.ai/oss/docs), [the quickstart guide](https://hindsight.ai/oss/docs/quickstart), [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall), and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain) nearby.
 
 <!-- truncate -->
 
@@ -44,12 +44,12 @@ pip install hindsight-pydantic-ai
 
 ## Step 2: Connect Pydantic AI to Hindsight
 
-> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.vectorize.io) — free tier, no self-hosting required.
+> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.ai) — free tier, no self-hosting required.
 
 ```python
 from hindsight_client import Hindsight
 
-client = Hindsight(base_url="https://api.hindsight.vectorize.io", api_key="hsk_...")
+client = Hindsight(base_url="https://api.hindsight.ai", api_key="hsk_...")
 ```
 
 If you're self-hosting Hindsight locally instead, use `Hindsight(base_url="http://localhost:8888")`.
@@ -63,7 +63,7 @@ from hindsight_client import Hindsight
 from hindsight_pydantic_ai import create_hindsight_tools, memory_instructions
 from pydantic_ai import Agent
 
-client = Hindsight(base_url="https://api.hindsight.vectorize.io", api_key="hsk_...")
+client = Hindsight(base_url="https://api.hindsight.ai", api_key="hsk_...")
 
 agent = Agent(
     "openai:gpt-4o",
@@ -112,9 +112,9 @@ Yes. The integration supports `recall_tags` and `recall_tags_match` so you can n
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted memory backend
-- Read [the full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Compare a related workflow in [Agno persistent memory](https://hindsight.vectorize.io/blog/agno-persistent-memory)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted memory backend
+- Read [the full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow [the quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Compare a related workflow in [Agno persistent memory](https://hindsight.ai/oss/blog/agno-persistent-memory)

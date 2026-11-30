@@ -14,7 +14,7 @@ tags: [tutorial]
 ## TL;DR
 
 - [NemoClaw](https://nemoclaw.ai) sandboxes isolate AI agents — controlled filesystem, processes, and network. That isolation makes persistent memory harder.
-- We connected the `hindsight-openclaw` plugin to a live NemoClaw sandbox using [Hindsight Cloud](https://ui.hindsight.vectorize.io). No code changes — one command.
+- We connected the `hindsight-openclaw` plugin to a live NemoClaw sandbox using [Hindsight Cloud](https://ui.hindsight.ai). No code changes — one command.
 - External API mode is the natural fit: the plugin becomes a thin HTTP client, and the sandbox only needs one egress rule.
 - Memories captured in one session are recalled in the next. The sandbox didn't interfere.
 - The pattern generalizes: sandbox controls what the agent can *do*, memory controls what it *knows*. They compose cleanly.
@@ -35,7 +35,7 @@ We didn't need to change a line.
 
 By default, the sandbox ships with policies for the services it needs: the LLM provider, GitHub, npm, the OpenClaw API. Everything else is blocked. That's a good default — an agent that can call arbitrary endpoints is harder to trust.
 
-[Hindsight](https://hindsight.vectorize.io) operates as an external API. The plugin makes HTTPS calls to `api.hindsight.vectorize.io` to [retain and recall memories](https://hindsight.vectorize.io/blog/2026/03/04/mcp-agent-memory). From the sandbox's perspective, that's just another outbound endpoint — one that needs to be explicitly permitted.
+[Hindsight](https://hindsight.ai/oss) operates as an external API. The plugin makes HTTPS calls to `api.hindsight.ai` to [retain and recall memories](https://hindsight.ai/oss/blog/2026/03/04/mcp-agent-memory). From the sandbox's perspective, that's just another outbound endpoint — one that needs to be explicitly permitted.
 
 The full stack looks like this:
 
@@ -53,17 +53,17 @@ The full stack looks like this:
 │  Network egress policy:                     │
 │    ✓ api.anthropic.com                      │
 │    ✓ integrate.api.nvidia.com               │
-│    ✓ api.hindsight.vectorize.io  ← added    │
+│    ✓ api.hindsight.ai  ← added    │
 └─────────────────────────────────────────────┘
 ```
 
-When the plugin retains a conversation, Hindsight doesn't just store raw text. It extracts structured facts, resolves entities, builds a [knowledge graph](https://hindsight.vectorize.io/blog/2026/03/12/spreading-activation-memory-graphs), and indexes everything for multi-strategy retrieval — semantic search, BM25 keyword matching, graph traversal, and temporal filtering with [cross-encoder reranking](https://hindsight.vectorize.io/blog/2026/03/04/mcp-agent-memory). That's what makes recall useful even when the agent's question doesn't match the exact wording of what was stored.
+When the plugin retains a conversation, Hindsight doesn't just store raw text. It extracts structured facts, resolves entities, builds a [knowledge graph](https://hindsight.ai/oss/blog/2026/03/12/spreading-activation-memory-graphs), and indexes everything for multi-strategy retrieval — semantic search, BM25 keyword matching, graph traversal, and temporal filtering with [cross-encoder reranking](https://hindsight.ai/oss/blog/2026/03/04/mcp-agent-memory). That's what makes recall useful even when the agent's question doesn't match the exact wording of what was stored.
 
 The plugin has two modes. In **local daemon mode**, it spawns a local `hindsight-embed` process and communicates with it over a local port. In **external API mode**, it skips the daemon entirely and makes HTTP calls directly to a Hindsight Cloud endpoint.
 
 Inside a sandbox, local daemon mode is awkward. The sandbox controls which processes can be spawned, and a background daemon that launches `uvx` subprocesses is friction we don't need. External API mode is the natural fit: the plugin becomes a thin HTTP client, and the only infrastructure requirement is a network egress rule.
 
-For background on the OpenClaw plugin itself — how it hooks into the gateway lifecycle, auto-injects memory into context, and prevents feedback loops — see [The Memory Upgrade Every OpenClaw User Needs](https://hindsight.vectorize.io/blog/2026/03/06/adding-memory-to-openclaw-with-hindsight).
+For background on the OpenClaw plugin itself — how it hooks into the gateway lifecycle, auto-injects memory into context, and prevents feedback loops — see [The Memory Upgrade Every OpenClaw User Needs](https://hindsight.ai/oss/blog/2026/03/06/adding-memory-to-openclaw-with-hindsight).
 
 ## Implementation: One Command
 
@@ -72,7 +72,7 @@ The `hindsight-nemoclaw` package automates the entire setup — installing the p
 ```bash
 npx @vectorize-io/hindsight-nemoclaw setup \
   --sandbox my-assistant \
-  --api-url https://api.hindsight.vectorize.io \
+  --api-url https://api.hindsight.ai \
   --api-token <your-api-key> \
   --bank-prefix my-sandbox
 ```
@@ -108,7 +108,7 @@ After setup, the gateway logs confirm the plugin is running:
 
 ```
 [Hindsight] Plugin loaded successfully
-[Hindsight] ✓ Using external API: https://api.hindsight.vectorize.io
+[Hindsight] ✓ Using external API: https://api.hindsight.ai
 [Hindsight] External API health: {"status":"healthy","database":"connected"}
 [Hindsight] Default bank: my-sandbox-openclaw
 [Hindsight] ✓ Ready (external API mode)
@@ -163,7 +163,7 @@ openclaw plugins install @vectorize-io/hindsight-openclaw
       "hindsight-openclaw": {
         "enabled": true,
         "config": {
-          "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+          "hindsightApiUrl": "https://api.hindsight.ai",
           "hindsightApiToken": "<your-api-key>",
           "llmProvider": "claude-code",
           "dynamicBankId": false,
@@ -182,7 +182,7 @@ network_policies:
   hindsight:
     name: hindsight
     endpoints:
-      - host: api.hindsight.vectorize.io
+      - host: api.hindsight.ai
         port: 443
         protocol: rest
         tls: terminate
@@ -225,7 +225,7 @@ If you see `EPERM: operation not permitted, scandir` in your gateway logs, this 
 
 ### 3. Memory retention is asynchronous
 
-When the plugin calls `retain` at the end of a session, [fact extraction and entity resolution](https://hindsight.vectorize.io/blog/2026/03/12/spreading-activation-memory-graphs) happen in the background on Hindsight's side. If you open a new session immediately, the most recent memories may not be indexed yet. In practice this is a few seconds — but it's worth knowing if you're testing back-to-back.
+When the plugin calls `retain` at the end of a session, [fact extraction and entity resolution](https://hindsight.ai/oss/blog/2026/03/12/spreading-activation-memory-graphs) happen in the background on Hindsight's side. If you open a new session immediately, the most recent memories may not be indexed yet. In practice this is a few seconds — but it's worth knowing if you're testing back-to-back.
 
 ### 4. Binary-scoped egress is strict
 
@@ -245,7 +245,7 @@ The `binaries` field in the network policy means *only* the specified executable
 
 **Use local daemon mode** when data must stay on the machine, network egress is completely locked down, or you're running outside a sandbox where process spawning is unrestricted.
 
-For background on the local daemon approach, see [The Memory Upgrade Every OpenClaw User Needs](https://hindsight.vectorize.io/blog/2026/03/06/adding-memory-to-openclaw-with-hindsight).
+For background on the local daemon approach, see [The Memory Upgrade Every OpenClaw User Needs](https://hindsight.ai/oss/blog/2026/03/06/adding-memory-to-openclaw-with-hindsight).
 
 ## What This Pattern Means for Sandboxed Agent Memory
 
@@ -263,7 +263,7 @@ There's also an interesting property of `dynamicBankId`:
 - **Enabled** (`true`): each user gets an isolated memory bank. Memories from one user's sessions can't bleed into another's. Use this for multi-tenant deployments.
 - **Disabled** (`false`): a shared bank accumulates context from all sessions. Use this for single-user sandboxes like a personal coding assistant.
 
-> **Want to skip self-hosting?** [Hindsight Cloud](https://ui.hindsight.vectorize.io) is what we used in this walkthrough — no Docker, no infrastructure. Sign up, grab an API key, and run `npx @vectorize-io/hindsight-nemoclaw setup`.
+> **Want to skip self-hosting?** [Hindsight Cloud](https://ui.hindsight.ai) is what we used in this walkthrough — no Docker, no infrastructure. Sign up, grab an API key, and run `npx @vectorize-io/hindsight-nemoclaw setup`.
 
 ## Recap
 
@@ -275,14 +275,14 @@ The key insight: sandbox isolation and persistent memory are orthogonal concerns
 
 - **Run the setup**: `npx @vectorize-io/hindsight-nemoclaw setup --help` to get started.
 - **Try per-user memory banks**: Enable `dynamicBankId: true` to give each user isolated memory in multi-tenant deployments.
-- **Explore the OpenClaw plugin in depth**: See [The Memory Upgrade Every OpenClaw User Needs](https://hindsight.vectorize.io/blog/2026/03/06/adding-memory-to-openclaw-with-hindsight) for how the plugin hooks into gateway lifecycle events.
-- **Connect other agents to the same memory**: Hindsight works with [Hermes Agent](https://hindsight.vectorize.io/blog/2026/03/17/hermes-agent-memory), [Streamlit chatbots](https://hindsight.vectorize.io/blog/2026/03/17/python-chatbot-memory-streamlit), and [any MCP client](https://hindsight.vectorize.io/blog/2026/03/04/mcp-agent-memory).
-- **Check out the docs**: Full API reference and SDK guides at [docs.hindsight.vectorize.io](https://docs.hindsight.vectorize.io/recall/).
+- **Explore the OpenClaw plugin in depth**: See [The Memory Upgrade Every OpenClaw User Needs](https://hindsight.ai/oss/blog/2026/03/06/adding-memory-to-openclaw-with-hindsight) for how the plugin hooks into gateway lifecycle events.
+- **Connect other agents to the same memory**: Hindsight works with [Hermes Agent](https://hindsight.ai/oss/blog/2026/03/17/hermes-agent-memory), [Streamlit chatbots](https://hindsight.ai/oss/blog/2026/03/17/python-chatbot-memory-streamlit), and [any MCP client](https://hindsight.ai/oss/blog/2026/03/04/mcp-agent-memory).
+- **Check out the docs**: Full API reference and SDK guides at [docs.hindsight.ai](https://docs.hindsight.ai/recall/).
 
 ---
 
 **Resources:**
 - [hindsight-nemoclaw on npm](https://www.npmjs.com/package/@vectorize-io/hindsight-nemoclaw)
 - [hindsight-openclaw on npm](https://www.npmjs.com/package/@vectorize-io/hindsight-openclaw)
-- [OpenClaw plugin documentation](https://vectorize.io/hindsight/sdks/integrations/openclaw)
-- [Hindsight Cloud](https://ui.hindsight.vectorize.io)
+- [OpenClaw plugin documentation](https://hindsight.ai/oss/sdks/integrations/openclaw)
+- [Hindsight Cloud](https://ui.hindsight.ai)

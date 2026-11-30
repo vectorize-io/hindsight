@@ -14,7 +14,7 @@ If you want **Codex CLI persistent memory with Hindsight**, the fastest path is 
 
 This pattern works especially well for project based development. Codex already exposes session hooks, so Hindsight can recall relevant context before each prompt and retain the finished turn after each response.
 
-If you want the underlying reference open while you work, keep [the docs home](https://hindsight.vectorize.io/docs), [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart), [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall), and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain) nearby.
+If you want the underlying reference open while you work, keep [the docs home](https://hindsight.ai/oss/docs), [the quickstart guide](https://hindsight.ai/oss/docs/quickstart), [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall), and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain) nearby.
 
 <!-- truncate -->
 
@@ -39,18 +39,18 @@ Codex CLI exposes exactly the lifecycle points a memory system needs. `SessionSt
 ## Step 1: Install the integration
 
 ```bash
-curl -fsSL https://hindsight.vectorize.io/get-codex | bash
+curl -fsSL https://hindsight.ai/oss/get-codex | bash
 ```
 
 The installer places the hook scripts under `~/.hindsight/codex/scripts/`, writes `~/.codex/hooks.json`, and enables hook support in `~/.codex/config.toml`.
 
 ## Step 2: Connect Codex CLI to Hindsight
 
-> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.vectorize.io) — free tier, no self-hosting required.
+> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.ai) — free tier, no self-hosting required.
 
 ```json
 {
-  "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+  "hindsightApiUrl": "https://api.hindsight.ai",
   "hindsightApiToken": "your-api-key",
   "bankId": "my-codex-memory"
 }
@@ -101,7 +101,7 @@ If the second run can answer with details from the first run, your setup is work
 
 ### Does this work with Hindsight Cloud?
 
-Yes. Set `hindsightApiUrl` to `https://api.hindsight.vectorize.io` and provide your token in `~/.hindsight/codex.json`.
+Yes. Set `hindsightApiUrl` to `https://api.hindsight.ai` and provide your token in `~/.hindsight/codex.json`.
 
 ### Can I use a local server instead?
 
@@ -113,9 +113,9 @@ Turn on `debug`, check stderr output, and confirm that the same bank ID is used 
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted memory backend
-- Read [the full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Compare a related workflow in [Adding Memory to Codex with Hindsight](https://hindsight.vectorize.io/blog/adding-memory-to-codex-with-hindsight)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted memory backend
+- Read [the full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow [the quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Compare a related workflow in [Adding Memory to Codex with Hindsight](https://hindsight.ai/oss/blog/adding-memory-to-codex-with-hindsight)

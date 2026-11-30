@@ -3,15 +3,15 @@
 # Install Hindsight Agent Skill
 #
 # Usage:
-#   curl -fsSL https://hindsight.vectorize.io/get-skill | bash
+#   curl -fsSL https://hindsight.ai/oss/get-skill | bash
 #
 # Options:
 #   --app <app>      Target app: claude, opencode, codex
 #   --mode <mode>    Mode: local (default) or cloud
 #
 # Examples:
-#   curl -fsSL https://hindsight.vectorize.io/get-skill | bash -s -- --app claude
-#   curl -fsSL https://hindsight.vectorize.io/get-skill | bash -s -- --app claude --mode cloud
+#   curl -fsSL https://hindsight.ai/oss/get-skill | bash -s -- --app claude
+#   curl -fsSL https://hindsight.ai/oss/get-skill | bash -s -- --app claude --mode cloud
 #
 
 set -e
@@ -419,7 +419,7 @@ if [ "$MODE" = "local" ]; then
     echo ""
     echo -e "  ${DIM}$APP_NAME will automatically use the skill when relevant.${NC}"
     echo ""
-    echo -e "  ${DIM}Documentation:${NC} ${BLUE}https://hindsight.vectorize.io${NC}"
+    echo -e "  ${DIM}Documentation:${NC} ${BLUE}https://hindsight.ai/oss${NC}"
     echo ""
 
 else
@@ -427,14 +427,14 @@ else
     print_step "Installing Hindsight CLI"
 
     # Download and install the CLI binary
-    curl -fsSL https://hindsight.vectorize.io/get-cli | bash
+    curl -fsSL https://hindsight.ai/get-cli | bash
 
     print_step "Configuring Hindsight Cloud connection"
 
-    DEFAULT_CLOUD_URL="https://api.hindsight.vectorize.io"
+    DEFAULT_CLOUD_URL="https://api.hindsight.ai"
 
     echo -e "${DIM}Enter your Hindsight Cloud connection details.${NC}"
-    echo -e "${DIM}Get these from your team admin or https://ui.hindsight.vectorize.io${NC}"
+    echo -e "${DIM}Get these from your team admin or https://ui.hindsight.ai${NC}"
     echo ""
 
     # Prompt for cloud URL
@@ -511,6 +511,6 @@ EOF
     echo -e "  ${DIM}Share this bank ID with your team for shared memories.${NC}"
     echo -e "  ${DIM}$APP_NAME will automatically use the skill when relevant.${NC}"
     echo ""
-    echo -e "  ${DIM}Documentation:${NC} ${BLUE}https://hindsight.vectorize.io${NC}"
+    echo -e "  ${DIM}Documentation:${NC} ${BLUE}https://hindsight.ai/oss${NC}"
     echo ""
 fi

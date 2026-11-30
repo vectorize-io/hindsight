@@ -123,7 +123,7 @@ export async function runSetup(args: CliArgs): Promise<void> {
     log("    hindsight:");
     log("      name: hindsight");
     log("      endpoints:");
-    log("        - host: api.hindsight.vectorize.io");
+    log("        - host: api.hindsight.ai");
     log("          port: 443");
     log("          protocol: rest");
     log("          tls: terminate");

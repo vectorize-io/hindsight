@@ -9,7 +9,7 @@ Provides:
 Usage:
     from hindsight_agentcore import HindsightRuntimeAdapter, TurnContext, configure
 
-    configure(hindsight_api_url="https://api.hindsight.vectorize.io", api_key="hsk_...")
+    configure(hindsight_api_url="https://api.hindsight.ai", api_key="hsk_...")
 
     adapter = HindsightRuntimeAdapter(agent_name="support-agent")
 
@@ -134,7 +134,7 @@ class HindsightRuntimeAdapter:
 
         self._agent_name = agent_name
         self._api_url = hindsight_api_url or (
-            config.hindsight_api_url if config else "https://api.hindsight.vectorize.io"
+            config.hindsight_api_url if config else "https://api.hindsight.ai"
         )
         self._api_key = api_key or (config.api_key if config else None)
         self._bank_resolver = bank_resolver or default_bank_resolver

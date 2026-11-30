@@ -113,7 +113,7 @@ Start a session and you'll *see* memory is on — nothing is silent:
 - `hindsight-devin-desktop status` lists every component as installed for both
   agents, and the banks it resolved.
 
-Use a [Hindsight Cloud](https://hindsight.vectorize.io) key, or a self-hosted
+Use a [Hindsight Cloud](https://hindsight.ai) key, or a self-hosted
 server with `--api-url http://localhost:8888` (no token needed for an open local
 server). Pass `--bank-id <id>` to set the project bank explicitly, or
 `--global-bank <id>` to change the cross-project bank. Run
@@ -132,7 +132,7 @@ without touching a file.
 
 | Setting | Env var | Default |
 | --- | --- | --- |
-| API URL | `HINDSIGHT_API_URL` | `https://api.hindsight.vectorize.io` |
+| API URL | `HINDSIGHT_API_URL` | `https://api.hindsight.ai` |
 | API token | `HINDSIGHT_API_TOKEN` | _(none; required for Cloud)_ |
 | Global bank | `HINDSIGHT_DEVIN_DESKTOP_GLOBAL_BANK` | `devin-desktop` |
 | Project bank | `HINDSIGHT_DEVIN_DESKTOP_BANK_ID` | _(derived from git remote)_ |

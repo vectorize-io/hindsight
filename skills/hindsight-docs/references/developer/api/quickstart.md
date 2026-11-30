@@ -96,7 +96,7 @@ await client.reflect('my-bank', 'Tell me about Alice');
 ### CLI
 
 ```bash
-curl -fsSL https://hindsight.vectorize.io/get-cli | bash
+curl -fsSL https://hindsight.ai/get-cli | bash
 ```
 
 ```bash

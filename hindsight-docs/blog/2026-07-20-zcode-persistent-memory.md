@@ -33,7 +33,7 @@ ZCode gives us a cleaner path. Because it embeds the Claude Code agent runtime, 
 
 ## Setup
 
-First, get a key. [Sign up free for Hindsight Cloud](https://ui.hindsight.vectorize.io) so there is no daemon to run, or self-host if you prefer (more on that below).
+First, get a key. [Sign up free for Hindsight Cloud](https://ui.hindsight.ai) so there is no daemon to run, or self-host if you prefer (more on that below).
 
 There are two ways to install, and the first needs no `pip` at all.
 
@@ -48,7 +48,7 @@ Installed this way, ZCode registers the hooks automatically. Provide your creden
 
 ```json
 {
-  "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+  "hindsightApiUrl": "https://api.hindsight.ai",
   "hindsightApiToken": "hsk_your_token"
 }
 ```
@@ -57,7 +57,7 @@ Installed this way, ZCode registers the hooks automatically. Provide your creden
 
 ```bash
 pip install hindsight-zcode
-hindsight-zcode install --api-url https://api.hindsight.vectorize.io --api-token your-api-key
+hindsight-zcode install --api-url https://api.hindsight.ai --api-token your-api-key
 ```
 
 The installer copies the hook scripts to `~/.zcode/hooks/hindsight/`, merges its entries into `~/.zcode/cli/config.json` (preserving any hooks you already have) and flips `hooks.enabled` to `true`, and seeds `~/.hindsight/zcode.json` for your personal config. It never touches your real Claude Code config at `~/.claude/settings.json`. Restart ZCode and memory is live. To back it all out, `hindsight-zcode uninstall` strips only Hindsight's entries and leaves everything else in place.
@@ -139,7 +139,7 @@ Recall runs once before each prompt and retain runs once after each turn. The ho
 
 ## Try it
 
-If you already use ZCode, the fastest way to feel the difference is to install the hooks, work for a session, then start a fresh one the next day and watch it pick up where you left off. [Grab a free Hindsight Cloud key](https://ui.hindsight.vectorize.io), add the marketplace, and install the plugin.
+If you already use ZCode, the fastest way to feel the difference is to install the hooks, work for a session, then start a fresh one the next day and watch it pick up where you left off. [Grab a free Hindsight Cloud key](https://ui.hindsight.ai), add the marketplace, and install the plugin.
 
 ## Further reading
 

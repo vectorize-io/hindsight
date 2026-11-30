@@ -14,7 +14,7 @@ If you are looking into **Hermes agent holographic memory**, the first thing to 
 
 That makes it interesting for a different reason than Hindsight. Holographic is appealing when you want a compact, local, algebraic memory layer with minimal dependencies. Hindsight is appealing when you want structured fact extraction, multi-strategy retrieval, and shared memory that can scale across sessions, tools, or teams. They are solving adjacent problems from very different design philosophies.
 
-This article explains what Hermes holographic memory is trying to do, how its architecture differs from Hindsight, where each approach is likely to be strong, and when developers should choose one over the other. If you want the broader memory context while you read, keep the [docs home](https://hindsight.vectorize.io/docs), [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart), [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall), and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain) nearby.
+This article explains what Hermes holographic memory is trying to do, how its architecture differs from Hindsight, where each approach is likely to be strong, and when developers should choose one over the other. If you want the broader memory context while you read, keep the [docs home](https://hindsight.ai/oss/docs), [the quickstart guide](https://hindsight.ai/oss/docs/quickstart), [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall), and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain) nearby.
 
 <!-- truncate -->
 
@@ -85,7 +85,7 @@ In other words, Hindsight is built to answer questions like:
 - what happened around this entity or project?
 - what should several agents share?
 
-That is the model described in [the recall architecture guide](https://hindsight.vectorize.io/docs/developer/retrieval) and [the Hermes integration docs](https://hindsight.vectorize.io/docs/integrations/hermes).
+That is the model described in [the recall architecture guide](https://hindsight.ai/oss/docs/developer/retrieval) and [the Hermes integration docs](https://hindsight.ai/oss/docs/integrations/hermes).
 
 ## Side-by-side architecture comparison
 
@@ -165,7 +165,7 @@ memory:
   provider: hindsight
 ```
 
-For cloud-backed shared memory, you would also provide your Hindsight endpoint and credentials according to [the Hermes integration guide](https://hindsight.vectorize.io/docs/integrations/hermes).
+For cloud-backed shared memory, you would also provide your Hindsight endpoint and credentials according to [the Hermes integration guide](https://hindsight.ai/oss/docs/integrations/hermes).
 
 ## Performance characteristics
 
@@ -183,7 +183,7 @@ That is a strong profile for local responsiveness.
 
 ### Hindsight performance
 
-Hindsight's performance story is different. It is not trying to be the lightest local memory provider possible. It is trying to retrieve accurately under harder memory workloads, including large-scale benchmarks like [BEAM](https://hindsight.vectorize.io/blog/2026/04/02/beam-sota).
+Hindsight's performance story is different. It is not trying to be the lightest local memory provider possible. It is trying to retrieve accurately under harder memory workloads, including large-scale benchmarks like [BEAM](https://hindsight.ai/oss/blog/2026/04/02/beam-sota).
 
 So the tradeoff is not “which one is faster?” in a vacuum. It is “which one is optimized for the workload I actually have?”
 
@@ -220,9 +220,9 @@ But if your priority is richer agent memory, shared context, and retrieval that 
 
 ## Next steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want shared memory beyond one local Hermes setup
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- See the native Hermes path in [the Hermes integration docs](https://hindsight.vectorize.io/docs/integrations/hermes)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want shared memory beyond one local Hermes setup
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- See the native Hermes path in [the Hermes integration docs](https://hindsight.ai/oss/docs/integrations/hermes)

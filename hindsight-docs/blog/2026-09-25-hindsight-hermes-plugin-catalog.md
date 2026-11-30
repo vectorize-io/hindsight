@@ -90,7 +90,7 @@ For completeness, since the move is a good moment to check you are on the right 
 
 | Mode | What it does | What it needs |
 |---|---|---|
-| `cloud` | Connects to Hindsight Cloud | An API key from [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io) |
+| `cloud` | Connects to Hindsight Cloud | An API key from [ui.hindsight.ai](https://ui.hindsight.ai) |
 | `local_embedded` | Hermes runs a local Hindsight daemon with built-in PostgreSQL | An LLM API key for extraction and synthesis; embeddings and reranking run locally |
 | `local_external` | Points at a Hindsight instance you already run | A URL and an optional API key |
 
@@ -194,6 +194,6 @@ The Hindsight repository, not `hermes-agent`. That is the practical upside of th
 
 - [Hermes memory providers](https://hermes-agent.nousresearch.com/docs/user-guide/features/memory-providers) for the upstream view of the migration
 - [The Hindsight plugin in the Hermes catalog](https://hermes-agent.nousresearch.com/docs/plugins/hindsight)
-- [Hermes Agent persistent memory with Hindsight](https://hindsight.vectorize.io/sdks/integrations/hermes) for the full configuration reference
-- [The Fully Open Agent Memory Stack: Self-Hosting Hermes + Hindsight](https://hindsight.vectorize.io/blog/2026/07/17/hermes-hindsight-open-stack) for running the whole thing locally
-- [Give Every Hermes Bot Its Own Memory](https://hindsight.vectorize.io/blog/2026/08/18/hermes-bot-mode-memory) on per-bot bank isolation
+- [Hermes Agent persistent memory with Hindsight](https://hindsight.ai/oss/sdks/integrations/hermes) for the full configuration reference
+- [The Fully Open Agent Memory Stack: Self-Hosting Hermes + Hindsight](https://hindsight.ai/oss/blog/2026/07/17/hermes-hindsight-open-stack) for running the whole thing locally
+- [Give Every Hermes Bot Its Own Memory](https://hindsight.ai/oss/blog/2026/08/18/hermes-bot-mode-memory) on per-bot bank isolation

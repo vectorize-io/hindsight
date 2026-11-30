@@ -14,7 +14,7 @@ If you run a multi-agent CrewAI crew, the real question is not whether to add me
 
 This is a strategy decision, not an install step. CrewAI already exposes a storage boundary through `ExternalMemory`, and Hindsight's `HindsightStorage` plugs into it: `search()` maps to recall at the start of each task, `save()` maps to retain after each task completes. What you choose for `bank_id` and `per_agent_banks` decides whether the crew behaves like one team with a shared notebook or a set of specialists with private files.
 
-This guide covers when a shared crew bank helps, when per-agent isolation is better, how memory actually flows between agents during a kickoff, and a hybrid pattern that gives you both. If you have not wired up the integration yet, do that first with the [CrewAI setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-crewai-memory-with-hindsight), then come back here to choose a scoping strategy.
+This guide covers when a shared crew bank helps, when per-agent isolation is better, how memory actually flows between agents during a kickoff, and a hybrid pattern that gives you both. If you have not wired up the integration yet, do that first with the [CrewAI setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-crewai-memory-with-hindsight), then come back here to choose a scoping strategy.
 
 <!-- truncate -->
 
@@ -80,7 +80,7 @@ For explicit, agent-controlled memory flow, add the `HindsightReflectTool` to th
 
 If you have not installed and wired up the integration, follow the dedicated setup guide — it covers `pip install hindsight-crewai`, `configure(...)` for Cloud or self-hosted, and wiring `HindsightStorage` into `ExternalMemory`:
 
-- [Guide: Add CrewAI Persistent Memory with Hindsight](https://hindsight.vectorize.io/guides/2026/05/04/guide-crewai-memory-with-hindsight)
+- [Guide: Add CrewAI Persistent Memory with Hindsight](https://hindsight.ai/oss/guides/2026/05/04/guide-crewai-memory-with-hindsight)
 
 Once the crew runs with memory at all, the rest of this guide is about choosing how to scope it.
 
@@ -157,10 +157,10 @@ Yes. Use a shared bank via `ExternalMemory` for coordination and give a specific
 
 ## Next Steps
 
-- Set up the integration first with the [CrewAI setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-crewai-memory-with-hindsight)
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted memory backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [CrewAI integration docs](https://hindsight.vectorize.io/docs/integrations/crewai)
+- Set up the integration first with the [CrewAI setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-crewai-memory-with-hindsight)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted memory backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [CrewAI integration docs](https://hindsight.ai/oss/docs/integrations/crewai)

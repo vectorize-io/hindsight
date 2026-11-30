@@ -103,7 +103,7 @@ have its calls billed to Acme's key:
 ### Limits
 
 These come from the extension slot, not from this extension — see
-[LLMRequestExtension](https://hindsight.vectorize.io/developer/extensions#llmrequestextension):
+[LLMRequestExtension](https://hindsight.ai/oss/developer/extensions#llmrequestextension):
 
 - A key or headers on the server's own LLM work with OpenAI-compatible endpoints,
   `anthropic` and `litellm`; for other providers, route to a whole `llm` instead.

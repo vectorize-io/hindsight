@@ -14,13 +14,13 @@ A good **Codex memory bank strategy** is not one giant coding bank that every pr
 
 This guide is about *how you organize memory*, not how you install the hooks. Codex CLI already exposes the lifecycle points Hindsight needs — recall before each prompt, retain after each turn — so the interesting decision is where those memories land. Get the bank layout right and Codex remembers why the auth retry logic changed in one repo without dragging in an unrelated repo's release quirks.
 
-If your Codex hooks are not installed yet, do that first with the [Codex setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-codex-memory-with-hindsight), then come back here to decide how banks should be laid out. Keep the [docs home](https://hindsight.vectorize.io/docs) and [quickstart](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+If your Codex hooks are not installed yet, do that first with the [Codex setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-codex-memory-with-hindsight), then come back here to decide how banks should be laid out. Keep the [docs home](https://hindsight.ai/oss/docs) and [quickstart](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
 > **Quick answer**
 >
-> 1. Install the Codex hooks with the [setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-codex-memory-with-hindsight).
+> 1. Install the Codex hooks with the [setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-codex-memory-with-hindsight).
 > 2. Enable per-repo banks: set `dynamicBankId: true` with `dynamicBankGranularity: ["agent", "project"]`.
 > 3. Retain the things worth remembering — conventions, fragile areas, past debugging, and decisions.
 > 4. Use a shared bank (a fixed `bankId`) only for cross-repo team standards.
@@ -60,7 +60,7 @@ With the default `retainMode` of `"full-session"`, the finished session transcri
 
 ## Connect Codex to Hindsight
 
-This is a strategy guide, not an install walkthrough. The full install — the hook bundle, connecting to Hindsight Cloud or a local daemon, and enabling `codex_hooks` — is covered end to end in the [Codex setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-codex-memory-with-hindsight). Set that up first, then apply the bank layout below.
+This is a strategy guide, not an install walkthrough. The full install — the hook bundle, connecting to Hindsight Cloud or a local daemon, and enabling `codex_hooks` — is covered end to end in the [Codex setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-codex-memory-with-hindsight). Set that up first, then apply the bank layout below.
 
 ## A shared bank for team repos
 
@@ -116,7 +116,7 @@ With `retainMode` set to `"full-session"`, the transcript is retained per sessio
 
 ### Do I need Hindsight Cloud?
 
-No. A self-hosted Hindsight server or the local `hindsight-embed` daemon works the same way. The bank strategy is identical regardless of backend — see the [setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-codex-memory-with-hindsight) for connection options.
+No. A self-hosted Hindsight server or the local `hindsight-embed` daemon works the same way. The bank strategy is identical regardless of backend — see the [setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-codex-memory-with-hindsight) for connection options.
 
 ### Per-repo banks or one shared bank?
 
@@ -132,10 +132,10 @@ Transient scratch work and one-off commands rarely earn recall budget. Focus on 
 
 ## Next Steps
 
-- Install the hooks first with the [Codex setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-codex-memory-with-hindsight)
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Codex integration docs](https://hindsight.vectorize.io/docs/integrations/codex)
+- Install the hooks first with the [Codex setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-codex-memory-with-hindsight)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Codex integration docs](https://hindsight.ai/oss/docs/integrations/codex)

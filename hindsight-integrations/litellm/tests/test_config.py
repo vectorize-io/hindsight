@@ -26,7 +26,7 @@ class TestDefaults:
 
     def test_default_api_url(self):
         """Test default API URL is production."""
-        assert DEFAULT_HINDSIGHT_API_URL == "https://api.hindsight.vectorize.io"
+        assert DEFAULT_HINDSIGHT_API_URL == "https://api.hindsight.ai"
 
     def test_default_bank_id(self):
         """Test default bank ID is 'default'."""

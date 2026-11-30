@@ -81,7 +81,7 @@ You'll also need a running Hindsight instance. Two options:
 
 **Option 1 — Hindsight Cloud (no setup required)**
 
-Sign up at [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io) and grab your API URL and key from the dashboard. Pass them directly to `create_hindsight_tools()`.
+Sign up at [ui.hindsight.ai](https://ui.hindsight.ai) and grab your API URL and key from the dashboard. Pass them directly to `create_hindsight_tools()`.
 
 > **Note:** Use Hindsight Cloud if you want to skip self-hosting entirely — free to get started.
 
@@ -276,7 +276,7 @@ The mental model: memory banks are scoped by `bank_id`, tags let you filter acro
 ## Next Steps
 
 - [hindsight-strands on PyPI](https://pypi.org/project/hindsight-strands/)
-- [Hindsight docs: Strands integration guide](https://hindsight.vectorize.io/sdks/integrations/strands)
+- [Hindsight docs: Strands integration guide](https://hindsight.ai/oss/sdks/integrations/strands)
 - Run Hindsight locally with Docker and try the quick start above
 - Explore `memory_instructions()` for pre-warming agents in customer-facing applications
-- Check out the [CrewAI](https://hindsight.vectorize.io/blog/2026-03-02-crewai) and [LangGraph](https://hindsight.vectorize.io/blog/2026-03-24-langgraph-longterm-memory) integration posts for comparison on similar patterns
+- Check out the [CrewAI](https://hindsight.ai/oss/blog/2026-03-02-crewai) and [LangGraph](https://hindsight.ai/oss/blog/2026-03-24-langgraph-longterm-memory) integration posts for comparison on similar patterns

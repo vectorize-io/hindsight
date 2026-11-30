@@ -14,7 +14,7 @@ import sys
 from importlib import resources
 from pathlib import Path
 
-DEFAULT_API_URL = "https://api.hindsight.vectorize.io"
+DEFAULT_API_URL = "https://api.hindsight.ai"
 MCP_TIMEOUT_SECONDS = 30
 RULES_FILENAME = "hindsight-memory.md"
 

@@ -10,7 +10,7 @@ Basic usage::
     from crewai import Crew
 
     configure(
-        hindsight_api_url="https://api.hindsight.vectorize.io",
+        hindsight_api_url="https://api.hindsight.ai",
         api_key="hsk_...",
     )
 

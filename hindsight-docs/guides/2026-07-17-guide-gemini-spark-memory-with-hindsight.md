@@ -14,13 +14,13 @@ If you want **Gemini Spark memory with Hindsight**, the setup is to register Hin
 
 This is a good fit for Spark because its prompt assembly and transcripts are private — third parties don't see them — so hook-based auto-recall and auto-retain aren't available. Instead, Spark's planner calls `recall` when it judges that past context is useful, and calls `retain` when it learns something worth keeping. That gives Spark long-term memory across sessions through the tools it already knows how to invoke.
 
-This guide walks through signing up (or self-hosting), registering Hindsight in Spark's MCP config, and a quick verification flow so you can confirm the memory tools are actually being called. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through signing up (or self-hosting), registering Hindsight in Spark's MCP config, and a quick verification flow so you can confirm the memory tools are actually being called. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
 > **Quick answer**
 >
-> 1. Sign up for [Hindsight Cloud](https://hindsight.vectorize.io) and create a memory bank (or self-host).
+> 1. Sign up for [Hindsight Cloud](https://hindsight.ai) and create a memory bank (or self-host).
 > 2. Copy your API key from the dashboard.
 > 3. Register Hindsight as an MCP server in Spark's config with your endpoint and a Bearer token.
 > 4. Replace the placeholder URL with your Hindsight Cloud endpoint (or OAuth proxy URL if self-hosted).
@@ -31,14 +31,14 @@ This guide walks through signing up (or self-hosting), registering Hindsight in 
 Before you start, make sure you have:
 
 - Access to Gemini Spark (via Antigravity 2.0)
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - Your Hindsight API key
 
 ## Step 1: Get a Hindsight backend
 
 For Hindsight Cloud (recommended):
 
-1. Sign up at [vectorize.io/hindsight](https://vectorize.io/hindsight/) and create a memory bank.
+1. Sign up at [vectorize.io/hindsight](https://hindsight.ai) and create a memory bank.
 2. Copy your API key from the dashboard.
 
 For self-hosted Hindsight:
@@ -56,7 +56,7 @@ Spark (via Antigravity 2.0) reads MCP servers from one of two places, depending 
 {
   "mcpServers": {
     "hindsight": {
-      "serverUrl": "https://api.hindsight.vectorize.io/mcp",
+      "serverUrl": "https://api.hindsight.ai/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_HINDSIGHT_API_KEY"
       }
@@ -71,7 +71,7 @@ Spark (via Antigravity 2.0) reads MCP servers from one of two places, depending 
 tools:
   mcp_servers:
     - name: hindsight
-      endpoint: https://api.hindsight.vectorize.io/mcp
+      endpoint: https://api.hindsight.ai/mcp
       auth: bearer
       description: >
         Long-term memory across sessions. Call recall whenever the user
@@ -91,7 +91,7 @@ Unlike editor integrations that hook the prompt directly, Spark's prompt assembl
 
 Because both are model-driven tool calls rather than automatic hooks, the description text in the MCP config matters — it tells Spark's planner when to reach for each tool.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Verify that memory is working
 
@@ -140,9 +140,9 @@ In `~/.gemini/antigravity/mcp_config.json` for the desktop/IDE, or in the `antig
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Gemini Spark integration docs](https://hindsight.vectorize.io/docs/integrations/gemini-spark)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Gemini Spark integration docs](https://hindsight.ai/oss/docs/integrations/gemini-spark)

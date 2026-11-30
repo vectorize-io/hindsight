@@ -3,11 +3,11 @@
 
 Long-term memory for [Grok Bot](https://x.ai) and Cursor, shared across your Bots and your other AI tools.
 
-Each Grok Bot keeps its own conversation and learned context, so one Bot cannot see what another worked out, and a scheduled routine starts every run from zero. [Hindsight](https://vectorize.io/hindsight) gives each Bot its own memory bank plus one shared bank for the whole team, and lets Bots read the banks your other agents (Claude Code, ChatGPT, Hermes, OpenClaw) already write to.
+Each Grok Bot keeps its own conversation and learned context, so one Bot cannot see what another worked out, and a scheduled routine starts every run from zero. [Hindsight](https://hindsight.ai) gives each Bot its own memory bank plus one shared bank for the whole team, and lets Bots read the banks your other agents (Claude Code, ChatGPT, Hermes, OpenClaw) already write to.
 
 > **💡 Hindsight Cloud (recommended)**
 >
-[Sign up free](https://ui.hindsight.vectorize.io/signup). The plugin connects with OAuth, so there is no API key to copy and nothing to configure.
+[Sign up free](https://ui.hindsight.ai/signup). The plugin connects with OAuth, so there is no API key to copy and nothing to configure.
 ## Install
 
 > **ℹ️ Marketplace listing in review**
@@ -40,7 +40,7 @@ Restart Cursor, or run **Developer: Reload Window**.
 | `grok-bot::shared` | What every Bot should know, handoffs between Bots, and the "About the user" profile. | Any Bot |
 | Your other banks | Memory from your other AI tools. | Those tools only; Bots read them |
 
-The plugin connects to the root [MCP server](../../developer/mcp-server.md), `https://api.hindsight.vectorize.io/mcp`, which reaches every bank in the organization you authorize.
+The plugin connects to the root [MCP server](../../developer/mcp-server.md), `https://api.hindsight.ai/mcp`, which reaches every bank in the organization you authorize.
 
 ## How It Works
 

@@ -47,7 +47,7 @@ describe("readLegacyEndpoint", () => {
 
   it("recognises the Cloud URL as cloud, not self-hosted", () => {
     const e = readLegacyEndpoint(
-      homeWith({ hindsightApiUrl: "https://api.hindsight.vectorize.io" })
+      homeWith({ hindsightApiUrl: "https://api.hindsight.ai" })
     );
     expect(e?.serverMode).toBe("cloud");
   });

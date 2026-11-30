@@ -18,7 +18,7 @@ Hermes core tree, so new installs now run `hermes plugins install hindsight` bef
 [What Changes Now That Hindsight Is a Hermes Plugin](/blog/2026/10/01/hindsight-hermes-plugin-what-changed).
 :::
 
-[Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Research has had Hindsight as a [native memory provider](https://hindsight.vectorize.io/blog/2026/04/06/hermes-native-memory-provider) for a while. Until now, configuring it meant editing a `config.json` or dropping keys into a `.env`. That's fine if you live in a terminal. It's a wall if you don't.
+[Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Research has had Hindsight as a [native memory provider](https://hindsight.ai/oss/blog/2026/04/06/hermes-native-memory-provider) for a while. Until now, configuring it meant editing a `config.json` or dropping keys into a `.env`. That's fine if you live in a terminal. It's a wall if you don't.
 
 That wall is gone. The **Hermes desktop app now lets you select Hindsight as your memory provider and configure the whole thing in-app** — pick a mode, paste an API key, save. No files, no environment variables, no restart dance.
 
@@ -30,7 +30,7 @@ That wall is gone. The **Hermes desktop app now lets you select Hindsight as you
 - Selecting it opens a real configuration panel: **Mode, API key, API URL, Bank ID, and Recall budget** — all editable in the app.
 - The API key is stored as a secret (write-only), the rest as profile config. No more hand-editing files.
 - Hindsight is the **only** memory provider in Hermes that gets a full in-app settings panel — the others render nothing.
-- Cloud mode is the fast path: [sign up free](https://ui.hindsight.vectorize.io), paste the key, and Hermes remembers across every session.
+- Cloud mode is the fast path: [sign up free](https://ui.hindsight.ai), paste the key, and Hermes remembers across every session.
 
 ## What Changed
 
@@ -50,13 +50,13 @@ The in-app panel exposes exactly the settings that matter:
 | ----------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------ |
 | **Mode**          | `Cloud` (just needs an API key) or `Local External` (connect to an existing Hindsight instance) | `Cloud`                              |
 | **API key**       | Authenticates with the Hindsight API — stored as a write-only secret                            | —                                    |
-| **API URL**       | The Hindsight endpoint                                                                          | `https://api.hindsight.vectorize.io` |
+| **API URL**       | The Hindsight endpoint                                                                          | `https://api.hindsight.ai` |
 | **Bank ID**       | Which memory bank this Hermes profile reads and writes                                          | `hermes`                             |
 | **Recall budget** | How hard recall works each turn: `low` / `mid` / `high`                                         | `mid`                                |
 
 ![The Hindsight memory provider configuration panel in the Hermes desktop app, showing the Mode, API key, API URL, Bank ID, and Recall budget fields](/img/blog/hermes-desktop-config-panel.png)
 
-Pick **Cloud**, paste a key from [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io), and you're done. Prefer to run your own backend? Switch the mode to **Local External** and point the API URL at your instance.
+Pick **Cloud**, paste a key from [ui.hindsight.ai](https://ui.hindsight.ai), and you're done. Prefer to run your own backend? Switch the mode to **Local External** and point the API URL at your instance.
 
 ## The Part Worth Noticing
 
@@ -76,7 +76,7 @@ From that point on, Hermes remembers — preferences, decisions, project context
 
 ## Get Started
 
-- **Integration docs:** [Configure Hindsight in the Hermes Desktop app](https://hindsight.vectorize.io/sdks/integrations/hermes-desktop)
+- **Integration docs:** [Configure Hindsight in the Hermes Desktop app](https://hindsight.ai/oss/sdks/integrations/hermes-desktop)
 - **Hermes Agent:** [github.com/NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent)
-- **Hindsight Cloud (free):** [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io)
-- **The native-provider story:** [Hindsight Is Now a Native Memory Provider in Hermes Agent](https://hindsight.vectorize.io/blog/2026/04/06/hermes-native-memory-provider)
+- **Hindsight Cloud (free):** [ui.hindsight.ai](https://ui.hindsight.ai)
+- **The native-provider story:** [Hindsight Is Now a Native Memory Provider in Hermes Agent](https://hindsight.ai/oss/blog/2026/04/06/hermes-native-memory-provider)

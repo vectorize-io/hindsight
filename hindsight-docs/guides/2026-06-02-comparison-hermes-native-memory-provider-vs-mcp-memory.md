@@ -148,6 +148,6 @@ The native provider. It is the best default unless you already know you need MCP
 
 ## Next Steps
 
-- Start with [the Hermes integration docs](https://hindsight.vectorize.io/sdks/integrations/hermes)
+- Start with [the Hermes integration docs](https://hindsight.ai/oss/sdks/integrations/hermes)
 - Compare a broader framework-level tradeoff in [SDK memory vs MCP memory with Hindsight](/guides/2026/04/16/comparison-mcp-vs-sdk-memory-with-hindsight)
-- Use [Hindsight Cloud](https://hindsight.vectorize.io) if you want the shortest setup path
+- Use [Hindsight Cloud](https://hindsight.ai) if you want the shortest setup path

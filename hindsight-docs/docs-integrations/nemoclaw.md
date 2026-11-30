@@ -6,7 +6,7 @@ description: "Add persistent memory to NemoClaw sandboxed agents with Hindsight.
 
 # NemoClaw
 
-Persistent memory for [NemoClaw](https://nemoclaw.ai) sandboxed agents using [Hindsight](https://hindsight.vectorize.io).
+Persistent memory for [NemoClaw](https://nemoclaw.ai) sandboxed agents using [Hindsight](https://hindsight.ai/oss).
 
 NemoClaw runs [OpenClaw](https://openclaw.ai) inside an OpenShell sandbox with controlled filesystem, process, and network egress policies. The `hindsight-nemoclaw` package automates adding Hindsight memory to a sandbox in one command — no code changes required.
 
@@ -15,7 +15,7 @@ NemoClaw runs [OpenClaw](https://openclaw.ai) inside an OpenShell sandbox with c
 ## Quick Start
 
 :::tip Hindsight Cloud (recommended)
-[Sign up free](https://ui.hindsight.vectorize.io) — get an API key instantly, no infrastructure to run.
+[Sign up free](https://ui.hindsight.ai) — get an API key instantly, no infrastructure to run.
 :::
 
 ```bash
@@ -52,7 +52,7 @@ You'll see output like:
 
 ### The sandbox problem
 
-OpenShell enforces strict network egress — every outbound endpoint must be explicitly permitted in the sandbox policy. By default, the Hindsight API (`api.hindsight.vectorize.io`) is not in that list.
+OpenShell enforces strict network egress — every outbound endpoint must be explicitly permitted in the sandbox policy. By default, the Hindsight API (`api.hindsight.ai`) is not in that list.
 
 The `hindsight-openclaw` plugin supports **external API mode**, where it skips the local daemon entirely and makes direct HTTPS calls to Hindsight Cloud. This is the natural fit for sandboxed environments: the plugin becomes a thin HTTP client, and the only sandbox change needed is one egress rule.
 
@@ -81,7 +81,7 @@ hindsight-nemoclaw setup [options]
 Options:
   --sandbox <name>       NemoClaw sandbox name (required)
   --api-token <token>    Hindsight API token (required)
-  --api-url <url>        Hindsight API URL (default: https://api.hindsight.vectorize.io)
+  --api-url <url>        Hindsight API URL (default: https://api.hindsight.ai)
   --bank-prefix <prefix> Memory bank prefix (default: "nemoclaw")
   --skip-policy          Skip sandbox network policy update
   --skip-plugin-install  Skip openclaw plugin installation
@@ -110,7 +110,7 @@ openclaw plugins install @vectorize-io/hindsight-openclaw
       "hindsight-openclaw": {
         "enabled": true,
         "config": {
-          "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+          "hindsightApiUrl": "https://api.hindsight.ai",
           "hindsightApiToken": "<your-api-key>",
           "llmProvider": "claude-code",
           "dynamicBankId": false,
@@ -133,7 +133,7 @@ network_policies:
   hindsight:
     name: hindsight
     endpoints:
-      - host: api.hindsight.vectorize.io
+      - host: api.hindsight.ai
         port: 443
         protocol: rest
         tls: terminate
@@ -183,7 +183,7 @@ On startup you should see:
 
 ```
 [Hindsight] Plugin loaded successfully
-[Hindsight] ✓ Using external API: https://api.hindsight.vectorize.io
+[Hindsight] ✓ Using external API: https://api.hindsight.ai
 [Hindsight] External API health: {"status":"healthy","database":"connected"}
 [Hindsight] Default bank: my-sandbox-openclaw
 [Hindsight] ✓ Ready (external API mode)
@@ -229,7 +229,7 @@ openclaw plugins install @vectorize-io/hindsight-openclaw
 
 ### Egress blocked
 
-If calls to `api.hindsight.vectorize.io` are being blocked, check the active sandbox policy:
+If calls to `api.hindsight.ai` are being blocked, check the active sandbox policy:
 
 ```bash
 openshell sandbox get my-assistant

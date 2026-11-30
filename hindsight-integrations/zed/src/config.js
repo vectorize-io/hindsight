@@ -17,7 +17,7 @@ import { join } from "node:path";
 import { isFile } from "./fsutil.js";
 
 // Cross-integration cloud-default convention.
-export const DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.vectorize.io";
+export const DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.ai";
 export const DEFAULT_BANK_ID = "zed";
 
 export const USER_CONFIG_FILE = join(homedir(), ".hindsight", "zed.json");

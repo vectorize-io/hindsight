@@ -14,7 +14,7 @@ If you want **OpenHands memory with Hindsight**, the cleanest setup is the `hind
 
 This is a good fit for OpenHands because OpenHands has native Streamable-HTTP MCP support, so the Hindsight MCP endpoint connects directly with no bridge. OpenHands also loads `AGENTS.md` into the agent's context on every task, which is exactly where the recall/retain rule belongs. With both in place the agent has `recall`, `retain`, and `reflect` tools and, guided by the rule, recalls relevant memory at the start of a task and retains durable facts as it works.
 
-This guide walks through installing the package, pointing it at your Hindsight backend, understanding how the MCP server and rule fit together, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the package, pointing it at your Hindsight backend, understanding how the MCP server and rule fit together, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the package, pointing it at your Hindsight b
 Before you start, make sure you have:
 
 - OpenHands installed and working
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - A project directory you want memory scoped to
 
 ## Step 1: Install the package
@@ -53,7 +53,7 @@ cd your-project
 hindsight-openhands init --api-token YOUR_HINDSIGHT_API_KEY --bank-id my-project
 ```
 
-`init` merges the `[mcp]` entry into `./config.toml` and writes the recall/retain rule into `./AGENTS.md`. Use a [Hindsight Cloud](https://hindsight.vectorize.io) key, or point at a self-hosted server with `--api-url http://localhost:8888` (no token needed for an open local server).
+`init` merges the `[mcp]` entry into `./config.toml` and writes the recall/retain rule into `./AGENTS.md`. Use a [Hindsight Cloud](https://hindsight.ai) key, or point at a self-hosted server with `--api-url http://localhost:8888` (no token needed for an open local server).
 
 If `config.toml` can't be parsed safely, `init` prints the exact `[mcp]` snippet to paste instead of touching the file. You can also run `hindsight-openhands init --print-only` anytime to see the snippet and rule without writing anything.
 
@@ -66,7 +66,7 @@ OpenHands has native Streamable-HTTP MCP support, so the Hindsight MCP endpoint 
 ```toml
 [mcp]
 shttp_servers = [
-    {url = "https://api.hindsight.vectorize.io/mcp/my-project/", api_key = "hsk_..."}
+    {url = "https://api.hindsight.ai/mcp/my-project/", api_key = "hsk_..."}
 ]
 ```
 
@@ -75,7 +75,7 @@ That gives the agent the `recall`, `retain`, and `reflect` tools. OpenHands also
 - **Recall (start of task):** the rule tells the agent to call `recall` with the user's request to load relevant decisions, preferences, and project context before it acts.
 - **Retain (as it works):** when the agent learns a durable fact — an architectural decision, a user preference, a convention — the rule tells it to call `retain` to store it across sessions.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Memory banks
 
@@ -146,9 +146,9 @@ Run `hindsight-openhands uninstall` to remove the MCP server entry and the recal
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [OpenHands integration docs](https://hindsight.vectorize.io/docs/integrations/openhands)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [OpenHands integration docs](https://hindsight.ai/oss/docs/integrations/openhands)

@@ -76,7 +76,7 @@ It would be easy to assume Hindsight only squeaked ahead in the final weeks. The
 
 Hindsight didn't lead from day one — and that's the most encouraging part of the picture. For the first four months it was a sleeper, under 2,000 stars while Letta and Mem0 sat comfortably ahead. Then, between day 120 and day 222, it added more than **14,000 stars in about 100 days** — a sustained run of roughly **150 stars a day at its peak**. That's the steepest stretch of organic growth the category has recorded, and the curve hasn't bent back down. While its competitors had already flattened at this age, Hindsight is still climbing.
 
-And note the contrast in *shape*. The bought-star project's growth was a single vertical wall in week one. Hindsight's is a months-long ramp that gets steeper as more people use it — the signature of real word-of-mouth, not a one-time transaction. That inflection tracks with the moment production deployments started working, the integration ecosystem filled out, and the [BEAM benchmark results](https://hindsight.vectorize.io/blog/2026/04/02/beam-sota) gave teams a reason to trust agent memory enough to build on it. People didn't star Hindsight on launch-day hype. They starred it after they used it.
+And note the contrast in *shape*. The bought-star project's growth was a single vertical wall in week one. Hindsight's is a months-long ramp that gets steeper as more people use it — the signature of real word-of-mouth, not a one-time transaction. That inflection tracks with the moment production deployments started working, the integration ecosystem filled out, and the [BEAM benchmark results](https://hindsight.ai/oss/blog/2026/04/02/beam-sota) gave teams a reason to trust agent memory enough to build on it. People didn't star Hindsight on launch-day hype. They starred it after they used it.
 
 The picture is starkest in absolute time. Hindsight is the red line in the bottom-right corner — a near-vertical climb to 16,000 stars, the steepest slope on the chart, while every older and larger project rises gradually:
 
@@ -96,7 +96,7 @@ So you can reproduce it:
 
 A few details worth naming. Mem0's repository began life as *embedchain* before it was renamed, so its first 222 days partly reflect a different project's early audience — which only flatters Mem0's numbers, and Hindsight still leads by 2.3×. Letta's repository was originally *MemGPT*, which went viral on release, making it the strongest honest comparison on the list; Hindsight still beats its day-222 count by 1.6×. And Supermemory isn't actually open source in the way Hindsight is — its core product is closed, and the public repository is a companion to a proprietary service. We include it because its stars are still a meaningful proxy for developer interest in that product, but it's worth being clear that it's not a like-for-like open-source comparison: Hindsight's stars measure adoption of the actual thing you run, not interest in a closed system behind it.
 
-One last note on what stars do and don't mean: they measure mindshare and momentum, not revenue or production usage. This is a growth claim. For the adoption story, see the [10,000-stars retrospective](https://hindsight.vectorize.io/blog/2026/04/22/hindsight-10k-stars).
+One last note on what stars do and don't mean: they measure mindshare and momentum, not revenue or production usage. This is a growth claim. For the adoption story, see the [10,000-stars retrospective](https://hindsight.ai/oss/blog/2026/04/22/hindsight-10k-stars).
 
 ---
 
@@ -123,7 +123,7 @@ None of that is the same as being the biggest — Mem0, Graphiti, Supermemory, a
 Fast growth is a symptom, not a cause. A few things drove it:
 
 - **Memory that actually learns.** This is the whole idea behind Hindsight — agent memory that learns. It doesn't just store and retrieve text; it extracts facts, resolves entities, and consolidates them into higher-level mental models over time, so agents get sharper the more they're used instead of just accumulating a bigger pile of history to search.
-- **Accuracy you can verify.** Hindsight ranks #1 on [BEAM](https://hindsight.vectorize.io/blog/2026/04/02/beam-sota) ("Beyond a Million Tokens") — 64.1% at the punishing 10M-token tier, versus 40.6% for the next-best system — and, unusually, its accuracy *holds up* as scale grows instead of collapsing. That's a concrete reason to switch: a memory system you can trust at the scales real agents actually hit.
+- **Accuracy you can verify.** Hindsight ranks #1 on [BEAM](https://hindsight.ai/oss/blog/2026/04/02/beam-sota) ("Beyond a Million Tokens") — 64.1% at the punishing 10M-token tier, versus 40.6% for the next-best system — and, unusually, its accuracy *holds up* as scale grows instead of collapsing. That's a concrete reason to switch: a memory system you can trust at the scales real agents actually hit.
 - **MIT-licensed and self-hostable.** No vendor lock-in, no closed black box. Fintech, healthcare, and enterprise teams can run it on their own infrastructure.
 - **A real integration ecosystem.** Claude Code, LangGraph, CrewAI, Pydantic AI, Agno, Strands, and more — adopting Hindsight rarely means rearchitecting your stack.
 - **Built in the open.** Bugs filed, discussions held, fixes shipped on a steady cadence. The curve bent upward when the community decided the project was worth betting on.
@@ -145,7 +145,7 @@ docker run --rm -it --pull always -p 8888:8888 -p 9999:9999 \
 API at `http://localhost:8888`, web UI at `http://localhost:9999`. Connect it to your agent framework and start extracting facts from conversations.
 
 - **Star [the repo](https://github.com/vectorize-io/hindsight)** — the real kind — and help us find out how fast the *next* milestone arrives
-- **Try [Hindsight Cloud](https://ui.hindsight.vectorize.io)** — managed, scaled, usage-based pricing
-- **Join the conversation** — [GitHub Discussions](https://github.com/vectorize-io/hindsight/discussions) or [Slack](https://vectorize.io/slack)
+- **Try [Hindsight Cloud](https://ui.hindsight.ai)** — managed, scaled, usage-based pricing
+- **Join the conversation** — [GitHub Discussions](https://github.com/vectorize-io/hindsight/discussions) or [Slack](https://hindsight.ai/slack)
 
 Seven months, two stars to sixteen thousand — every one of them earned, for the agent memory that learns. Thanks for building with us — let's see where the curve goes next.

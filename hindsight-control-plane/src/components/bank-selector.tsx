@@ -1143,7 +1143,7 @@ function BankSelectorInner({ kind = "memory", knowledgeBankId }: BankSelectorPro
                 </div>
                 {useTemplate && (
                   <a
-                    href="https://hindsight.vectorize.io/templates"
+                    href="https://hindsight.ai/oss/templates"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-xs text-muted-foreground hover:text-foreground transition-colors"

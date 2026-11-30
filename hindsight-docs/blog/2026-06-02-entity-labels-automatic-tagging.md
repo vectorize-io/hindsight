@@ -341,8 +341,8 @@ Two changes to a bank config, no agent code, persistent classification on every 
 
 **Further reading:**
 
-- [`entity_labels` reference](https://hindsight.vectorize.io/developer/api/memory-banks#entity-labels) — full schema documentation
+- [`entity_labels` reference](https://hindsight.ai/oss/developer/api/memory-banks#entity-labels) — full schema documentation
 - [Map-Type Entity Labels (v0.6.1)](/blog/2026/05/08/version-0-6-1) — when structured entities shipped
 - [Stable User-Defined Label Entities (v0.7.0)](/blog/2026/05/27/version-0-7-0) — why labels survive consolidation
 - [The Constellation Graph View](/blog/2026/04/16/constellation-view) — see your label entities visualized
-- [What Is Agent Memory?](https://vectorize.io/what-is-agent-memory/) — foundational concepts
+- [What Is Agent Memory?](https://hindsight.ai/what-is-agent-memory/) — foundational concepts

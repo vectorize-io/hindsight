@@ -1,6 +1,6 @@
 # @vectorize-io/hindsight-eliza
 
-Long-term memory for [elizaOS](https://github.com/elizaOS/eliza) agents, backed by [Hindsight](https://hindsight.vectorize.io).
+Long-term memory for [elizaOS](https://github.com/elizaOS/eliza) agents, backed by [Hindsight](https://hindsight.ai/oss).
 
 The plugin registers two components on your agent:
 

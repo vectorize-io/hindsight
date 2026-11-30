@@ -98,5 +98,5 @@ go func() {
 
 ## Learn More
 
-- [Go SDK Documentation](https://hindsight.vectorize.io/sdks/go)
-- [Hindsight Documentation](https://hindsight.vectorize.io)
+- [Go SDK Documentation](https://hindsight.ai/oss/sdks/go)
+- [Hindsight Documentation](https://hindsight.ai/oss)

@@ -6,7 +6,7 @@ description: "Add long-term memory to Vercel Eve agents with Hindsight's memory 
 
 # Eve
 
-Long-term memory for [Vercel Eve](https://eve.dev) agents using [Hindsight](https://vectorize.io/hindsight). The `@vectorize-io/hindsight-eve` package is a provider for Eve's [memory slots](https://eve.dev/docs/memory): relevant memory is recalled on the live user message before every turn, each exchange is captured after, and every scope (user, tenant, channel) gets its own isolated Hindsight bank — **without the model ever choosing to call a tool.**
+Long-term memory for [Vercel Eve](https://eve.dev) agents using [Hindsight](https://hindsight.ai). The `@vectorize-io/hindsight-eve` package is a provider for Eve's [memory slots](https://eve.dev/docs/memory): relevant memory is recalled on the live user message before every turn, each exchange is captured after, and every scope (user, tenant, channel) gets its own isolated Hindsight bank — **without the model ever choosing to call a tool.**
 
 [View Changelog →](/changelog/integrations/eve)
 
@@ -63,7 +63,7 @@ The provider reads its connection from the environment:
 
 ### Hindsight Cloud
 
-Set `HINDSIGHT_API_KEY` from your [Hindsight Cloud](https://hindsight.vectorize.io) dashboard. `HINDSIGHT_API_URL` defaults to `https://api.hindsight.vectorize.io`, so no URL is needed.
+Set `HINDSIGHT_API_KEY` from your [Hindsight Cloud](https://hindsight.ai) dashboard. `HINDSIGHT_API_URL` defaults to `https://api.hindsight.ai`, so no URL is needed.
 
 ### Self-hosted
 
@@ -135,5 +135,5 @@ you installed with it before, delete `agent/instructions/hindsight.ts` and
 
 ## Links
 
-- [Hindsight docs](https://hindsight.vectorize.io)
+- [Hindsight docs](https://hindsight.ai/oss)
 - [Eve memory](https://eve.dev/docs/memory) · [Build a memory provider](https://github.com/vercel/eve/blob/main/docs/memory/custom-provider.md)

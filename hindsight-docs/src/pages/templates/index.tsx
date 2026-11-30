@@ -8,7 +8,7 @@ import integrationsData from '@site/src/data/integrations.json';
 import styles from './index.module.css';
 
 const SUBMIT_TEMPLATE_URL =
-  'https://github.com/vectorize-io/hindsight/issues/new?template=feature_request.yml&title=Bank+template%3A+';
+  'https://github.com/hindsightai/hindsight/issues/new?template=feature_request.yml&title=Bank+template%3A+';
 
 // Webpack's require.context eagerly bundles every .json file under
 // src/data/templates/, so adding a template only requires creating

@@ -280,7 +280,7 @@
       "items": [
         {
           "type": "link",
-          "href": "https://ui.hindsight.vectorize.io",
+          "href": "https://ui.hindsight.ai",
           "label": "Cloud",
           "customProps": {
             "icon": "lu-cloud",
@@ -478,7 +478,7 @@
         },
         {
           "type": "link",
-          "href": "https://vectorize.io/slack",
+          "href": "https://hindsight.ai/slack",
           "label": "Community",
           "customProps": {
             "icon": "si-slack",
@@ -487,7 +487,7 @@
         },
         {
           "type": "link",
-          "href": "https://github.com/vectorize-io/hindsight",
+          "href": "https://github.com/hindsightai/hindsight",
           "label": "GitHub",
           "customProps": {
             "icon": "si-github",
@@ -496,7 +496,7 @@
         },
         {
           "type": "link",
-          "href": "https://benchmarks.hindsight.vectorize.io/",
+          "href": "https://benchmarks.hindsight.ai/",
           "label": "Benchmarks",
           "customProps": {
             "icon": "lu-chart-bar",
@@ -505,7 +505,7 @@
         },
         {
           "type": "link",
-          "href": "https://benchmarks.hindsight.vectorize.io/",
+          "href": "https://benchmarks.hindsight.ai/",
           "label": "Which Model Should I Use?",
           "customProps": {
             "icon": "lu-cpu",

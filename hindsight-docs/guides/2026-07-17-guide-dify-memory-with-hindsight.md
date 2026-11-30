@@ -14,7 +14,7 @@ If you want **Dify memory with Hindsight**, the cleanest setup is the Hindsight 
 
 This is a good fit for Dify because Dify is a visual workflow builder with a growing tool and plugin ecosystem, but its workflows are stateless across runs by default. The plugin uses the same node model as everything else in Dify: you place a Retain node to store content, a Recall node to pull relevant context before an LLM step, or a Reflect node to ask a synthesizing question over a bank.
 
-This guide walks through installing the plugin, adding your Hindsight credentials, wiring the three tools into a workflow, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the plugin, adding your Hindsight credentials, wiring the three tools into a workflow, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the plugin, adding your Hindsight credential
 Before you start, make sure you have:
 
 - A Dify instance where you can install plugins and build workflows
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - A Hindsight API key from the dashboard (optional for self-hosted unauthenticated instances)
 
 ## Step 1: Install the plugin
@@ -48,10 +48,10 @@ After install, the **Hindsight** plugin appears under **Tools** in the workflow 
 
 Open the Hindsight plugin and add credentials:
 
-- **API URL** — defaults to `https://api.hindsight.vectorize.io` (Cloud); change it for a self-hosted server
+- **API URL** — defaults to `https://api.hindsight.ai` (Cloud); change it for a self-hosted server
 - **API Key** — your `hsk_...` key (optional for self-hosted unauthenticated instances)
 
-If you do not have a key yet, [sign up for Hindsight Cloud](https://ui.hindsight.vectorize.io) on the free tier and grab one from the dashboard, or [self-host](https://hindsight.vectorize.io/developer/installation) a server.
+If you do not have a key yet, [sign up for Hindsight Cloud](https://ui.hindsight.ai) on the free tier and grab one from the dashboard, or [self-host](https://hindsight.ai/oss/developer/installation) a server.
 
 ## Step 3: Wire the tools into a workflow
 
@@ -63,7 +63,7 @@ The plugin gives you three tools you place like any other Dify node.
 
 A typical shape is a **Recall** node before an LLM step to surface prior history, then a **Retain** node after the run to store the new content back into the same bank.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## What you get
 
@@ -123,9 +123,9 @@ Use **Retain** to store content, **Recall** to pull relevant memories before an 
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Dify integration docs](https://hindsight.vectorize.io/docs/integrations/dify)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Dify integration docs](https://hindsight.ai/oss/docs/integrations/dify)

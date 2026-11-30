@@ -6,7 +6,7 @@ description: "Set up Hindsight as the memory provider for the Hermes desktop app
 
 # Hermes Desktop
 
-Configure [Hindsight](https://vectorize.io/hindsight) as the memory provider for the **[Hermes](https://github.com/NousResearch/hermes-agent) desktop app** — entirely from Settings. No `config.json`, no `.env`, no terminal. Pick a mode, paste an API key, and Hermes remembers across every session.
+Configure [Hindsight](https://hindsight.ai) as the memory provider for the **[Hermes](https://github.com/NousResearch/hermes-agent) desktop app** — entirely from Settings. No `config.json`, no `.env`, no terminal. Pick a mode, paste an API key, and Hermes remembers across every session.
 
 :::tip
 Prefer the command line, or running Hermes as a CLI/gateway? See the [Hermes Agent integration](/sdks/integrations/hermes) for the `hermes memory setup` wizard, plugin architecture, and the full configuration reference.
@@ -30,7 +30,7 @@ Nous Research moved every memory provider out of the Hermes core tree. The deskt
 | ----------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------ |
 | **Mode**          | `Cloud` (just needs an API key) or `Local External` (connect to an existing Hindsight instance) | `Cloud`                              |
 | **API key**       | Authenticates with the Hindsight API — stored as a write-only secret                            | —                                    |
-| **API URL**       | The Hindsight endpoint                                                                          | `https://api.hindsight.vectorize.io` |
+| **API URL**       | The Hindsight endpoint                                                                          | `https://api.hindsight.ai` |
 | **Bank ID**       | Which memory bank this Hermes profile reads and writes                                          | `hermes`                             |
 | **Recall budget** | How hard recall works each turn: `low` / `mid` / `high`                                         | `mid`                                |
 
@@ -40,7 +40,7 @@ Nous Research moved every memory provider out of the Hermes core tree. The deskt
 
 ### Cloud (recommended)
 
-The fast path. Choose **Cloud**, then paste an API key from [ui.hindsight.vectorize.io/connect](https://ui.hindsight.vectorize.io/connect). Nothing to host — Hindsight Cloud handles storage, extraction, and retrieval.
+The fast path. Choose **Cloud**, then paste an API key from [ui.hindsight.ai/connect](https://ui.hindsight.ai/connect). Nothing to host — Hindsight Cloud handles storage, extraction, and retrieval.
 
 ### Local External
 
@@ -57,6 +57,6 @@ Each profile points at one **Bank ID**, so memory is isolated per profile and fo
 
 ## Next Steps
 
-- **Hindsight Cloud (free):** [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io)
+- **Hindsight Cloud (free):** [ui.hindsight.ai](https://ui.hindsight.ai)
 - **Hermes CLI / plugin setup:** [Hermes Agent integration](/sdks/integrations/hermes)
 - **Hermes Agent:** [github.com/NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent)

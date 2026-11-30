@@ -14,14 +14,14 @@ If you want **ZCode memory with Hindsight**, the cleanest setup is the `hindsigh
 
 This works well for ZCode because it ships a native process-hook system and reads the standard Claude Code hook schema from its own config namespace. The hooks use two points ZCode exposes: `UserPromptSubmit` to inject recalled memory before the model sees the turn, and `Stop` to store the turn once the agent finishes. There is no MCP server to run alongside ZCode — the hook scripts call Hindsight's REST API directly.
 
-This guide walks through installing the hooks, pointing them at your Hindsight backend, understanding how bank scoping works, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the hooks, pointing them at your Hindsight backend, understanding how bank scoping works, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
 > **Quick answer**
 >
 > 1. `pip install hindsight-zcode`.
-> 2. Run `hindsight-zcode install --api-url https://api.hindsight.vectorize.io --api-token your-api-key` (Cloud), or `hindsight-zcode install` for a local daemon.
+> 2. Run `hindsight-zcode install --api-url https://api.hindsight.ai --api-token your-api-key` (Cloud), or `hindsight-zcode install` for a local daemon.
 > 3. Restart ZCode so it loads the new hooks.
 > 4. The bank defaults to `zcode`, shared across your Hindsight integrations; enable `dynamicBankId` for per-project isolation.
 > 5. Verify that a later prompt recalls what an earlier turn stored.
@@ -32,7 +32,7 @@ Before you start, make sure you have:
 
 - ZCode installed with config-hooks support (`~/.zcode/cli/config.json`)
 - Python 3.9+ for the hook scripts (stdlib only — no runtime dependencies)
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 
 ## Step 1: Install the CLI
 
@@ -47,7 +47,7 @@ pip install hindsight-zcode
 For Hindsight Cloud, pass your API URL and token:
 
 ```bash
-hindsight-zcode install --api-url https://api.hindsight.vectorize.io --api-token your-api-key
+hindsight-zcode install --api-url https://api.hindsight.ai --api-token your-api-key
 ```
 
 For a local `hindsight-embed` daemon, omit the flags:
@@ -72,7 +72,7 @@ The installer seeds `~/.hindsight/zcode.json` for personal overrides that surviv
 
 ```json
 {
-  "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+  "hindsightApiUrl": "https://api.hindsight.ai",
   "hindsightApiToken": "your-api-key",
   "bankId": "my-zcode-memory"
 }
@@ -90,7 +90,7 @@ ZCode reads the standard Claude Code hook schema, so the plugin wires three hook
 
 ZCode does not provide a `SessionEnd` event, so retention rides `Stop`. With the default `retainEveryNTurns`, turns are stored as they complete, each as its own memory.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Bank scoping and cross-tool memory
 
@@ -154,9 +154,9 @@ No. The installer writes to ZCode's config namespace (`~/.zcode/cli/config.json`
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [ZCode integration docs](https://hindsight.vectorize.io/docs/integrations/zcode)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [ZCode integration docs](https://hindsight.ai/oss/docs/integrations/zcode)

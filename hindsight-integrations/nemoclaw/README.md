@@ -1,12 +1,12 @@
 # hindsight-nemoclaw
 
-One-command setup for [Hindsight](https://hindsight.vectorize.io) persistent memory on [NemoClaw](https://nemoclaw.ai) sandboxes.
+One-command setup for [Hindsight](https://hindsight.ai/oss) persistent memory on [NemoClaw](https://nemoclaw.ai) sandboxes.
 
 NemoClaw runs [OpenClaw](https://openclaw.ai) inside an OpenShell sandbox with strict network egress policies. This package automates the full setup: installing the `hindsight-openclaw` plugin, configuring external API mode, merging the Hindsight egress rule into your sandbox policy, and restarting the gateway.
 
 ## Quick Start
 
-> ✨ **Recommended:** Use [Hindsight Cloud](https://ui.hindsight.vectorize.io) — sign up free and get an API key instantly. No infrastructure to run.
+> ✨ **Recommended:** Use [Hindsight Cloud](https://ui.hindsight.ai) — sign up free and get an API key instantly. No infrastructure to run.
 
 ```bash
 npx @vectorize-io/hindsight-nemoclaw setup \
@@ -19,7 +19,7 @@ npx @vectorize-io/hindsight-nemoclaw setup \
 
 Full setup guide, pitfalls, and troubleshooting:
 
-**[NemoClaw Integration Documentation](https://vectorize.io/hindsight/sdks/integrations/nemoclaw)**
+**[NemoClaw Integration Documentation](https://hindsight.ai/oss/sdks/integrations/nemoclaw)**
 
 Or see [NEMOCLAW.md](./NEMOCLAW.md) in this directory for a step-by-step walkthrough.
 
@@ -31,7 +31,7 @@ hindsight-nemoclaw setup [options]
 Options:
   --sandbox <name>       NemoClaw sandbox name (required)
   --api-token <token>    Hindsight API token (required)
-  --api-url <url>        Hindsight API URL (default: https://api.hindsight.vectorize.io)
+  --api-url <url>        Hindsight API URL (default: https://api.hindsight.ai)
   --bank-prefix <prefix> Memory bank prefix (default: "nemoclaw")
   --skip-policy          Skip sandbox network policy update
   --skip-plugin-install  Skip openclaw plugin installation
@@ -49,7 +49,7 @@ Options:
 
 ## Links
 
-- [Hindsight Documentation](https://vectorize.io/hindsight)
+- [Hindsight Documentation](https://hindsight.ai)
 - [NemoClaw](https://nemoclaw.ai)
 - [OpenClaw](https://openclaw.ai)
 - [GitHub Repository](https://github.com/vectorize-io/hindsight)

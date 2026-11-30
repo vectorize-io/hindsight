@@ -12,7 +12,7 @@ If you want to **move Hermes memory from local files to Hindsight Cloud**, the m
 
 The important part is not copying every local artifact byte for byte. It is preserving the durable facts you actually care about, then pointing Hermes at the managed Hindsight backend so future retention and recall happen there. In practice, that means backing up your current Hermes memory files, switching the provider config to Cloud, and validating recall with a few known facts before you fully trust the new path.
 
-This guide shows a safe migration path, how to configure Hermes for Hindsight Cloud, and how to test that your assistant still remembers what matters after the switch. Keep the [Hermes integration docs](https://hindsight.vectorize.io/sdks/integrations/hermes), the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart), the [Retain API reference](https://hindsight.vectorize.io/docs/api/retain), and the [docs home](https://hindsight.vectorize.io/docs) open while you work.
+This guide shows a safe migration path, how to configure Hermes for Hindsight Cloud, and how to test that your assistant still remembers what matters after the switch. Keep the [Hermes integration docs](https://hindsight.ai/oss/sdks/integrations/hermes), the [quickstart guide](https://hindsight.ai/oss/docs/quickstart), the [Retain API reference](https://hindsight.ai/oss/docs/api/retain), and the [docs home](https://hindsight.ai/oss/docs) open while you work.
 
 <!-- truncate -->
 
@@ -32,7 +32,7 @@ Before you migrate, make sure:
 - Hermes already works locally, so you know what behavior you are trying to preserve.
 - You can edit `~/.hermes/hindsight/config.json`.
 
-Reference material: [Hindsight Cloud](https://hindsight.vectorize.io), [Hermes integration docs](https://hindsight.vectorize.io/sdks/integrations/hermes), [quickstart guide](https://hindsight.vectorize.io/docs/quickstart), and [Retain API reference](https://hindsight.vectorize.io/docs/api/retain).
+Reference material: [Hindsight Cloud](https://hindsight.ai), [Hermes integration docs](https://hindsight.ai/oss/sdks/integrations/hermes), [quickstart guide](https://hindsight.ai/oss/docs/quickstart), and [Retain API reference](https://hindsight.ai/oss/docs/api/retain).
 
 ## Step by step
 
@@ -72,7 +72,7 @@ path.parent.mkdir(parents=True, exist_ok=True)
 
 cfg = {
     'provider': 'hindsight',
-    'hindsight_api_url': 'https://api.hindsight.vectorize.io',
+    'hindsight_api_url': 'https://api.hindsight.ai',
     'api_key': 'YOUR_HINDSIGHT_TOKEN',
     'bank_id': 'hermes-primary',
     'memory_mode': 'hybrid',
@@ -158,8 +158,8 @@ Not automatically. Cloud is better when you want durability, sharing, or simpler
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you have not created the backend yet.
-- Keep the [Hermes integration docs](https://hindsight.vectorize.io/sdks/integrations/hermes) open for the native provider configuration surface.
-- Use the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) if you want the self-hosted path instead of Cloud.
-- Read the [Retain API reference](https://hindsight.vectorize.io/docs/api/retain) and [Recall API reference](https://hindsight.vectorize.io/docs/api/recall) if you want to seed or tune the new bank more deliberately.
-- Compare adjacent migration ideas in [Adding memory to Codex with Hindsight](https://hindsight.vectorize.io/blog/adding-memory-to-codex-with-hindsight) and [Team Shared Memory for AI Coding Agents](https://hindsight.vectorize.io/blog/team-shared-memory-ai-coding-agents).
+- Start with [Hindsight Cloud](https://hindsight.ai) if you have not created the backend yet.
+- Keep the [Hermes integration docs](https://hindsight.ai/oss/sdks/integrations/hermes) open for the native provider configuration surface.
+- Use the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) if you want the self-hosted path instead of Cloud.
+- Read the [Retain API reference](https://hindsight.ai/oss/docs/api/retain) and [Recall API reference](https://hindsight.ai/oss/docs/api/recall) if you want to seed or tune the new bank more deliberately.
+- Compare adjacent migration ideas in [Adding memory to Codex with Hindsight](https://hindsight.ai/oss/blog/adding-memory-to-codex-with-hindsight) and [Team Shared Memory for AI Coding Agents](https://hindsight.ai/oss/blog/team-shared-memory-ai-coding-agents).

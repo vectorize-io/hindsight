@@ -22,7 +22,7 @@ pip install hindsight-composio
 
 ## Quick Start
 
-> **Recommended: [Hindsight Cloud](https://ui.hindsight.vectorize.io)** — free tier, no self-hosting required.
+> **Recommended: [Hindsight Cloud](https://ui.hindsight.ai)** — free tier, no self-hosting required.
 
 ```python
 from composio import Composio
@@ -32,7 +32,7 @@ composio = Composio()  # uses COMPOSIO_API_KEY
 
 tools = register_hindsight_tools(
     composio,
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",  # or set HINDSIGHT_API_KEY env var
 )
 
@@ -62,7 +62,7 @@ If neither is available, the tool raises an error.
 ```python
 tools = register_hindsight_tools(
     composio,
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     default_bank="shared",  # used only when a session has no user_id
 )
 ```
@@ -72,7 +72,7 @@ tools = register_hindsight_tools(
 ```python
 tools = register_hindsight_tools(
     composio,
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     enable_retain=True,
     enable_recall=True,
     enable_reflect=False,  # omit reflect
@@ -87,7 +87,7 @@ Instead of passing connection details every time, configure once:
 from hindsight_composio import configure, register_hindsight_tools
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="your-api-key",       # or set HINDSIGHT_API_KEY env var
     default_bank="shared",         # fallback bank when no user_id
     budget="mid",                  # recall/reflect budget: low/mid/high
@@ -111,7 +111,7 @@ tools = register_hindsight_tools(
 )
 ```
 
-See the [installation guide](https://hindsight.vectorize.io/developer/installation) for self-hosting setup.
+See the [installation guide](https://hindsight.ai/oss/developer/installation) for self-hosting setup.
 
 ## Configuration reference
 

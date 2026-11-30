@@ -14,7 +14,7 @@ If you are choosing between **single-bank vs multi-bank Hindsight**, the real qu
 
 Both modes are valid. Both are built into Hindsight. The right choice depends on how much flexibility you need, how strict your isolation model is, and whether your clients should ever decide which bank to use at runtime.
 
-This comparison breaks down the tradeoffs, shows when each pattern fits best, and gives you a practical rule of thumb for choosing the safer default. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) open if you want the implementation details while you read.
+This comparison breaks down the tradeoffs, shows when each pattern fits best, and gives you a practical rule of thumb for choosing the safer default. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) open if you want the implementation details while you read.
 
 <!-- truncate -->
 
@@ -106,7 +106,7 @@ With single-bank mode, mistakes usually look like “I pointed this client at th
 
 With multi-bank mode, mistakes can look like “the client stored memory in the wrong bank at runtime.” That is usually a more dangerous class of error.
 
-For recall behavior itself, the underlying search system is the same. If you want to understand that layer more deeply, review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For recall behavior itself, the underlying search system is the same. If you want to understand that layer more deeply, review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Common examples
 
@@ -165,9 +165,9 @@ Often multi-bank mode, because gateways frequently sit in front of several workf
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want the easiest managed deployment
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Compare shared workflows in [Team Shared Memory for AI Coding Agents](https://hindsight.vectorize.io/blog/team-shared-memory-ai-coding-agents)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want the easiest managed deployment
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Compare shared workflows in [Team Shared Memory for AI Coding Agents](https://hindsight.ai/oss/blog/team-shared-memory-ai-coding-agents)

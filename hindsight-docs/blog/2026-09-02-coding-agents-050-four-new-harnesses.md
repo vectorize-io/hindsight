@@ -141,6 +141,6 @@ npm install -g @vectorize-io/hindsight-coding-agents@latest
 
 ## Learn more
 
-- [Coding Agents changelog](https://hindsight.vectorize.io/changelog/integrations/coding-agents) — every release in full
+- [Coding Agents changelog](https://hindsight.ai/oss/changelog/integrations/coding-agents) — every release in full
 - [Knowledge Pages for Coding Agents](/blog/2026/08/13/knowledge-pages-coding-agents) — the curated layer these agents read first
 - [One Bank or Many? A Field Guide to Structuring Agent Memory](/blog/2026/07/16/bank-strategy-agent-memory) — how memory is scoped across repos and agents

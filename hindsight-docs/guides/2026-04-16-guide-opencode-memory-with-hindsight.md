@@ -14,7 +14,7 @@ If you want **OpenCode memory with Hindsight**, the cleanest setup is to add the
 
 This is a good fit for coding workflows because OpenCode already has a plugin model that Hindsight can hook into. Once configured, the plugin can recall context when sessions begin, preserve memory when sessions go idle, and expose retain, recall, and reflect as explicit tools inside the agent workflow.
 
-This guide walks through the plugin setup, the key config options, the difference between static and dynamic bank IDs, and a quick verification flow so you can confirm that memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through the plugin setup, the key config options, the difference between static and dynamic bank IDs, and a quick verification flow so you can confirm that memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through the plugin setup, the key config options, the differenc
 Before you start, make sure you have:
 
 - OpenCode installed and working
-- A reachable Hindsight backend, local or [Hindsight Cloud](https://hindsight.vectorize.io)
+- A reachable Hindsight backend, local or [Hindsight Cloud](https://hindsight.ai)
 - A decision about whether memory should be per project or shared across contexts
 
 ## Step 1: Add the plugin
@@ -59,7 +59,7 @@ opencode
 For Hindsight Cloud:
 
 ```bash
-export HINDSIGHT_API_URL="https://api.hindsight.vectorize.io"
+export HINDSIGHT_API_URL="https://api.hindsight.ai"
 export HINDSIGHT_API_TOKEN="your-api-key"
 opencode
 ```
@@ -71,7 +71,7 @@ You can also configure plugin options inline in `opencode.json`.
   "$schema": "https://opencode.ai/config.json",
   "plugin": [
     ["@vectorize-io/opencode-hindsight", {
-      "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+      "hindsightApiUrl": "https://api.hindsight.ai",
       "hindsightApiToken": "your-api-key"
     }]
   ]
@@ -94,7 +94,7 @@ It also supports:
 
 That means the integration works at two levels: the agent can call memory tools explicitly, and the plugin can also preserve memory automatically in the background.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Static vs dynamic bank IDs
 
@@ -191,13 +191,13 @@ Use static for one clear project bank. Use dynamic when the environment spans pr
 
 ### Is this similar to Claude Code or Codex memory?
 
-Yes in the broad sense, but OpenCode uses its own plugin and event model. For related workflows, compare [Adding Memory to Codex with Hindsight](https://hindsight.vectorize.io/blog/adding-memory-to-codex-with-hindsight) and [the Claude Code integration](https://hindsight.vectorize.io/sdks/integrations/coding-agents).
+Yes in the broad sense, but OpenCode uses its own plugin and event model. For related workflows, compare [Adding Memory to Codex with Hindsight](https://hindsight.ai/oss/blog/adding-memory-to-codex-with-hindsight) and [the Claude Code integration](https://hindsight.ai/oss/sdks/integrations/coding-agents).
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Compare coding workflows in [Adding Memory to Codex with Hindsight](https://hindsight.vectorize.io/blog/adding-memory-to-codex-with-hindsight)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Compare coding workflows in [Adding Memory to Codex with Hindsight](https://hindsight.ai/oss/blog/adding-memory-to-codex-with-hindsight)

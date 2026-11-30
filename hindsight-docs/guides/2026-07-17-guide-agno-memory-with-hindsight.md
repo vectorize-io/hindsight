@@ -14,7 +14,7 @@ If you want **Agno memory with Hindsight**, the cleanest setup is the `hindsight
 
 This is a good fit for Agno because Agno agents are already tool-driven. Instead of bolting on a separate memory system, you add `HindsightTools` to the agent's `tools` list exactly like any other toolkit, and the model decides when to store or recall. You can also pre-recall memories and inject them into the system prompt with `memory_instructions`, so context is present before the first turn.
 
-This guide walks through installing the toolkit, pointing it at your Hindsight backend, wiring per-user memory banks, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the toolkit, pointing it at your Hindsight backend, wiring per-user memory banks, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the toolkit, pointing it at your Hindsight b
 Before you start, make sure you have:
 
 - Python >= 3.10 and `agno` installed
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - A model configured for your Agno agent (for example `OpenAIChat`)
 
 ## Step 1: Install the toolkit
@@ -63,7 +63,7 @@ agent = Agent(
     model=OpenAIChat(id="gpt-4o-mini"),
     tools=[HindsightTools(
         bank_id="user-123",
-        hindsight_api_url="https://api.hindsight.vectorize.io",
+        hindsight_api_url="https://api.hindsight.ai",
         api_key="hsk_...",  # or set HINDSIGHT_API_KEY env var
     )],
 )
@@ -82,7 +82,7 @@ Instead of passing connection details to every toolkit, configure them once:
 from hindsight_agno import configure, HindsightTools
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="your-api-key",       # Or set HINDSIGHT_API_KEY env var
     budget="mid",                  # Recall budget: low/mid/high
     max_tokens=4096,               # Max tokens for recall results
@@ -108,7 +108,7 @@ You can include only the tools you need by toggling `enable_retain`, `enable_rec
 ```python
 tools = [HindsightTools(
     bank_id="user-123",
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     enable_retain=True,
     enable_recall=True,
     enable_reflect=False,  # Omit reflect
@@ -124,16 +124,16 @@ agent = Agent(
     model=OpenAIChat(id="gpt-4o-mini"),
     tools=[HindsightTools(
         bank_id="user-123",
-        hindsight_api_url="https://api.hindsight.vectorize.io",
+        hindsight_api_url="https://api.hindsight.ai",
     )],
     instructions=[memory_instructions(
         bank_id="user-123",
-        hindsight_api_url="https://api.hindsight.vectorize.io",
+        hindsight_api_url="https://api.hindsight.ai",
     )],
 )
 ```
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Per-user memory banks
 
@@ -149,7 +149,7 @@ That means you can give each user their own isolated memory by passing `user_id`
 # Per-user banks from RunContext
 agent = Agent(
     model=OpenAIChat(id="gpt-4o-mini"),
-    tools=[HindsightTools(hindsight_api_url="https://api.hindsight.vectorize.io")],
+    tools=[HindsightTools(hindsight_api_url="https://api.hindsight.ai")],
     user_id="user-123",  # Used as bank_id
 )
 
@@ -161,7 +161,7 @@ agent = Agent(
     model=OpenAIChat(id="gpt-4o-mini"),
     tools=[HindsightTools(
         bank_resolver=resolve_bank,
-        hindsight_api_url="https://api.hindsight.vectorize.io",
+        hindsight_api_url="https://api.hindsight.ai",
     )],
 )
 ```
@@ -222,9 +222,9 @@ Yes. Use `enable_retain`, `enable_recall`, and `enable_reflect` to include only 
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Agno integration docs](https://hindsight.vectorize.io/docs/integrations/agno)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Agno integration docs](https://hindsight.ai/oss/docs/integrations/agno)

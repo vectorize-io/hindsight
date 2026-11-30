@@ -24,7 +24,7 @@ This post is a walkthrough of the new Hindsight plugin for Obsidian. It syncs yo
 - **Every answer cites its source notes.** Click a citation to open the note. A reasoning disclosure shows what each step queried.
 - **Your vault is canonical.** Sync is one-way (Obsidian to Hindsight), and chat conversations are **not stored by default**. Hindsight never becomes a second source of truth.
 - **Implicit scoping:** every note is auto-tagged with its vault, folder, and dates, so you can filter a question to "just the Work vault" or "notes updated this month" without any setup.
-- Hindsight Cloud means no infrastructure. [Sign up free.](https://ui.hindsight.vectorize.io)
+- Hindsight Cloud means no infrastructure. [Sign up free.](https://ui.hindsight.ai)
 - **Available now** in the [Obsidian community plugin store](https://community.obsidian.md/plugins/hindsight): one-click install.
 
 :::tip Now in the Obsidian community store
@@ -101,7 +101,7 @@ Multiple vaults can share one bank and stay cleanly separable by their `vault:` 
 
 ## One Bank, UI and API
 
-A detail that's easy to skip past but matters: the chat panel and any external automation hit the **same bank with the same tags**. The vault you sync from Obsidian is readable from an n8n workflow, a [Hermes](https://hindsight.vectorize.io/blog/2026/03/17/hermes-agent-memory) agent, a direct API call, or any other Hindsight integration, and they all see the same scoped view.
+A detail that's easy to skip past but matters: the chat panel and any external automation hit the **same bank with the same tags**. The vault you sync from Obsidian is readable from an n8n workflow, a [Hermes](https://hindsight.ai/oss/blog/2026/03/17/hermes-agent-memory) agent, a direct API call, or any other Hindsight integration, and they all see the same scoped view.
 
 So your notes stop being trapped in one app. A nightly automation can reflect over `folder:Meetings updated:2026-06` and post a summary to Slack, using exactly the notes you'd see if you asked the same thing in the chat panel.
 
@@ -114,7 +114,7 @@ The plugin is in the **Obsidian community store**, so installing it is one click
 
 > Want bleeding-edge beta builds before they hit the store? You can also track them via [BRAT](https://github.com/TfTHacker/obsidian42-brat) by adding the repository [`vectorize-io/hindsight-obsidian`](https://github.com/vectorize-io/hindsight-obsidian).
 
-Then point it at Hindsight. The recommended path is **Hindsight Cloud**: [sign up free](https://ui.hindsight.vectorize.io), grab an API key, and paste it into **Settings → Hindsight**. No server to run; sync and reflect happen against Cloud.
+Then point it at Hindsight. The recommended path is **Hindsight Cloud**: [sign up free](https://ui.hindsight.ai), grab an API key, and paste it into **Settings → Hindsight**. No server to run; sync and reflect happen against Cloud.
 
 Prefer to self-host? Run Hindsight locally and set the API URL to your instance:
 
@@ -132,7 +132,7 @@ Everything lives under **Settings → Hindsight**:
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| API URL | `https://api.hindsight.vectorize.io` | Hindsight server; use `http://localhost:8888` for self-hosted. |
+| API URL | `https://api.hindsight.ai` | Hindsight server; use `http://localhost:8888` for self-hosted. |
 | API key | (none) | Your Hindsight Cloud key. |
 | Bank name | `obsidian` | Shared bank for all your vaults (separated by `vault:` tags). |
 | Include / exclude folders | (none) | Limit which notes sync. |
@@ -164,8 +164,8 @@ And three commands from the command palette: **Sync vault now** (full reconcile)
 
 ## Next Steps
 
-- **Hindsight Cloud:** [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io)
+- **Hindsight Cloud:** [ui.hindsight.ai](https://ui.hindsight.ai)
 - **Integration docs:** [Obsidian + Hindsight](/sdks/integrations/obsidian)
 - **Install (Obsidian store):** [community.obsidian.md/plugins/hindsight](https://community.obsidian.md/plugins/hindsight)
 - **Source:** [vectorize-io/hindsight/hindsight-integrations/obsidian](https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/obsidian)
-- **One memory for every tool:** [One Memory for Every AI Tool](https://hindsight.vectorize.io/blog/2026/04/07/one-memory-for-every-ai-tool)
+- **One memory for every tool:** [One Memory for Every AI Tool](https://hindsight.ai/oss/blog/2026/04/07/one-memory-for-every-ai-tool)

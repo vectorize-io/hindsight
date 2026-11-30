@@ -1,6 +1,6 @@
 # Hindsight Memory Integration for Vercel AI SDK
 
-Give your AI agents persistent, human-like memory using [Hindsight](https://vectorize.io/hindsight) with the [Vercel AI SDK](https://ai-sdk.dev).
+Give your AI agents persistent, human-like memory using [Hindsight](https://hindsight.ai) with the [Vercel AI SDK](https://ai-sdk.dev).
 
 ## Quick Start
 
@@ -46,7 +46,7 @@ console.log(result.text);
 
 ## Documentation
 
-📖 **[Full Documentation](https://vectorize.io/hindsight/sdks/integrations/ai-sdk)**
+📖 **[Full Documentation](https://hindsight.ai/oss/sdks/integrations/ai-sdk)**
 
 The complete documentation includes:
 
@@ -71,7 +71,7 @@ Full examples are available in the [GitHub repository](https://github.com/vector
 
 ## Support
 
-- [Documentation](https://vectorize.io/hindsight)
+- [Documentation](https://hindsight.ai)
 - [GitHub Issues](https://github.com/vectorize-io/hindsight/issues)
 - Email: support@vectorize.io
 

@@ -6,7 +6,7 @@ import os
 from dataclasses import dataclass
 from typing import Literal
 
-DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.vectorize.io"
+DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.ai"
 HINDSIGHT_API_KEY_ENV = "HINDSIGHT_API_KEY"
 
 DEFAULT_BUDGET: Literal["low", "mid", "high"] = "mid"

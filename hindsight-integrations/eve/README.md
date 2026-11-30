@@ -1,7 +1,7 @@
 # Hindsight for Eve
 
 Long-term memory for [Vercel Eve](https://eve.dev) agents, powered by
-[Hindsight](https://vectorize.io/hindsight). A memory provider for Eve's
+[Hindsight](https://hindsight.ai). A memory provider for Eve's
 [memory slots](https://eve.dev/docs/memory): relevant memory is recalled on the live user
 message before every turn, each exchange is captured after, and every scope (user, tenant,
 channel) gets its own isolated Hindsight bank — **without the model ever choosing to call a
@@ -55,8 +55,8 @@ That's it. The provider reads its connection from the environment:
 
 ### Hindsight Cloud
 
-Set `HINDSIGHT_API_KEY` to a key from your [Hindsight Cloud](https://hindsight.vectorize.io)
-dashboard. `HINDSIGHT_API_URL` defaults to `https://api.hindsight.vectorize.io`, so no URL is
+Set `HINDSIGHT_API_KEY` to a key from your [Hindsight Cloud](https://hindsight.ai)
+dashboard. `HINDSIGHT_API_URL` defaults to `https://api.hindsight.ai`, so no URL is
 needed.
 
 ### Self-hosted
@@ -147,6 +147,6 @@ slot-attributed message rather than system instructions.
 
 ## Links
 
-- [Hindsight docs](https://hindsight.vectorize.io)
+- [Hindsight docs](https://hindsight.ai/oss)
 - [Eve memory](https://eve.dev/docs/memory) ·
   [Build a memory provider](https://github.com/vercel/eve/blob/main/docs/memory/custom-provider.md)

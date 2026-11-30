@@ -21,7 +21,7 @@ import templates from '@site/figures/templates.json';
 
 - Hindsight 0.5.0 adds a *Bank Templates Hub* for reusable memory bank setup.
 - A template is a JSON manifest that captures bank config, mental models, and directives.
-- You can browse starter templates at [hindsight.vectorize.io/templates](https://hindsight.vectorize.io/templates), then import them through the API or the Control Plane.
+- You can browse starter templates at [hindsight.ai/oss/templates](https://hindsight.ai/oss/templates), then import them through the API or the Control Plane.
 - You can also export an existing bank and reuse that setup elsewhere.
 - The important caveat: templates capture *configuration*, not the bank's stored memories.
 
@@ -63,7 +63,7 @@ The new Templates Hub adds a discoverable front end to that workflow. Instead of
 
 ### 1. Browse the starter templates
 
-The Templates Hub lives at [hindsight.vectorize.io/templates](https://hindsight.vectorize.io/templates).
+The Templates Hub lives at [hindsight.ai/oss/templates](https://hindsight.ai/oss/templates).
 
 In 0.5.0, the gallery ships with three starter templates:
 
@@ -299,8 +299,8 @@ For teams building agents seriously, that is the difference between "we have one
 
 ## Next steps
 
-- **Use Hindsight Cloud:** Skip self-hosting with a [free account](https://ui.hindsight.vectorize.io)
-- **Browse the starter gallery:** [hindsight.vectorize.io/templates](https://hindsight.vectorize.io/templates)
+- **Use Hindsight Cloud:** Skip self-hosting with a [free account](https://ui.hindsight.ai)
+- **Browse the starter gallery:** [hindsight.ai/oss/templates](https://hindsight.ai/oss/templates)
 - **Read the API docs:** [Bank templates reference](/developer/api/bank-templates)
 - **See what else is in 0.5.0:** [What's new in Hindsight 0.5.0](/blog/2026/04/07/version-0-5-0)
 - **Explore framework integrations:** [Agno](/sdks/integrations/agno), [AutoGen](/sdks/integrations/autogen), [LangGraph](/sdks/integrations/langgraph), [Pydantic AI](/sdks/integrations/pydantic-ai), [CrewAI](/sdks/integrations/crewai)

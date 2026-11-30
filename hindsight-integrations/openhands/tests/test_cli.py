@@ -12,13 +12,13 @@ class TestBuildInstall:
         config = tmp_path / "config.toml"
         agents = tmp_path / "AGENTS.md"
         cfg = OpenHandsConfig(
-            hindsight_api_url="https://api.hindsight.vectorize.io", hindsight_api_token="k", bank_id="proj"
+            hindsight_api_url="https://api.hindsight.ai", hindsight_api_token="k", bank_id="proj"
         )
         outcome = build_install(cfg, config, agents)
         assert outcome.config.action == "created"
         doc = tomlkit.parse(config.read_text())
         entry = doc["mcp"]["shttp_servers"][0]
-        assert entry["url"] == "https://api.hindsight.vectorize.io/mcp/proj/"
+        assert entry["url"] == "https://api.hindsight.ai/mcp/proj/"
         assert entry["api_key"] == "k"
         assert "HINDSIGHT:BEGIN" in agents.read_text()
 

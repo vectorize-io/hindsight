@@ -111,4 +111,4 @@ Yes. The question is mostly which host environment fits better.
 
 - Read [Hermes Agent on Windows: Set Up Persistent Memory with Hindsight](/blog/2026/06/01/hermes-hindsight-windows-setup)
 - Read [Building a Hermes Coding Assistant on Windows That Remembers Your Codebase](/blog/2026/06/01/hermes-hindsight-windows)
-- Start with [the Hermes integration docs](https://hindsight.vectorize.io/sdks/integrations/hermes)
+- Start with [the Hermes integration docs](https://hindsight.ai/oss/sdks/integrations/hermes)

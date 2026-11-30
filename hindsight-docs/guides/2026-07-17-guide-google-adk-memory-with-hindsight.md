@@ -14,7 +14,7 @@ If you want **Google ADK memory with Hindsight**, the cleanest setup is the `hin
 
 This fits ADK because ADK already has a memory service interface built in. Rather than bolting memory on from the outside, the integration plugs Hindsight directly into that interface. Memory is scoped per `(app_name, user_id)` by default, so each app and user gets its own isolated bank.
 
-If you want the agent to decide when to store or recall mid-turn instead of relying on automatic session retention, the package also ships explicit `FunctionTool` wrappers. This guide covers both patterns, plus a quick verification flow. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+If you want the agent to decide when to store or recall mid-turn instead of relying on automatic session retention, the package also ships explicit `FunctionTool` wrappers. This guide covers both patterns, plus a quick verification flow. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -32,7 +32,7 @@ Before you start, make sure you have:
 
 - Python 3.10+
 - `google-adk>=2.0` installed and a working ADK agent
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 
 ## Step 1: Install the package
 
@@ -55,7 +55,7 @@ from google.adk.sessions import InMemorySessionService
 from hindsight_google_adk import HindsightMemoryService
 
 memory = HindsightMemoryService.from_url(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
 )
 
@@ -88,7 +88,7 @@ The integration hooks into the two points ADK's memory service interface exposes
 
 Failures are resilient: Hindsight errors in the `add_*` and `search_memory` methods are logged but never propagate to the `Runner`, so memory problems don't crash the agent.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Per-user memory banks
 
@@ -97,14 +97,14 @@ By default, each `(app_name, user_id)` pair gets its own bank: `"{app_name}::{us
 ```python
 # Per-user bank, shared across apps
 HindsightMemoryService.from_url(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
     bank_id_template="user::{user_id}",
 )
 
 # Static bank, shared across all users
 HindsightMemoryService.from_url(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
     bank_id_template="my-shared-bank",
 )
@@ -122,7 +122,7 @@ from hindsight_google_adk import create_hindsight_tools
 
 tools = create_hindsight_tools(
     bank_id="user-123",
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
 )
 
@@ -187,9 +187,9 @@ Yes. Call `configure(...)` at startup and later `HindsightMemoryService.from_url
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Google ADK integration docs](https://hindsight.vectorize.io/docs/integrations/google-adk)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Google ADK integration docs](https://hindsight.ai/oss/docs/integrations/google-adk)

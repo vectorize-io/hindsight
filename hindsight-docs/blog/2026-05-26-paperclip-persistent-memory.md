@@ -16,7 +16,7 @@ One thing the org chart doesn't give agents: a memory that survives between runs
 
 Every Paperclip run starts from zero. The agent that triaged a customer issue yesterday has no idea it ran yesterday. The coding agent that discovered a flaky test last week will discover it again this week. The knowledge your agents accumulate during a run evaporates the moment the run ends.
 
-The Hindsight plugin fixes this. Install it once, configure it in Settings, and every agent in your Paperclip instance gets persistent [agent memory](https://vectorize.io/what-is-agent-memory/) that compounds across runs, companies, and restarts. No code changes to any agent.
+The Hindsight plugin fixes this. Install it once, configure it in Settings, and every agent in your Paperclip instance gets persistent [agent memory](https://hindsight.ai/what-is-agent-memory/) that compounds across runs, companies, and restarts. No code changes to any agent.
 
 <!-- truncate -->
 
@@ -55,7 +55,7 @@ Beyond the automatic recall-and-retain lifecycle, agents also get two tools they
 
 You need a running Hindsight instance. Two options:
 
-**Hindsight Cloud (recommended)**—[Sign up free](https://ui.hindsight.vectorize.io), get an API key, and skip self-hosting entirely. The free tier is enough to test this integration end-to-end.
+**Hindsight Cloud (recommended)**—[Sign up free](https://ui.hindsight.ai), get an API key, and skip self-hosting entirely. The free tier is enough to test this integration end-to-end.
 
 **Self-hosted**—If you prefer to run everything locally:
 
@@ -79,7 +79,7 @@ Then configure in **Settings > Plugins > Hindsight Memory**.
 
 | Field | Default | Description |
 |-------|---------|-------------|
-| `hindsightApiUrl` | `https://api.hindsight.vectorize.io` | Hindsight server URL (use `http://localhost:8888` for self-hosted) |
+| `hindsightApiUrl` | `https://api.hindsight.ai` | Hindsight server URL (use `http://localhost:8888` for self-hosted) |
 | `hindsightApiKeyRef` | — | Paperclip secret name holding your Hindsight API key |
 | `dynamicBankId` | `true` | When true, bank ID is derived from `bankGranularity`. Set false and provide `bankId` to use a static shared bank |
 | `bankId` | — | Static bank ID used when `dynamicBankId` is false. All agents sharing this value read/write the same memory bank |
@@ -169,7 +169,7 @@ One plugin install. Zero code changes. Memory that grows with every run your age
 
 **Further reading:**
 
-- [What Is Agent Memory?](https://vectorize.io/what-is-agent-memory/), foundational concepts behind how AI agents retain context
-- [Best AI Agent Memory Systems in 2026](https://vectorize.io/articles/best-ai-agent-memory-systems/), comparison of all major agent memory frameworks
+- [What Is Agent Memory?](https://hindsight.ai/what-is-agent-memory/), foundational concepts behind how AI agents retain context
+- [Best AI Agent Memory Systems in 2026](https://hindsight.ai/articles/best-ai-agent-memory-systems/), comparison of all major agent memory frameworks
 - [Why Every Agent Harness Needs a Memory Layer](/blog/2026/05/04/agent-harness-needs-memory), the broader argument for persistent memory in agent runtimes
-- [Paperclip integration docs](https://hindsight.vectorize.io/integrations/paperclip), full configuration reference and bank ID format details
+- [Paperclip integration docs](https://hindsight.ai/oss/integrations/paperclip), full configuration reference and bank ID format details

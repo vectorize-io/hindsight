@@ -111,4 +111,4 @@ Not immediately. Most native Windows issues are fixable without abandoning the s
 
 - Read [Hermes Agent on Windows: Set Up Persistent Memory with Hindsight](/blog/2026/06/01/hermes-hindsight-windows-setup)
 - Compare [Hermes on Windows vs WSL2 for Persistent Memory](/guides/2026/06/02/comparison-hermes-on-windows-vs-wsl2-for-persistent-memory)
-- Use [Hindsight Cloud](https://hindsight.vectorize.io) if you want the least local setup friction
+- Use [Hindsight Cloud](https://hindsight.ai) if you want the least local setup friction

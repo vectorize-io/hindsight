@@ -21,7 +21,7 @@ cat ~/.hindsight/config
 
 1. **Install the CLI** (if `hindsight` command not found):
    ```bash
-   curl -fsSL https://hindsight.vectorize.io/get-cli | bash
+   curl -fsSL https://hindsight.ai/get-cli | bash
    ```
 
 2. **Create the config file** - ask the user for:

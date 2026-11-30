@@ -14,7 +14,7 @@ When you build a multi-agent system with the Strands Agents SDK, the biggest mem
 
 A single Strands agent is easy: one user, one bank. The interesting question shows up when a planner hands off to a researcher, a researcher hands off to a writer, and you have to decide what each of them is allowed to remember about the others. Per-agent banks give you clean isolation and no cross-contamination. A shared bank gives the whole crew one memory, so a fact one agent learns is available to all of them on the next run.
 
-This guide is a **bank strategy** guide, not another install walkthrough — the [setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-strands-memory-with-hindsight) already covers wiring the tools. Here we focus on when to isolate, when to share, and how to run a hybrid where agents read a shared bank but write to their own.
+This guide is a **bank strategy** guide, not another install walkthrough — the [setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-strands-memory-with-hindsight) already covers wiring the tools. Here we focus on when to isolate, when to share, and how to run a hybrid where agents read a shared bank but write to their own.
 
 <!-- truncate -->
 
@@ -89,7 +89,7 @@ Now `hindsight_retain` from any agent writes to `project-atlas`, and `hindsight_
 
 ## Connect Strands to Hindsight
 
-This guide assumes the tools are already wired up. If you have not installed and connected `hindsight-strands` yet, follow the [Strands setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-strands-memory-with-hindsight) — it covers `pip install hindsight-strands`, pointing the tools at Hindsight Cloud or a local server with `configure()`, and the native `@tool` pattern that gives each agent `hindsight_retain`, `hindsight_recall`, and `hindsight_reflect`. Then come back here to choose banks.
+This guide assumes the tools are already wired up. If you have not installed and connected `hindsight-strands` yet, follow the [Strands setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-strands-memory-with-hindsight) — it covers `pip install hindsight-strands`, pointing the tools at Hindsight Cloud or a local server with `configure()`, and the native `@tool` pattern that gives each agent `hindsight_retain`, `hindsight_recall`, and `hindsight_reflect`. Then come back here to choose banks.
 
 ## A hybrid: shared read, private write
 
@@ -118,7 +118,7 @@ researcher = Agent(
 
 The agent starts every run with the team's shared context injected via `memory_instructions()`, but anything it decides to store through `hindsight_retain` lands in its private bank. To promote a finding into shared memory, retain it explicitly to `SHARED` — for example with a separate tool set scoped to the shared bank, or by giving one "publisher" agent write access to the shared bank while the rest stay read-only against it.
 
-You can also narrow what a shared bank returns per agent with recall tags, so several agents share a bank but each pulls its own slice; see `recall_tags` in the [Strands integration docs](https://hindsight.vectorize.io/docs/integrations/strands).
+You can also narrow what a shared bank returns per agent with recall tags, so several agents share a bank but each pulls its own slice; see `recall_tags` in the [Strands integration docs](https://hindsight.ai/oss/docs/integrations/strands).
 
 ## Verify the bank strategy
 
@@ -169,10 +169,10 @@ There's no hard limit — banks are cheap and isolation is strict. Let the colla
 
 ## Next Steps
 
-- Start with the [Strands setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-strands-memory-with-hindsight) if you haven't wired the tools yet
-- Try [Hindsight Cloud](https://hindsight.vectorize.io) for a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Strands integration docs](https://hindsight.vectorize.io/docs/integrations/strands)
+- Start with the [Strands setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-strands-memory-with-hindsight) if you haven't wired the tools yet
+- Try [Hindsight Cloud](https://hindsight.ai) for a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Strands integration docs](https://hindsight.ai/oss/docs/integrations/strands)

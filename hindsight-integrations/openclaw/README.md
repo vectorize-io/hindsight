@@ -1,6 +1,6 @@
 # Hindsight Memory Plugin for OpenClaw
 
-Biomimetic long-term memory for [OpenClaw](https://openclaw.ai) using [Hindsight](https://vectorize.io/hindsight). Automatically captures conversations and intelligently recalls relevant context.
+Biomimetic long-term memory for [OpenClaw](https://openclaw.ai) using [Hindsight](https://hindsight.ai). Automatically captures conversations and intelligently recalls relevant context.
 
 ## Quick Start
 
@@ -294,7 +294,7 @@ Search is read-only and answers only callers allowed to see the whole bank: an o
 
 For full documentation, configuration options, troubleshooting, and development guide, see:
 
-**[OpenClaw Integration Documentation](https://vectorize.io/hindsight/sdks/integrations/openclaw)**
+**[OpenClaw Integration Documentation](https://hindsight.ai/oss/sdks/integrations/openclaw)**
 
 ## Development
 
@@ -391,7 +391,7 @@ openclaw config set plugins.entries.hindsight-openclaw.config.preferObservations
 
 ## Links
 
-- [Hindsight Documentation](https://vectorize.io/hindsight)
+- [Hindsight Documentation](https://hindsight.ai)
 - [OpenClaw Documentation](https://openclaw.ai)
 - [GitHub Repository](https://github.com/vectorize-io/hindsight)
 

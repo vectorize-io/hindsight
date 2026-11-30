@@ -17,7 +17,7 @@ Large language models have gotten remarkably good at reasoning within a conversa
 
 <!-- truncate -->
 
-I ran into this directly while building writenode, a Chrome extension for note-taking and AI-assisted thinking. The fix wasn't a bigger model or a cleverer prompt. It was treating [memory as its own architectural layer](https://vectorize.io/what-is-agent-memory), which is what led me to Hindsight.
+I ran into this directly while building writenode, a Chrome extension for note-taking and AI-assisted thinking. The fix wasn't a bigger model or a cleverer prompt. It was treating [memory as its own architectural layer](https://hindsight.ai/what-is-agent-memory), which is what led me to Hindsight.
 
 ## Why continuity, not retrieval, is the actual goal
 
@@ -87,6 +87,6 @@ If you're curious what that looks like in practice, you can try writenode at [wr
 ---
 
 **Further reading:**
-- [What Is Agent Memory?](https://vectorize.io/what-is-agent-memory) — the memory-as-a-layer idea
+- [What Is Agent Memory?](https://hindsight.ai/what-is-agent-memory) — the memory-as-a-layer idea
 - [One Bank or Many? Structuring Agent Memory](/blog/2026/07/16/bank-strategy-agent-memory) — how per-user isolation works
 - [Per-User Memory for AI Products](/blog/2026/08/04/per-user-multi-tenant-agent-memory) — the multi-tenant patterns behind it

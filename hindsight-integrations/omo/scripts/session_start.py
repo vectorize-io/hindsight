@@ -36,7 +36,7 @@ def main():
         return
 
     api_token = config.get("hindsightApiToken")
-    if not api_token and "api.hindsight.vectorize.io" in api_url:
+    if not api_token and "api.hindsight.ai" in api_url:
         print(
             "[Hindsight] Warning: Using Hindsight Cloud but no API key set. "
             "Set HINDSIGHT_API_TOKEN or hindsightApiToken in ~/.hindsight/omo.json",

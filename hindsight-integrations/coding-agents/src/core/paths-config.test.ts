@@ -57,7 +57,7 @@ describe("paths.<prefix> overrides", () => {
     expect(work.apiUrl).toBe("http://self-hosted:8888");
     expect(work.apiToken).toBe("work-key");
     expect(resolve({ ...raw, paths: {} }, clientRepo).cfg.apiUrl).toBe(
-      "https://api.hindsight.vectorize.io"
+      "https://api.hindsight.ai"
     );
   });
 
@@ -66,7 +66,7 @@ describe("paths.<prefix> overrides", () => {
       serverMode: "daemon" as const,
       paths: { [join(root, "work")]: { serverMode: "cloud" as const, apiToken: "k" } },
     };
-    expect(resolve(raw, clientRepo).cfg.apiUrl).toBe("https://api.hindsight.vectorize.io");
+    expect(resolve(raw, clientRepo).cfg.apiUrl).toBe("https://api.hindsight.ai");
     expect(resolve(raw, otherRepo).cfg.apiUrl).toMatch(/^http:\/\/127\.0\.0\.1:/);
   });
 

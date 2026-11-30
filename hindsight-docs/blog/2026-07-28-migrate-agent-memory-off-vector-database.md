@@ -13,7 +13,7 @@ hide_table_of_contents: true
 
 If you built agent memory the way most tutorials tell you to, it lives in a vector database. You embed each message, upsert it into Pinecone or Chroma with some metadata, and query by cosine similarity at runtime. It works, until it doesn't: the same person shows up under three slightly different names, last month's decision ranks the same as today's, and duplicate facts pile up because nothing ever reconciles them. We [made the case](/blog/2026/05/12/case-against-external-vector-dbs-agent-memory) that a vector database is the wrong default for agent memory in the first place. This post is the other half: if you already have one, how do you get out?
 
-The short version is that you do not migrate vectors. You migrate the text, and let [Hindsight](https://vectorize.io/hindsight) rebuild everything else.
+The short version is that you do not migrate vectors. You migrate the text, and let [Hindsight](https://hindsight.ai) rebuild everything else.
 
 <!-- truncate -->
 
@@ -26,13 +26,13 @@ The short version is that you do not migrate vectors. You migrate the text, and 
 
 ## Step 1: stand up Hindsight
 
-You need a running Hindsight before you move anything. The fastest path is [Hindsight Cloud](https://ui.hindsight.vectorize.io): sign up, grab an API key, nothing to host.
+You need a running Hindsight before you move anything. The fastest path is [Hindsight Cloud](https://ui.hindsight.ai): sign up, grab an API key, nothing to host.
 
 ```python
 from hindsight_client import Hindsight
 
 # Cloud
-client = Hindsight(base_url="https://api.hindsight.vectorize.io", api_key="hsk_...")
+client = Hindsight(base_url="https://api.hindsight.ai", api_key="hsk_...")
 
 # or self-hosted
 # client = Hindsight(base_url="http://localhost:8888")

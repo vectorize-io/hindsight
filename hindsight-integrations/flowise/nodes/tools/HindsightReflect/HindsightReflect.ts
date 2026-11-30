@@ -76,7 +76,7 @@ class HindsightReflect_Tools implements INode {
     const credentialData = await getCredentialData(nodeData.credential ?? "", options);
     const apiUrl =
       getCredentialParam("apiUrl", credentialData, nodeData) ||
-      "https://api.hindsight.vectorize.io";
+      "https://api.hindsight.ai";
     const apiKey = getCredentialParam("apiKey", credentialData, nodeData);
 
     const defaultBankId = (nodeData.inputs?.bankId as string) || "";

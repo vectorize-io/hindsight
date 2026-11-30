@@ -14,13 +14,13 @@ Pydantic AI is built around **async-native**, strongly typed agents, and memory 
 
 That matters because many memory add-ons assume a synchronous client. To use those from an async agent you end up offloading each memory call to a thread pool, which adds latency, hides errors behind executor boundaries, and makes the flow harder to reason about. Hindsight avoids that: its tools are awaitable, so `await agent.run(...)` drives memory on the same loop as everything else the agent does.
 
-This guide is about *design*, not installation. The [setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-pydantic-ai-memory-with-hindsight) already covers install and wiring. Here the focus is why async-native memory fits Pydantic AI, where the memory tools attach, and how to keep the whole flow typed and predictable in production.
+This guide is about *design*, not installation. The [setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-pydantic-ai-memory-with-hindsight) already covers install and wiring. Here the focus is why async-native memory fits Pydantic AI, where the memory tools attach, and how to keep the whole flow typed and predictable in production.
 
 <!-- truncate -->
 
 > **Quick answer**
 >
-> 1. Install and connect using the [setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-pydantic-ai-memory-with-hindsight).
+> 1. Install and connect using the [setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-pydantic-ai-memory-with-hindsight).
 > 2. Attach memory with `create_hindsight_tools(client=..., bank_id=...)` so retain, recall, and reflect are awaitable tools on the agent.
 > 3. Add `memory_instructions(...)` if you want relevant memory injected before every run.
 > 4. Keep one stable `bank_id` per user or project so recall stays consistent.
@@ -57,7 +57,7 @@ from hindsight_client import Hindsight
 from hindsight_pydantic_ai import create_hindsight_tools, memory_instructions
 from pydantic_ai import Agent
 
-client = Hindsight(base_url="https://api.hindsight.vectorize.io", api_key="hsk_...")
+client = Hindsight(base_url="https://api.hindsight.ai", api_key="hsk_...")
 
 agent = Agent(
     "openai:gpt-4o",
@@ -75,7 +75,7 @@ Use both when you want automatic context injection *and* explicit memory actions
 
 Installation and connection are covered in the standard setup guide — `pip install hindsight-pydantic-ai`, point the client at Hindsight Cloud or a local server, and wire the tools into your agent. Follow it once, then come back here for the design details:
 
-- [Setup guide: Add Pydantic AI Persistent Memory with Hindsight](https://hindsight.vectorize.io/guides/2026/05/04/guide-pydantic-ai-memory-with-hindsight)
+- [Setup guide: Add Pydantic AI Persistent Memory with Hindsight](https://hindsight.ai/oss/guides/2026/05/04/guide-pydantic-ai-memory-with-hindsight)
 
 ## Keeping the memory flow typed and predictable
 
@@ -96,7 +96,7 @@ Because retain, recall, and reflect are awaited on the loop, the flow reads as a
 3. Check whether the answer reflects the earlier memory before any explicit tool call is made — that confirms `memory_instructions(...)` injected recalled context.
 4. If it does not, inspect the instruction output and confirm recall used the expected bank.
 
-If the second run answers from the first run's memory, the setup is working. For lower-level behavior, see [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+If the second run answers from the first run's memory, the setup is working. For lower-level behavior, see [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Common mistakes
 
@@ -136,10 +136,10 @@ Yes. `include_retain`, `include_recall`, and `include_reflect` on `create_hindsi
 
 ## Next Steps
 
-- Complete install and wiring in the [Pydantic AI setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-pydantic-ai-memory-with-hindsight)
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Pydantic AI integration docs](https://hindsight.vectorize.io/docs/integrations/pydantic-ai)
+- Complete install and wiring in the [Pydantic AI setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-pydantic-ai-memory-with-hindsight)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Pydantic AI integration docs](https://hindsight.ai/oss/docs/integrations/pydantic-ai)

@@ -14,14 +14,14 @@ If you want **Cursor CLI memory with Hindsight**, the cleanest setup is the `hin
 
 This is a good fit for Cursor CLI because Cursor CLI exposes hook events instead of an MCP client. The package wires into four of them — `sessionStart`, `beforeSubmitPrompt`, `stop`, and `sessionEnd` — so recall and retain happen automatically with no changes to your Cursor workflow. The hook scripts are pure Python stdlib, so the `pip install` only ships a one-time installer.
 
-This guide walks through installing the hooks, pointing them at your Hindsight backend, understanding the per-project bank strategy, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the hooks, pointing them at your Hindsight backend, understanding the per-project bank strategy, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
 > **Quick answer**
 >
 > 1. `pip install hindsight-cursor-cli`.
-> 2. Run `hindsight-cursor-cli install --api-url https://api.hindsight.vectorize.io --api-token your-api-key` (or omit the flags for a local daemon).
+> 2. Run `hindsight-cursor-cli install --api-url https://api.hindsight.ai --api-token your-api-key` (or omit the flags for a local daemon).
 > 3. Restart Cursor CLI — memory is live.
 > 4. The bank defaults to `cursor-cli`; enable `dynamicBankId` for per-project isolation.
 > 5. Verify that a later session remembers what an earlier one stored.
@@ -32,7 +32,7 @@ Before you start, make sure you have:
 
 - Cursor CLI v0.45+ with hooks support installed and working
 - Python 3.9+ available (the hook scripts are stdlib only)
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted `hindsight-embed` daemon
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted `hindsight-embed` daemon
 
 ## Step 1: Install the package
 
@@ -51,7 +51,7 @@ Run the installer once to wire the hooks into Cursor CLI.
 For Hindsight Cloud:
 
 ```bash
-hindsight-cursor-cli install --api-url https://api.hindsight.vectorize.io --api-token your-api-key
+hindsight-cursor-cli install --api-url https://api.hindsight.ai --api-token your-api-key
 ```
 
 For a self-hosted local daemon, omit the flags — the installer defaults to a local `hindsight-embed` connection:
@@ -74,7 +74,7 @@ If you did not pass `--api-url` and `--api-token` during install, set your conne
 
 ```json
 {
-  "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+  "hindsightApiUrl": "https://api.hindsight.ai",
   "hindsightApiToken": "hsk_your_token"
 }
 ```
@@ -96,7 +96,7 @@ Cursor CLI has no MCP client, so the package works through four hook events:
 
 Retain uses the session ID as the document ID, so re-running the same session updates the stored content rather than duplicating it. By default `retainMode` is `"full-session"`, sending the full transcript per session; `"chunked"` sends sliding windows every N turns instead.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Per-project memory banks
 
@@ -165,9 +165,9 @@ The `stop` hook only retains every `retainEveryNTurns` turns (default `10`). Set
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Cursor CLI integration docs](https://hindsight.vectorize.io/docs/integrations/cursor-cli)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Cursor CLI integration docs](https://hindsight.ai/oss/docs/integrations/cursor-cli)

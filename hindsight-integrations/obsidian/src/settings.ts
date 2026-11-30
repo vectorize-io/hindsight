@@ -30,7 +30,7 @@ export interface HindsightSettings {
 }
 
 export const DEFAULT_SETTINGS: HindsightSettings = {
-  apiUrl: "https://api.hindsight.vectorize.io",
+  apiUrl: "https://api.hindsight.ai",
   apiKey: "",
   bankId: "",
   includeFolders: [],
@@ -75,7 +75,7 @@ export class HindsightSettingTab extends PluginSettingTab {
       .setDesc("Hindsight Cloud default; use http://localhost:8888 for self-hosted.")
       .addText((t) =>
         t
-          .setPlaceholder("https://api.hindsight.vectorize.io")
+          .setPlaceholder("https://api.hindsight.ai")
           .setValue(this.plugin.settings.apiUrl)
           .onChange(async (v) => {
             this.plugin.settings.apiUrl = v.trim();

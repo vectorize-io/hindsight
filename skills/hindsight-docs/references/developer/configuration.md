@@ -1638,7 +1638,7 @@ and [Models › Decision Model](./models.md#decision-model) for the providers an
 #### Set it up
 
 Choose a provider and give it a key. Every operation that supports a decision model starts
-using it. With [Hindsight Inference](https://inference.hindsight.vectorize.io) and `hs-decide-1-flash`:
+using it. With [Hindsight Inference](https://inference.hindsight.ai) and `hs-decide-1-flash`:
 
 ```bash
 hindsight-admin cloud login     # signs in to Hindsight Cloud and saves a key

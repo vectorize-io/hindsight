@@ -12,7 +12,7 @@ If you want **OpenClaw project-scoped memory**, the goal is simple: when the age
 
 This is different from per-user memory. Per-user memory answers “who is talking?” Project-scoped memory answers “which body of work should this conversation draw from?” If your OpenClaw setup supports several repos, products, or client environments, project scoping often matters more than user scoping.
 
-This guide shows when project-scoped memory is the right fit, how to create one bank per project, and how to verify that cross-project bleed is gone without losing continuity inside the project itself. Keep the [OpenClaw integration docs](https://hindsight.vectorize.io/docs/integrations/openclaw), the [docs home](https://hindsight.vectorize.io/docs), the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart), and the [Retain API reference](https://hindsight.vectorize.io/docs/api/retain) nearby while you configure it.
+This guide shows when project-scoped memory is the right fit, how to create one bank per project, and how to verify that cross-project bleed is gone without losing continuity inside the project itself. Keep the [OpenClaw integration docs](https://hindsight.ai/oss/docs/integrations/openclaw), the [docs home](https://hindsight.ai/oss/docs), the [quickstart guide](https://hindsight.ai/oss/docs/quickstart), and the [Retain API reference](https://hindsight.ai/oss/docs/api/retain) nearby while you configure it.
 
 <!-- truncate -->
 
@@ -32,7 +32,7 @@ Before you scope memory by project, make sure:
 - You can run separate OpenClaw agents or config variants per project.
 - You know which projects deserve isolated memory banks.
 
-Reference material: [OpenClaw integration docs](https://hindsight.vectorize.io/docs/integrations/openclaw), [quickstart guide](https://hindsight.vectorize.io/docs/quickstart), [Recall API reference](https://hindsight.vectorize.io/docs/api/recall), and [docs home](https://hindsight.vectorize.io/docs).
+Reference material: [OpenClaw integration docs](https://hindsight.ai/oss/docs/integrations/openclaw), [quickstart guide](https://hindsight.ai/oss/docs/quickstart), [Recall API reference](https://hindsight.ai/oss/docs/api/recall), and [docs home](https://hindsight.ai/oss/docs).
 
 ## Step by step
 
@@ -158,8 +158,8 @@ Only if wrong recall across repos would hurt more than shared context would help
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want one managed backend for multiple project agents.
-- Keep the [OpenClaw integration docs](https://hindsight.vectorize.io/docs/integrations/openclaw) open for the full plugin configuration surface.
-- Use the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) if you still need to stand up Hindsight.
-- Read the [Recall API reference](https://hindsight.vectorize.io/docs/api/recall) and [Retain API reference](https://hindsight.vectorize.io/docs/api/retain) before tuning retrieval or storage.
-- Compare adjacent collaboration patterns in [OpenClaw shared memory](https://hindsight.vectorize.io/blog/openclaw-shared-memory) and [Team Shared Memory for AI Coding Agents](https://hindsight.vectorize.io/blog/team-shared-memory-ai-coding-agents).
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want one managed backend for multiple project agents.
+- Keep the [OpenClaw integration docs](https://hindsight.ai/oss/docs/integrations/openclaw) open for the full plugin configuration surface.
+- Use the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) if you still need to stand up Hindsight.
+- Read the [Recall API reference](https://hindsight.ai/oss/docs/api/recall) and [Retain API reference](https://hindsight.ai/oss/docs/api/retain) before tuning retrieval or storage.
+- Compare adjacent collaboration patterns in [OpenClaw shared memory](https://hindsight.ai/oss/blog/openclaw-shared-memory) and [Team Shared Memory for AI Coding Agents](https://hindsight.ai/oss/blog/team-shared-memory-ai-coding-agents).

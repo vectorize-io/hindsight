@@ -12,7 +12,7 @@ If you are choosing an **OpenClaw memory bank strategy for teams**, the importan
 
 OpenClaw gives you several viable patterns through Hindsight bank configuration. You can isolate per user, per provider, per channel, or collapse down to one intentionally shared bank for a team workflow. None of those options is universally right. The best choice depends on whether your agents serve individuals, shared queues, or a small team working on one project together.
 
-This guide explains the three patterns that matter most, how to pick one without overcomplicating the setup, and how to migrate later if your needs change. Keep the [OpenClaw integration docs](https://hindsight.vectorize.io/docs/integrations/openclaw), the [docs home](https://hindsight.vectorize.io/docs), the [Recall API reference](https://hindsight.vectorize.io/docs/api/recall), and the [team shared memory post](https://hindsight.vectorize.io/blog/team-shared-memory-ai-coding-agents) open while you compare.
+This guide explains the three patterns that matter most, how to pick one without overcomplicating the setup, and how to migrate later if your needs change. Keep the [OpenClaw integration docs](https://hindsight.ai/oss/docs/integrations/openclaw), the [docs home](https://hindsight.ai/oss/docs), the [Recall API reference](https://hindsight.ai/oss/docs/api/recall), and the [team shared memory post](https://hindsight.ai/oss/blog/team-shared-memory-ai-coding-agents) open while you compare.
 
 <!-- truncate -->
 
@@ -32,7 +32,7 @@ Before choosing a team strategy, make sure:
 - Your team knows which conversations should stay personal and which should be shared.
 - You have one Hindsight backend, local or cloud, that all participating agents can reach.
 
-Base setup references: [OpenClaw integration docs](https://hindsight.vectorize.io/docs/integrations/openclaw), [quickstart guide](https://hindsight.vectorize.io/docs/quickstart), [Retain API reference](https://hindsight.vectorize.io/docs/api/retain), and [docs home](https://hindsight.vectorize.io/docs).
+Base setup references: [OpenClaw integration docs](https://hindsight.ai/oss/docs/integrations/openclaw), [quickstart guide](https://hindsight.ai/oss/docs/quickstart), [Retain API reference](https://hindsight.ai/oss/docs/api/retain), and [docs home](https://hindsight.ai/oss/docs).
 
 ## Step by step
 
@@ -169,8 +169,8 @@ Yes. You can migrate from dynamic banks to a fixed bank, or the reverse, as long
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if your team wants one managed backend.
-- Keep the [OpenClaw integration docs](https://hindsight.vectorize.io/docs/integrations/openclaw) open for the full plugin configuration surface.
-- Use the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) if you still need a backend.
-- Read the [Recall API reference](https://hindsight.vectorize.io/docs/api/recall) and [Retain API reference](https://hindsight.vectorize.io/docs/api/retain) before tuning retrieval or storage.
-- Compare the broader collaboration pattern in [Team Shared Memory for AI Coding Agents](https://hindsight.vectorize.io/blog/team-shared-memory-ai-coding-agents).
+- Start with [Hindsight Cloud](https://hindsight.ai) if your team wants one managed backend.
+- Keep the [OpenClaw integration docs](https://hindsight.ai/oss/docs/integrations/openclaw) open for the full plugin configuration surface.
+- Use the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) if you still need a backend.
+- Read the [Recall API reference](https://hindsight.ai/oss/docs/api/recall) and [Retain API reference](https://hindsight.ai/oss/docs/api/retain) before tuning retrieval or storage.
+- Compare the broader collaboration pattern in [Team Shared Memory for AI Coding Agents](https://hindsight.ai/oss/blog/team-shared-memory-ai-coding-agents).

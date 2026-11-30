@@ -1090,6 +1090,6 @@ async function drawShareCard(
   ctx.fillStyle = INK_MUTED;
   ctx.font = f(600, 28);
   spacing(1);
-  ctx.fillText("hindsight.vectorize.io", P, H - 56);
+  ctx.fillText("hindsight.ai", P, H - 56);
   spacing(0);
 }

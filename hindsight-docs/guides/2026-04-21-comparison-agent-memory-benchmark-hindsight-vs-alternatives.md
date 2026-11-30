@@ -14,7 +14,7 @@ If you are searching for an **agent memory benchmark**, the most useful question
 
 That is why BEAM matters. At the 10 million token tier, no current context window can hold the whole history. A system either retrieves the right information from memory, or it fails. In that setting, Hindsight has the strongest published result, and the gap is large enough to say something real about architecture, not just prompt tuning.
 
-This post breaks down the published BEAM numbers, explains how Hindsight compares with alternatives like Honcho, LangChain-style memory, and custom retrieval stacks, and shows which tradeoffs actually matter in production. If you want the raw retrieval mechanics behind the results, keep the [docs home](https://hindsight.vectorize.io/docs), [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall), and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby.
+This post breaks down the published BEAM numbers, explains how Hindsight compares with alternatives like Honcho, LangChain-style memory, and custom retrieval stacks, and shows which tradeoffs actually matter in production. If you want the raw retrieval mechanics behind the results, keep the [docs home](https://hindsight.ai/oss/docs), [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall), and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby.
 
 <!-- truncate -->
 
@@ -51,7 +51,7 @@ That is why BEAM is important. It introduces tiers where the brute-force fallbac
 
 At 10M tokens, context stuffing is not a tradeoff. It is impossible.
 
-For the benchmark background and methodology, see [Agent Memory Benchmark: A Manifesto](https://hindsight.vectorize.io/blog/agent-memory-benchmark) and [Hindsight Is #1 on BEAM](https://hindsight.vectorize.io/blog/2026/04/02/beam-sota).
+For the benchmark background and methodology, see [Agent Memory Benchmark: A Manifesto](https://hindsight.ai/oss/blog/agent-memory-benchmark) and [Hindsight Is #1 on BEAM](https://hindsight.ai/oss/blog/2026/04/02/beam-sota).
 
 ## The published results
 
@@ -87,7 +87,7 @@ Hindsight does not treat memory as a bag of semantically similar chunks. It reta
 - temporal retrieval
 - cross-encoder reranking over the fused result set
 
-That pipeline is described in the [retrieval architecture guide](https://hindsight.vectorize.io/docs/developer/retrieval) and exposed directly in [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall).
+That pipeline is described in the [retrieval architecture guide](https://hindsight.ai/oss/docs/developer/retrieval) and exposed directly in [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall).
 
 This matters because memory queries are messy in practice. Agents do not only ask semantic questions. They ask:
 
@@ -174,7 +174,7 @@ A good memory system also needs to be:
 - easy to integrate
 - predictable under failure
 
-That is why it helps to read the benchmark numbers alongside the architecture and API docs. The [retain API](https://hindsight.vectorize.io/docs/api/retain) and [recall API](https://hindsight.vectorize.io/docs/api/recall) make the underlying model easier to reason about than a black-box score alone.
+That is why it helps to read the benchmark numbers alongside the architecture and API docs. The [retain API](https://hindsight.ai/oss/docs/api/retain) and [recall API](https://hindsight.ai/oss/docs/api/recall) make the underlying model easier to reason about than a black-box score alone.
 
 ## When to pick Hindsight
 
@@ -186,7 +186,7 @@ Use Hindsight when:
 - several tools or agents should share one memory layer
 - you want a system with public benchmark evidence at meaningful scale
 
-A related pattern is described in [Team Shared Memory for AI Coding Agents](https://hindsight.vectorize.io/blog/team-shared-memory-ai-coding-agents), where the value comes from compounding context across tools and sessions instead of re-explaining everything repeatedly.
+A related pattern is described in [Team Shared Memory for AI Coding Agents](https://hindsight.ai/oss/blog/team-shared-memory-ai-coding-agents), where the value comes from compounding context across tools and sessions instead of re-explaining everything repeatedly.
 
 ## When a simpler option is enough
 
@@ -206,9 +206,9 @@ That does not end the conversation, but it changes the default one. The burden i
 
 ## Next steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want the fastest path to production memory
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- See the benchmark context in [Agent Memory Benchmark: A Manifesto](https://hindsight.vectorize.io/blog/agent-memory-benchmark)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want the fastest path to production memory
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- See the benchmark context in [Agent Memory Benchmark: A Manifesto](https://hindsight.ai/oss/blog/agent-memory-benchmark)

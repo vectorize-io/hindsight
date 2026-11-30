@@ -14,7 +14,7 @@ If you want **Cursor memory with Hindsight**, the cleanest setup is the `hindsig
 
 This is a good fit for Cursor because Cursor exposes both a hook system and native MCP support. The plugin uses both: the `sessionStart` hook injects recalled memory as context automatically, the `stop` hook retains the transcript when a task completes, and the MCP tools handle targeted, on-demand lookups. Ambient memory needs no user intervention, while the tools stay available when the agent wants to reach for memory explicitly.
 
-This guide walks through installing the plugin, pointing it at your Hindsight backend, understanding how session memory reaches the agent, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the plugin, pointing it at your Hindsight backend, understanding how session memory reaches the agent, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the plugin, pointing it at your Hindsight ba
 Before you start, make sure you have:
 
 - Cursor installed and working
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - A project directory, since `init` installs plugin files into the project
 
 ## Step 1: Install the plugin
@@ -50,7 +50,7 @@ If you would rather not install the package permanently, you can run it with `uv
 For Hindsight Cloud, pass your API URL and token to `init`:
 
 ```bash
-hindsight-cursor init --api-url https://api.hindsight.vectorize.io --api-token YOUR_HINDSIGHT_API_TOKEN
+hindsight-cursor init --api-url https://api.hindsight.ai --api-token YOUR_HINDSIGHT_API_TOKEN
 ```
 
 For a self-hosted Hindsight server:
@@ -59,7 +59,7 @@ For a self-hosted Hindsight server:
 hindsight-cursor init --api-url http://localhost:8888
 ```
 
-If you do not have a Cloud token yet, sign up at [Hindsight Cloud](https://ui.hindsight.vectorize.io) and create an API key, or start Hindsight locally with Docker:
+If you do not have a Cloud token yet, sign up at [Hindsight Cloud](https://ui.hindsight.ai) and create an API key, or start Hindsight locally with Docker:
 
 ```bash
 export OPENAI_API_KEY=your-key
@@ -95,13 +95,13 @@ The plugin works through two complementary mechanisms, both configured by `init`
 
 Session recall is silent — it injects memory into the agent's context rather than showing a visible tool call. If you see an explicit "Ran Recall in hindsight" message in the agent window, that is the MCP path, not the plugin hook. Both can work together.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Memory banks
 
 By default the bank is `cursor`, set via the `bankId` setting in `~/.hindsight/cursor.json`. A bank is an isolated memory store — like a separate "brain" — so memories from one bank never leak into another.
 
-If you want per-agent, per-project, or per-session isolation, set `dynamicBankId` to `true`. The bank ID is then derived from the fields listed in `dynamicBankGranularity`, which defaults to `["agent", "project"]`. Every setting in `~/.hindsight/cursor.json` can also be overridden with an environment variable, with later entries in the loading order winning. See the [Cursor integration docs](https://hindsight.vectorize.io/docs/integrations/cursor) for the full configuration reference.
+If you want per-agent, per-project, or per-session isolation, set `dynamicBankId` to `true`. The bank ID is then derived from the fields listed in `dynamicBankGranularity`, which defaults to `["agent", "project"]`. Every setting in `~/.hindsight/cursor.json` can also be overridden with an environment variable, with later entries in the loading order winning. See the [Cursor integration docs](https://hindsight.ai/oss/docs/integrations/cursor) for the full configuration reference.
 
 ## Verify that memory is working
 
@@ -161,9 +161,9 @@ Yes in spirit. Cursor uses plugin hooks plus MCP instead of a wrapper command, b
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Cursor integration docs](https://hindsight.vectorize.io/docs/integrations/cursor)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Cursor integration docs](https://hindsight.ai/oss/docs/integrations/cursor)

@@ -194,7 +194,7 @@ Some questions are not answered by recalling one fact. They are answered by synt
 
 A coding harness needs per-project memory. A multi-tenant support harness needs per-user memory. A swarm of OpenClaw agents needs shared memory. A team using Codex needs shared-by-default with optional isolation. The memory layer has to support all of these patterns without forcing the harness to invent its own scoping logic.
 
-These are exactly the design points [Hindsight](https://hindsight.vectorize.io) optimizes for. Retention, recall, reflection, and scoping are the four primitives, and they are exposed through an API and integrations that any harness can consume.
+These are exactly the design points [Hindsight](https://hindsight.ai/oss) optimizes for. Retention, recall, reflection, and scoping are the four primitives, and they are exposed through an API and integrations that any harness can consume.
 
 ---
 
@@ -210,18 +210,18 @@ The harnesses that figure this out — either by building it in, like Hermes, or
 
 ## How Hindsight Fits
 
-[Hindsight](https://hindsight.vectorize.io) is designed to be the memory layer any harness can drop in. It is API-first, MCP-compatible, and ships with [integrations](https://hindsight.vectorize.io/integrations) for the major frameworks and harnesses.
+[Hindsight](https://hindsight.ai/oss) is designed to be the memory layer any harness can drop in. It is API-first, MCP-compatible, and ships with [integrations](https://hindsight.ai/oss/integrations) for the major frameworks and harnesses.
 
 In practice, integrating it into a harness looks like this:
 
 - The harness retains relevant context to a memory bank as the loop runs (autoRetain, or explicit `retain` calls)
 - Before each model call, the harness recalls relevant memories and injects them into the prompt (autoRecall, or explicit `recall` calls)
-- The memory bank scopes correctly — per project, per user, per team, or shared across a swarm — using [memory bank](https://hindsight.vectorize.io/developer/api/memory-banks) configuration
+- The memory bank scopes correctly — per project, per user, per team, or shared across a swarm — using [memory bank](https://hindsight.ai/oss/developer/api/memory-banks) configuration
 - Periodically, accumulated memories synthesize into observations and mental models that the harness can query directly when it needs synthesis, not just recall
 
 The harness keeps doing what it is good at: running the loop, calling tools, managing permissions, rendering output. The memory layer handles the part the harness was never designed to handle.
 
-You can run Hindsight with [Hindsight Cloud](https://ui.hindsight.vectorize.io) for the fastest path, or self-host if data needs to stay in your environment. Either way, the integration into a harness is the same.
+You can run Hindsight with [Hindsight Cloud](https://ui.hindsight.ai) for the fastest path, or self-host if data needs to stay in your environment. Either way, the integration into a harness is the same.
 
 ---
 
@@ -239,17 +239,17 @@ If your harness has every tool you need and you still feel like the agent is sta
 
 ## Further Reading
 
-- [Your Agent Is Not Forgetful. It Was Never Given a Memory.](https://hindsight.vectorize.io/blog/2026/04/23/your-agent-is-not-forgetful) — the broader case for agent memory, of which the harness layer is one slice
-- [Hindsight Is Now a Native Memory Provider in Hermes Agent](https://hindsight.vectorize.io/blog/2026/04/06/hermes-native-memory-provider) — the integration story behind the memory-as-harness-feature pattern
-- [Your OpenClaw Agents Are Strangers to Each Other. Hindsight Changes That.](https://hindsight.vectorize.io/blog/2026/04/01/openclaw-shared-memory) — multi-surface gateway pattern in detail
-- [Adding Persistent Memory to OpenAI Codex with Hindsight](https://hindsight.vectorize.io/blog/2026/04/08/adding-memory-to-codex-with-hindsight) — what shared memory looks like in a coding-agent harness
-- [Hindsight integrations](https://hindsight.vectorize.io/integrations) — the current list of supported harnesses and frameworks
+- [Your Agent Is Not Forgetful. It Was Never Given a Memory.](https://hindsight.ai/oss/blog/2026/04/23/your-agent-is-not-forgetful) — the broader case for agent memory, of which the harness layer is one slice
+- [Hindsight Is Now a Native Memory Provider in Hermes Agent](https://hindsight.ai/oss/blog/2026/04/06/hermes-native-memory-provider) — the integration story behind the memory-as-harness-feature pattern
+- [Your OpenClaw Agents Are Strangers to Each Other. Hindsight Changes That.](https://hindsight.ai/oss/blog/2026/04/01/openclaw-shared-memory) — multi-surface gateway pattern in detail
+- [Adding Persistent Memory to OpenAI Codex with Hindsight](https://hindsight.ai/oss/blog/2026/04/08/adding-memory-to-codex-with-hindsight) — what shared memory looks like in a coding-agent harness
+- [Hindsight integrations](https://hindsight.ai/oss/integrations) — the current list of supported harnesses and frameworks
 
 ---
 
 ## Next Steps
 
-- [Sign up for Hindsight Cloud](https://ui.hindsight.vectorize.io) to add memory to your harness in minutes
-- Read the [quickstart](https://hindsight.vectorize.io/developer/api/quickstart) for self-hosted deployment
-- Browse the [integration guides](https://hindsight.vectorize.io/integrations) for your harness or framework
-- See the [memory banks reference](https://hindsight.vectorize.io/developer/api/memory-banks) for scoping patterns across users, projects, teams, and swarms
+- [Sign up for Hindsight Cloud](https://ui.hindsight.ai) to add memory to your harness in minutes
+- Read the [quickstart](https://hindsight.ai/oss/developer/api/quickstart) for self-hosted deployment
+- Browse the [integration guides](https://hindsight.ai/oss/integrations) for your harness or framework
+- See the [memory banks reference](https://hindsight.ai/oss/developer/api/memory-banks) for scoping patterns across users, projects, teams, and swarms

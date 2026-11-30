@@ -30,7 +30,7 @@ except metadata.PackageNotFoundError:
 USER_AGENT = f"hindsight-litellm/{_VERSION}"
 
 # Default Hindsight API URL (production)
-DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.vectorize.io"
+DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.ai"
 DEFAULT_BANK_ID = "default"
 HINDSIGHT_API_KEY_ENV = "HINDSIGHT_API_KEY"
 
@@ -262,7 +262,7 @@ def configure(
 
     Args:
         hindsight_api_url: URL of the Hindsight API server
-            (default: https://api.hindsight.vectorize.io)
+            (default: https://api.hindsight.ai)
         api_key: API key for Hindsight authentication. If not provided,
             reads from HINDSIGHT_API_KEY environment variable.
         excluded_models: List of model patterns to exclude from interception

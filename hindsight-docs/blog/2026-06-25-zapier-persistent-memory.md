@@ -13,13 +13,13 @@ hide_table_of_contents: true
 
 [Zapier](https://zapier.com) connects the thousands of apps most teams already run on (8,000+ by Zapier's count): Slack, Gmail, HubSpot, Notion, Sheets, Airtable, OpenAI. You wire them together into Zaps, and a trigger in one app sets off actions in others. What no Zap carries is memory. Every run starts from zero, so the workflow that triaged a support ticket this morning has no idea it ran yesterday, and the LLM step in the middle of your Zap only knows what you stuffed into that one prompt.
 
-The Hindsight app for Zapier closes that gap, and it does it in both directions. Hindsight shows up as **three actions** your Zaps can call (Retain, Recall, Reflect) and **three triggers** that start a Zap when something happens in your [agent memory](https://vectorize.io/what-is-agent-memory). Memory becomes both a tool your automations use and an event source that sets them off.
+The Hindsight app for Zapier closes that gap, and it does it in both directions. Hindsight shows up as **three actions** your Zaps can call (Retain, Recall, Reflect) and **three triggers** that start a Zap when something happens in your [agent memory](https://hindsight.ai/what-is-agent-memory). Memory becomes both a tool your automations use and an event source that sets them off.
 
 <!-- truncate -->
 
 ## TL;DR
 
-- The Hindsight Zapier app gives any Zap access to persistent memory, across [Hindsight Cloud](https://ui.hindsight.vectorize.io) or a self-hosted instance.
+- The Hindsight Zapier app gives any Zap access to persistent memory, across [Hindsight Cloud](https://ui.hindsight.ai) or a self-hosted instance.
 - **Three actions:** Retain (store content), Recall (search a bank), Reflect (an LLM-synthesized, memory-grounded answer).
 - **Three triggers** (instant, via REST Hooks): Retain Completed, Consolidation Completed, Memory Defense Triggered. These let a memory event *start* a Zap. They use Hindsight's webhook API, which is available on self-hosted instances and on Hindsight Cloud's enterprise plan; it isn't enabled on Cloud by default. The three actions work on any plan.
 - The Bank field is a dynamic dropdown; type a new bank id and it's created on first use.
@@ -76,7 +76,7 @@ Every action and trigger has a **Bank** field rendered as a dynamic dropdown (po
 The app uses API-key auth:
 
 - **API Key**: your Hindsight key (starts with `hsk_`), sent as `Authorization: Bearer <key>`. Required for Hindsight Cloud. Leave it blank for a self-hosted instance running without auth.
-- **API URL**: defaults to Hindsight Cloud (`https://api.hindsight.vectorize.io`); point it at your own instance (for example `http://localhost:8888`) for self-hosting.
+- **API URL**: defaults to Hindsight Cloud (`https://api.hindsight.ai`); point it at your own instance (for example `http://localhost:8888`) for self-hosting.
 
 Triggers work self-hosted, where the webhook API is available out of the box. (On Hindsight Cloud, webhooks are an enterprise feature and aren't enabled by default.) They rely on your instance making an *outbound* POST to Zapier's webhook URL, which works for any box with outbound internet; only fully air-gapped instances can't. Each trigger registers its webhook with a freshly generated HMAC secret and verifies the `X-Hindsight-Signature: sha256=<hmac>` header on every delivery, rejecting any payload whose signature doesn't match.
 
@@ -89,7 +89,7 @@ Triggers work self-hosted, where the webhook API is available out of the box. (O
 
 ## Setup
 
-1. Sign up at [hindsight.vectorize.io](https://ui.hindsight.vectorize.io); the free tier is enough to start.
+1. Sign up at [hindsight.ai/oss](https://ui.hindsight.ai); the free tier is enough to start.
 2. Grab an API key (`hsk_...`) from the dashboard.
 3. In Zapier, add a Hindsight action or trigger to a Zap and connect your account with the API key (and API URL, if self-hosting).
 4. Pick a bank from the dropdown (or type a new id), and you're storing and recalling memory inside your Zaps.
@@ -110,6 +110,6 @@ Recall returns the most relevant memories for a query; Reflect returns an LLM-sy
 
 ## Further reading
 
-- [What is agent memory?](https://vectorize.io/what-is-agent-memory): the foundational concepts behind recall, retention, and memory banks.
-- [Best AI agent memory systems](https://vectorize.io/articles/best-ai-agent-memory-systems): how the major agent memory frameworks compare.
+- [What is agent memory?](https://hindsight.ai/what-is-agent-memory): the foundational concepts behind recall, retention, and memory banks.
+- [Best AI agent memory systems](https://hindsight.ai/articles/best-ai-agent-memory-systems): how the major agent memory frameworks compare.
 - [The memory layer every n8n workflow was missing](/blog/2026/05/07/n8n-persistent-memory): the same idea for n8n's workflow engine.

@@ -1,6 +1,6 @@
 "use strict";
 
-const DEFAULT_API_URL = "https://api.hindsight.vectorize.io";
+const DEFAULT_API_URL = "https://api.hindsight.ai";
 
 /**
  * Base URL for API calls. Defaults to Hindsight Cloud; trailing slash is

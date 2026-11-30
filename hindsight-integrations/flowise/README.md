@@ -1,6 +1,6 @@
 # Hindsight for Flowise
 
-Persistent long-term memory for [Flowise](https://flowiseai.com) chatflows and agents via [Hindsight](https://hindsight.vectorize.io).
+Persistent long-term memory for [Flowise](https://flowiseai.com) chatflows and agents via [Hindsight](https://hindsight.ai/oss).
 
 Three Tool nodes — **Hindsight Retain**, **Hindsight Recall**, **Hindsight Reflect** — drop into any Flowise chatflow or agent flow alongside your other Tools.
 
@@ -33,12 +33,12 @@ pnpm start  # opens http://localhost:3000
 
 ## Setup
 
-> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.vectorize.io) — sign up free, get an API key, and skip the self-hosting setup entirely.
+> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.ai) — sign up free, get an API key, and skip the self-hosting setup entirely.
 
-1. **Sign up** at [Hindsight Cloud](https://ui.hindsight.vectorize.io) (free tier) or [self-host](https://hindsight.vectorize.io/developer/installation).
+1. **Sign up** at [Hindsight Cloud](https://ui.hindsight.ai) (free tier) or [self-host](https://hindsight.ai/oss/developer/installation).
 2. **Get an API key** from the Hindsight dashboard.
 3. **In Flowise**, create a new credential of type **Hindsight API**:
-   - **API URL**: `https://api.hindsight.vectorize.io` (Cloud) or your self-hosted URL
+   - **API URL**: `https://api.hindsight.ai` (Cloud) or your self-hosted URL
    - **API Key**: your `hsk_...` key (optional for self-hosted unauthenticated instances)
 
 ## Tools
@@ -87,4 +87,4 @@ A typical conversational agent recipe:
 ## Source
 
 - GitHub: [`vectorize-io/hindsight`](https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/flowise)
-- Docs: [hindsight.vectorize.io/sdks/integrations/flowise](https://hindsight.vectorize.io/sdks/integrations/flowise)
+- Docs: [hindsight.ai/oss/sdks/integrations/flowise](https://hindsight.ai/oss/sdks/integrations/flowise)

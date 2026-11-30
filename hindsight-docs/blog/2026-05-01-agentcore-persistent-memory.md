@@ -83,7 +83,7 @@ from hindsight_agentcore import HindsightRuntimeAdapter, TurnContext, configure
 import os
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key=os.environ["HINDSIGHT_API_KEY"]
 )
 
@@ -122,7 +122,7 @@ import os
 
 # Configure once
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key=os.environ["HINDSIGHT_API_KEY"]
 )
 
@@ -171,7 +171,7 @@ from hindsight_agentcore import HindsightRuntimeAdapter, TurnContext, configure
 import os
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key=os.environ["HINDSIGHT_API_KEY"]
 )
 
@@ -225,7 +225,7 @@ from hindsight_agentcore import HindsightRuntimeAdapter, TurnContext, configure
 import os
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key=os.environ["HINDSIGHT_API_KEY"]
 )
 
@@ -373,7 +373,7 @@ Both options work identically with the AgentCore integration—the adapter doesn
 
 ## Next Steps
 
-- [Hindsight Cloud](https://hindsight.vectorize.io)
+- [Hindsight Cloud](https://hindsight.ai)
 - [AWS Bedrock Agents Documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html)
 - [Hindsight AgentCore Integration README](/sdks/integrations/agentcore)
 - [Hindsight Retain API](/developer/api/retain)

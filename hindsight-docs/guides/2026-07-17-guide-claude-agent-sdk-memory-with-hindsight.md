@@ -14,7 +14,7 @@ If you want **Claude Agent SDK memory with Hindsight**, the `hindsight-claude-ag
 
 This is a good fit for the Claude Agent SDK because the SDK already supports in-process MCP servers and lifecycle hooks. The package plugs into both: `create_hindsight_server` builds an MCP server the agent can call, and `create_memory_hooks` builds hooks that recall and retain automatically. Memory is isolated per agent or user through a `bank_id`, so one agent's memory stays separate from another's.
 
-This guide walks through installing the package, pointing it at your Hindsight backend, choosing between the tools and hooks approaches, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the package, pointing it at your Hindsight backend, choosing between the tools and hooks approaches, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the package, pointing it at your Hindsight b
 Before you start, make sure you have:
 
 - The Claude Agent SDK installed and working (`claude-agent-sdk`)
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - A `bank_id` to scope memory to a given agent or user
 
 ## Step 1: Install the package
@@ -46,7 +46,7 @@ This adds `create_hindsight_server`, `create_memory_hooks`, and the `configure` 
 
 ## Step 2: Point the package at Hindsight
 
-By default the package targets Hindsight Cloud at `https://api.hindsight.vectorize.io`. For Cloud, set your API key:
+By default the package targets Hindsight Cloud at `https://api.hindsight.ai`. For Cloud, set your API key:
 
 ```bash
 export HINDSIGHT_API_KEY="your-api-key"
@@ -137,7 +137,7 @@ hooks = create_memory_hooks(
 )
 ```
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## What you get: tools vs hooks
 
@@ -203,9 +203,9 @@ Yes. Pass a `MemoryHookConfig` to `create_memory_hooks` to control auto-recall, 
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Claude Agent SDK integration docs](https://hindsight.vectorize.io/docs/integrations/claude-agent-sdk)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Claude Agent SDK integration docs](https://hindsight.ai/oss/docs/integrations/claude-agent-sdk)

@@ -14,7 +14,7 @@ LlamaIndex is best known for RAG: building an index over your documents and retr
 
 These two capabilities are not competitors. They complement each other. A LlamaIndex agent with only RAG re-meets every user as a stranger and rediscovers the same context on every run. A LlamaIndex agent with only memory has continuity but no grounded knowledge base to draw on. Put both together and the agent recalls the durable, authoritative knowledge from your index *and* the evolving, personal context from prior conversations.
 
-This guide explains where RAG stops and memory begins, then shows how Hindsight adds the memory layer to LlamaIndex through the two patterns the integration already ships: agent-driven tools (`HindsightToolSpec`) and automatic memory over LlamaIndex's `BaseMemory` interface. It is a conceptual and practical guide, not an install walkthrough — the [setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-llamaindex-memory-with-hindsight) covers installation.
+This guide explains where RAG stops and memory begins, then shows how Hindsight adds the memory layer to LlamaIndex through the two patterns the integration already ships: agent-driven tools (`HindsightToolSpec`) and automatic memory over LlamaIndex's `BaseMemory` interface. It is a conceptual and practical guide, not an install walkthrough — the [setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-llamaindex-memory-with-hindsight) covers installation.
 
 <!-- truncate -->
 
@@ -96,11 +96,11 @@ tools = spec.to_tool_list()
 agent = ReActAgent(tools=tools, llm=OpenAI(model="gpt-4o"))
 ```
 
-You can narrow which tools are exposed with `spec.to_tool_list(spec_functions=["recall_memory", "reflect_on_memory"])`, or via the `create_hindsight_tools(...)` factory with `include_retain` / `include_recall` / `include_reflect` flags. Both patterns share the same bank, so a fact stored automatically is available to an explicit recall tool and vice versa. Full parameter tables are in [the LlamaIndex integration docs](https://hindsight.vectorize.io/docs/integrations/llamaindex).
+You can narrow which tools are exposed with `spec.to_tool_list(spec_functions=["recall_memory", "reflect_on_memory"])`, or via the `create_hindsight_tools(...)` factory with `include_retain` / `include_recall` / `include_reflect` flags. Both patterns share the same bank, so a fact stored automatically is available to an explicit recall tool and vice versa. Full parameter tables are in [the LlamaIndex integration docs](https://hindsight.ai/oss/docs/integrations/llamaindex).
 
 ## Connect LlamaIndex to Hindsight
 
-Installation and first-run wiring are covered in the [LlamaIndex setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-llamaindex-memory-with-hindsight). In short: `pip install hindsight-llamaindex`, point a `Hindsight` client at Hindsight Cloud or a local API, and pass a stable `bank_id`. Once that is in place, come back here for how memory sits alongside your RAG index.
+Installation and first-run wiring are covered in the [LlamaIndex setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-llamaindex-memory-with-hindsight). In short: `pip install hindsight-llamaindex`, point a `Hindsight` client at Hindsight Cloud or a local API, and pass a stable `bank_id`. Once that is in place, come back here for how memory sits alongside your RAG index.
 
 ## Using RAG and memory together
 
@@ -182,10 +182,10 @@ In the Hindsight bank keyed by your `bank_id`, organized as world facts, experie
 
 ## Next Steps
 
-- Follow the [LlamaIndex setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-llamaindex-memory-with-hindsight) for installation and first-run wiring
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted memory backend
-- Read [the full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [LlamaIndex integration docs](https://hindsight.vectorize.io/docs/integrations/llamaindex)
+- Follow the [LlamaIndex setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-llamaindex-memory-with-hindsight) for installation and first-run wiring
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted memory backend
+- Read [the full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow [the quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [LlamaIndex integration docs](https://hindsight.ai/oss/docs/integrations/llamaindex)

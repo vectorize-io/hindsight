@@ -62,7 +62,7 @@ If you'd rather not have the plugin touch your workspace rules, set `useRulesFil
 ```bash
 pip install hindsight-cursor
 cd /path/to/your-project
-hindsight-cursor init --api-url https://api.hindsight.vectorize.io --api-token YOUR_KEY
+hindsight-cursor init --api-url https://api.hindsight.ai --api-token YOUR_KEY
 ```
 
 Then **fully quit and reopen Cursor**: plugins load at startup.
@@ -89,7 +89,7 @@ Two things this lifecycle does differently from the editor plugin:
 
 ```bash
 pip install hindsight-cursor-cli
-hindsight-cursor-cli install --api-url https://api.hindsight.vectorize.io --api-token YOUR_KEY
+hindsight-cursor-cli install --api-url https://api.hindsight.ai --api-token YOUR_KEY
 ```
 
 The installer copies the hook scripts to `~/.cursor/hooks/cursor-cli/`, writes `~/.cursor/hooks.json` (merged with any existing entries) with absolute paths to the scripts, and seeds `~/.hindsight/cursor-cli.json` for personal overrides. Restart Cursor CLI to load the hooks.
@@ -103,7 +103,7 @@ Both integrations write to a `bankId`. By default the editor uses `cursor` and t
 ```json
 // ~/.hindsight/cursor.json AND ~/.hindsight/cursor-cli.json
 {
-  "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+  "hindsightApiUrl": "https://api.hindsight.ai",
   "hindsightApiToken": "hsk_your_key",
   "bankId": "my-cursor-memory"
 }
@@ -154,7 +154,7 @@ Both share: full `retainMode` semantics (`full-session` / `chunked`), `recallBud
 
 The fast path for both:
 
-1. Sign up at [hindsight.vectorize.io](https://ui.hindsight.vectorize.io) (free tier is enough).
+1. Sign up at [hindsight.ai/oss](https://ui.hindsight.ai) (free tier is enough).
 2. Grab an API key from the dashboard.
 3. Install whichever integration(s) you want:
    ```bash
@@ -164,8 +164,8 @@ The fast path for both:
 4. Run the installer once per integration:
    ```bash
    cd /path/to/your-project
-   hindsight-cursor init --api-url https://api.hindsight.vectorize.io --api-token YOUR_KEY
-   hindsight-cursor-cli install --api-url https://api.hindsight.vectorize.io --api-token YOUR_KEY
+   hindsight-cursor init --api-url https://api.hindsight.ai --api-token YOUR_KEY
+   hindsight-cursor-cli install --api-url https://api.hindsight.ai --api-token YOUR_KEY
    ```
 5. Restart Cursor (fully quit and reopen the editor; restart the CLI session). The agent has memory from the next prompt onward.
 
@@ -184,7 +184,7 @@ If you want both surfaces to share a bank, set the same `bankId` in `~/.hindsigh
 
 ## Next Steps
 
-- **Hindsight Cloud:** [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io)
+- **Hindsight Cloud:** [ui.hindsight.ai](https://ui.hindsight.ai)
 - **Editor integration docs:** [Cursor + Hindsight](/sdks/integrations/cursor)
 - **CLI integration docs:** [Cursor CLI + Hindsight](/sdks/integrations/cursor-cli)
 - **Sources:**

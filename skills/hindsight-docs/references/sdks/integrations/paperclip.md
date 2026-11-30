@@ -1,7 +1,7 @@
 
 # Paperclip
 
-Persistent memory for [Paperclip AI](https://github.com/paperclipai/paperclip) agents using [Hindsight](https://hindsight.vectorize.io).
+Persistent memory for [Paperclip AI](https://github.com/paperclipai/paperclip) agents using [Hindsight](https://hindsight.ai/oss).
 
 Install the `@vectorize-io/hindsight-paperclip` plugin once. Every agent in your Paperclip instance automatically gets long-term memory that persists across runs, companies, and restarts — no code changes required.
 
@@ -21,7 +21,7 @@ Requires Paperclip **2026.720.0 or newer**. Upgrading from an older plugin versi
 
 > **💡 Hindsight Cloud (recommended)**
 >
-[Sign up free](https://ui.hindsight.vectorize.io) — no infrastructure to run. Skip straight to Configuration below.
+[Sign up free](https://ui.hindsight.ai) — no infrastructure to run. Skip straight to Configuration below.
 **Self-hosting alternative** — run Hindsight locally:
 
 ```bash
@@ -57,7 +57,7 @@ Memory is keyed to `companyId` + `agentId` — never to the run ID — so it acc
 
 | Field | Default | Description |
 |-------|---------|-------------|
-| `hindsightApiUrl` | `https://api.hindsight.vectorize.io` | Hindsight server URL (Cloud default; use `http://localhost:8888` for self-hosted) |
+| `hindsightApiUrl` | `https://api.hindsight.ai` | Hindsight server URL (Cloud default; use `http://localhost:8888` for self-hosted) |
 | `hindsightApiKeyRef` | — | Paperclip secret holding your Hindsight Cloud API key, chosen with the secret picker. Leave empty for self-hosted |
 | `dynamicBankId` | `true` | When `true`, bank ID is derived from `bankGranularity`. Set `false` and provide `bankId` to share one static memory bank across agents |
 | `bankId` | — | Static bank ID used when `dynamicBankId` is `false`. All agents sharing this value read/write the same memory bank |
