@@ -281,7 +281,7 @@ class QueryAnalyzer(ABC):
 class Text2DateQueryAnalyzer(QueryAnalyzer):
     """
     Query analyzer using text2date: a small model that reads the dates in a query, in 16 languages,
-    on numpy only (https://github.com/vectorize-io/text2date, model hindsight-ai/hs-date-1).
+    on numpy only (https://github.com/hindsightai/text2date, model hindsight-ai/hs-date-1).
 
     The default. Recall takes one window, so a query naming several ranges ("May 2025 and June
     2026") uses the first. Ranges are whole days, read on the caller's own clock date. A one-sided
