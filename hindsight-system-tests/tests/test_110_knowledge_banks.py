@@ -93,10 +93,18 @@ async def test_an_async_ingest_is_one_operation_the_worker_finishes_even_split_i
     ops = (await kb.operations(knowledge_bank, limit=100)).body["operations"]
     ingests = [op for op in ops if op["task_type"] == "knowledge_ingest"]
     assert len(ingests) == 3 and parent_id in {op["id"] for op in ingests}, ingests
+    # The parent is marked as one (#6929): the background-operations panel, which hides parents, lists
+    # just the two children, and the parent itself lists them.
+    children = (await kb.operations(knowledge_bank, limit=100, exclude_parents=True)).body["operations"]
+    assert sorted(op["id"] for op in children) == sorted(op["id"] for op in ingests if op["id"] != parent_id)
     deadline = asyncio.get_running_loop().time() + 30
     while (status := (await kb.operation(knowledge_bank, parent_id)).body)["status"] != "completed":
         assert status["status"] in ("pending", "processing") and asyncio.get_running_loop().time() < deadline, status
         await asyncio.sleep(0.2)
+    assert [(c["sub_batch_index"], c["status"]) for c in status["child_operations"]] == [
+        (1, "completed"),
+        (2, "completed"),
+    ], status
 
 
 async def test_a_text_hit_comes_back_with_the_passages_around_it_as_the_budget_allows(kb, knowledge_bank):

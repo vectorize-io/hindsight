@@ -1976,6 +1976,22 @@ async def test_an_async_ingest_is_one_parent_split_into_children_by_size(
         assert meta["parent_operation_id"] == parent and by_id[p["operation_id"]]["status"] == "completed"
 
 
+async def test_async_ingest_parents_are_marked_as_parents(api_client, kb, fake_embedder):
+    # Regression (#6929): parents lacked is_parent, so exclude_parents still listed them and get showed no children.
+    parents = []
+    for n in range(3):
+        r = await api_client.post(
+            f"{KB}/{kb}/ingest", json={"items": [{"document_id": f"p{n}", "text": f"note {n}"}], "async": True}
+        )
+        assert r.status_code == 202, r.text
+        parents.append(r.json()["operation_ids"][0])
+    assert (await api_client.get(f"{KB}/{kb}/operations")).json()["total"] == 6  # a parent and a child each
+    listed = (await api_client.get(f"{KB}/{kb}/operations", params={"exclude_parents": "true"})).json()
+    assert listed["total"] == 3 and not {o["id"] for o in listed["operations"]} & set(parents), listed
+    parent = (await api_client.get(f"{KB}/{kb}/operations/{parents[0]}")).json()
+    assert [c["sub_batch_index"] for c in parent["child_operations"]] == [1], parent
+
+
 async def test_a_sync_ingest_is_still_processed_in_one_batch(api_client, kb, fake_embedder, counted, child_bytes):
     counts, payloads = counted
     child_bytes(10)
