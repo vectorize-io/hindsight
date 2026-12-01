@@ -538,6 +538,12 @@ export function BankOperationsView({
   };
   const failedOnPage = operations.filter((op) => op.status === "failed" || isDeferred(op)).length;
 
+  // The dialog holds the snapshot it opened with; the polled list row is fresher, so an operation
+  // that ends while the dialog is open shows its end and stops counting instead of running on.
+  const selectedRow = operations.find((op) => op.id === selectedOperation?.operation_id);
+  const selectedStartedAt = selectedRow?.started_at ?? selectedOperation?.started_at;
+  const selectedEndedAt = selectedRow?.completed_at ?? selectedOperation?.completed_at;
+
   const handleDeleteOperation = async (operationId: string) => {
     if (!currentBank) return;
 
@@ -964,9 +970,7 @@ export function BankOperationsView({
                         {t("field.started")}
                       </div>
                       <div className="mt-1 text-sm">
-                        {selectedOperation.started_at
-                          ? new Date(selectedOperation.started_at).toLocaleString()
-                          : "—"}
+                        {selectedStartedAt ? new Date(selectedStartedAt).toLocaleString() : "—"}
                       </div>
                     </div>
                     {/* "Ended", not "Completed": the time is also set when an operation
@@ -976,9 +980,7 @@ export function BankOperationsView({
                         {t("field.ended")}
                       </div>
                       <div className="mt-1 text-sm">
-                        {selectedOperation.completed_at
-                          ? new Date(selectedOperation.completed_at).toLocaleString()
-                          : "—"}
+                        {selectedEndedAt ? new Date(selectedEndedAt).toLocaleString() : "—"}
                       </div>
                     </div>
                     <div>
@@ -986,18 +988,7 @@ export function BankOperationsView({
                         {t("field.duration")}
                       </div>
                       <div className="mt-1 text-sm tabular-nums">
-                        {(() => {
-                          // The dialog holds the snapshot it opened with; the polled list row
-                          // is fresher, so an operation that ends while the dialog is open
-                          // stops counting instead of running on.
-                          const live = operations.find(
-                            (o) => o.id === selectedOperation.operation_id
-                          );
-                          return formatRunTime(
-                            live?.started_at ?? selectedOperation.started_at,
-                            live?.completed_at ?? selectedOperation.completed_at
-                          );
-                        })()}
+                        {formatRunTime(selectedStartedAt, selectedEndedAt)}
                       </div>
                     </div>
                     {selectedOperation.result_metadata?.items_count !== undefined && (
