@@ -3869,8 +3869,9 @@ def _build_observations_for_llm(
 
 
 # Backoff for the OUTER batch retry ladder (the provider runs its own, independently).
-# Deliberately short: it only has to ride out a blip, and the caller's adaptive
-# bisection is the real recovery path for anything longer-lived.
+# Deliberately short: it only has to ride out a blip. Anything longer-lived is recovered
+# by the caller's adaptive bisection when it is input-shaped, and by retrying the whole
+# operation later when it is a provider outage (#7025).
 _OUTER_RETRY_INITIAL_BACKOFF = 1.0
 _OUTER_RETRY_MAX_BACKOFF = 8.0
 
@@ -3931,12 +3932,6 @@ def _classify_batch_failure(exc: Exception) -> _BatchFailureClass:
     if getattr(exc, "retryable", None) is False:
         return _BatchFailureClass.FAIL_FAST
     return _BatchFailureClass.RETRY
-
-
-def _is_provider_outage(exc: Exception) -> bool:
-    """A failure of the provider's moment, not of the batch: 5xx, timeouts, connection
-    errors, a 429 without a usable reset, or 402 while the key is out of credit."""
-    return is_transient_remote_error(exc) or status_code_of(exc) == 402
 
 
 async def _call_with_one_reask(
@@ -4190,7 +4185,11 @@ async def _consolidate_batch_with_llm(
             if attempt < max_attempts:
                 await asyncio.sleep(min(_OUTER_RETRY_INITIAL_BACKOFF * (2 ** (attempt - 1)), _OUTER_RETRY_MAX_BACKOFF))
 
-    if len(memories) == 1 and last_exc is not None and _is_provider_outage(last_exc):
+    if (
+        len(memories) == 1
+        and last_exc is not None
+        and (is_transient_remote_error(last_exc) or status_code_of(last_exc) == 402)
+    ):
         # One fact still failing on an outage (5xx, timeout, a 429 with no reset hint, 402) is
         # not that fact's fault: stamping it `consolidation_failed_at` dead-lettered whole
         # backlogs during a provider outage, and only a manual recover brought them back (#7025).
