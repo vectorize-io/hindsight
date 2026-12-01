@@ -7,6 +7,7 @@ model's own verdicts decide, the code only reads them — and what the prompt is
 
 import json
 import re
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from types import SimpleNamespace
 from typing import Any
@@ -511,3 +512,111 @@ async def test_a_reply_in_the_wrong_shape_is_asked_again_with_its_errors() -> No
     assert second["messages"][:2] == first["messages"]
     assert second["messages"][2]["role"] == "assistant"
     assert "(top level)" in second["messages"][3]["content"]
+
+
+def test_a_newer_change_with_no_text_writes_nothing_while_an_older_one_is_the_earlier_state() -> None:
+    """#6957: a newer fact that "changes" an observation but leaves ``text`` empty must not turn
+    into an update carrying the old text — that counted the correction applied while the
+    observation stayed stale. Empty text from an older fact is the earlier-state answer."""
+    actions = _actions(
+        _answer(
+            {"fact_id": "f1", "kind": "lasting", "existing": [_change("o-port", "changes")], "adds": "no"},
+            {"fact_id": "f2", "kind": "lasting", "existing": [_change("o-fav", "changes")], "adds": "no"},
+        ),
+        later={("f2", "o-fav")},
+    )
+    assert [(u.observation_id, u.text) for u in actions.updates] == [
+        ("o-fav", "The user's favorite framework is Svelte. (f2: Fact f2 says so)")
+    ]
+
+
+@dataclass
+class _LaunchRun:
+    result: _BatchLLMResult
+    calls: list[dict[str, Any]]
+
+
+async def _launch_batch(replies: list[dict[str, Any]]) -> _LaunchRun:
+    """Two facts against one observation stated on day 20: F1 (day 10) is older than it, F2
+    (day 25) newer. Each LLM call answers with the next of ``replies``."""
+
+    def at(day: int) -> datetime:
+        return datetime(2026, 11, day, tzinfo=timezone.utc)
+
+    calls: list[dict[str, Any]] = []
+
+    class _LLM:
+        async def call(self, **kwargs: Any) -> Any:
+            calls.append(kwargs)
+            return LLMCallResult(content=kwargs["response_format"].model_validate(replies[len(calls) - 1]))
+
+    config = SimpleNamespace(
+        llm_output_language=None,
+        observations_mission=None,
+        consolidation_max_attempts=1,
+        consolidation_llm_max_retries=None,
+        llm_temperature_consolidation=0.0,
+        llm_strict_schema_consolidation=False,
+        consolidation_max_completion_tokens=None,
+    )
+    pool = [
+        SimpleNamespace(
+            id="o-launch",
+            text="The Cedar launch is on 3 December.",
+            occurred_start=None,
+            occurred_end=None,
+            mentioned_at=at(20),
+            source_fact_ids=[],
+        )
+    ]
+    memories = [
+        {"id": "f-old", "text": "The launch was planned for 1 December.", "mentioned_at": at(10)},
+        {"id": "f-new", "text": "The launch moved to 10 December.", "mentioned_at": at(25)},
+    ]
+    result = await _consolidate_batch_with_llm(_LLM(), memories, pool, {}, config, closest={"f-old": ["o-launch"]})
+    return _LaunchRun(result=result, calls=calls)
+
+
+def _launch_reply(new_text: str | None) -> dict[str, Any]:
+    """F1 changes O1 with empty text (older: the earlier-state answer); F2, when ``new_text`` is
+    not None, changes it with ``new_text``."""
+    facts = [{"fact_id": "F1", "kind": "lasting", "existing": [{"observation_id": "O1", "effect": "changes"}]}]
+    if new_text is not None:
+        change = {"observation_id": "O1", "effect": "changes", "text": new_text}
+        facts.append({"fact_id": "F2", "kind": "lasting", "existing": [change]})
+    return {"facts": facts}
+
+
+async def test_a_newer_change_with_no_text_is_asked_again() -> None:
+    """#6957: the blank correction is named back to the model and its second answer is written.
+    The older fact's blank text is its earlier state, not part of the complaint."""
+    run = await _launch_batch([_launch_reply(""), _launch_reply("The Cedar launch is on 10 December.")])
+
+    assert not run.result.failed
+    # The newer value replaces the older fact's note; both facts stay cited.
+    assert [(u.text, sorted(u.source_fact_ids)) for u in run.result.updates] == [
+        ("The Cedar launch is on 10 December.", ["f-new", "f-old"])
+    ]
+    first, second = run.calls
+    assert second["messages"][:2] == first["messages"]
+    complaint = second["messages"][3]["content"]
+    assert "fact F2, observation O1: effect is 'changes' but text is empty" in complaint
+    assert "fact F1" not in complaint
+
+
+async def test_a_newer_change_left_blank_twice_fails_the_batch() -> None:
+    """Still blank when asked again: the batch fails (and is bisected) instead of counting the
+    correction applied with the old text."""
+    run = await _launch_batch([_launch_reply(""), _launch_reply("")])
+
+    assert run.result.failed
+    assert len(run.calls) == 2
+
+
+async def test_an_older_fact_left_blank_is_not_asked_again() -> None:
+    run = await _launch_batch([_launch_reply(None)])
+
+    assert len(run.calls) == 1
+    assert [u.text for u in run.result.updates] == [
+        "The Cedar launch is on 3 December. (2026-11-10 00:00: The launch was planned for 1 December.)"
+    ]

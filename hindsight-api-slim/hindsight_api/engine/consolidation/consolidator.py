@@ -1066,7 +1066,10 @@ class _FactBatchResponse(BaseModel):
                     head = heads.setdefault(oid, base)
                     text = _with_earlier_states(head, notes[oid])
                 elif not change.text.strip():
-                    text = base
+                    # A newer fact's change with no new text (#6957): writing the old text would
+                    # count the fact consolidated with the observation still stale. The caller
+                    # re-asks for it first (``blank_corrections``); this only keeps it unwritten.
+                    continue
                 else:
                     text = change.text
                 if earlier is not None:
@@ -3874,6 +3877,10 @@ _OUTER_RETRY_INITIAL_BACKOFF = 1.0
 _OUTER_RETRY_MAX_BACKOFF = 8.0
 
 
+class _IncompleteAnswerError(ValueError):
+    """The re-asked answer still leaves a newer fact's change without its new text (#6957)."""
+
+
 class _BatchFailureClass(StrEnum):
     """How the batch retry loop must treat an exception from the LLM call."""
 
@@ -3912,6 +3919,8 @@ def _classify_batch_failure(exc: Exception) -> _BatchFailureClass:
        parse error that is on top of the four the provider already burned. A
        schema-invalid reply has also already had its one re-ask with the errors
        (``_call_with_one_reask``), which does vary the input; failing that too, it lands here.
+       So does an answer still leaving a newer fact's change without its text after that
+       re-ask (``_IncompleteAnswerError``, #6957).
 
     ``FAIL_FAST`` is not "give up": the batch is still reported failed, so the
     caller's adaptive bisection halves it and tries again. That path *does* vary
@@ -3924,7 +3933,7 @@ def _classify_batch_failure(exc: Exception) -> _BatchFailureClass:
     # front (openai, anthropic) exposes the HTTP status this way.
     if getattr(exc, "status_code", None) in (401, 403):
         return _BatchFailureClass.PROPAGATE
-    if isinstance(exc, json.JSONDecodeError | ValidationError | OutputTooLongError):
+    if isinstance(exc, json.JSONDecodeError | ValidationError | OutputTooLongError | _IncompleteAnswerError):
         return _BatchFailureClass.FAIL_FAST
     # Providers that surface an empty/unusable body flag their own retryability.
     if getattr(exc, "retryable", None) is False:
@@ -3933,32 +3942,44 @@ def _classify_batch_failure(exc: Exception) -> _BatchFailureClass:
 
 
 async def _call_with_one_reask(
-    llm_config: Any, call_kwargs: dict[str, Any], response_model: type[_FactBatchResponse]
+    llm_config: Any,
+    call_kwargs: dict[str, Any],
+    response_model: type[_FactBatchResponse],
+    incomplete: Callable[[_FactBatchResponse], list[str]],
 ) -> _FactBatchResponse:
-    """The batch's answer, asking once more with the errors when the reply misses the schema.
+    """The batch's answer, asking once more with the errors when the reply misses the schema
+    or is ``incomplete``.
 
     A bad entry is already dropped on its own (``_validate_items``); what lands here is a reply
     whose overall shape is wrong — a list instead of an object (json_repair's answer to two JSON
     values back to back, #5572), or a bad delete. Re-sending the same prompt at temperature 0
     returns the same reply, so the second call carries the errors. It appends to the first
-    request, so the prompt cache still covers it. A second failure raises the ValidationError,
-    and the caller's fail-fast + bisection takes over as before.
+    request, so the prompt cache still covers it. A second failure raises (the ValidationError, or
+    :class:`_IncompleteAnswerError`), and the caller's fail-fast + bisection takes over as before.
     """
     first = (await llm_config.call(**call_kwargs, skip_validation=True)).content
-    if isinstance(first, _FactBatchResponse):  # a provider (or test double) that built it already
-        return first
     try:
-        return response_model.model_validate(first)
+        # A provider (or test double) may have built the answer already.
+        answer = first if isinstance(first, _FactBatchResponse) else response_model.model_validate(first)
     except ValidationError as exc:
         errors = "\n".join(f"- {'.'.join(map(str, e['loc'])) or '(top level)'}: {e['msg']}" for e in exc.errors()[:10])
-        logger.warning(f"[CONSOLIDATION] reply did not match the schema, asking again with the errors:\n{errors}")
-        correction = (
-            f"Your previous answer was discarded because it did not match the schema:\n{errors}\n"
-            'Answer again with the same decisions as ONE JSON object, {"facts": [...], "deletes": [...]}, '
-            "following the schema. Not a list, and nothing after the object."
-        )
-        messages = reask_messages(call_kwargs["messages"], first, correction)
-        return (await llm_config.call(**call_kwargs | {"messages": messages})).content
+        why = "it did not match the schema"
+    else:
+        errors = "\n".join(incomplete(answer))
+        if not errors:
+            return answer
+        why = "it left out text it must write"
+    logger.warning(f"[CONSOLIDATION] reply discarded ({why}), asking again with the errors:\n{errors}")
+    correction = (
+        f"Your previous answer was discarded because {why}:\n{errors}\n"
+        'Answer again with the same decisions as ONE JSON object, {"facts": [...], "deletes": [...]}, '
+        "following the schema. Not a list, and nothing after the object."
+    )
+    messages = reask_messages(call_kwargs["messages"], first, correction)
+    second = (await llm_config.call(**call_kwargs | {"messages": messages})).content
+    if still := incomplete(second):
+        raise _IncompleteAnswerError("; ".join(still))
+    return second
 
 
 async def _consolidate_batch_with_llm(
@@ -3994,6 +4015,28 @@ async def _consolidate_batch_with_llm(
 
     def _short(real: str) -> str:
         return alias.get(real, real)
+
+    def stated_after(fid: str, oid: str) -> bool:
+        return bool((ft := fact_time.get(fid)) and (ot := obs_time.get(oid)) and ot > ft)
+
+    def blank_corrections(answer: _FactBatchResponse) -> list[str]:
+        """A fact not older than an observation it changes or ends, with no new ``text`` (#6957).
+
+        Empty ``text`` is right only for an older fact: the code writes it in as the earlier
+        state. For any other the observation would keep its old, now wrong, text and the fact
+        would still count as consolidated. Read on the answer's short ids, before they map back.
+        """
+        return [
+            f"- fact {f.fact_id or '(no fact_id)'}, observation {c.observation_id}: effect is {c.effect!r} "
+            "but text is empty; write the observation's full new text"
+            for f in answer.facts
+            if f.kind != "momentary"
+            for c in f.existing
+            if c.effect in ("changes", "ends")
+            and not c.text.strip()
+            and (oid := real_id.get(c.observation_id.strip(), c.observation_id)) in obs_time
+            and not stated_after(real_id.get(f.fact_id.strip(), f.fact_id), oid)
+        ]
 
     if union_observations:
         newest_input_fact = _latest_time(
@@ -4115,7 +4158,7 @@ async def _consolidate_batch_with_llm(
                 call_kwargs["max_completion_tokens"] = config.consolidation_max_completion_tokens
             if inner_max_retries is not None:
                 call_kwargs["max_retries"] = inner_max_retries
-            answer = await _call_with_one_reask(llm_config, call_kwargs, response_model)
+            answer = await _call_with_one_reask(llm_config, call_kwargs, response_model, blank_corrections)
             response = answer.with_real_ids(real_id).to_actions(
                 {str(o.id): o.text for o in union_observations},
                 {
@@ -4124,7 +4167,7 @@ async def _consolidate_batch_with_llm(
                     else fact_sentence(m)
                     for m in ordered
                 },
-                lambda fid, oid: bool((ft := fact_time.get(fid)) and (ot := obs_time.get(oid)) and ot > ft),
+                stated_after,
                 # What the prompt marked: a fact's closest observations, and those newer than every fact.
                 lambda fid, oid: oid in (closest or {}).get(fid, ())
                 or bool(newest_fact and (ot := obs_time.get(oid)) and ot > newest_fact),
