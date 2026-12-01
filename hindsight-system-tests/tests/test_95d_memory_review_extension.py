@@ -100,6 +100,9 @@ async def test_appending_to_a_document_keeps_the_tags_the_review_gave_its_earlie
         return sorted((m.text, m.id, sorted(m.tags or [])) for m in page.items if m.fact_type == "world")
 
     try:
+        # One sentence per chunk, so the append leaves the Oslo chunk unchanged and its memory is
+        # kept without being extracted (or reviewed) again. That kept memory is the one #6452 broke.
+        await client.banks.update_bank_config(bank_id, {"updates": {"retain_chunk_size": 30}})
         await client.aretain(
             bank_id=bank_id, content="Ingrid lives in Oslo.", document_id="ingrid", tags=["user:ingrid"]
         )
