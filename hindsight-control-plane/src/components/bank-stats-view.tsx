@@ -1030,6 +1030,7 @@ export function MemoriesActivityChart({
   observationsEnabled: boolean;
 }) {
   const t = useTranslations("bankStats");
+  // The "Running total" label is the LLM Requests chart's, so both switches read the same.
   const tLlm = useTranslations("llmRequestsView");
   const timeFieldLabels = getTimeFieldLabels(t as TimeFieldTranslator);
   const [period, setPeriod] = useState<Period>("7d");
@@ -1127,8 +1128,8 @@ export function MemoriesActivityChart({
             </button>
           ))}
         </div>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {factSeries.map((k) => {
               const meta = FACT_META[k];
               const on = enabledSeries[k];
