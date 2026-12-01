@@ -189,7 +189,7 @@ export async function readGatewaySessions(
   selectedAgents?: Set<string>
 ): Promise<ParsedSessionFile[]> {
   const rows: GatewaySessionRow[] = [];
-  for (let offset = 0; ; ) {
+  for (let offset = 0; ;) {
     const page = (await call("sessions.list", { limit: SESSIONS_PAGE, offset })) as {
       sessions?: GatewaySessionRow[];
       hasMore?: boolean;
@@ -207,7 +207,7 @@ export async function readGatewaySessions(
   const readOne = async (row: { key: string; agentId: string } & GatewaySessionRow) => {
     // Pages run newest first; seq puts the whole history back in order.
     const messages: Array<{ __openclaw?: { seq?: number } }> = [];
-    for (let offset = 0; ; ) {
+    for (let offset = 0; ;) {
       const page = (await call("chat.history", {
         sessionKey: row.key,
         limit: HISTORY_PAGE,

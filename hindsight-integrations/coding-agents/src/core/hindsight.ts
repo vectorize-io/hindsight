@@ -79,12 +79,7 @@ export interface PageNode {
  * retain API). The scalar modes are the server's; a `string[][]` declares the scopes explicitly.
  */
 export type ObservationScopes =
-  | "shared"
-  | "combined"
-  | "per_tag"
-  | "all_combinations"
-  | "per_source"
-  | string[][];
+  "shared" | "combined" | "per_tag" | "all_combinations" | "per_source" | string[][];
 
 /**
  * `per_source` is resolved HERE, per document, and never reaches the server: it expands to the
@@ -462,8 +457,7 @@ function signalOnlyDispatcher(timeoutMs = CONNECT_TIMEOUT_MS): unknown {
   // global loads it; touching `fetch` does not (it is a wrapper until first called).
   void globalThis.Headers;
   const d = (globalThis as Record<symbol, unknown>)[GLOBAL_DISPATCHER] as
-    | { compose?: (interceptor: unknown) => unknown; constructor?: unknown }
-    | undefined;
+    { compose?: (interceptor: unknown) => unknown; constructor?: unknown } | undefined;
   // A plain Agent (no proxy installed): a sibling built from the same class, which also caps the
   // CONNECT wait at the request's own deadline. Aborting a fetch does not end the connect attempt
   // under it, so on a host that drops packets undici's 10s connect timeout kept every hook process

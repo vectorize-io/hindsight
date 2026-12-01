@@ -141,11 +141,11 @@ jobs:
     #
     # Instead this monorepo stays the source of truth, and on each obsidian
     # release we mirror hindsight-integrations/obsidian/ → the *root* of
-    # github.com/hindsightai/hindsight-obsidian (git subtree, history
+    # github.com/vectorize-io/hindsight-obsidian (git subtree, history
     # preserved) and cut the BRAT / community-store release *there*.
     #
     # Requires secret OBSIDIAN_DIST_TOKEN — a token with `contents: write` on
-    # hindsightai/hindsight-obsidian (fine-grained PAT or app installation
+    # vectorize-io/hindsight-obsidian (fine-grained PAT or app installation
     # token). The dedicated repo is generated; never edit it directly.
     - name: Mirror Obsidian plugin to its dedicated repo
       if: steps.type.outputs.type == 'typescript' && steps.info.outputs.integration == 'obsidian'
@@ -154,7 +154,7 @@ jobs:
       run: |
         set -euo pipefail
         VERSION="${{ steps.info.outputs.version }}"
-        DIST_REPO="hindsightai/hindsight-obsidian"
+        DIST_REPO="vectorize-io/hindsight-obsidian"
         OBS_DIR="hindsight-integrations/obsidian"
 
         # `git subtree split` needs full history; the default checkout is shallow.
