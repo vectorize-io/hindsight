@@ -2678,6 +2678,21 @@ async def _trigger_mental_model_refreshes(
             if await memory_engine.compute_mental_model_is_stale(conn, bank_id, candidate):
                 rows.append(candidate)
 
+        # A delete that lands while consolidation is pending leaves its retraction check to
+        # this hook, whatever tags this run consolidated — so the pages the tag prefilter
+        # skipped are asked too, but only whether their grounding cites a memory that is
+        # gone (#6895). SQL only: no refresh, and so no LLM call, for a page that is intact.
+        checked = {c["id"] for c in candidates}
+        for page in await conn.fetch(
+            f"""
+            SELECT id, name FROM {fq_table("mental_models")}
+            WHERE bank_id = $1 AND (trigger->>'refresh_after_consolidation')::boolean = true
+            """,
+            bank_id,
+        ):
+            if page["id"] not in checked and await memory_engine._has_retracted_grounding(conn, bank_id, page["id"]):
+                rows.append(page)
+
     if not rows:
         return 0
 
