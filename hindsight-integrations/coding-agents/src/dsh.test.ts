@@ -3,6 +3,7 @@ import { RuntimeCore } from "./core/runtime";
 import {
   apply,
   createDshHooks,
+  hasMemory,
   readStoredSession,
   dshSessionEvents,
   ownEvents,
@@ -13,6 +14,10 @@ import {
 import { readDshEvents } from "./core/transcript-dsh";
 import type { ToolSpec } from "./core/page-tools";
 import { z } from "zod";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const session = (id: string, extra: Record<string, unknown> = {}) => ({
   header: { id, cwd: "/repo", ...extra },
@@ -382,5 +387,72 @@ describe("apply: the host's session store (#6559)", () => {
     expect(store.open).toHaveBeenCalledWith("s-old", "read");
     dispose();
     expect(await readStoredSession("s-old")).toEqual([]);
+  });
+});
+
+// The suite is registered once, on the host plane, so every session would see it. Under optInOnly a
+// session whose workspace is not opted in must see none of it: 8 schemas it pays for and can only
+// get "memory is disabled" from (#7032).
+describe("apply: tools only for sessions whose workspace has memory (#7032)", () => {
+  let root: string;
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  const agentIn = (cwd: string, origin?: string) =>
+    ({ session: { header: { id: `s-${cwd}`, cwd, ...(origin ? { origin } : {}) } } }) as never;
+
+  it("registers every tool with a condition that admits only an opted-in workspace", () => {
+    root = mkdtempSync(join(tmpdir(), "hs-dsh-tools-"));
+    const optedIn = join(root, "app");
+    const other = join(root, "scratch");
+    execFileSync("git", ["init", "-q", optedIn]);
+    execFileSync("git", ["init", "-q", other]);
+    vi.stubEnv("HINDSIGHT_API_TOKEN", "test-key"); // Cloud without a token counts as disabled
+    vi.stubEnv("HINDSIGHT_OPT_IN_ONLY", "true");
+    vi.stubEnv("HINDSIGHT_OPT_IN_PATHS", optedIn);
+
+    const registered: {
+      definition: { name: string };
+      options?: { when?: (c: object) => boolean };
+    }[] = [];
+    apply({
+      on: () => {},
+      inject: (names: string[], callback: (ctx: unknown) => void) => {
+        if (names[0] !== "tools") return;
+        callback({
+          tools: {
+            register: (definition: { name: string }, options?: { when?: () => boolean }) =>
+              registered.push({ definition, options }),
+          },
+        });
+      },
+    } as never);
+
+    // The host process starts outside the opted-in repo (#5817): the suite is still registered.
+    expect(registered.length).toBeGreaterThan(0);
+    for (const { definition, options } of registered) {
+      expect(definition.name).toMatch(/^hindsight_/);
+      const when = options?.when;
+      expect(when, definition.name).toBeTypeOf("function");
+      expect(when!({ agent: agentIn(optedIn) })).toBe(true);
+      expect(when!({ agent: agentIn(join(optedIn, "src")) })).toBe(true);
+      expect(when!({ agent: agentIn(other) })).toBe(false);
+      // A subagent's calls already answered "disabled"; now it does not see the tools either.
+      expect(when!({ agent: agentIn(optedIn, "subagent") })).toBe(false);
+    }
+  });
+
+  // A condition that throws fails the whole model step in dsh (TOOL_ACTIVATION_FAILED).
+  it("hides the tools instead of throwing when the agent cannot be resolved", () => {
+    root = mkdtempSync(join(tmpdir(), "hs-dsh-tools-"));
+    const broken = {
+      get session(): never {
+        throw new Error("no session");
+      },
+    };
+    expect(hasMemory(broken as never)).toBe(false);
+    expect(hasMemory(undefined)).toBe(false);
   });
 });
