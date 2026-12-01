@@ -36,6 +36,7 @@ type ApiListLlmRequestsRequest struct {
 	documentId *string
 	memoryId *string
 	operationId *string
+	otelTraceId *string
 	group *bool
 	startDate *string
 	endDate *string
@@ -95,6 +96,12 @@ func (r ApiListLlmRequestsRequest) MemoryId(memoryId string) ApiListLlmRequestsR
 // Filter to calls made by a background operation (and, for a batch, its sub-batches). Calls traced before operation stamping existed carry no operation id.
 func (r ApiListLlmRequestsRequest) OperationId(operationId string) ApiListLlmRequestsRequest {
 	r.operationId = &operationId
+	return r
+}
+
+// Filter to calls made inside a distributed (OpenTelemetry) trace, by its 32-character hex trace id, e.g. the trace id of a W3C traceparent the request carried. Recorded on calls made while a valid trace context was active, sampled or not.
+func (r ApiListLlmRequestsRequest) OtelTraceId(otelTraceId string) ApiListLlmRequestsRequest {
+	r.otelTraceId = &otelTraceId
 	return r
 }
 
@@ -202,6 +209,9 @@ func (a *LLMTracesAPIService) ListLlmRequestsExecute(r ApiListLlmRequestsRequest
 	}
 	if r.operationId != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "operation_id", r.operationId, "form", "")
+	}
+	if r.otelTraceId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "otel_trace_id", r.otelTraceId, "form", "")
 	}
 	if r.group != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "group", r.group, "form", "")

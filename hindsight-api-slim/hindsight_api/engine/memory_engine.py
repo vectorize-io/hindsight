@@ -14927,6 +14927,7 @@ class MemoryEngine(MemoryEngineInterface):
         document_id: str | None = None,
         memory_id: str | None = None,
         operation_id: str | None = None,
+        otel_trace_id: str | None = None,
         start_date: datetime | None = None,
         end_date: datetime | None = None,
         group: bool = False,
@@ -14985,6 +14986,11 @@ class MemoryEngine(MemoryEngineInterface):
             # extraction path); a document accrues one trace per retain run.
             where_clauses.append(f"metadata->>'document_id' = ${idx}")
             params.append(document_id)
+            idx += 1
+        if otel_trace_id is not None:
+            # The distributed (OpenTelemetry) trace a call ran in; see traced_call_metadata.
+            where_clauses.append(f"metadata->>'otel_trace_id' = ${idx}")
+            params.append(otel_trace_id.lower())
             idx += 1
         if operation_id is not None:
             # Calls carry the id of the background operation whose task made them. A

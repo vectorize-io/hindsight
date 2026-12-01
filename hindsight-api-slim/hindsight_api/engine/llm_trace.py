@@ -42,6 +42,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Literal, TypeVar
 
+from opentelemetry import trace as otel_trace
 from pydantic import BaseModel
 
 from ..schema_context import get_current_bank_id
@@ -343,13 +344,22 @@ def traced_call_metadata(ctx: LLMTraceContext | None) -> dict[str, Any]:
     """The metadata a traced call is recorded with, the same for every recorder.
 
     The operation run's metadata, then the per-call metadata (e.g. ``document_id``), then the
-    background operation running the call, if any.
+    background operation running the call, if any, then the active OpenTelemetry trace id.
+
+    ``otel_trace_id`` joins a call to the distributed trace it ran in (an incoming
+    ``traceparent``, or the one a queued task resumed). It is written for any valid
+    span context, sampled or not, so correlation does not depend on sampling. It is
+    kept apart from the row's ``trace_id``, which groups one operation run: several
+    runs can share one distributed trace.
     """
     metadata = dict(ctx.metadata) if ctx else {}
     metadata.update(_call_metadata_ctx.get() or {})
     operation_id = _background_operation_ctx.get()
     if operation_id:
         metadata["operation_id"] = operation_id
+    span_context = otel_trace.get_current_span().get_span_context()
+    if span_context.is_valid:
+        metadata["otel_trace_id"] = format(span_context.trace_id, "032x")
     return metadata
 
 
