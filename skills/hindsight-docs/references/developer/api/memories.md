@@ -97,8 +97,8 @@ Fetch a memory unit by ID, including its content, metadata, entities, timestamps
 # Fetch a single memory unit (includes metadata, entities, dates, and state).
 memory = await client.memory.get_memory(bank_id=BANK_ID, memory_id=memory_id)
 
-print(f"Text: {memory['text']}")
-print(f"Type: {memory['type']}  Entities: {memory['entities']}")
+print(f"Text: {memory.text}")
+print(f"Type: {memory.type}  Entities: {memory.entities}  State: {memory.state}")
 ```
 
 ### Node.js
