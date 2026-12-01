@@ -23018,8 +23018,8 @@ class MemoryEngine(MemoryEngineInterface):
             )
             operations = await conn.fetch(
                 f"""
-                SELECT {op_hint}operation_id, operation_type, created_at, updated_at, status, error_message,
-                       result_metadata, retry_count, next_retry_at
+                SELECT {op_hint}operation_id, operation_type, created_at, updated_at, claimed_at, completed_at,
+                       status, error_message, result_metadata, retry_count, next_retry_at
                 FROM {fq_table("async_operations")}{op_alias}
                 WHERE {where_clause}
                 ORDER BY created_at DESC
@@ -23057,6 +23057,11 @@ class MemoryEngine(MemoryEngineInterface):
                         "details": _operation_details(row["operation_type"], result_metadata),
                         "created_at": row["created_at"].isoformat(),
                         "updated_at": row["updated_at"].isoformat() if row["updated_at"] else None,
+                        # The worker's claim time is the start of the current or last attempt
+                        # (a retry or deferral clears it). A parent batch is never claimed —
+                        # its sub-batches are — so it stays null here; the single read derives it.
+                        "started_at": row["claimed_at"].isoformat() if row["claimed_at"] else None,
+                        "completed_at": row["completed_at"].isoformat() if row["completed_at"] else None,
                         "status": row["status"],
                         "error_message": row["error_message"],
                         "retry_count": row["retry_count"] or 0,
@@ -23086,7 +23091,8 @@ class MemoryEngine(MemoryEngineInterface):
         Returns:
             - status: "pending", "completed", or "failed" (from database)
             - updated_at: last update timestamp
-            - completed_at: completion timestamp (if completed)
+            - started_at: when a worker claimed it (last attempt); a parent's earliest child claim
+            - completed_at: when it ended (completed, failed or cancelled)
             - child_operations: (for parent operations) list of child operation statuses
         """
         await self._authenticate_tenant(request_context)
@@ -23110,7 +23116,8 @@ class MemoryEngine(MemoryEngineInterface):
             payload_column = ", task_payload" if include_payload else ""
             row = await conn.fetchrow(
                 f"""
-                SELECT operation_id, operation_type, created_at, updated_at, completed_at, status, error_message, result_metadata, retry_count, next_retry_at{payload_column}
+                SELECT operation_id, operation_type, created_at, updated_at, claimed_at, completed_at, status,
+                       error_message, result_metadata, retry_count, next_retry_at{payload_column}
                 FROM {fq_table("async_operations")}
                 WHERE operation_id = $1 AND bank_id = $2
                 """,
@@ -23134,7 +23141,7 @@ class MemoryEngine(MemoryEngineInterface):
                     # Query child operations
                     child_rows = await conn.fetch(
                         f"""
-                        SELECT operation_id, status, error_message, result_metadata
+                        SELECT operation_id, status, error_message, result_metadata, claimed_at
                         FROM {fq_table("async_operations")}
                         WHERE bank_id = $1
                         AND result_metadata::jsonb @> $2::jsonb
@@ -23146,6 +23153,9 @@ class MemoryEngine(MemoryEngineInterface):
 
                     # Build child operations list and check if parent status needs updating
                     child_statuses = []
+                    # A worker never claims the parent itself, only its sub-batches: the batch
+                    # started when the first of them did.
+                    started_at = None
                     all_done = True
                     any_failed = False
 
@@ -23164,6 +23174,9 @@ class MemoryEngine(MemoryEngineInterface):
                             }
                         )
 
+                        child_claimed_at = child_row["claimed_at"]
+                        if child_claimed_at and (started_at is None or child_claimed_at < started_at):
+                            started_at = child_claimed_at
                         if child_status not in ("completed", "failed"):
                             all_done = False
                         if child_status == "failed":
@@ -23195,6 +23208,7 @@ class MemoryEngine(MemoryEngineInterface):
                         "mental_model_id": result_metadata.get("mental_model_id"),
                         "created_at": row["created_at"].isoformat() if row["created_at"] else None,
                         "updated_at": row["updated_at"].isoformat() if row["updated_at"] else None,
+                        "started_at": started_at.isoformat() if started_at else None,
                         "completed_at": row["completed_at"].isoformat() if row["completed_at"] else None,
                         "error_message": row["error_message"],
                         "retry_count": row["retry_count"] or 0,
@@ -23217,6 +23231,7 @@ class MemoryEngine(MemoryEngineInterface):
                         "mental_model_id": result_metadata.get("mental_model_id"),
                         "created_at": row["created_at"].isoformat() if row["created_at"] else None,
                         "updated_at": row["updated_at"].isoformat() if row["updated_at"] else None,
+                        "started_at": row["claimed_at"].isoformat() if row["claimed_at"] else None,
                         "completed_at": row["completed_at"].isoformat() if row["completed_at"] else None,
                         "error_message": row["error_message"],
                         "retry_count": row["retry_count"] or 0,

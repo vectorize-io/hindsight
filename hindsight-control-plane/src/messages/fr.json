@@ -778,7 +778,9 @@
       "type": "Type",
       "created": "Créée",
       "updated": "Mise à jour",
-      "completed": "Terminée",
+      "started": "Démarrée",
+      "ended": "Terminée",
+      "duration": "Durée",
       "progress": "Progression",
       "lastHeartbeat": "Dernier signal"
     },

@@ -15136,6 +15136,12 @@ components:
         updated_at:
           nullable: true
           type: string
+        started_at:
+          nullable: true
+          type: string
+        completed_at:
+          nullable: true
+          type: string
         status:
           title: Status
           type: string
@@ -15165,6 +15171,7 @@ components:
         created_at: 2024-01-15T10:30:00Z
         operation_id: 550e8400-e29b-41d4-a716-446655440000
         operation_type: refresh_mental_model
+        started_at: 2024-01-15T10:30:05Z
         status: completed
         updated_at: 2024-01-15T10:31:30Z
       properties:
@@ -15197,6 +15204,9 @@ components:
           nullable: true
           type: string
         updated_at:
+          nullable: true
+          type: string
+        started_at:
           nullable: true
           type: string
         completed_at:
