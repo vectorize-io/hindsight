@@ -8,7 +8,7 @@ from the consolidation reconcile (which skips a bank with a consolidation in fli
 not failed: nothing ran, and the bank's unconsolidated memories are picked up by the next run.
 
 Revision ID: c0a5f7e2d913
-Revises: kbtok1a2b3c4
+Revises: b7e4c1a9d2f6
 Create Date: 2026-12-01
 """
 
@@ -19,7 +19,7 @@ from alembic import context, op
 from hindsight_api.alembic._dialect import run_for_dialect
 
 revision: str = "c0a5f7e2d913"
-down_revision: str | Sequence[str] | None = "kbtok1a2b3c4"
+down_revision: str | Sequence[str] | None = "b7e4c1a9d2f6"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
