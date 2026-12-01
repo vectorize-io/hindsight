@@ -265,6 +265,23 @@ async def test_deleting_a_document_removes_it_from_search(kb, knowledge_bank):
     assert (await kb.delete_document(knowledge_bank, "billing")).status == 404
 
 
+async def test_a_document_with_a_path_like_id_can_be_read_downloaded_and_deleted(kb, knowledge_bank):
+    # Syncing a docs tree names documents by their path. The published client sends the "/" encoded, and
+    # every per-document route must still reach the document (#6910): before, ingest, list and search
+    # took the id but reading, downloading and deleting it answered 404, so a sync could not prune.
+    doc_id = "guides/setup"
+    await kb.ingest(knowledge_bank, [{"document_id": doc_id, "text": GUIDES["keys"], "filename": "setup.md"}])
+
+    detail = await kb.document(knowledge_bank, doc_id)
+    assert detail.status == 200 and detail.body["document_id"] == doc_id, detail.body
+    assert (await kb.file(knowledge_bank, doc_id)).raw.decode() == GUIDES["keys"]
+    assert (await _hits(kb, knowledge_bank, query="rotate an api key", first=1)) == [doc_id]
+
+    assert (await kb.delete_document(knowledge_bank, doc_id)).status == 200
+    assert (await kb.document(knowledge_bank, doc_id)).status == 404
+    assert await _hits(kb, knowledge_bank, query="rotate an api key") == []
+
+
 def _text_pdf(text: str) -> bytes:
     """A one-page PDF with a real text layer, built by hand: the suite has no PDF library."""
     stream = f"BT /F1 24 Tf 40 700 Td ({text}) Tj ET".encode()
