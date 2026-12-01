@@ -1645,62 +1645,65 @@ class OpenAICompatibleLLM(LLMInterface):
                     e, provider=self.provider, model=self.model, scope=scope, max_backoff=max_backoff
                 )
 
-                # Handle tool_use_failed error - model outputted in tool call format
+                # Groq rejects a reply that makes a native tool call when the request
+                # declared no tools: 400 "Tool choice is none, but model called a tool",
+                # code tool_use_failed, the call in failed_generation. gpt-oss does this
+                # on schema tool turns, which describe functions in the prompt but send
+                # no tools (#6832). Retrying resends the same request and mostly fails
+                # the same way, so read the call from the error, as native_call_reply
+                # reads one from a reply that arrived (#6520).
+                # The openai SDK unwraps the top-level "error" key into e.body; the old
+                # check read e.body["error"] and so never fired. It also built an
+                # {"actions": [...]} shape no tool turn's schema has since asked for.
                 if e.status_code == 400 and response_format is not None:
                     try:
-                        error_body = e.body if hasattr(e, "body") else {}
-                        if isinstance(error_body, dict):
-                            error_info: dict[str, Any] = error_body.get("error") or {}
-                            if error_info.get("code") == "tool_use_failed":
-                                failed_gen = error_info.get("failed_generation", "")
-                                if failed_gen:
-                                    # Parse tool call format and convert to expected format
-                                    tool_call = json.loads(failed_gen)
-                                    tool_name = tool_call.get("name", "")
-                                    tool_args = tool_call.get("arguments", {})
-                                    converted = {"actions": [{"tool": tool_name, **tool_args}]}
-                                    if skip_validation:
-                                        result = converted
-                                    else:
-                                        result = response_format.model_validate(converted)
+                        body: Any = e.body if isinstance(e.body, dict) else {}
+                        failed_gen = body.get("failed_generation") if body.get("code") == "tool_use_failed" else None
+                        native = (
+                            native_call_reply(response_format, [{"function": json.loads(failed_gen)}])
+                            if failed_gen
+                            else None
+                        )
+                        if native is not None:
+                            result = json.loads(native)
 
-                                    # Record metrics
-                                    duration = time.perf_counter() - start_time
-                                    metrics = get_metrics_collector()
-                                    metrics.record_llm_call(
-                                        provider=self.provider,
-                                        model=self.model,
-                                        scope=scope,
-                                        duration=duration,
-                                        input_tokens=0,
-                                        output_tokens=0,
-                                        success=True,
-                                    )
-                                    # A recovered call is a successful one: the wrapper
-                                    # will not trace it, so record the span here (#5381).
-                                    try:
-                                        from hindsight_api.tracing import _serialize_for_span, get_span_recorder
+                            # Record metrics
+                            duration = time.perf_counter() - start_time
+                            metrics = get_metrics_collector()
+                            metrics.record_llm_call(
+                                provider=self.provider,
+                                model=self.model,
+                                scope=scope,
+                                duration=duration,
+                                input_tokens=0,
+                                output_tokens=0,
+                                success=True,
+                            )
+                            # A recovered call is a successful one: the wrapper
+                            # will not trace it, so record the span here (#5381).
+                            try:
+                                from hindsight_api.tracing import _serialize_for_span, get_span_recorder
 
-                                        get_span_recorder().record_llm_call(
-                                            provider=self.provider,
-                                            model=self.model,
-                                            scope=scope,
-                                            messages=messages,
-                                            response_content=_serialize_for_span(result),
-                                            input_tokens=0,
-                                            output_tokens=0,
-                                            duration=duration,
-                                            finish_reason=None,
-                                            error=None,
-                                        )
-                                    except Exception:
-                                        logger.debug("Span recording failed", exc_info=True)
-                                    return LLMCallResult(
-                                        content=result,
-                                        usage=TokenUsage(input_tokens=0, output_tokens=0, total_tokens=0),
-                                    )
-                    except (json.JSONDecodeError, KeyError, TypeError):
-                        pass  # Failed to parse tool_use_failed, continue with normal retry
+                                get_span_recorder().record_llm_call(
+                                    provider=self.provider,
+                                    model=self.model,
+                                    scope=scope,
+                                    messages=messages,
+                                    response_content=_serialize_for_span(result),
+                                    input_tokens=0,
+                                    output_tokens=0,
+                                    duration=duration,
+                                    finish_reason=None,
+                                    error=None,
+                                )
+                            except Exception:
+                                logger.debug("Span recording failed", exc_info=True)
+                            return LLMCallResult(
+                                content=result,
+                                usage=TokenUsage(input_tokens=0, output_tokens=0, total_tokens=0),
+                            )
+                    except (json.JSONDecodeError, AttributeError, TypeError):
+                        pass  # An unreadable failed_generation: retry as for any other 400
 
                 last_exception = e
                 if attempt < max_retries:
