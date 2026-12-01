@@ -520,3 +520,44 @@ def test_global_mcp_enabled_tools_with_no_built_in_registers_no_built_in(mock_me
 
     assert set(_tools(mcp_server)) & set(_ALL_TOOLS) == set()
     assert "matches no built-in tool" in caplog.text
+
+
+async def _call_legacy_mcp(mock_memory, authorization: str | None):
+    """Send one POST /mcp/ through the middleware in legacy static-token mode and capture the response."""
+    from unittest.mock import patch
+
+    from hindsight_api.api.mcp import MCPMiddleware
+
+    middleware = MCPMiddleware(None, mock_memory)
+    headers = [(b"content-type", b"application/json")]
+    if authorization is not None:
+        headers.append((b"authorization", authorization.encode()))
+    scope = {"type": "http", "method": "POST", "path": "/mcp/", "headers": headers}
+    sent: list[dict] = []
+
+    async def send(message):
+        sent.append(message)
+
+    with patch("hindsight_api.api.mcp.MCP_AUTH_TOKEN", "the-token"):
+        await middleware(scope, AsyncMock(), send)
+    return sent[0]["status"], dict(sent[0]["headers"]), sent[1]["body"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("authorization", "message", "challenge"),
+    [
+        (None, "Authorization header required", b"Bearer"),
+        ("Bearer wrong", "Invalid authentication token", b'Bearer error="invalid_token"'),
+    ],
+)
+async def test_legacy_token_401_carries_bearer_challenge(mock_memory, authorization, message, challenge):
+    """#6497: the legacy static-token 401s carry WWW-Authenticate; status and body are unchanged."""
+    import json
+
+    status, headers, body = await _call_legacy_mcp(mock_memory, authorization)
+
+    assert status == 401
+    assert headers[b"www-authenticate"] == challenge
+    assert headers[b"content-type"] == b"application/json"
+    assert json.loads(body) == {"error": message}
