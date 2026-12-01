@@ -10153,7 +10153,10 @@ def _register_routes(app: FastAPI):
                 raise unavailable
             import traceback
 
-            # Create a summary of the input for debugging
+            # Create a summary of the input for debugging. The content is the caller's
+            # memory text (personal data, not yet redacted), so it is logged only at
+            # DEBUG; by default the summary carries its length (issue #7067).
+            with_preview = logger.isEnabledFor(logging.DEBUG)
             input_summary = []
             for i, item in enumerate(request.items):
                 # Summarize the block form structurally: the raw content may be a
@@ -10166,10 +10169,11 @@ def _register_routes(app: FastAPI):
                         block.text if isinstance(block, TextContentBlock) else f"<{block.source.media_type}>"
                         for block in item.content
                     )
-                content_preview = raw_preview[:100] + "..." if len(raw_preview) > 100 else raw_preview
-                input_summary.append(
-                    f"  [{i}] content={content_preview!r}, context={item.context}, timestamp={item.timestamp}"
-                )
+                content_field = f"content_length={len(raw_preview)}"
+                if with_preview:
+                    content_preview = raw_preview[:100] + "..." if len(raw_preview) > 100 else raw_preview
+                    content_field += f", content={content_preview!r}"
+                input_summary.append(f"  [{i}] {content_field}, context={item.context}, timestamp={item.timestamp}")
             input_debug = "\n".join(input_summary)
 
             error_detail = (
