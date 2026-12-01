@@ -87,34 +87,46 @@ async def select_selective_bm25_tokens(
     table: str,
     language: str,
     max_terms: int,
+    max_doc_freq: float = 1.0,
 ) -> list[str]:
     """Return at most ``max_terms`` tokens, preferring the lowest-df (most selective).
+
+    Tokens whose document frequency is above ``max_doc_freq`` are dropped too,
+    whatever the query length, except the rarest one so the query never goes
+    empty (#6953: a short query of common words is never over the cap, yet still
+    matches a large share of the bank). ``max_terms`` 0 means no count cap and
+    ``max_doc_freq`` 1.0 means no ceiling; with both off nothing is looked up.
 
     The returned tokens keep their original relative order (the OR ``tsquery`` is
     order-insensitive; preserving order keeps traces and logs readable). Falls
     back to the first ``max_terms`` tokens whenever document-frequency stats
     cannot be read, so recall is never blocked by a stats problem.
     """
-    if max_terms <= 0 or len(tokens) <= max_terms:
+    over_cap = 0 < max_terms < len(tokens)
+    if not over_cap and max_doc_freq >= 1.0:
         return tokens
+    fallback = tokens[:max_terms] if over_cap else tokens
 
     try:
         rows = await conn.fetch(_TOKEN_DF_SQL, tokens, schema, table, language)
     except Exception:
         logger.debug("BM25 term-df lookup failed; falling back to first-N cap", exc_info=True)
-        return tokens[:max_terms]
+        return fallback
 
     if not rows:
-        return tokens[:max_terms]
+        return fallback
 
     # ``ord`` is 1-based into ``tokens``. Keep only real search terms (drop
     # stopwords), then take the ``max_terms`` lowest-df, ties broken by position.
     scored = [(row["df"], row["ord"]) for row in rows if row["has_lexeme"]]
     if not scored:
-        return tokens[:max_terms]
+        return fallback
 
     scored.sort(key=lambda df_ord: df_ord)
-    kept_ords = sorted(ord_ for _, ord_ in scored[:max_terms])
+    kept = [df_ord for df_ord in scored if df_ord[0] <= max_doc_freq] or scored[:1]
+    if max_terms > 0:
+        kept = kept[:max_terms]
+    kept_ords = sorted(ord_ for _, ord_ in kept)
     return [tokens[ord_ - 1] for ord_ in kept_ords]
 
 
@@ -150,10 +162,13 @@ async def build_bm25_query_text(
     # cost while preserving the high-signal terms a blunt first-N cap would discard.
     # PG-native only; best-effort (falls back to first-N when stats are unavailable).
     # Opt out via bm25_selective_terms to cap by position instead.
+    # text_search_extension_native_max_term_doc_freq (off by default) also drops common terms from queries
+    # under the cap: a short all-common-words query otherwise matches and ranks a
+    # large share of the bank and can push PostgreSQL off the GIN index (#6953).
+    max_doc_freq = config.text_search_extension_native_max_term_doc_freq
     if (
         text_search_extension == "native"
-        and max_query_terms > 0
-        and len(tokens) > max_query_terms
+        and (0 < max_query_terms < len(tokens) or max_doc_freq < 1.0)
         and config.bm25_selective_terms
         and getattr(conn, "backend_type", "postgresql") == "postgresql"
     ):
@@ -164,6 +179,7 @@ async def build_bm25_query_text(
             table=table,
             language=language,
             max_terms=max_query_terms,
+            max_doc_freq=max_doc_freq,
         )
     return dialect.prepare_bm25_text(
         bm25_tokens,

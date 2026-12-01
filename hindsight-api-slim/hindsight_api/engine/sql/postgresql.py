@@ -7,7 +7,7 @@ and other non-portable patterns.
 
 from dataclasses import dataclass
 
-from ..._text_search import mental_models_text_document
+from ..._text_search import mental_models_text_document, text_search_index_name
 from .base import SQLDialect, bm25_score_gate
 
 
@@ -72,6 +72,8 @@ def page_bm25_arm(
     pg_search_tokenizer: str = "",
     max_query_terms: int = 0,
     backend_type: str = "postgresql",
+    table: str = "mental_models",
+    index_name: str | None = None,
 ) -> PageBm25Arm:
     """BM25 clauses for ``search_pages`` on a given text-search backend.
 
@@ -94,9 +96,22 @@ def page_bm25_arm(
     ``pgroonga`` queries the multilingual expression index over ``name +
     content``; ``ensure_text_search_extension`` reconciles ``mental_models`` to
     that shape (dummy TEXT ``search_vector``) like every other pgroonga table.
+
+    ``table="kb_passages"`` targets the knowledge-bank passages instead (knowledge/store.py), whose
+    index is ``idx_kb_passages_search`` over the one ``text`` column, keyed on pg_search by the
+    generated ``search_vector`` (``kb_passages_search_key``). Their native search is the store's own
+    (IDF-weighted ``simple`` words) and never comes here.
+
+    ``index_name`` overrides the index vchord and pg_textsearch name in ``to_bm25query``: the store
+    passes it schema-qualified, as an unqualified name resolves only through ``search_path``, which
+    does not hold a tenant's schema.
     """
     a = table_alias
     p = text_param
+    kb = table == "kb_passages"
+    index = index_name or text_search_index_name(table)
+    if kb and (backend_type == "oracle" or text_search_extension == "native"):
+        raise ValueError("kb_passages has no Oracle or native BM25 arm here: the store searches native itself")
 
     if backend_type == "oracle":
         # Oracle Text: CONTAINS/SCORE over the CTXSYS.CONTEXT index
@@ -120,7 +135,7 @@ def page_bm25_arm(
         # <&> is the NEGATIVE score (lower = more relevant); negate it.
         # The scalar subquery makes the query an InitPlan, built once per statement:
         # tokenize() is STABLE, so inline it would run again for every row (#5408).
-        expr = f"-({a}.search_vector <&> (SELECT to_bm25query('idx_mental_models_text_search', tokenize({p}, 'llmlingua2'))))"
+        expr = f"-({a}.search_vector <&> (SELECT to_bm25query('{index}', tokenize({p}, 'llmlingua2'))))"
         return PageBm25Arm(
             order_by=f"{expr} DESC",
             # Gate on a positive score: the operator ranks every row, so a bare
@@ -131,23 +146,27 @@ def page_bm25_arm(
     if text_search_extension == "pg_search":
         # ParadeDB pg_search: BM25 index over (id, name, content), key_field='id'.
         # Fan the query across both indexed text fields with paradedb.boolean.
-        score = f"{pg_search_function_schema}.score({a}.id)"
+        key = f"{a}.search_vector" if kb else f"{a}.id"
+        score = f"{pg_search_function_schema}.score({key})"
         should = pg_search_should(
-            pg_search_function_schema, ("name", "content"), p, pg_search_tokenizer, max_query_terms
+            pg_search_function_schema, ("text",) if kb else ("name", "content"), p, pg_search_tokenizer, max_query_terms
         )
         return PageBm25Arm(
             order_by=f"{score} DESC",
-            match_filter=f"AND {a}.id @@@ {pg_search_function_schema}.boolean(should => {should})",
+            match_filter=f"AND {key} @@@ {pg_search_function_schema}.boolean(should => {should})",
         )
 
     if text_search_extension == "pg_textsearch":
         # Timescale pg_textsearch: BM25 index over the `content` column. `<@>` is a
         # distance (lower = closer), so negate it for a higher-is-better score and
         # order by the raw ASC distance so the index drives the ordering.
-        distance = f"{a}.content <@> to_bm25query({p}, 'idx_mental_models_text_search')"
+        distance = f"{a}.{'text' if kb else 'content'} <@> to_bm25query({p}, '{index}')"
         return PageBm25Arm(
             order_by=f"{distance} ASC",
-            match_filter="",
+            # The passages' keyword arm keeps matches only: `<@>` ranks every row (a non-match scores 0),
+            # so the arm's LIMIT filled with passages holding none of the words, and each counted as a
+            # keyword hit in the fused score.
+            match_filter=f"AND {distance} < 0" if kb else "",
         )
 
     if text_search_extension == "pgroonga":
@@ -162,13 +181,13 @@ def page_bm25_arm(
         # tsvector's '|' recall strategy; precision is restored downstream via BM25
         # ranking, RRF fusion, and Cross-Encoder reranking.
         score = f"pgroonga_score({a}.tableoid, {a}.ctid)"
-        document = mental_models_text_document(a)
+        document = f"{a}.text" if kb else mental_models_text_document(a)
         query_expr = (
             f"(SELECT string_agg(pgroonga_query_escape(elem->>'value'), ' OR ') "
             f"FROM unnest(pgroonga_tokenize({p}, 'tokenizer', 'TokenBigram', 'normalizer', 'NormalizerNFKC150')) AS elem)"
         )
         return PageBm25Arm(
-            order_by=f"{score} DESC, {a}.id",
+            order_by=f"{score} DESC, " + (f"{a}.document_id, {a}.idx" if kb else f"{a}.id"),
             match_filter=f"AND {document} &@~ {query_expr}",
         )
 

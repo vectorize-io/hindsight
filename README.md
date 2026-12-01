@@ -75,7 +75,7 @@ export OPENAI_API_KEY=sk-xxx
 docker run -it --pull always --name hindsight --restart unless-stopped -p 8888:8888 -p 9999:9999 \
   -e HINDSIGHT_API_LLM_API_KEY=$OPENAI_API_KEY \
   -v hindsight-data:/home/hindsight/.pg0 \
-  ghcr.io/vectorize-io/hindsight:latest
+  images.hindsight.ai/hindsight:latest
 ```
 
 >API: http://localhost:8888
@@ -106,7 +106,7 @@ hindsight-api
 #### Kubernetes (Helm)
 
 ```bash
-helm install hindsight oci://ghcr.io/vectorize-io/charts/hindsight \
+helm install hindsight oci://images.hindsight.ai/charts/hindsight \
   --set api.llm.provider=openai \
   --set api.llm.apiKey=sk-xxx \
   --set postgresql.enabled=true

@@ -5,17 +5,19 @@ a sentinel or raise a chosen exception. No real providers / network.
 """
 
 import asyncio
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from hindsight_api.config import LLMStrategyConfig
+from hindsight_api.engine.llm_interface import ProviderRateLimitResetError
 from hindsight_api.engine.llm_wrapper import OutputTooLongError
 from hindsight_api.engine.multi_llm import (
     MultiLLMProvider,
     _should_failover,
     _WeightedRoundRobin,
 )
-from hindsight_api.engine.response_models import LLMCallResult, TokenUsage
+from hindsight_api.engine.response_models import LLMCallResult, LLMToolCall, LLMToolCallResult, TokenUsage
 
 
 class FakeMember:
@@ -96,11 +98,61 @@ async def test_failover_reraises_last_exception_when_all_fail():
     assert (a.calls, b.calls) == (1, 1)
 
 
+def _reset_at(hours: int) -> ProviderRateLimitResetError:
+    return ProviderRateLimitResetError(datetime(2026, 1, 1, tzinfo=UTC) + timedelta(hours=hours), f"reset in {hours}h")
+
+
+async def test_all_rate_limited_raises_the_earliest_reset():
+    # Member tried last resets latest; the deferral must still use the earliest reset (#6856).
+    a = FakeMember("a", _reset_at(2))
+    b = FakeMember("b", _reset_at(72))
+    with pytest.raises(ProviderRateLimitResetError, match="reset in 2h"):
+        await _failover(a, b).call(messages=[])
+
+
+async def test_transient_failure_wins_over_a_rate_limit_reset():
+    # One member failed without a reset time, so a plain retry may succeed: don't park.
+    a = FakeMember("a", RuntimeError("blip"))
+    b = FakeMember("b", _reset_at(72))
+    with pytest.raises(RuntimeError, match="blip"):
+        await _failover(a, b).call(messages=[])
+
+
+_RECALL = LLMToolCallResult(tool_calls=[LLMToolCall(id="c1", name="recall", arguments={})], finish_reason="tool_calls")
+_EMPTY = LLMToolCallResult(content=None, tool_calls=[], finish_reason="stop")
+
+
 async def test_call_with_tools_fails_over_too():
     a = FakeMember("a", RuntimeError("down"))
-    b = FakeMember("b", "tools-ok")
+    b = FakeMember("b", _RECALL)
     result = await _failover(a, b).call_with_tools(messages=[], tools=[])
-    assert result == "tools-ok"
+    assert result is _RECALL
+    assert (a.calls, b.calls) == (1, 1)
+
+
+async def test_empty_tool_reply_moves_to_the_next_member(monkeypatch):
+    """A 200 with no call and no text (#6936) is served by the fallback, without cooling the primary."""
+    monkeypatch.setattr("hindsight_api.engine.multi_llm.time.monotonic", lambda: 1000.0)
+    a, b = FakeMember("a", _EMPTY), FakeMember("b", _RECALL)
+    chain = _failover(a, b)
+    assert await chain.call_with_tools(messages=[], tools=[]) is _RECALL
+    a.behavior = _RECALL
+    await chain.call_with_tools(messages=[], tools=[])
+    assert (a.calls, b.calls) == (2, 1)  # the primary still goes first
+
+
+async def test_text_only_tool_reply_is_kept():
+    """Text is something the caller can use (an answer, or a call written as text)."""
+    text = LLMToolCallResult(content="The answer.", finish_reason="stop")
+    a, b = FakeMember("a", text), FakeMember("b", _RECALL)
+    assert await _failover(a, b).call_with_tools(messages=[], tools=[]) is text
+    assert b.calls == 0
+
+
+async def test_every_member_empty_returns_the_empty_reply():
+    """With no usable reply anywhere, the caller's own handling still applies."""
+    a, b = FakeMember("a", _EMPTY), FakeMember("b", _EMPTY)
+    assert await _failover(a, b).call_with_tools(messages=[], tools=[]) is _EMPTY
     assert (a.calls, b.calls) == (1, 1)
 
 

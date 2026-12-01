@@ -778,7 +778,9 @@
       "type": "Typ",
       "created": "Erstellt",
       "updated": "Aktualisiert",
-      "completed": "Abgeschlossen",
+      "started": "Gestartet",
+      "ended": "Beendet",
+      "duration": "Dauer",
       "progress": "Fortschritt",
       "lastHeartbeat": "Letzter Heartbeat"
     },
@@ -795,7 +797,8 @@
     },
     "progressEstimateNote": "Die Gesamtzahl ist eine Schätzung vom Start der Konsolidierung und kann steigen, wenn währenddessen neue Erinnerungen hinzukommen — das ist normal.",
     "viewDocument": "Dokument anzeigen",
-    "retryAllDone": "{done} von {total} erneut gestartet"
+    "retryAllDone": "{done} von {total} erneut gestartet",
+    "modelCalls": "Modellaufrufe"
   },
   "dataView": {
     "loadingMemories": "Erinnerungen werden geladen...",
@@ -950,7 +953,6 @@
     "labelEventDate": "Ereignisdatum",
     "memoryCompositionTitle": "Speicherzusammensetzung",
     "retainTracesTitle": "Retain-Traces",
-    "retainTracesSummary": "{calls, plural, one {# Aufruf} other {# Aufrufe}} · {tokens} Tokens",
     "loadingChunks": "Fragmente werden geladen...",
     "noChunksFound": "Keine Fragmente für dieses Dokument gefunden",
     "clickChunksTabToLoad": "Klicken Sie auf den Tab „Fragmente“, um Fragmente zu laden",
@@ -1647,7 +1649,9 @@
     "splitModel": "Pro Modell",
     "splitOperation": "Pro Vorgang",
     "splitTokenType": "Pro Token-Typ",
-    "runningTotal": "Laufende Summe"
+    "runningTotal": "Laufende Summe",
+    "runSummary": "{calls, plural, one {# Aufruf} other {# Aufrufe}} · {tokens} Tokens · {duration}",
+    "backgroundOperation": "Hintergrundvorgang"
   },
   "observationHistory": {
     "unchanged": "unverändert",
@@ -2818,7 +2822,8 @@
     "observations": "Beobachtungen",
     "filesMode": "Dateien",
     "constellationMode": "Konstellation",
-    "sourcesLegend": "Quellen"
+    "sourcesLegend": "Quellen",
+    "refresh": "Aktualisieren"
   },
   "wrapped": {
     "brand": "Hindsight Wrapped",

@@ -174,7 +174,7 @@ export OPENAI_API_KEY=sk-xxx
 docker run --rm -it --pull always -p 8888:8888 -p 9999:9999 \
   -e HINDSIGHT_API_LLM_API_KEY=$OPENAI_API_KEY \
   -v $HOME/.hindsight-docker:/home/hindsight/.pg0 \
-  ghcr.io/vectorize-io/hindsight:latest
+  images.hindsight.ai/hindsight:latest
 ```
 
 That's it. You have a running Hindsight agent memory system. Access the API at `http://localhost:8888` and the web UI at `http://localhost:9999`. Connect it to your agent framework (Claude Code, LangGraph, CrewAI, etc.) and start extracting facts from conversations.

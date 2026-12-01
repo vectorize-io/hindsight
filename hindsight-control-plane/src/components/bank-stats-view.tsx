@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useBank } from "@/lib/bank-context";
@@ -25,6 +25,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -124,6 +125,17 @@ interface TimeseriesBucket {
 }
 
 type FactKey = "world" | "experience" | "observation";
+
+/** Each memory type summed over the buckets so far, for the "Running total" view. */
+export function runningTotals<B extends Pick<TimeseriesBucket, FactKey>>(buckets: B[]): B[] {
+  const sum = { world: 0, experience: 0, observation: 0 };
+  return buckets.map((b) => {
+    sum.world += b.world || 0;
+    sum.experience += b.experience || 0;
+    sum.observation += b.observation || 0;
+    return { ...b, ...sum };
+  });
+}
 
 // Palette. Memory-type hues deliberately avoid the link-type hues (teal/blue/amber)
 // so the two distributions read as different dimensions.
@@ -1018,8 +1030,11 @@ export function MemoriesActivityChart({
   observationsEnabled: boolean;
 }) {
   const t = useTranslations("bankStats");
+  // The "Running total" label is the LLM Requests chart's, so both switches read the same.
+  const tLlm = useTranslations("llmRequestsView");
   const timeFieldLabels = getTimeFieldLabels(t as TimeFieldTranslator);
   const [period, setPeriod] = useState<Period>("7d");
+  const [cumulative, setCumulative] = useState(false);
   const [timeField, setTimeField] = useState<TimeField>("created_at");
   const [timeseries, setTimeseries] = useState<{ trunc: string; buckets: TimeseriesBucket[] }>({
     trunc: "day",
@@ -1036,7 +1051,10 @@ export function MemoriesActivityChart({
     const load = async () => {
       try {
         const data = await client.getMemoriesTimeseries(bankId, period, timeField);
-        setTimeseries({ trunc: data.trunc, buckets: data.buckets || [] });
+        const next = { trunc: data.trunc, buckets: data.buckets || [] };
+        // A poll that brings nothing new keeps the same object, so the chart
+        // only animates on a real change.
+        setTimeseries((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
       } catch (error) {
         console.error("Error loading memories timeseries:", error);
       }
@@ -1049,12 +1067,16 @@ export function MemoriesActivityChart({
   const factSeries: FactKey[] = observationsEnabled
     ? ["world", "experience", "observation"]
     : ["world", "experience"];
-  const chartData = timeseries.buckets.map((b) => ({
-    ...b,
-    label: formatBucketLabel(b.time, timeseries.trunc),
-    tooltipLabel: formatBucketTooltip(b.time, timeseries.trunc),
-  }));
-  const ingestedTotal = chartData.reduce(
+  const chartData = useMemo(() => {
+    const rows = timeseries.buckets.map((b) => ({
+      ...b,
+      label: formatBucketLabel(b.time, timeseries.trunc),
+      tooltipLabel: formatBucketTooltip(b.time, timeseries.trunc),
+    }));
+    return cumulative ? runningTotals(rows) : rows;
+  }, [timeseries, cumulative]);
+  // The period's total, whichever view is on.
+  const ingestedTotal = timeseries.buckets.reduce(
     (sum, b) => sum + factSeries.reduce((s, k) => s + (enabledSeries[k] ? b[k] || 0 : 0), 0),
     0
   );
@@ -1106,8 +1128,8 @@ export function MemoriesActivityChart({
             </button>
           ))}
         </div>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {factSeries.map((k) => {
               const meta = FACT_META[k];
               const on = enabledSeries[k];
@@ -1130,9 +1152,15 @@ export function MemoriesActivityChart({
               );
             })}
           </div>
-          <span className="text-xs text-muted-foreground tabular-nums">
-            <CompactNumber value={ingestedTotal} /> {t("totalSuffix")}
-          </span>
+          <div className="flex items-center gap-3">
+            <label className="flex items-center gap-2 cursor-pointer text-[11px]">
+              <Switch checked={cumulative} onCheckedChange={setCumulative} />
+              <span className="text-muted-foreground">{tLlm("runningTotal")}</span>
+            </label>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              <CompactNumber value={ingestedTotal} /> {t("totalSuffix")}
+            </span>
+          </div>
         </div>
       </CardHeader>
       <CardContent>
@@ -1190,7 +1218,6 @@ export function MemoriesActivityChart({
                       stroke={FACT_META[k].color}
                       strokeWidth={2}
                       fill={`url(#grad-${k})`}
-                      isAnimationActive={false}
                     />
                   ) : null
                 )}

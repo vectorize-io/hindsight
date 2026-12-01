@@ -34,10 +34,8 @@ from ..engine.schema import fq_table_explicit as fq_table
 from ..metrics import OperationOutcome, get_metrics_collector
 from ..operation_runs import worker_task
 from .backpressure import (
-    RATE_LIMIT_DEFERRED_TASKS,
     is_append_conflict,
     is_store_backpressure,
-    is_upstream_rate_limit,
 )
 from .exceptions import DeferOperation, RetryTaskAt, format_task_error
 
@@ -65,13 +63,6 @@ from .stage import StageHolder, bind_holder
 _APPEND_CONFLICT_DEFER_BASE_SECONDS = 2.0
 _APPEND_CONFLICT_DEFER_MAX_SECONDS = 300.0
 _APPEND_CONFLICT_DEFER_COUNT_KEY = "append_conflict_defers"
-# How a knowledge ingest whose embedder kept answering 429 backs off. Reaching the worker means the
-# embedder's own retries (a minute of them) ran out, so the first redo waits longer than an append's,
-# and doubles (jittered, so the batches that hit it together do not come back together) up to the
-# same ceiling. Uncapped in count for the append's reason: an old pending operation with a rising
-# count is recoverable, a failed one loses the documents.
-_RATE_LIMIT_DEFER_BASE_SECONDS = 15.0
-_RATE_LIMIT_DEFER_COUNT_KEY = "rate_limit_defers"
 
 # How many times a store may shed one task before the task fails. Unlike a lost append race, a
 # shed has no winner that finishes: a store that never recovers (say a cutover that never ends)
@@ -81,9 +72,9 @@ _STORE_BACKPRESSURE_DEFER_COUNT_KEY = "store_backpressure_defers"
 _STORE_BACKPRESSURE_MAX_DEFERS = 180
 
 
-def _append_conflict_defer_seconds(defer_count: int, base: float = _APPEND_CONFLICT_DEFER_BASE_SECONDS) -> float:
+def _append_conflict_defer_seconds(defer_count: int) -> float:
     """Jittered exponential backoff for the ``defer_count``-th deferral (1-based)."""
-    delay = base * (2 ** max(0, defer_count - 1))
+    delay = _APPEND_CONFLICT_DEFER_BASE_SECONDS * (2 ** max(0, defer_count - 1))
     return min(delay, _APPEND_CONFLICT_DEFER_MAX_SECONDS) * random.uniform(0.5, 1.5)
 
 
@@ -449,6 +440,9 @@ class WorkerPoller:
             consolidation_bank_priority if consolidation_bank_priority else None
         )
         self._max_retries = max(0, max_retries)  # Never negative
+        # Set when the worker shuts itself down because a task's terminal write never
+        # landed: that shutdown's release spends a retry, as crash recovery would.
+        self._self_exit = False
         # Cache of which optional PG routines are installed on the server
         # (probed once, memoised for the life of the poller).
         from ..engine.db.optional_routines import OptionalRoutines
@@ -1150,8 +1144,7 @@ class WorkerPoller:
 
     async def _defer_count(self, task: ClaimedTask, key: str = _APPEND_CONFLICT_DEFER_COUNT_KEY) -> int:
         """How many times this task has already been deferred for the reason ``key`` counts: a lost
-        append race by default, an upstream still rate-limiting with ``_RATE_LIMIT_DEFER_COUNT_KEY``,
-        a store shedding the write with ``_STORE_BACKPRESSURE_DEFER_COUNT_KEY``.
+        append race by default, a store shedding the write with ``_STORE_BACKPRESSURE_DEFER_COUNT_KEY``.
         (Was ``_append_conflict_defer_count``; renamed once it counted more than append races.)
 
         Drives backoff, caps and log lines, so a read that fails is not worth failing the task
@@ -1417,30 +1410,6 @@ class WorkerPoller:
                     f"the store kept shedding this write: deferred {_STORE_BACKPRESSURE_MAX_DEFERS} times "
                     "for backpressure and never accepted it. Last error: "
                 )
-            # An embedder still answering 429 after its own retries is the same shape of answer for a
-            # knowledge ingest: "not now". Failing it is what lost whole PDFs on a busy gateway; the
-            # batch commits nothing on a transient error, and a document it committed before is
-            # skipped on the redo, so deferring is safe.
-            if task_type in RATE_LIMIT_DEFERRED_TASKS and is_upstream_rate_limit(e):
-                defers = await self._defer_count(task, _RATE_LIMIT_DEFER_COUNT_KEY) + 1
-                retry_at = datetime.now(timezone.utc) + timedelta(
-                    seconds=_append_conflict_defer_seconds(defers, _RATE_LIMIT_DEFER_BASE_SECONDS)
-                )
-                logger.warning(
-                    "Task %s deferred until %s: upstream rate limit (deferral #%d, bank=%s): %s",
-                    task.operation_id,
-                    retry_at,
-                    defers,
-                    bank_id,
-                    str(e)[:200],
-                )
-                await self._defer_all(
-                    task,
-                    retry_at,
-                    f"upstream rate limit (deferral #{defers}): {str(e)[:400]}",
-                    {_RATE_LIMIT_DEFER_COUNT_KEY: defers},
-                )
-                return
             # An append that lost its race is the same shape of answer: "the document moved, read
             # it again". Nothing was written — the precondition rejects the write whole — so the
             # redo is always safe, and failing it here is what drops the turn the append carried
@@ -1575,9 +1544,12 @@ class WorkerPoller:
 
     def _exit_process(self) -> None:
         """Ask the process to shut down, through the same path as `kill`."""
+        self._self_exit = True
         os.kill(os.getpid(), signal.SIGTERM)
 
-    async def _reclaim_own_processing_tasks(self, schema: str | None, *, claimed_before: datetime | None = None) -> int:
+    async def _reclaim_own_processing_tasks(
+        self, schema: str | None, *, claimed_before: datetime | None = None, spend_retry: bool = True
+    ) -> int:
         """Reconcile rows still claimed by this worker in one schema.
 
         Rows under the retry budget go back to 'pending'; rows at/over it are
@@ -1595,11 +1567,29 @@ class WorkerPoller:
         stable across restarts (StatefulSet pod names), so without it recovery
         would hand back rows this run just took and they would execute twice.
 
+        `spend_retry=False` (release after a signalled stop) hands every row
+        back without touching `retry_count` and fails nothing: the worker is
+        stopping on a signal, not dying under the task, so the crash-loop guard
+        does not apply. Charging it let ordinary restarts use up the budget that
+        task-error retries share, and fail work that never failed (#7060).
+
         Returns:
             Number of rows reset to pending (not including those failed).
         """
         table = fq_table("async_operations", schema)
         max_retries = self._max_retries
+        if not spend_retry:
+            async with self._backend.acquire() as conn:
+                result = await conn.execute(
+                    f"""
+                    UPDATE {table}
+                    SET status = 'pending', worker_id = NULL, claimed_at = NULL, updated_at = now()
+                    WHERE status = 'processing' AND worker_id = $1
+                      AND result_metadata->>'batch_id' IS NULL
+                    """,
+                    self._worker_id,
+                )
+            return _updated_row_count(result)
         # Two separate UPDATEs so their row counts are meaningful:
         #   1. Rows under the limit → increment retry_count, reset to pending
         #   2. Rows at/over the limit → move to failed with a clear reason
@@ -1725,7 +1715,9 @@ class WorkerPoller:
         past the drain timeout stays 'processing' under a worker id that is never
         coming back (the default id is derived from the hostname, so in a
         container it never recurs) and no client polling that operation ever sees
-        it finish. See issue #3228.
+        it finish. See issue #3228. A signalled stop spends no retry, since it is
+        not a crash the task caused (#7060); a self-exit over a terminal write
+        that never landed (`_exit_process`) still spends one, like crash recovery.
 
         Deliberately skips the batch-operation and orphaned-parent passes:
         those are not scoped to this worker's rows, so they stay with startup
@@ -1748,7 +1740,7 @@ class WorkerPoller:
         total_count = 0
         for schema in list(self._claimed_schemas):
             try:
-                total_count += await self._reclaim_own_processing_tasks(schema)
+                total_count += await self._reclaim_own_processing_tasks(schema, spend_retry=self._self_exit)
             except Exception as e:
                 schema_display = f'"{schema}"' if schema else str(schema)
                 logger.warning(f"Worker {self._worker_id} failed to release tasks for schema {schema_display}: {e}")

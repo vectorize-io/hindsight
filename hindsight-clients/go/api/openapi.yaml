@@ -546,6 +546,94 @@ paths:
       summary: List documents
       tags:
       - Knowledge Banks
+  /v1/default/knowledge-banks/{bank_id}/documents/{document_id}/file:
+    get:
+      operationId: get_knowledge_document_file
+      parameters:
+      - explode: false
+        in: path
+        name: bank_id
+        required: true
+        schema:
+          title: Bank Id
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: document_id
+        required: true
+        schema:
+          title: Document Id
+          type: string
+        style: simple
+      - explode: false
+        in: header
+        name: authorization
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: simple
+      responses:
+        "200":
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: Download a document's original file
+      tags:
+      - Knowledge Banks
+  /v1/default/knowledge-banks/{bank_id}/documents/{document_id}/passages/{index}/media:
+    get:
+      operationId: get_knowledge_passage_media
+      parameters:
+      - explode: false
+        in: path
+        name: bank_id
+        required: true
+        schema:
+          title: Bank Id
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: document_id
+        required: true
+        schema:
+          title: Document Id
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: index
+        required: true
+        schema:
+          title: Index
+          type: integer
+        style: simple
+      - explode: false
+        in: header
+        name: authorization
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: simple
+      responses:
+        "200":
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+      summary: "Stream a passage's media (page image, image, audio or video window)"
+      tags:
+      - Knowledge Banks
   /v1/default/knowledge-banks/{bank_id}/documents/{document_id}:
     delete:
       operationId: delete_knowledge_document
@@ -978,94 +1066,6 @@ paths:
           description: Validation Error
       summary: "List a knowledge bank's document tags, with how many documents carry\
         \ each"
-      tags:
-      - Knowledge Banks
-  /v1/default/knowledge-banks/{bank_id}/documents/{document_id}/file:
-    get:
-      operationId: get_knowledge_document_file
-      parameters:
-      - explode: false
-        in: path
-        name: bank_id
-        required: true
-        schema:
-          title: Bank Id
-          type: string
-        style: simple
-      - explode: false
-        in: path
-        name: document_id
-        required: true
-        schema:
-          title: Document Id
-          type: string
-        style: simple
-      - explode: false
-        in: header
-        name: authorization
-        required: false
-        schema:
-          nullable: true
-          type: string
-        style: simple
-      responses:
-        "200":
-          description: Successful Response
-        "422":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPValidationError'
-          description: Validation Error
-      summary: Download a document's original file
-      tags:
-      - Knowledge Banks
-  /v1/default/knowledge-banks/{bank_id}/documents/{document_id}/passages/{index}/media:
-    get:
-      operationId: get_knowledge_passage_media
-      parameters:
-      - explode: false
-        in: path
-        name: bank_id
-        required: true
-        schema:
-          title: Bank Id
-          type: string
-        style: simple
-      - explode: false
-        in: path
-        name: document_id
-        required: true
-        schema:
-          title: Document Id
-          type: string
-        style: simple
-      - explode: false
-        in: path
-        name: index
-        required: true
-        schema:
-          title: Index
-          type: integer
-        style: simple
-      - explode: false
-        in: header
-        name: authorization
-        required: false
-        schema:
-          nullable: true
-          type: string
-        style: simple
-      responses:
-        "200":
-          description: Successful Response
-        "422":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPValidationError'
-          description: Validation Error
-      summary: "Stream a passage's media (page image, image, audio or video window)"
       tags:
       - Knowledge Banks
   /v1/default/knowledge-banks/{bank_id}/search:
@@ -7566,6 +7566,17 @@ paths:
         explode: true
         in: query
         name: memory_id
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      - description: "Filter to calls made by a background operation (and, for a batch,\
+          \ its sub-batches). Calls traced before operation stamping existed carry\
+          \ no operation id."
+        explode: true
+        in: query
+        name: operation_id
         required: false
         schema:
           nullable: true
@@ -15125,6 +15136,12 @@ components:
         updated_at:
           nullable: true
           type: string
+        started_at:
+          nullable: true
+          type: string
+        completed_at:
+          nullable: true
+          type: string
         status:
           title: Status
           type: string
@@ -15154,6 +15171,7 @@ components:
         created_at: 2024-01-15T10:30:00Z
         operation_id: 550e8400-e29b-41d4-a716-446655440000
         operation_type: refresh_mental_model
+        started_at: 2024-01-15T10:30:05Z
         status: completed
         updated_at: 2024-01-15T10:31:30Z
       properties:
@@ -15186,6 +15204,9 @@ components:
           nullable: true
           type: string
         updated_at:
+          nullable: true
+          type: string
+        started_at:
           nullable: true
           type: string
         completed_at:

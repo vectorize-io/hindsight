@@ -83,7 +83,8 @@ class ModelCall(BaseModel):
     finish_reason: str | None
     #: The parameters the caller set (max tokens, temperature, response schema, ...).
     request_params: dict[str, Any]
-    #: Operation and per-call metadata (e.g. ``document_id``).
+    #: Operation and per-call metadata (e.g. ``document_id``). A call made by a queued task also
+    #: has ``operation_id``: that task's background operation, not the run in ``operation_id`` above.
     metadata: dict[str, Any]
     #: What was sent: the chat messages, or the embedding / rerank / decision request.
     input: Any
@@ -172,11 +173,11 @@ class ModelCallRecorder:
     ) -> None:
         # Lazy: the engine imports this module.
         from hindsight_api.engine.llm_trace import (
-            current_call_metadata,
             current_request_context,
             current_schema_tool_turn,
             current_trace_context,
             genai_operation_name,
+            traced_call_metadata,
         )
         from hindsight_api.operation_runs import add_model_call, current_operation_id
 
@@ -190,8 +191,7 @@ class ModelCallRecorder:
             tool_calls = [c.model_dump() for c in calls_from_reply(reply, turn.tools, turn.tool_choice)]
         ctx = current_trace_context()
         ended_at = datetime.now(timezone.utc)
-        metadata = dict(ctx.metadata) if ctx else {}
-        metadata.update(current_call_metadata() or {})
+        metadata = traced_call_metadata(ctx)
         served_by = served_by or getattr(error, "served_by", None)
         call = ModelCall(
             id=str(uuid.uuid4()),

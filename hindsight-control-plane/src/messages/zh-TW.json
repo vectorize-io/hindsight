@@ -778,7 +778,9 @@
       "type": "類型",
       "created": "建立時間",
       "updated": "更新時間",
-      "completed": "完成時間",
+      "started": "開始",
+      "ended": "結束",
+      "duration": "耗時",
       "progress": "進度",
       "lastHeartbeat": "最後心跳"
     },
@@ -795,7 +797,8 @@
     },
     "progressEstimateNote": "總數是整合開始時的估算值，執行期間若有新記憶加入可能會增加，屬於正常現象。",
     "viewDocument": "查看文件",
-    "retryAllDone": "已重試 {done}/{total}"
+    "retryAllDone": "已重試 {done}/{total}",
+    "modelCalls": "模型呼叫"
   },
   "dataView": {
     "loadingMemories": "載入中記憶...",
@@ -950,7 +953,6 @@
     "labelEventDate": "事件日期",
     "memoryCompositionTitle": "記憶組成",
     "retainTracesTitle": "保留追蹤",
-    "retainTracesSummary": "{calls, plural, other {# 次呼叫}} · {tokens} tokens",
     "loadingChunks": "載入中片段...",
     "noChunksFound": "找不到此文件的片段",
     "clickChunksTabToLoad": "按一下「片段」分頁以載入片段",
@@ -1647,7 +1649,9 @@
     "splitModel": "依模型",
     "splitOperation": "依操作",
     "splitTokenType": "依權杖類型",
-    "runningTotal": "累計"
+    "runningTotal": "累計",
+    "runSummary": "{calls, plural, other {# 次呼叫}} · {tokens} tokens · {duration}",
+    "backgroundOperation": "背景操作"
   },
   "observationHistory": {
     "unchanged": "未更改",
@@ -2818,7 +2822,8 @@
     "observations": "觀察",
     "filesMode": "檔案",
     "constellationMode": "星圖",
-    "sourcesLegend": "來源"
+    "sourcesLegend": "來源",
+    "refresh": "重新整理"
   },
   "wrapped": {
     "brand": "Hindsight Wrapped",

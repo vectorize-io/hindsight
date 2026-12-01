@@ -34,6 +34,11 @@ def cli_installer_command(urls: tuple[str, ...] = CLI_INSTALLER_URLS) -> str:
     return f"({download}) | bash"
 
 
+# Windows has no get-cli installer: the release ships a native binary we download directly.
+CLI_RELEASE_BASE_URL = "https://github.com/hindsightai/hindsight/releases/download"
+CLI_WINDOWS_ASSET = "hindsight-windows-amd64.exe"
+
+
 def get_daemon_url(profile: str | None = None) -> str:
     """Get daemon URL for a profile.
 
@@ -190,60 +195,89 @@ def is_cli_installed() -> bool:
     return find_cli_binary() is not None
 
 
+def cli_windows_download_url(cli_version: str) -> str:
+    """Release URL of the native Windows CLI binary for a version (with or without the 'v')."""
+    tag = cli_version if cli_version.startswith("v") else f"v{cli_version}"
+    return f"{CLI_RELEASE_BASE_URL}/{tag}/{CLI_WINDOWS_ASSET}"
+
+
+def _install_cli_windows(cli_version: str) -> bool:
+    """Download the release .exe into the first CLI install dir. No bash, no installer script."""
+    import sys
+
+    from ._http_probe import download
+
+    url = cli_windows_download_url(cli_version)
+    install_dir = CLI_INSTALL_DIRS[0]
+    target = install_dir / "hindsight.exe"
+    partial = target.with_name(target.name + ".part")
+    print(f"  Downloading {url}")
+    try:
+        install_dir.mkdir(parents=True, exist_ok=True)
+        download(url, partial, read_timeout=120)
+        os.replace(partial, target)
+    except Exception as e:
+        partial.unlink(missing_ok=True)
+        print(f"CLI download failed: {e}", file=sys.stderr)
+        print(f"  Download it by hand from {url} and save it as {target}", file=sys.stderr)
+        return False
+    return True
+
+
+def _install_cli_posix(cli_version: str) -> bool:
+    """Run the get-cli installer script."""
+    import subprocess
+    import sys
+
+    print(f"  Installer URLs: {', '.join(CLI_INSTALLER_URLS)}")
+    env = os.environ.copy()
+    env["HINDSIGHT_CLI_VERSION"] = cli_version
+    try:
+        # Bytes, not text: a locale that can't decode the installer's output
+        # must not hide the real error behind a UnicodeDecodeError.
+        result = subprocess.run(
+            ["bash", "-c", cli_installer_command()],
+            capture_output=True,
+            env=env,
+        )
+    except Exception as e:
+        print(f"CLI installation failed: {e}", file=sys.stderr)
+        return False
+    if result.returncode != 0:
+        print(f"CLI installation failed (exit code {result.returncode}):", file=sys.stderr)
+        for name, data in (("stdout", result.stdout), ("stderr", result.stderr)):
+            if data:
+                print(f"  {name}: {data.decode('utf-8', errors='replace')}", file=sys.stderr)
+        return False
+    return True
+
+
 def install_cli() -> bool:
     """
-    Install the hindsight CLI using the official installer.
+    Install the hindsight CLI: the release .exe on Windows, the get-cli installer elsewhere.
 
     Returns True if installation succeeded.
     """
-    import subprocess
     import sys
 
     from . import __version__
 
     # Determine CLI version (use env var or match embed version)
     cli_version = os.getenv("HINDSIGHT_EMBED_CLI_VERSION", __version__)
-
     print(f"Installing hindsight CLI (version {cli_version})...")
-    print(f"  Installer URL: {CLI_INSTALLER_URL}")
 
-    try:
-        # Download and run installer with version env var
-        env = os.environ.copy()
-        env["HINDSIGHT_CLI_VERSION"] = cli_version
-
-        result = subprocess.run(
-            ["bash", "-c", cli_installer_command()],
-            capture_output=True,
-            text=True,
-            env=env,
-        )
-
-        if result.returncode != 0:
-            print(f"CLI installation failed (exit code {result.returncode}):", file=sys.stderr)
-            if result.stdout:
-                print(f"  stdout: {result.stdout}", file=sys.stderr)
-            if result.stderr:
-                print(f"  stderr: {result.stderr}", file=sys.stderr)
-            return False
-
-        cli_binary = find_cli_binary()
-        if cli_binary:
-            print(f"CLI installed to {cli_binary}")
-            return True
-        else:
-            print("CLI installation completed but binary not found", file=sys.stderr)
-            print(f"  stdout: {result.stdout}", file=sys.stderr)
-            print(f"  stderr: {result.stderr}", file=sys.stderr)
-            # Check known locations
-            for install_dir in CLI_INSTALL_DIRS:
-                binary = install_dir / "hindsight"
-                print(f"  Checking {binary}: exists={binary.exists()}", file=sys.stderr)
-            return False
-
-    except Exception as e:
-        print(f"CLI installation failed: {e}", file=sys.stderr)
+    installed = _install_cli_windows(cli_version) if sys.platform == "win32" else _install_cli_posix(cli_version)
+    if not installed:
         return False
+
+    cli_binary = find_cli_binary()
+    if cli_binary:
+        print(f"CLI installed to {cli_binary}")
+        return True
+    print("CLI installation completed but binary not found in:", file=sys.stderr)
+    for install_dir in CLI_INSTALL_DIRS:
+        print(f"  {install_dir}", file=sys.stderr)
+    return False
 
 
 def ensure_cli_installed() -> bool:

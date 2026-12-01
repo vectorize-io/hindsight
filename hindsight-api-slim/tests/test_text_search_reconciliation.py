@@ -116,7 +116,7 @@ def test_populated_legacy_mental_models_converts_to_pgroonga(monkeypatch):
         },
     )
 
-    assert conn.table_checks == ["memory_units", "mental_models"]
+    assert conn.table_checks == ["memory_units", "mental_models", "kb_passages"]
     assert conn.ddl == [
         "DROP INDEX IF EXISTS public.idx_mental_models_text_search",
         "ALTER TABLE public.mental_models DROP COLUMN IF EXISTS search_vector",
@@ -140,7 +140,7 @@ def test_pgroonga_state_is_idempotent(monkeypatch):
         },
     )
 
-    assert conn.table_checks == ["memory_units", "mental_models"]
+    assert conn.table_checks == ["memory_units", "mental_models", "kb_passages"]
     _assert_no_schema_changes(conn)
 
 
@@ -262,7 +262,7 @@ def test_store_owned_memories_drops_mental_models_bm25_index_and_reconciles_noth
         store_owned_memories=True,
     )
 
-    assert conn.table_checks == []
+    assert conn.table_checks == ["kb_passages"]
     assert conn.ddl == ["DROP INDEX IF EXISTS public.idx_mental_models_text_search"]
 
 
@@ -300,3 +300,127 @@ def test_populated_missing_pgroonga_index_ensures_the_extension_first(monkeypatc
         f"USING pgroonga ({mental_models_text_document()}) "
         "WITH (tokenizer='TokenBigram', normalizer='NormalizerNFKC150')",
     ]
+
+
+# --- knowledge-bank passages (#7057) ------------------------------------------------------------
+
+_MEMORY_NATIVE = {
+    "memory_units": _TableState(column="tsvector", index="gin", rows=20),
+    "mental_models": _TableState(column="tsvector", index="gin", rows=5),
+}
+
+
+def _memory_on(extension: str) -> dict[str, _TableState]:
+    column, index = {
+        "native": ("tsvector", "gin"),
+        "vchord": ("bm25vector", "bm25"),
+        "pg_textsearch": ("text", "bm25"),
+        "pgroonga": ("text", "pgroonga"),
+        "pg_search": ("text", "bm25"),
+    }[extension]
+    indexdef = "WITH (key_field='id')" if extension == "pg_search" else ""
+    state = _TableState(column=column, index=index, rows=3, indexdef=indexdef)
+    return {"memory_units": state, "mental_models": state}
+
+
+def test_kb_passages_as_migrated_is_left_alone_on_native(monkeypatch):
+    """The default: the migration's tsvector column and GIN index, under their original name
+    idx_kb_passages_search, already match — no DDL, no second index under a new name."""
+    conn = _run(
+        monkeypatch,
+        {**_MEMORY_NATIVE, "kb_passages": _TableState(column="tsvector", index="gin", rows=50)},
+        extension="native",
+    )
+
+    assert conn.table_checks == ["memory_units", "mental_models", "kb_passages"]
+    _assert_no_schema_changes(conn)
+
+
+@pytest.mark.parametrize(
+    ("extension", "column_ddl", "index_ddl"),
+    [
+        (
+            "pg_search",
+            "ALTER TABLE public.kb_passages ADD COLUMN IF NOT EXISTS search_vector TEXT GENERATED ALWAYS AS "
+            "((length(bank_id)::text || ':' || bank_id || length(document_id)::text || ':' || document_id "
+            "|| ':' || idx::text)) STORED",
+            "CREATE INDEX IF NOT EXISTS idx_kb_passages_search ON public.kb_passages "
+            "USING bm25 (search_vector, text) WITH (key_field='search_vector')",
+        ),
+        (
+            "pg_textsearch",
+            "ALTER TABLE public.kb_passages ADD COLUMN IF NOT EXISTS search_vector TEXT",
+            "CREATE INDEX IF NOT EXISTS idx_kb_passages_search ON public.kb_passages "
+            "USING bm25(text) WITH (text_config='simple')",
+        ),
+        (
+            "pgroonga",
+            "ALTER TABLE public.kb_passages ADD COLUMN IF NOT EXISTS search_vector TEXT",
+            "CREATE INDEX IF NOT EXISTS idx_kb_passages_search ON public.kb_passages "
+            "USING pgroonga (text) WITH (tokenizer='TokenBigram', normalizer='NormalizerNFKC150')",
+        ),
+        (
+            "vchord",
+            "ALTER TABLE public.kb_passages ADD COLUMN IF NOT EXISTS search_vector bm25_catalog.bm25vector",
+            "CREATE INDEX IF NOT EXISTS idx_kb_passages_search ON public.kb_passages "
+            "USING bm25 (search_vector bm25_catalog.bm25_ops)",
+        ),
+    ],
+)
+def test_empty_kb_passages_take_the_configured_backend(monkeypatch, extension, column_ddl, index_ddl):
+    conn = _run(
+        monkeypatch,
+        {**_memory_on(extension), "kb_passages": _TableState(column="tsvector", index="gin", rows=0)},
+        extension=extension,
+    )
+
+    assert "DROP INDEX IF EXISTS public.idx_kb_passages_search" in conn.ddl
+    assert "ALTER TABLE public.kb_passages DROP COLUMN IF EXISTS search_vector" in conn.ddl
+    assert column_ddl in conn.ddl
+    assert conn.ddl[-1] == index_ddl
+    assert not any("memory_units" in s or "mental_models" in s for s in conn.ddl)
+
+
+@pytest.mark.parametrize("extension", ["pg_search", "pg_textsearch", "pgroonga", "vchord"])
+def test_populated_kb_passages_refuse_a_backend_switch(monkeypatch, extension):
+    """Knowledge-bank passages refuse a switch exactly as the memory tables do: no in-place conversion."""
+    conn = _connect(
+        monkeypatch,
+        {**_memory_on(extension), "kb_passages": _TableState(column="tsvector", index="gin", rows=50)},
+    )
+
+    with pytest.raises(RuntimeError, match=r"(?s)kb_passages\(50 rows\).*delete the knowledge banks"):
+        migrations.ensure_text_search_extension("postgresql://unused", text_search_extension=extension)
+
+    _assert_no_schema_changes(conn)
+
+
+def test_kb_passages_pg_search_tokenizer_reaches_the_index(monkeypatch):
+    conn = _connect(
+        monkeypatch,
+        {**_memory_on("pg_search"), "kb_passages": _TableState(column="tsvector", index="gin", rows=0)},
+    )
+    migrations.ensure_text_search_extension(
+        "postgresql://unused", text_search_extension="pg_search", pg_search_tokenizer="jieba"
+    )
+
+    assert conn.ddl[-1] == (
+        "CREATE INDEX IF NOT EXISTS idx_kb_passages_search ON public.kb_passages "
+        "USING bm25 (search_vector, (text::pdb.jieba)) WITH (key_field='search_vector')"
+    )
+
+
+def test_store_owned_memories_still_reconciles_kb_passages(monkeypatch):
+    """A custom memories store owns the memories, not the knowledge banks."""
+    conn = _run(
+        monkeypatch,
+        {**_MEMORY_NATIVE, "kb_passages": _TableState(column="tsvector", index="gin", rows=0)},
+        extension="pgroonga",
+        store_owned_memories=True,
+    )
+
+    assert conn.table_checks == ["kb_passages"]
+    assert conn.ddl[0] == "DROP INDEX IF EXISTS public.idx_mental_models_text_search"
+    assert conn.ddl[-1].startswith(
+        "CREATE INDEX IF NOT EXISTS idx_kb_passages_search ON public.kb_passages USING pgroonga"
+    )

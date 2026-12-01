@@ -5,7 +5,7 @@ name: hindsight-tei
 #
 # Because embeddings and reranking are external, Hindsight itself needs no
 # baked-in models — this uses the **slim** image
-# (`ghcr.io/vectorize-io/hindsight:latest-slim`). Only the LLM (used for
+# (`images.hindsight.ai/hindsight:latest-slim`). Only the LLM (used for
 # retain/recall/reflect) still needs a provider + API key.
 #
 # The two TEI services here run a prod-like configuration:
@@ -82,7 +82,7 @@ services:
       start_period: 30s
 
   hindsight:
-    image: ghcr.io/vectorize-io/hindsight:${HINDSIGHT_VERSION:-latest-slim}
+    image: images.hindsight.ai/hindsight:${HINDSIGHT_VERSION:-latest-slim}
     stop_grace_period: 75s  # outlasts start-all.sh's 60s shutdown wait
     container_name: hindsight-tei
     depends_on:

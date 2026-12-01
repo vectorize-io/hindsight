@@ -15,7 +15,7 @@
 #
 # Override the base with `--build-arg HINDSIGHT_IMAGE=...:latest-slim` if you
 # don't need the bundled local embedding/reranking models.
-ARG HINDSIGHT_IMAGE=ghcr.io/vectorize-io/hindsight:latest
+ARG HINDSIGHT_IMAGE=images.hindsight.ai/hindsight:latest
 FROM ${HINDSIGHT_IMAGE}
 
 # Install into the server's virtualenv explicitly. It was created by `uv sync`

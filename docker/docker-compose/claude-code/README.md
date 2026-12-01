@@ -92,7 +92,7 @@ symlink path accordingly.
 - **`~/.hindsight-docker` data directory** — the pg0 data bind mount must be
   writable by your host UID (see
   [#1483](https://github.com/vectorize-io/hindsight/issues/1483)).
-- **Verified** on `linux/amd64` against `ghcr.io/vectorize-io/hindsight:latest`
+- **Verified** on `linux/amd64` against `images.hindsight.ai/hindsight:latest`
   v0.5.6+.
 
 ## Using a different Claude CLI version

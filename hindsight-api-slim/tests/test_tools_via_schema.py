@@ -179,6 +179,25 @@ class TestTheCall:
         assert [(c.name, c.arguments) for c in result.tool_calls] == [("recall", {"query": "editors"})]
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "choice", [LLM_TOOL_CHOICE_REQUIRED, LLMToolChoice.named("recall")], ids=["free", "forced"]
+    )
+    async def test_a_call_sent_as_a_string_with_a_stray_brace_is_read_as_the_call(self, choice):
+        """#6956: Claude Haiku 5.5 on Bedrock JSON-encoded the whole call, one ``}`` too many.
+        Read as no call, every such turn was re-asked and the closing ``done`` thrown away."""
+        stringified = {"call": json.dumps({"name": "recall", "arguments": {"query": "editors"}}) + "}"}
+        result, call = await _call(choice, _reply(stringified))
+        assert call.await_count == 1
+        assert [(c.name, c.arguments) for c in result.tool_calls] == [("recall", {"query": "editors"})]
+
+    @pytest.mark.asyncio
+    async def test_a_call_sent_as_a_string_that_is_no_object_is_corrected_once(self):
+        wrapped = {"call": {"name": "recall", "arguments": {"query": "editors"}}}
+        result, call = await _call(LLM_TOOL_CHOICE_REQUIRED, _reply({"call": "recall editors"}), _reply(wrapped))
+        assert call.await_count == 2
+        assert [(c.name, c.arguments) for c in result.tool_calls] == [("recall", {"query": "editors"})]
+
+    @pytest.mark.asyncio
     async def test_a_forced_reply_with_none_of_its_parameters_is_corrected_once(self):
         """A forced ``done`` written in the free-turn shape with its answer beside the name (#6420)."""
         flat = {"call": {"name": "recall", "query": "editors"}}

@@ -363,7 +363,7 @@ class LiteLLMLLM(LLMInterface):
                 # #3300) gets the schema in the prompt; the reply is parsed below as usual.
                 schema_msg = (
                     f"\n\nYou must respond with valid JSON matching this schema:\n"
-                    f"{json.dumps(schema, indent=2, ensure_ascii=False)}"
+                    f"{json.dumps(schema, separators=(',', ':'), ensure_ascii=False)}"
                 )
                 # A copy: the list is the caller's.
                 messages_in = call_kwargs["messages"] = list(call_kwargs["messages"])

@@ -853,6 +853,135 @@
         }
       }
     },
+    "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/file": {
+      "get": {
+        "tags": [
+          "Knowledge Banks"
+        ],
+        "summary": "Download a document's original file",
+        "operationId": "get_knowledge_document_file",
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bank Id"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/passages/{index}/media": {
+      "get": {
+        "tags": [
+          "Knowledge Banks"
+        ],
+        "summary": "Stream a passage's media (page image, image, audio or video window)",
+        "operationId": "get_knowledge_passage_media",
+        "parameters": [
+          {
+            "name": "bank_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bank Id"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Index"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}": {
       "get": {
         "tags": [
@@ -1479,135 +1608,6 @@
                 }
               }
             }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/file": {
-      "get": {
-        "tags": [
-          "Knowledge Banks"
-        ],
-        "summary": "Download a document's original file",
-        "operationId": "get_knowledge_document_file",
-        "parameters": [
-          {
-            "name": "bank_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Bank Id"
-            }
-          },
-          {
-            "name": "document_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Document Id"
-            }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/passages/{index}/media": {
-      "get": {
-        "tags": [
-          "Knowledge Banks"
-        ],
-        "summary": "Stream a passage's media (page image, image, audio or video window)",
-        "operationId": "get_knowledge_passage_media",
-        "parameters": [
-          {
-            "name": "bank_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Bank Id"
-            }
-          },
-          {
-            "name": "document_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Document Id"
-            }
-          },
-          {
-            "name": "index",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Index"
-            }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -10853,6 +10853,24 @@
               "title": "Memory Id"
             },
             "description": "Filter to the operation run(s) that produced or consumed a given memory_unit"
+          },
+          {
+            "name": "operation_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter to calls made by a background operation (and, for a batch, its sub-batches). Calls traced before operation stamping existed carry no operation id.",
+              "title": "Operation Id"
+            },
+            "description": "Filter to calls made by a background operation (and, for a batch, its sub-batches). Calls traced before operation stamping existed carry no operation id."
           },
           {
             "name": "group",
@@ -21429,6 +21447,30 @@
             "title": "Updated At",
             "description": "When this operation's row last changed (claim, progress heartbeat, or completion)."
           },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At",
+            "description": "When a worker picked the operation up for its current or last attempt. A retry or a deferral clears it, so it describes the last attempt, not the first. Null while the operation waits in the queue. Null for a parent batch operation in this list: a worker runs its sub-batches, never the parent itself; the single-operation read derives it from them."
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At",
+            "description": "When the operation ended: set when it completes, fails or is cancelled. Null while it runs."
+          },
           "status": {
             "type": "string",
             "title": "Status"
@@ -21587,6 +21629,18 @@
             ],
             "title": "Updated At"
           },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At",
+            "description": "When a worker picked the operation up for its current or last attempt. A retry or a deferral clears it, so it describes the last attempt, not the first. Null while the operation waits in the queue. For a parent batch operation, which a worker never runs itself, it is the earliest start among its sub-batches."
+          },
           "completed_at": {
             "anyOf": [
               {
@@ -21709,6 +21763,7 @@
           "created_at": "2024-01-15T10:30:00Z",
           "operation_id": "550e8400-e29b-41d4-a716-446655440000",
           "operation_type": "refresh_mental_model",
+          "started_at": "2024-01-15T10:30:05Z",
           "status": "completed",
           "updated_at": "2024-01-15T10:31:30Z"
         }

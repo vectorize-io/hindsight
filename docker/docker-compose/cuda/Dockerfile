@@ -17,7 +17,7 @@
 # cross-architecture image cannot reach the GPU.
 
 ARG HINDSIGHT_VERSION=latest
-FROM ghcr.io/vectorize-io/hindsight:${HINDSIGHT_VERSION}
+FROM images.hindsight.ai/hindsight:${HINDSIGHT_VERSION}
 
 ARG PYTORCH_CUDA_FLAVOR=cu126
 ARG PYTORCH_CUDA_INDEX=https://download.pytorch.org/whl/cu126

@@ -72,7 +72,7 @@ def _require_llama_cpp() -> None:
             "HINDSIGHT_API_LLM_PROVIDER=llamacpp needs the 'local-llm' extra, which is not "
             "installed (no module named 'llama_cpp').\n"
             "  • pip install 'hindsight-api-slim[local-llm]'\n"
-            "  • The published Docker image (ghcr.io/vectorize-io/hindsight) deliberately omits "
+            "  • The published Docker image (images.hindsight.ai/hindsight) deliberately omits "
             "llama-cpp-python. For Docker, run llama.cpp as a sidecar and point Hindsight at it "
             "with HINDSIGHT_API_LLM_PROVIDER=openai + HINDSIGHT_API_LLM_BASE_URL: see "
             "docker/docker-compose/local-llm/ in the repository."

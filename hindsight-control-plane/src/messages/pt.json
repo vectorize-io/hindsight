@@ -778,7 +778,9 @@
       "type": "Tipo",
       "created": "Criada",
       "updated": "Atualizada",
-      "completed": "Concluída",
+      "started": "Iniciada",
+      "ended": "Encerrada",
+      "duration": "Duração",
       "progress": "Progresso",
       "lastHeartbeat": "Último sinal"
     },
@@ -795,7 +797,8 @@
     },
     "progressEstimateNote": "O total é estimado quando a consolidação inicia e pode crescer se novas memórias chegarem durante a execução — isso é esperado.",
     "viewDocument": "Ver documento",
-    "retryAllDone": "{done} de {total} reenviadas"
+    "retryAllDone": "{done} de {total} reenviadas",
+    "modelCalls": "Chamadas ao modelo"
   },
   "dataView": {
     "loadingMemories": "Carregando memórias...",
@@ -950,7 +953,6 @@
     "labelEventDate": "Data do evento",
     "memoryCompositionTitle": "Composição da memória",
     "retainTracesTitle": "Rastreamentos de retenção",
-    "retainTracesSummary": "{calls, plural, one {# chamada} other {# chamadas}} · {tokens} tokens",
     "loadingChunks": "Carregando fragmentos...",
     "noChunksFound": "Nenhum fragmento encontrado para este documento",
     "clickChunksTabToLoad": "Clique na aba Fragmentos para carregar os fragmentos",
@@ -1647,7 +1649,9 @@
     "splitModel": "Por modelo",
     "splitOperation": "Por operação",
     "splitTokenType": "Por tipo de token",
-    "runningTotal": "Total acumulado"
+    "runningTotal": "Total acumulado",
+    "runSummary": "{calls, plural, one {# chamada} other {# chamadas}} · {tokens} tokens · {duration}",
+    "backgroundOperation": "Operação em segundo plano"
   },
   "observationHistory": {
     "unchanged": "sem alteração",
@@ -2818,7 +2822,8 @@
     "observations": "Observações",
     "filesMode": "Arquivos",
     "constellationMode": "Constelação",
-    "sourcesLegend": "fontes"
+    "sourcesLegend": "fontes",
+    "refresh": "Atualizar"
   },
   "wrapped": {
     "brand": "Hindsight Wrapped",

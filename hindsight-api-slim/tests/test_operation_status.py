@@ -10,7 +10,7 @@ Regression tests:
 
 import asyncio
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
@@ -447,3 +447,67 @@ async def test_delete_wrong_bank_returns_404(api_client, memory, test_bank_id):
     response = await api_client.get(f"/v1/default/banks/{bank_a}/operations/{op_id}")
     assert response.status_code == 200
     assert response.json()["status"] == "failed"
+
+
+@pytest.mark.asyncio
+async def test_operations_report_start_and_end(api_client, memory, test_bank_id):
+    """Both reads say when a worker started an operation and when it ended (#6545).
+
+    The start is the worker's claim time. A parent batch is never claimed itself, so the
+    list leaves its start empty and the single read takes the earliest sub-batch start.
+    """
+    pool = memory._pool
+    await _ensure_bank(pool, test_bank_id)
+    claimed = datetime(2026, 1, 15, 10, 31, tzinfo=UTC)
+    ended = datetime(2026, 1, 15, 10, 33, tzinfo=UTC)
+
+    done_id = uuid.uuid4()
+    await pool.execute(
+        """
+        INSERT INTO async_operations (operation_id, bank_id, operation_type, status, claimed_at, completed_at)
+        VALUES ($1, $2, 'consolidation', 'completed', $3, $4)
+        """,
+        done_id,
+        test_bank_id,
+        claimed,
+        ended,
+    )
+    queued_id = await _insert_operation(pool, test_bank_id, "pending")
+
+    parent_id = uuid.uuid4()
+    await pool.execute(
+        """
+        INSERT INTO async_operations (operation_id, bank_id, operation_type, status, result_metadata)
+        VALUES ($1, $2, 'batch_retain', 'processing', '{"is_parent": true}'::jsonb)
+        """,
+        parent_id,
+        test_bank_id,
+    )
+    for offset_min in (5, 2):
+        await pool.execute(
+            """
+            INSERT INTO async_operations
+                (operation_id, bank_id, operation_type, status, result_metadata, claimed_at)
+            VALUES ($1, $2, 'retain', 'processing', $3::jsonb, $4)
+            """,
+            uuid.uuid4(),
+            test_bank_id,
+            f'{{"parent_operation_id": "{parent_id}"}}',
+            claimed + timedelta(minutes=offset_min),
+        )
+
+    response = await api_client.get(f"/v1/default/banks/{test_bank_id}/operations")
+    assert response.status_code == 200
+    by_id = {op["id"]: op for op in response.json()["operations"]}
+    assert datetime.fromisoformat(by_id[str(done_id)]["started_at"]) == claimed
+    assert datetime.fromisoformat(by_id[str(done_id)]["completed_at"]) == ended
+    assert by_id[queued_id]["started_at"] is None
+    assert by_id[queued_id]["completed_at"] is None
+    assert by_id[str(parent_id)]["started_at"] is None
+
+    done = (await api_client.get(f"/v1/default/banks/{test_bank_id}/operations/{done_id}")).json()
+    assert datetime.fromisoformat(done["started_at"]) == claimed
+    assert datetime.fromisoformat(done["completed_at"]) == ended
+
+    parent = (await api_client.get(f"/v1/default/banks/{test_bank_id}/operations/{parent_id}")).json()
+    assert datetime.fromisoformat(parent["started_at"]) == claimed + timedelta(minutes=2)

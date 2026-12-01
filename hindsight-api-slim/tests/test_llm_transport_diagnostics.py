@@ -19,6 +19,7 @@ import logging
 from unittest.mock import patch
 
 import httpx
+import openai
 import pytest
 
 from hindsight_api.config import (
@@ -62,7 +63,7 @@ def _api_timeout_wrapping(cause: Exception):
 def test_connect_phase_capped_below_request_timeout(monkeypatch):
     """A 150s request budget must not become a 150s connect timeout."""
     monkeypatch.delenv(ENV_LLM_CONNECT_TIMEOUT, raising=False)
-    timeout = build_sdk_timeout(150.0)
+    timeout = build_sdk_timeout(150.0, httpx.Timeout)
 
     assert timeout.connect == DEFAULT_LLM_CONNECT_TIMEOUT
     # Everything else keeps the full budget: a slow model is not a broken endpoint.
@@ -74,18 +75,18 @@ def test_connect_phase_capped_below_request_timeout(monkeypatch):
 def test_connect_cap_never_exceeds_the_request_timeout(monkeypatch):
     """A request budget below the cap wins -- no phase may outlive the request."""
     monkeypatch.delenv(ENV_LLM_CONNECT_TIMEOUT, raising=False)
-    assert build_sdk_timeout(3.0).connect == 3.0
+    assert build_sdk_timeout(3.0, httpx.Timeout).connect == 3.0
 
 
 def test_connect_cap_configurable(monkeypatch):
     monkeypatch.setenv(ENV_LLM_CONNECT_TIMEOUT, "45")
-    assert build_sdk_timeout(150.0).connect == 45.0
+    assert build_sdk_timeout(150.0, httpx.Timeout).connect == 45.0
 
 
 def test_connect_cap_disabled_with_zero(monkeypatch):
     """0 restores the pre-#3881 behaviour: one value across all four phases."""
     monkeypatch.setenv(ENV_LLM_CONNECT_TIMEOUT, "0")
-    timeout = build_sdk_timeout(150.0)
+    timeout = build_sdk_timeout(150.0, httpx.Timeout)
     assert timeout.connect == 150.0
     assert timeout.read == 150.0
 
@@ -98,7 +99,7 @@ def test_openai_compatible_client_gets_a_capped_connect_phase(monkeypatch):
     provider = OpenAICompatibleLLM(provider="openai", api_key="k", base_url="", model="m", timeout=150.0)
 
     timeout = provider._client.timeout
-    assert isinstance(timeout, httpx.Timeout)
+    assert isinstance(timeout, openai.Timeout)
     assert timeout.connect == DEFAULT_LLM_CONNECT_TIMEOUT
     assert timeout.read == 150.0
 
@@ -123,7 +124,9 @@ def test_every_provider_that_owns_an_httpx_client_caps_its_connect_phase(monkeyp
     for provider in providers:
         timeout = provider._client.timeout
         label = type(provider).__name__
-        assert isinstance(timeout, httpx.Timeout), f"{label} passed a bare float"
+        # The SDK's own class: openai 3.x runs on httpx2 and rejects an httpx.Timeout at
+        # construction (#7065), so building the providers above is itself the check.
+        assert isinstance(timeout, openai.Timeout), f"{label} passed a bare float"
         assert timeout.connect == DEFAULT_LLM_CONNECT_TIMEOUT, f"{label} left connect uncapped"
         assert timeout.read == 150.0, f"{label} lost the request budget"
 

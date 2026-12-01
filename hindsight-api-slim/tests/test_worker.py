@@ -2480,12 +2480,15 @@ class TestTaskReleaseOnStop:
         assert row["status"] == "pending", "shutdown must not strand a row it cancelled"
         assert row["worker_id"] is None
         assert row["claimed_at"] is None
-        assert row["retry_count"] == 1, "an interrupted run counts against the retry budget"
+        assert row["retry_count"] == 0, "a signalled stop is not a task failure and spends no retry (#7060)"
 
-    @pytest.mark.asyncio
-    async def test_shutdown_fails_operation_over_retry_budget(self, pool, backend, clean_operations):
-        """A row already at the retry limit is failed, not handed back forever."""
-        from hindsight_api.worker import WorkerPoller
+    async def _stop_at_retry_count(self, pool, backend, *, retry_count: int, self_exit: bool, monkeypatch):
+        """Run one blocking task at `retry_count`, stop the worker, return the row.
+
+        `self_exit` stops it the way a terminal write that never landed does
+        (`_exit_process`); otherwise it is an ordinary signalled stop.
+        """
+        from hindsight_api.worker import WorkerPoller, poller as poller_module
 
         bank_id = f"test-worker-{uuid.uuid4().hex[:8]}"
         await _ensure_bank(pool, bank_id)
@@ -2500,17 +2503,42 @@ class TestTaskReleaseOnStop:
 
         poller = WorkerPoller(backend=backend, worker_id="release-worker", executor=blocking_executor, max_retries=2)
         task = await self._claim_ours(poller, op_id)
-        await pool.execute("UPDATE async_operations SET retry_count = 2 WHERE operation_id = $1", op_id)
+        await pool.execute("UPDATE async_operations SET retry_count = $2 WHERE operation_id = $1", op_id, retry_count)
 
         await poller.execute_task(task)
         await asyncio.wait_for(started.wait(), timeout=5)
 
+        if self_exit:
+            monkeypatch.setattr(poller_module.os, "kill", lambda *_args: None)  # don't SIGTERM the test run
+            poller._exit_process()
         await poller.shutdown_graceful(timeout=0.1)
 
-        row = await pool.fetchrow(
-            "SELECT status, worker_id, error_message FROM async_operations WHERE operation_id = $1",
+        return await pool.fetchrow(
+            "SELECT status, worker_id, retry_count, error_message FROM async_operations WHERE operation_id = $1",
             op_id,
         )
+
+    @pytest.mark.asyncio
+    async def test_signalled_stop_hands_back_operation_at_retry_budget(
+        self, pool, backend, clean_operations, monkeypatch
+    ):
+        """An ordinary restart never fails work, even a row already at the retry limit (#7060)."""
+        row = await self._stop_at_retry_count(pool, backend, retry_count=2, self_exit=False, monkeypatch=monkeypatch)
+        assert row["status"] == "pending", "a restart must not fail an operation that never failed"
+        assert row["worker_id"] is None
+        assert row["retry_count"] == 2, "a signalled stop spends no retry"
+
+    @pytest.mark.asyncio
+    async def test_self_exit_counts_against_retry_budget(self, pool, backend, clean_operations, monkeypatch):
+        """A worker that stops itself over a task still charges it, as a crash would."""
+        row = await self._stop_at_retry_count(pool, backend, retry_count=0, self_exit=True, monkeypatch=monkeypatch)
+        assert row["status"] == "pending"
+        assert row["retry_count"] == 1, "a self-exit counts against the retry budget"
+
+    @pytest.mark.asyncio
+    async def test_self_exit_fails_operation_over_retry_budget(self, pool, backend, clean_operations, monkeypatch):
+        """A row already at the retry limit is failed on self-exit, not handed back forever."""
+        row = await self._stop_at_retry_count(pool, backend, retry_count=2, self_exit=True, monkeypatch=monkeypatch)
         assert row["status"] == "failed", "a row over the retry budget must not be re-claimed forever"
         assert row["worker_id"] is None
         assert "retry_count" in row["error_message"]

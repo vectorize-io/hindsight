@@ -1745,15 +1745,16 @@ class KnowledgeService:
             pending = [d for d in docs if d.work.document_id not in committed]
             for d in pending:
                 await self._delete_keys(d.media_keys)
-            # An embedder still rate-limiting is deferred by the worker, not failed (worker/backpressure.py),
-            # so its documents stay on their way whatever the retries left.
-            from ..worker.backpressure import is_store_backpressure, is_upstream_rate_limit
+            # A store shedding the write is deferred by the worker, not failed (worker/backpressure.py), so its
+            # documents stay on their way whatever the retries left. An embedder still answering 429 is not: it
+            # spends a retry like a retain's does, so a quota that never clears (a spend cap) fails (#7043).
+            from ..worker.backpressure import is_store_backpressure
 
             # A ValueError is permanent (the engine marks the operation failed without a retry, e.g. a
             # write at another vector size than the bank's): left pending, its documents would wait for
             # a retry that never comes.
             permanent = isinstance(exc, ValueError)
-            on_its_way = not permanent and (retries_left or is_upstream_rate_limit(exc) or is_store_backpressure(exc))
+            on_its_way = not permanent and (retries_left or is_store_backpressure(exc))
             status: DocumentStatus = "pending" if on_its_way else "failed"
             note = f"retrying after: {exc!r}" if on_its_way else repr(exc)
             await self.store.set_statuses(

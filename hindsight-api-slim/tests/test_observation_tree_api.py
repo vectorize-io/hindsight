@@ -227,3 +227,33 @@ async def test_observation_tree_of_a_store_owned_bank_reads_each_observation_onc
     assert response.status_code == 200, response.text
     assert response.json() == expected
     assert any(f["about"] for f in _files(expected) if f["kind"] == "topic")
+
+
+@pytest.mark.asyncio
+async def test_observation_tree_is_the_same_when_entities_are_read_in_pages(
+    api_client: httpx.AsyncClient, memory: MemoryEngine, request_context: RequestContext, monkeypatch
+):
+    """The entities are resolved a page of observations at a time, so a large bank does not
+    hold the event loop on one huge query (#7029). Paging must not change the tree."""
+    from hindsight_api.engine import memory_engine
+
+    bank_id = f"test-observation-tree-{uuid.uuid4().hex[:8]}"
+    await memory.ensure_bank_profile(bank_id=bank_id, request_context=request_context)
+    pool = await memory._get_pool()
+    async with pool.acquire() as conn:
+        subjects = {
+            "redis": ["Redis", "TTL"],
+            "gpu": ["GPU", "vLLM"],
+            "s3": ["S3", "bucket"],
+            "pg": ["Postgres", "locking"],
+        }
+        for subject, entities in subjects.items():
+            await _seed(conn, bank_id, subject, entities, 20)
+
+    whole = await api_client.get(f"/v1/default/banks/{bank_id}/observations/tree")
+    monkeypatch.setattr(memory_engine, "_OBSERVATION_TREE_ENTITY_PAGE", 7)
+    paged = await api_client.get(f"/v1/default/banks/{bank_id}/observations/tree")
+
+    assert whole.status_code == paged.status_code == 200
+    assert paged.json() == whole.json()
+    assert [f for f in _files(paged.json()) if f["kind"] == "topic" and f["about"]]

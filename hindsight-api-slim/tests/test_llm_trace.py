@@ -1589,3 +1589,58 @@ async def test_deleting_document_deletes_its_rows_still_buffered(trace_api_clien
 
     resp = await trace_api_client.get(f"{base}/llm-requests", params={"trace_id": "t-buffered"})
     assert resp.json()["total"] == 0
+
+
+def test_background_operation_stamps_calls_through_nested_call_metadata():
+    """A traced call made while a background task runs carries the task's operation_id,
+    even under a per-call binding (document_id) that replaces the call metadata."""
+    rec = _CapturingRecorder()
+    with llm_trace.background_operation("op-1"):
+        meta_token = llm_trace.set_call_metadata({"document_id": "doc-1"})
+        try:
+            rec.record_llm_call(provider="mock", model="m", scope="retain_extract_facts", messages=[], duration=0.1)
+        finally:
+            llm_trace.reset_call_metadata(meta_token)
+    rec.record_llm_call(provider="mock", model="m", scope="retain_extract_facts", messages=[], duration=0.1)
+    assert rec.records[0].metadata == {"document_id": "doc-1", "operation_id": "op-1"}
+    assert "operation_id" not in rec.records[1].metadata
+
+
+@pytest.mark.asyncio
+async def test_operation_id_filter_includes_sub_batch_calls(trace_api_client, memory, bank_id):
+    """Filtering by an operation returns its calls; by a parent batch, also its sub-batches' calls."""
+    import uuid
+
+    await trace_api_client.put(f"/v1/default/banks/{bank_id}", json={"name": "Trace Bank"})
+    parent, child, other = (str(uuid.uuid4()) for _ in range(3))
+    # Forge a parent batch and its sub-batch directly: no public call creates the pair without
+    # running a worker, and the filter only reads the link (result_metadata.parent_operation_id).
+    backend = await memory._get_backend()
+    async with backend.acquire() as conn:
+        for op_id, meta in ((parent, {}), (child, {"parent_operation_id": parent}), (other, {})):
+            await conn.execute(
+                "INSERT INTO async_operations (operation_id, bank_id, operation_type, result_metadata, status) "
+                "VALUES ($1, $2, 'retain', $3::jsonb, 'completed')",
+                uuid.UUID(op_id),
+                bank_id,
+                json.dumps(meta),
+            )
+    for op_id in (parent, child, other, None):
+        with llm_trace.background_operation(op_id):
+            token = set_trace_context(LLMTraceContext(bank_id=bank_id, operation="retain"))
+            try:
+                memory._llm_recorder.record_llm_call(
+                    provider="mock", model="m", scope="retain_extract_facts", messages=[], duration=0.1
+                )
+            finally:
+                llm_trace.reset_trace_context(token)
+    await memory._llm_recorder.flush()
+
+    async def ids_for(op_id: str) -> list[str | None]:
+        resp = await trace_api_client.get(f"/v1/default/banks/{bank_id}/llm-requests", params={"operation_id": op_id})
+        assert resp.status_code == 200
+        return sorted(it["metadata"].get("operation_id") for it in resp.json()["items"])
+
+    assert await ids_for(parent) == sorted([parent, child])
+    assert await ids_for(child) == [child]
+    assert await ids_for("not-a-uuid") == []

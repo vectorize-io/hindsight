@@ -124,8 +124,11 @@ class LiteLLMRouterLLM(LiteLLMLLM):
         return await self._router.acompletion(**kwargs)
 
     def _resolve_completion_model(self, response: Any) -> str:
+        # Router responses carry no "model" hidden param. LiteLLM >= 1.108 reports the
+        # model the provider answered with; older versions only the deployment that
+        # served the call (e.g. "openai/glm-5.3-flash"), which still names a fallback.
         hidden = getattr(response, "_hidden_params", None) or {}
-        return hidden.get("model") or _ENTRYPOINT_MODEL_NAME
+        return hidden.get("provider_response_model") or hidden.get("litellm_model_name") or _ENTRYPOINT_MODEL_NAME
 
     def _get_model_output_cap(self) -> int | None:
         return self._router_output_cap

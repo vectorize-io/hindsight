@@ -99,6 +99,68 @@ async def test_drops_stopwords_before_counting():
 
 
 # --------------------------------------------------------------------------
+# Document-frequency ceiling (HINDSIGHT_API_TEXT_SEARCH_EXTENSION_NATIVE_MAX_TERM_DOC_FREQ, #6953)
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_doc_freq_ceiling_prunes_short_query_under_cap():
+    # A short query is never over the 16-term cap, so only the ceiling can prune it.
+    tokens = ["use", "deadline", "recall", "openclaw", "the"]
+    rows = [_row(1, 0.4), _row(2, 0.01), _row(3, 0.25), _row(4, 0.0), _row(5, 0.0, has_lexeme=False)]
+    result = await select_selective_bm25_tokens(
+        _StubConn(rows),
+        tokens,
+        schema="public",
+        table="memory_units",
+        language="english",
+        max_terms=16,
+        max_doc_freq=0.05,
+    )
+    assert result == ["deadline", "openclaw"]
+
+
+@pytest.mark.asyncio
+async def test_doc_freq_ceiling_keeps_rarest_when_all_terms_are_common():
+    tokens = ["use", "recall", "hindsight"]
+    rows = [_row(1, 0.4), _row(2, 0.25), _row(3, 0.3)]
+    result = await select_selective_bm25_tokens(
+        _StubConn(rows),
+        tokens,
+        schema="public",
+        table="memory_units",
+        language="english",
+        max_terms=16,
+        max_doc_freq=0.05,
+    )
+    assert result == ["recall"]
+
+
+@pytest.mark.asyncio
+async def test_doc_freq_ceiling_off_by_default_under_cap():
+    tokens = ["use", "recall"]
+    result = await select_selective_bm25_tokens(
+        _RaisingConn(), tokens, schema="public", table="memory_units", language="english", max_terms=16
+    )
+    assert result is tokens
+
+
+@pytest.mark.asyncio
+async def test_doc_freq_ceiling_falls_back_to_all_tokens_on_lookup_error():
+    tokens = ["use", "recall"]
+    result = await select_selective_bm25_tokens(
+        _StubConn(error=RuntimeError("boom")),
+        tokens,
+        schema="public",
+        table="memory_units",
+        language="english",
+        max_terms=16,
+        max_doc_freq=0.05,
+    )
+    assert result == tokens
+
+
+# --------------------------------------------------------------------------
 # Fallbacks — never block recall
 # --------------------------------------------------------------------------
 
@@ -169,6 +231,18 @@ async def test_selects_rare_term_from_real_pg_stats(pg0_db_url):
         assert "zzrareterm" in kept  # rarest term is kept
         assert "ubiquitous" not in kept  # most common term is dropped
         assert len(kept) == 2
+
+        # Short query under the cap: only the document-frequency ceiling (#6953) prunes it.
+        short = await select_selective_bm25_tokens(
+            conn,
+            ["ubiquitous", "zzrareterm"],
+            schema="public",
+            table=table,
+            language="english",
+            max_terms=16,
+            max_doc_freq=0.5,
+        )
+        assert short == ["zzrareterm"]
     finally:
         await conn.execute(f'DROP TABLE IF EXISTS public."{table}"')
         await conn.close()

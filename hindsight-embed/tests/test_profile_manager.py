@@ -2,8 +2,10 @@
 
 import builtins
 import json
+import os
 import pathlib
 import re
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -53,6 +55,21 @@ def profile_manager(temp_hindsight_dir):
 
 class TestProfileManager:
     """Tests for ProfileManager class."""
+
+    @pytest.mark.skipif(sys.platform == "win32", reason="POSIX file modes")
+    def test_profile_file_stays_owner_only(self, profile_manager, temp_hindsight_dir):
+        """A profile holds API keys: create and every rewrite leave it 0600 (#7053)."""
+        old_umask = os.umask(0o022)
+        try:
+            profile_manager.create_profile("keys", {"HINDSIGHT_API_LLM_API_KEY": "sk-test"})
+            config_path = temp_hindsight_dir / "profiles" / "keys.env"
+            assert stat.S_IMODE(config_path.stat().st_mode) == 0o600
+
+            # A rewrite (what `profile set-env` does) must not widen it back to 0644.
+            profile_manager.create_profile("keys", {"HINDSIGHT_API_LLM_PROVIDER": "openai"})
+            assert stat.S_IMODE(config_path.stat().st_mode) == 0o600
+        finally:
+            os.umask(old_umask)
 
     def test_create_profile_success(self, profile_manager, temp_hindsight_dir):
         """Test creating a new profile."""

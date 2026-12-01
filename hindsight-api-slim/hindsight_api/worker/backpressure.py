@@ -5,6 +5,11 @@ Two shapes of that answer live here: a store shedding under its own indexing bac
 (`is_append_conflict`). Neither says anything about the payload, and both clear on their own, so
 both are deferred instead of counting against the operation's retries.
 
+An upstream answering 429 is not one of them. A knowledge ingest's embedder 429 used to be deferred
+here with no cap; a quota that never clears (a monthly spend cap answers 429 too) then re-embedded
+the batch every few minutes for ever. It now spends a retry like a retain's 429, within
+`HINDSIGHT_API_WORKER_MAX_RETRIES`, and fails after (#7043).
+
 A store under sustained ingest can refuse a write because its own indexing has fallen behind —
 not because the request is bad, not because anything is broken, and not in a way that says
 anything about the payload. It is `UNAVAILABLE` in the gRPC sense: retryable, and self-clearing as
@@ -84,33 +89,6 @@ def is_append_conflict(exc: BaseException) -> bool:
     while cur is not None and id(cur) not in seen:
         seen.add(id(cur))
         if isinstance(cur, (ConcurrentAppendConflict, StoreWriteConflict)):
-            return True
-        cur = cur.__cause__ or cur.__context__
-    return False
-
-
-#: Task types whose upstream 429s are deferred instead of failed. Knowledge ingest only: an LLM can answer
-#: 429 for a quota that is used up, which never clears, so a retain's or a reflect's 429 keeps failing as
-#: before. Shared by the engine (which passes such a 429 up) and the poller (which defers it); the engine
-#: used to test ``task_type == "knowledge_ingest"`` on its own, which could drift from the poller's set.
-RATE_LIMIT_DEFERRED_TASKS = frozenset({"knowledge_ingest"})
-
-
-def is_upstream_rate_limit(exc: BaseException) -> bool:
-    """Is `exc` an upstream (an embedder, through its gateway) answering 429, "too many requests"?
-
-    Like a shedding store, it says nothing about the payload and clears as the upstream's load does —
-    but only after the call's own retries ran out, so the load lasted longer than they cover. Walks the
-    cause/context chain like the others; the status is read with `remote_retry.status_code_of`, which
-    knows the attribute each HTTP client keeps it on.
-    """
-    from ..engine.remote_retry import status_code_of
-
-    seen: set[int] = set()
-    cur: BaseException | None = exc
-    while cur is not None and id(cur) not in seen:
-        seen.add(id(cur))
-        if status_code_of(cur) == 429:
             return True
         cur = cur.__cause__ or cur.__context__
     return False

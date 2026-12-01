@@ -6414,6 +6414,18 @@ export type OperationResponse = {
    */
   updated_at?: string | null;
   /**
+   * Started At
+   *
+   * When a worker picked the operation up for its current or last attempt. A retry or a deferral clears it, so it describes the last attempt, not the first. Null while the operation waits in the queue. Null for a parent batch operation in this list: a worker runs its sub-batches, never the parent itself; the single-operation read derives it from them.
+   */
+  started_at?: string | null;
+  /**
+   * Completed At
+   *
+   * When the operation ended: set when it completes, fails or is cancelled. Null while it runs.
+   */
+  completed_at?: string | null;
+  /**
    * Status
    */
   status: string;
@@ -6483,6 +6495,12 @@ export type OperationStatusResponse = {
    * Updated At
    */
   updated_at?: string | null;
+  /**
+   * Started At
+   *
+   * When a worker picked the operation up for its current or last attempt. A retry or a deferral clears it, so it describes the last attempt, not the first. Null while the operation waits in the queue. For a parent batch operation, which a worker never runs itself, it is the earliest start among its sub-batches.
+   */
+  started_at?: string | null;
   /**
    * Completed At
    */
@@ -9236,6 +9254,88 @@ export type ListKnowledgeDocumentsResponses = {
 export type ListKnowledgeDocumentsResponse =
   ListKnowledgeDocumentsResponses[keyof ListKnowledgeDocumentsResponses];
 
+export type GetKnowledgeDocumentFileData = {
+  body?: never;
+  headers?: {
+    /**
+     * Authorization
+     */
+    authorization?: string | null;
+  };
+  path: {
+    /**
+     * Bank Id
+     */
+    bank_id: string;
+    /**
+     * Document Id
+     */
+    document_id: string;
+  };
+  query?: never;
+  url: "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/file";
+};
+
+export type GetKnowledgeDocumentFileErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type GetKnowledgeDocumentFileError =
+  GetKnowledgeDocumentFileErrors[keyof GetKnowledgeDocumentFileErrors];
+
+export type GetKnowledgeDocumentFileResponses = {
+  /**
+   * Successful Response
+   */
+  200: unknown;
+};
+
+export type GetKnowledgePassageMediaData = {
+  body?: never;
+  headers?: {
+    /**
+     * Authorization
+     */
+    authorization?: string | null;
+  };
+  path: {
+    /**
+     * Bank Id
+     */
+    bank_id: string;
+    /**
+     * Document Id
+     */
+    document_id: string;
+    /**
+     * Index
+     */
+    index: number;
+  };
+  query?: never;
+  url: "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/passages/{index}/media";
+};
+
+export type GetKnowledgePassageMediaErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type GetKnowledgePassageMediaError =
+  GetKnowledgePassageMediaErrors[keyof GetKnowledgePassageMediaErrors];
+
+export type GetKnowledgePassageMediaResponses = {
+  /**
+   * Successful Response
+   */
+  200: unknown;
+};
+
 export type DeleteKnowledgeDocumentData = {
   body?: never;
   headers?: {
@@ -9616,88 +9716,6 @@ export type ListKnowledgeBankTagsResponses = {
 
 export type ListKnowledgeBankTagsResponse =
   ListKnowledgeBankTagsResponses[keyof ListKnowledgeBankTagsResponses];
-
-export type GetKnowledgeDocumentFileData = {
-  body?: never;
-  headers?: {
-    /**
-     * Authorization
-     */
-    authorization?: string | null;
-  };
-  path: {
-    /**
-     * Bank Id
-     */
-    bank_id: string;
-    /**
-     * Document Id
-     */
-    document_id: string;
-  };
-  query?: never;
-  url: "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/file";
-};
-
-export type GetKnowledgeDocumentFileErrors = {
-  /**
-   * Validation Error
-   */
-  422: HttpValidationError;
-};
-
-export type GetKnowledgeDocumentFileError =
-  GetKnowledgeDocumentFileErrors[keyof GetKnowledgeDocumentFileErrors];
-
-export type GetKnowledgeDocumentFileResponses = {
-  /**
-   * Successful Response
-   */
-  200: unknown;
-};
-
-export type GetKnowledgePassageMediaData = {
-  body?: never;
-  headers?: {
-    /**
-     * Authorization
-     */
-    authorization?: string | null;
-  };
-  path: {
-    /**
-     * Bank Id
-     */
-    bank_id: string;
-    /**
-     * Document Id
-     */
-    document_id: string;
-    /**
-     * Index
-     */
-    index: number;
-  };
-  query?: never;
-  url: "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/passages/{index}/media";
-};
-
-export type GetKnowledgePassageMediaErrors = {
-  /**
-   * Validation Error
-   */
-  422: HttpValidationError;
-};
-
-export type GetKnowledgePassageMediaError =
-  GetKnowledgePassageMediaErrors[keyof GetKnowledgePassageMediaErrors];
-
-export type GetKnowledgePassageMediaResponses = {
-  /**
-   * Successful Response
-   */
-  200: unknown;
-};
 
 export type SearchKnowledgeBankData = {
   body: KnowledgeSearchRequest;
@@ -14701,6 +14719,12 @@ export type ListLlmRequestsData = {
      * Filter to the operation run(s) that produced or consumed a given memory_unit
      */
     memory_id?: string | null;
+    /**
+     * Operation Id
+     *
+     * Filter to calls made by a background operation (and, for a batch, its sub-batches). Calls traced before operation stamping existed carry no operation id.
+     */
+    operation_id?: string | null;
     /**
      * Group
      *

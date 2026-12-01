@@ -87,8 +87,9 @@ point at pool exhaustion, a slow query at the database itself:
 :::warning Never point a liveness probe at a dependency check
 A liveness failure means "restart this process." If your liveness probe checks the
 database, then a slow database restarts every pod at once: in-flight requests are
-dropped, claimed async operations are requeued with `retry_count` incremented
-toward the permanent-failure cliff, and each restarted pod reconnects to re-warm
+dropped, claimed async operations start over on another pod (and a pod killed
+before it hands them back charges each one a retry toward the permanent-failure
+cliff), and each restarted pod reconnects to re-warm
 its pool against a database that is already struggling. Readiness failing is the
 correct response — it takes the pod out of the Service and puts it back when the
 database recovers.

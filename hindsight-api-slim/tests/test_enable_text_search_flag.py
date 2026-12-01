@@ -71,6 +71,7 @@ def _config() -> SimpleNamespace:
         text_search_extension_pg_search_tokenizer="",
         bm25_max_query_terms=16,
         bm25_selective_terms=True,
+        text_search_extension_native_max_term_doc_freq=1.0,
     )
 
 

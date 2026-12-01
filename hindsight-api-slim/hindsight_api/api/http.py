@@ -3985,6 +3985,19 @@ class OperationResponse(BaseModel):
         default=None,
         description="When this operation's row last changed (claim, progress heartbeat, or completion).",
     )
+    started_at: str | None = Field(
+        default=None,
+        description=(
+            "When a worker picked the operation up for its current or last attempt. A retry or a "
+            "deferral clears it, so it describes the last attempt, not the first. Null while the "
+            "operation waits in the queue. Null for a parent batch operation in this list: a worker runs "
+            "its sub-batches, never the parent itself; the single-operation read derives it from them."
+        ),
+    )
+    completed_at: str | None = Field(
+        default=None,
+        description="When the operation ended: set when it completes, fails or is cancelled. Null while it runs.",
+    )
     status: str
     error_message: str | None
     retry_count: int | None = Field(
@@ -4135,6 +4148,7 @@ class OperationStatusResponse(BaseModel):
                 "operation_type": "refresh_mental_model",
                 "created_at": "2024-01-15T10:30:00Z",
                 "updated_at": "2024-01-15T10:31:30Z",
+                "started_at": "2024-01-15T10:30:05Z",
                 "completed_at": "2024-01-15T10:31:30Z",
                 "error_message": None,
             }
@@ -4154,6 +4168,15 @@ class OperationStatusResponse(BaseModel):
     )
     created_at: str | None = None
     updated_at: str | None = None
+    started_at: str | None = Field(
+        default=None,
+        description=(
+            "When a worker picked the operation up for its current or last attempt. A retry or a "
+            "deferral clears it, so it describes the last attempt, not the first. Null while the "
+            "operation waits in the queue. For a parent batch operation, which a worker never runs "
+            "itself, it is the earliest start among its sub-batches."
+        ),
+    )
     completed_at: str | None = None
     error_message: str | None = None
     retry_count: int | None = Field(
@@ -6312,6 +6335,7 @@ def _register_routes(app: FastAPI):
         responses=_BANK_NOT_FOUND_RESPONSES,
     )
     async def api_get_observation_tree(
+        http_request: Request,
         bank_id: str,
         tags: list[str] | None = Query(
             default=None,
@@ -6323,13 +6347,23 @@ def _register_routes(app: FastAPI):
     ):
         """Return the observation tree for a bank, optionally for one tag scope."""
         try:
-            tree = await app.state.memory.get_observation_tree(
-                bank_id,
-                tags=tags,
-                tags_match=tags_match,
-                tag_groups=_parse_tag_groups_query(tag_groups, tags),
-                request_context=request_context,
+            # Abandoned when the user leaves the tab: stop reading the bank for a reader that left.
+            tree = await run_task_cancellable_on_disconnect(
+                http_request,
+                app.state.memory.get_observation_tree(
+                    bank_id,
+                    tags=tags,
+                    tags_match=tags_match,
+                    tag_groups=_parse_tag_groups_query(tag_groups, tags),
+                    request_context=request_context,
+                ),
+                operation="observation_tree",
+                bank_id=bank_id,
             )
+            # Built, but the client left while it was: skip serializing it.
+            token = get_scope_cancellation_token(http_request.scope)
+            if token is not None and token.cancelled:
+                raise HTTPException(status_code=_CLIENT_CLOSED_REQUEST_STATUS_CODE, detail=token.reason)
             # Validated and encoded off the event loop, like the build: for a large bank this is
             # seconds of CPU that would otherwise hold every other request on this worker. Returned
             # as a ready body so FastAPI does not validate and encode it a second time on the loop.
@@ -10153,7 +10187,10 @@ def _register_routes(app: FastAPI):
                 raise unavailable
             import traceback
 
-            # Create a summary of the input for debugging
+            # Create a summary of the input for debugging. The content and context are the
+            # caller's own text (personal data, not yet redacted), so they are logged only at
+            # DEBUG; by default the summary carries the content length (issue #7067).
+            with_preview = logger.isEnabledFor(logging.DEBUG)
             input_summary = []
             for i, item in enumerate(request.items):
                 # Summarize the block form structurally: the raw content may be a
@@ -10166,10 +10203,11 @@ def _register_routes(app: FastAPI):
                         block.text if isinstance(block, TextContentBlock) else f"<{block.source.media_type}>"
                         for block in item.content
                     )
-                content_preview = raw_preview[:100] + "..." if len(raw_preview) > 100 else raw_preview
-                input_summary.append(
-                    f"  [{i}] content={content_preview!r}, context={item.context}, timestamp={item.timestamp}"
-                )
+                line = f"  [{i}] content_length={len(raw_preview)}, timestamp={item.timestamp}"
+                if with_preview:
+                    content_preview = raw_preview[:100] + "..." if len(raw_preview) > 100 else raw_preview
+                    line += f", content={content_preview!r}, context={item.context}"
+                input_summary.append(line)
             input_debug = "\n".join(input_summary)
 
             error_detail = (
@@ -10526,6 +10564,11 @@ def _register_routes(app: FastAPI):
         memory_id: str | None = Query(
             None, description="Filter to the operation run(s) that produced or consumed a given memory_unit"
         ),
+        operation_id: str | None = Query(
+            None,
+            description="Filter to calls made by a background operation (and, for a batch, its sub-batches). "
+            "Calls traced before operation stamping existed carry no operation id.",
+        ),
         group: bool = Query(
             False, description="Paginate by operation run (trace) instead of by call; returns whole runs"
         ),
@@ -10550,6 +10593,7 @@ def _register_routes(app: FastAPI):
                 trace_id=trace_id,
                 document_id=document_id,
                 memory_id=memory_id,
+                operation_id=operation_id,
                 group=group,
                 start_date=_parse_iso_datetime(start_date, "start_date"),
                 end_date=_parse_iso_datetime(end_date, "end_date"),

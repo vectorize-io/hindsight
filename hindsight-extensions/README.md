@@ -212,7 +212,7 @@ The Hindsight image does not carry extensions. Ship yours by building an image o
 of it that installs the extension's dependencies and copies the extension in.
 
 ```dockerfile
-FROM ghcr.io/vectorize-io/hindsight:latest
+FROM images.hindsight.ai/hindsight:latest
 
 # Install into the server's virtualenv explicitly. It was created by `uv sync`
 # and ships no `pip` of its own, so a bare `pip install` would land in user
@@ -246,7 +246,7 @@ docker run -p 8888:8888 \
   hindsight-with-supabase
 ```
 
-Use `ghcr.io/vectorize-io/hindsight:latest-slim` as the base if you do not need the
+Use `images.hindsight.ai/hindsight:latest-slim` as the base if you do not need the
 bundled local embedding/reranking models.
 
 Same shape in `docker-compose.yml` — build the image and pass the extension's variables

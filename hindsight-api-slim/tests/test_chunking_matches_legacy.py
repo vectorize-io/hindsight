@@ -369,6 +369,33 @@ CORPUS = {**_FIXED_CORPUS, **_GENERATED_CORPUS}
 CHUNK_SIZES = (10, 37, 100, 256, 1500, 3000, 100_000)
 
 
+def _splits_a_structured_entry(document: str, max_chars: int, structured: int | None) -> bool:
+    """Whether chunking ``document`` has to split one JSON entry (a turn, a line, an object).
+
+    That is the one place the chunker deliberately departs from the old one: the old one
+    cut the entry's serialized JSON as plain text, so every piece after the first lost the
+    entry's role and timestamp (issues #6963, #2548). Those cases are tested for what they
+    should do now in ``test_chunking.py``; everything else must still match byte for byte.
+    """
+    if len(document) <= max_chars:
+        return False
+    limit = structured if structured is not None else max_chars
+    try:
+        parsed = json.loads(document)
+    except ValueError:
+        parsed = None
+    if isinstance(parsed, list) and all(isinstance(turn, dict) for turn in parsed):
+        return any(len(json.dumps(turn, ensure_ascii=False)) > limit for turn in parsed)
+    if isinstance(parsed, dict):
+        return len(document) > limit
+    lines = [line for line in document.split("\n") if line.strip()]
+    try:
+        jsonl = len(lines) >= 2 and all(isinstance(json.loads(line), dict) for line in lines)
+    except ValueError:
+        return False
+    return jsonl and any(len(line.rstrip("\r")) > limit for line in lines)
+
+
 # ---------------------------------------------------------------------------
 # The comparison
 # ---------------------------------------------------------------------------
@@ -379,6 +406,8 @@ def test_chunking_matches_the_implementation_it_replaced(name: str):
     """Byte-for-byte agreement with the pre-#3756 chunker, at every chunk size."""
     document = CORPUS[name]
     for max_chars in CHUNK_SIZES:
+        if _splits_a_structured_entry(document, max_chars, None):
+            continue
         expected = _legacy_chunk_text(document, max_chars)
         actual = chunk_text(document, max_chars)
         assert actual == expected, f"{name} at max_chars={max_chars}"
@@ -395,6 +424,8 @@ def test_chunking_matches_with_a_structured_chunk_size(name: str):
     document = CORPUS[name]
     for max_chars in (100, 1500, 3000):
         for structured in (50, max_chars, max_chars * 4):
+            if _splits_a_structured_entry(document, max_chars, structured):
+                continue
             expected = _legacy_chunk_text(document, max_chars, structured_chunk_size=structured)
             actual = chunk_text(document, max_chars, structured_chunk_size=structured)
             assert actual == expected, f"{name} at max_chars={max_chars}, structured={structured}"
@@ -457,6 +488,8 @@ def test_randomised_documents_agree():
         document = "".join(rng.choice(fragments) for _ in range(rng.randint(1, 120)))
         max_chars = rng.choice([10, 37, 100, 256, 1500])
         structured = rng.choice([None, 50, max_chars, max_chars * 3])
+        if _splits_a_structured_entry(document, max_chars, structured):
+            continue
         expected = _legacy_chunk_text(document, max_chars, structured_chunk_size=structured)
         actual = chunk_text(document, max_chars, structured_chunk_size=structured)
         assert actual == expected, (

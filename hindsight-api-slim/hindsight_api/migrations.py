@@ -19,10 +19,12 @@ import hashlib
 import json
 import logging
 import os
+import re
 import subprocess
 import sys
 import threading
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -40,7 +42,7 @@ from ._pg_extensions import (
     relocate_extension_to_public,
 )
 from ._pg_search import normalize_pg_search_tokenizer, pg_search_bm25_columns
-from ._text_search import mental_models_text_document
+from ._text_search import kb_passages_search_key, mental_models_text_document, text_search_index_name
 from ._vector_index import (
     bootstrap_extension,
     configured_vector_extension,
@@ -839,6 +841,58 @@ def ensure_embedding_dimension(
         # and a model switch can't trip a dimension mismatch there (#2209).
 
 
+#: Appended to a refused backend switch when knowledge-bank passages are among the populated tables.
+_KB_CLEAR_HINT = (
+    "\n  Knowledge banks hold passages too: delete the knowledge banks and ingest their documents again "
+    "after the switch, or keep the current extension."
+)
+
+
+@dataclass(frozen=True)
+class _PopulatedKbVectorTable:
+    table_name: str
+    row_count: int
+    current_index_type: str
+
+
+def _kb_vector_tables_on_other_index(
+    conn: Connection, schema_name: str, target_index_type: str
+) -> list[_PopulatedKbVectorTable]:
+    """Knowledge-bank tables with passages whose vector indexes are not ``target_index_type``.
+
+    The knowledge store builds and rebuilds these indexes itself on first use (knowledge/store.py,
+    ``_reconcile_vector_indexes``), so only populated tables are checked here, at startup: they refuse
+    the switch exactly as the memory tables do. #7108 first let the store rebuild them over stored
+    passages too; that diverged from memory banks, which never convert a populated table.
+    """
+    rows = conn.execute(
+        text("""
+            SELECT t.relname, pg_get_indexdef(i.oid)
+            FROM pg_class t
+            JOIN pg_namespace n ON n.oid = t.relnamespace
+            JOIN pg_index x ON x.indrelid = t.oid
+            JOIN pg_class i ON i.oid = x.indexrelid
+            WHERE n.nspname = :schema
+              AND t.relname IN ('kb_passages', 'kb_passage_vectors')
+              AND i.relname LIKE 'idx\\_kb%emb%'
+        """),
+        {"schema": schema_name},
+    ).fetchall()
+    stale: dict[str, str] = {}
+    for table_name, indexdef in rows:
+        if f" USING {target_index_type} " not in indexdef:
+            match = re.search(r" USING (\w+) ", indexdef)
+            stale.setdefault(table_name, match.group(1) if match else "unknown")
+    found = []
+    for table_name, current_type in stale.items():
+        count = conn.execute(
+            text(f"SELECT COUNT(*) FROM {schema_name}.{table_name} WHERE embedding IS NOT NULL")
+        ).scalar()
+        if count:
+            found.append(_PopulatedKbVectorTable(table_name, count, current_type))
+    return found
+
+
 def ensure_vector_extension(
     database_url: str,
     vector_extension: str = "pgvector",
@@ -999,8 +1053,14 @@ def ensure_vector_extension(
                     _drop_per_bank_vector_indexes(conn, schema_name)
                     conn.commit()
 
+        if target_ext != "scann":
+            tables_with_data.extend(
+                (kb.table_name, kb.row_count, kb.current_index_type)
+                for kb in _kb_vector_tables_on_other_index(conn, schema_name, target_index_type)
+            )
+
         # If no mismatches, we're done
-        if not mismatched_tables:
+        if not mismatched_tables and not tables_with_data:
             logger.debug(f"All vector indexes match configured extension: {target_ext}")
             return
 
@@ -1023,6 +1083,8 @@ def ensure_vector_extension(
                 f"  1. Re-embed all data: DELETE FROM {schema_name}.memory_units; "
                 f"DELETE FROM {schema_name}.learnings; DELETE FROM {schema_name}.pinned_reflections; then restart\n"
                 f"  2. Use the current vector extension (set HINDSIGHT_API_VECTOR_EXTENSION='{current_ext_name}')"
+                + _KB_CLEAR_HINT
+                * any(table.startswith("kb_") for table, _, _ in tables_with_data)
             )
 
         logger.info(f"Reconciling vector indexes for {target_ext}")
@@ -1100,6 +1162,9 @@ def _reconcile_needs_no_backfill(
     mental models (issue #3307). Every other transition (anything writing
     ``memory_units``, or a target column that stores a per-row tsvector/bm25vector)
     needs values only the write path can produce, so it stays fail-closed.
+
+    ``kb_passages`` included: #7108 first converted it in place (its shapes all derive from ``text``),
+    but knowledge banks must refuse a switch exactly as memory banks do, so it no longer qualifies.
     """
     return (
         text_search_extension == "pgroonga"
@@ -1126,12 +1191,40 @@ def _create_text_search_index(
     text_search_extension: str,
     pg_search_tokenizer: str | None,
 ) -> None:
-    """Build ``idx_<table>_text_search`` for the configured backend over an existing column.
+    """Build the table's text-search index (``text_search_index_name``) for the configured backend
+    over an existing column.
 
     Re-executable (``IF NOT EXISTS``): replicas boot concurrently and each runs the reconcile.
+
+    ``kb_passages`` indexes its one text column, ``text``, with no language: its native index has
+    always been ``to_tsvector('simple', ...)`` (migration 300fe58170e9), so pg_textsearch gets
+    ``simple`` too.
     """
-    index_name = f"idx_{table_name.replace('.', '_')}_text_search"
-    if text_search_extension == "vchord":
+    index_name = text_search_index_name(table_name)
+    if table_name == "kb_passages" and text_search_extension == "pg_textsearch":
+        conn.execute(
+            text(
+                f"CREATE INDEX IF NOT EXISTS {index_name} ON {schema_name}.{table_name} "
+                "USING bm25(text) WITH (text_config='simple')"
+            )
+        )
+    elif table_name == "kb_passages" and text_search_extension == "pgroonga":
+        conn.execute(
+            text(
+                f"CREATE INDEX IF NOT EXISTS {index_name} ON {schema_name}.{table_name} "
+                "USING pgroonga (text) WITH (tokenizer='TokenBigram', normalizer='NormalizerNFKC150')"
+            )
+        )
+    elif table_name == "kb_passages" and text_search_extension == "pg_search":
+        # The key is the generated search_vector (kb_passages_search_key): no one column is unique here.
+        bm25_cols = pg_search_bm25_columns("search_vector", ("text",), pg_search_tokenizer)
+        conn.execute(
+            text(
+                f"CREATE INDEX IF NOT EXISTS {index_name} ON {schema_name}.{table_name} "
+                f"USING bm25 ({bm25_cols}) WITH (key_field='search_vector')"
+            )
+        )
+    elif text_search_extension == "vchord":
         logger.info(f"Creating BM25 index on {table_name}")
         conn.execute(
             text(f"""
@@ -1204,6 +1297,31 @@ def _create_text_search_index(
         )
 
 
+def _add_kb_passages_search_column(conn: Connection, schema_name: str, text_search_extension: str) -> None:
+    """``kb_passages.search_vector`` for the backend, on an empty table (a populated one refuses the
+    switch, as the memory tables do). Native and vchord columns are filled by the store's writes
+    (knowledge/store.py, ``_search_vector_sql``). pg_search's column is generated: the row key the BM25
+    index needs (``kb_passages_search_key``). pg_textsearch and pgroonga index ``text`` itself and keep a
+    dummy column, as on the memory tables.
+    """
+    table = f"{schema_name}.kb_passages"
+    if text_search_extension == "native":
+        conn.execute(text(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS search_vector tsvector"))
+    elif text_search_extension == "vchord":
+        conn.execute(text(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS search_vector bm25_catalog.bm25vector"))
+    elif text_search_extension == "pg_search":
+        conn.execute(
+            text(
+                f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS search_vector TEXT "
+                f"GENERATED ALWAYS AS ({kb_passages_search_key()}) STORED"
+            )
+        )
+    else:  # pg_textsearch, pgroonga
+        if text_search_extension == "pgroonga":
+            _ensure_pgroonga_extension(conn)
+        conn.execute(text(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS search_vector TEXT"))
+
+
 def ensure_text_search_extension(
     database_url: str,
     text_search_extension: str = "native",
@@ -1231,9 +1349,10 @@ def ensure_text_search_extension(
             BM25 text fields when indexes are created. Empty keeps the
             ParadeDB default.
         store_owned_memories: A custom memories store owns the memory rows and the page
-            search, so neither table is reconciled and the mental_models BM25 index is dropped:
-            nothing reads it, yet on the native backend Postgres maintains it on every page write
-            (``search_vector`` is a generated column there)
+            search, so neither memory table is reconciled and the mental_models BM25 index is
+            dropped: nothing reads it, yet on the native backend Postgres maintains it on every page
+            write (``search_vector`` is a generated column there). ``kb_passages`` is still
+            reconciled: the knowledge banks are not the memories store's
 
     Raises:
         RuntimeError: If extension mismatch with existing data
@@ -1243,13 +1362,13 @@ def ensure_text_search_extension(
 
     engine = create_engine(to_libpq_url(database_url), poolclass=NullPool)
     with engine.connect() as conn:
+        # Tables with search_vector columns to check. The knowledge-bank passages always live here,
+        # whoever owns the memories.
+        tables_to_check = ["memory_units", "mental_models", "kb_passages"]
         if store_owned_memories:
             conn.execute(text(f"DROP INDEX IF EXISTS {schema_name}.idx_mental_models_text_search"))
             conn.commit()
-            return
-
-        # Tables with search_vector columns to check
-        tables_to_check = ["memory_units", "mental_models"]
+            tables_to_check = ["kb_passages"]
 
         # Determine target column type and index type
         if text_search_extension == "vchord":
@@ -1335,7 +1454,7 @@ def ensure_text_search_extension(
                 {
                     "schema": schema_name,
                     "table_name": table_name,
-                    "index_name": f"idx_{table_name.replace('.', '_')}_text_search",
+                    "index_name": text_search_index_name(table_name),
                 },
             ).fetchone()
 
@@ -1420,6 +1539,8 @@ def ensure_text_search_extension(
                 f"  1. Clear all data: DELETE FROM {schema_name}.memory_units; "
                 f"DELETE FROM {schema_name}.mental_models; then restart\n"
                 f"  2. Use the current text search extension (set HINDSIGHT_API_TEXT_SEARCH_EXTENSION='{current_ext}')"
+                + _KB_CLEAR_HINT
+                * any(table == "kb_passages" for table, _ in tables_with_data)
             )
 
         # Tables are empty, except for the backfill-free mental-model
@@ -1435,11 +1556,7 @@ def ensure_text_search_extension(
             # Drop existing index if it exists
             if current_idx_type:
                 logger.info(f"Dropping {current_idx_type} index on {table_name}")
-                conn.execute(
-                    text(f"""
-                        DROP INDEX IF EXISTS {schema_name}.idx_{table_name.replace(".", "_")}_text_search
-                    """)
-                )
+                conn.execute(text(f"DROP INDEX IF EXISTS {schema_name}.{text_search_index_name(table_name)}"))
 
             # Drop existing column if it exists
             if current_col_type:
@@ -1447,7 +1564,9 @@ def ensure_text_search_extension(
                 conn.execute(text(f"ALTER TABLE {schema_name}.{table_name} DROP COLUMN IF EXISTS search_vector"))
 
             # Create new column with appropriate type
-            if text_search_extension == "vchord":
+            if table_name == "kb_passages":
+                _add_kb_passages_search_column(conn, schema_name, text_search_extension)
+            elif text_search_extension == "vchord":
                 logger.info(f"Creating bm25vector column on {table_name}")
                 # Note: vchord_bm25 extension creates types in bm25_catalog schema
                 conn.execute(

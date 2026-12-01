@@ -472,7 +472,12 @@ class ProfileManager:
         # intact, so drop the temp file and let it raise.
         temp_path = config_path.with_name(f"{config_path.name}.{os.getpid()}.tmp")
         try:
-            temp_path.write_text(render_config(config), encoding="utf-8")
+            # The profile holds API keys: create the temp file owner-only (0600)
+            # before any byte is written; the swap keeps the temp file's mode (#7053).
+            fd = os.open(temp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                os.chmod(temp_path, 0o600)  # a leftover temp file keeps its old mode
+                f.write(render_config(config))
             replace_file(temp_path, config_path)
         except OSError:
             temp_path.unlink(missing_ok=True)

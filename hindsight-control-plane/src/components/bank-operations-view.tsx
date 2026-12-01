@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { TraceRuns } from "./llm-requests-view";
 import { toast } from "sonner";
 import { useBank } from "@/lib/bank-context";
 import { client, type ControlPlaneClient, type OperationProgress } from "@/lib/api";
@@ -44,6 +46,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { DocumentChunkModal } from "./document-chunk-modal";
 import { withBasePath } from "@/lib/base-path";
+import { formatDurationMs, formatWatermark, operationDurationMs } from "@/lib/relative-time";
 
 interface Operation {
   id: string;
@@ -52,6 +55,8 @@ interface Operation {
   document_id: string | null;
   created_at: string;
   updated_at?: string | null;
+  started_at?: string | null;
+  completed_at?: string | null;
   status: string;
   error_message: string | null;
   next_retry_at?: string | null;
@@ -81,6 +86,7 @@ type OperationDetails =
       operation_type: string | null;
       created_at: string | null;
       updated_at: string | null;
+      started_at?: string | null;
       completed_at: string | null;
       error_message: string | null;
       next_retry_at?: string | null;
@@ -104,6 +110,7 @@ type OperationDetails =
       operation_type?: never;
       created_at?: never;
       updated_at?: never;
+      started_at?: never;
       completed_at?: never;
       error_message?: never;
       next_retry_at?: never;
@@ -329,6 +336,24 @@ export function BankOperationsView({
     return t("heartbeat.hoursAgo", { hours: Math.floor(secs / 3600) });
   };
 
+  // Start to end, or start to now while it runs: `nowMs` ticks every second while anything
+  // is processing, so a running operation's duration counts up and a stuck one stands out.
+  const formatRunTime = (startedAt?: string | null, endedAt?: string | null): string => {
+    const ms = operationDurationMs(startedAt, endedAt, nowMs);
+    return ms === null ? "—" : formatDurationMs(ms);
+  };
+
+  // Short label for Started / Ended: the row already carries a full Created date, and three of
+  // them side by side would crowd the table. The full time is on hover.
+  const renderShortTimeCell = (at?: string | null) => (
+    <TableCell
+      className="text-sm text-muted-foreground whitespace-nowrap"
+      title={at ? new Date(at).toLocaleString() : undefined}
+    >
+      {at ? formatWatermark(at) : "—"}
+    </TableCell>
+  );
+
   // Render the last-known progress snapshot for a running operation. The worker writes
   // it per LLM batch / sub-batch; a snapshot that keeps advancing (and a heartbeat that
   // stays fresh) means a healthy long-running job, a frozen one means it may be stuck.
@@ -513,6 +538,12 @@ export function BankOperationsView({
   };
   const failedOnPage = operations.filter((op) => op.status === "failed" || isDeferred(op)).length;
 
+  // The dialog holds the snapshot it opened with; the polled list row is fresher, so an operation
+  // that ends while the dialog is open shows its end and stops counting instead of running on.
+  const selectedRow = operations.find((op) => op.id === selectedOperation?.operation_id);
+  const selectedStartedAt = selectedRow?.started_at ?? selectedOperation?.started_at;
+  const selectedEndedAt = selectedRow?.completed_at ?? selectedOperation?.completed_at;
+
   const handleDeleteOperation = async (operationId: string) => {
     if (!currentBank) return;
 
@@ -547,6 +578,14 @@ export function BankOperationsView({
       setLoadingDetails(false);
     }
   };
+
+  // `?operation=<id>` opens that operation's details, so a model call's trace can link here.
+  const linkedOperationId = useSearchParams()?.get("operation") ?? null;
+  useEffect(() => {
+    if (linkedOperationId && currentBank && !knowledgeBank) handleOperationClick(linkedOperationId);
+    // Open once per linked id; handleOperationClick is recreated every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkedOperationId, currentBank, knowledgeBank]);
 
   const handleLoadRaw = async () => {
     if (!currentBank || !selectedOperation?.operation_id) return;
@@ -698,6 +737,9 @@ export function BankOperationsView({
                     <TableHead className="w-[100px]">{t("table.id")}</TableHead>
                     <TableHead>{t("table.type")}</TableHead>
                     <TableHead>{t("table.created")}</TableHead>
+                    <TableHead>{t("field.started")}</TableHead>
+                    <TableHead>{t("field.ended")}</TableHead>
+                    <TableHead>{t("field.duration")}</TableHead>
                     <TableHead>{t("field.updated")}</TableHead>
                     {/* Fixed width so the row doesn't reflow when the inline progress
                         appears/disappears as an operation starts or finishes. */}
@@ -730,6 +772,11 @@ export function BankOperationsView({
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {new Date(op.created_at).toLocaleString()}
+                      </TableCell>
+                      {renderShortTimeCell(op.started_at)}
+                      {renderShortTimeCell(op.completed_at)}
+                      <TableCell className="text-sm text-muted-foreground whitespace-nowrap tabular-nums">
+                        {formatRunTime(op.started_at, op.completed_at)}
                       </TableCell>
                       <TableCell
                         className="text-sm text-muted-foreground"
@@ -918,16 +965,32 @@ export function BankOperationsView({
                           : t("notAvailable")}
                       </div>
                     </div>
-                    {selectedOperation.completed_at && (
-                      <div>
-                        <div className="text-sm font-medium text-muted-foreground">
-                          {t("field.completed")}
-                        </div>
-                        <div className="mt-1 text-sm">
-                          {new Date(selectedOperation.completed_at).toLocaleString()}
-                        </div>
+                    <div>
+                      <div className="text-sm font-medium text-muted-foreground">
+                        {t("field.started")}
                       </div>
-                    )}
+                      <div className="mt-1 text-sm">
+                        {selectedStartedAt ? new Date(selectedStartedAt).toLocaleString() : "—"}
+                      </div>
+                    </div>
+                    {/* "Ended", not "Completed": the time is also set when an operation
+                        fails or is cancelled. */}
+                    <div>
+                      <div className="text-sm font-medium text-muted-foreground">
+                        {t("field.ended")}
+                      </div>
+                      <div className="mt-1 text-sm">
+                        {selectedEndedAt ? new Date(selectedEndedAt).toLocaleString() : "—"}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-sm font-medium text-muted-foreground">
+                        {t("field.duration")}
+                      </div>
+                      <div className="mt-1 text-sm tabular-nums">
+                        {formatRunTime(selectedStartedAt, selectedEndedAt)}
+                      </div>
+                    </div>
                     {selectedOperation.result_metadata?.items_count !== undefined && (
                       <div>
                         <div className="text-sm font-medium text-muted-foreground">
@@ -1099,6 +1162,31 @@ export function BankOperationsView({
                         {selectedOperation.error_message}
                       </div>
                     </div>
+                  )}
+
+                  {/* Model calls the operation's task made (a batch: its sub-batches'). */}
+                  {currentBank && !knowledgeBank && selectedOperation.operation_id && (
+                    <TraceRuns
+                      key={selectedOperation.operation_id}
+                      bankId={currentBank}
+                      filter={{ operation_id: selectedOperation.operation_id }}
+                      keep={(entry) => {
+                        // An older server ignores the filter and returns every request.
+                        const ids = new Set([
+                          selectedOperation.operation_id,
+                          ...(selectedOperation.child_operations ?? []).map((c) => c.operation_id),
+                        ]);
+                        return ids.has(String(entry.metadata?.operation_id ?? ""));
+                      }}
+                      wrap={(list) => (
+                        <div>
+                          <div className="text-sm font-medium text-muted-foreground mb-2">
+                            {t("modelCalls")}
+                          </div>
+                          {list}
+                        </div>
+                      )}
+                    />
                   )}
 
                   {/* Child Operations (for parent operations) */}

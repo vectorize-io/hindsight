@@ -80,7 +80,11 @@ class APIServer:
         self.base_path = base_path
         self.port = port
         self.process = None
-        self.env = {**os.environ, **(env or {})}
+        # These servers share one embedded database of their own (they run one at a time).
+        # Without this they open the default pg0 instance, which in CI is the suite's main
+        # API server's database: the two then share one task queue, so a request here can
+        # sit behind that server's work, and this server's worker can claim its jobs.
+        self.env = {**os.environ, "HINDSIGHT_API_DATABASE_URL": "pg0://hindsight-it", **(env or {})}
         if base_path:
             self.env["HINDSIGHT_API_BASE_PATH"] = base_path
 
@@ -147,6 +151,10 @@ class APIServer:
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.stop()
+        if exc_type is not None:
+            # The server's log is otherwise lost with the runner; a failed test should show why.
+            with open(self.log_file.name) as f:
+                print(f"API server log (port {self.port}), last 200 lines:\n" + "".join(f.readlines()[-200:]))
 
 
 class DockerComposeStack:

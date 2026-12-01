@@ -1,9 +1,11 @@
-"""Liveness/health probes over aiohttp, async only.
+"""Outbound HTTP over aiohttp, async only.
 
-hindsight-embed makes no outbound HTTP calls other than these loopback probes
-(is the daemon / UI / control center answering?). They run on aiohttp; the sync
+hindsight-embed makes no outbound HTTP calls other than these: loopback probes
+(is the daemon / UI / control center answering?) and the one-shot download of
+the CLI binary on Windows (:func:`download`). They run on aiohttp; the sync
 CLI and the control center's threaded HTTP handlers drive them through
-:func:`probe_get`, which owns the ``asyncio.run`` at the sync boundary.
+:func:`probe_get` / :func:`download`, which own the ``asyncio.run`` at the sync
+boundary.
 
 Each probe opens and closes its own ``ClientSession``: probes are one-shots
 spread across short-lived loops, so there is no session worth keeping.
@@ -15,10 +17,14 @@ import asyncio
 import concurrent.futures
 import functools
 import json
+from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
-from typing import Any
+from pathlib import Path
+from typing import Any, TypeVar
 
 import aiohttp
+
+_T = TypeVar("_T")
 
 
 @dataclass(frozen=True)
@@ -78,6 +84,26 @@ def probe_get(url: str, *, read_timeout: float, connect_timeout: float | None = 
     This blocks the caller for the probe's bounded timeout, exactly as the sync
     client it replaced did; async callers should await :func:`aprobe_get`.
     """
-    probe = functools.partial(aprobe_get, url, read_timeout=read_timeout, connect_timeout=connect_timeout)
+    return _run_on_own_loop(
+        functools.partial(aprobe_get, url, read_timeout=read_timeout, connect_timeout=connect_timeout)
+    )
+
+
+async def adownload(url: str, dest: Path, *, read_timeout: float) -> None:
+    """Stream ``url`` into ``dest``. Raises on a non-2xx answer or a transport error."""
+    async with aiohttp.ClientSession(timeout=_timeout(read_timeout, None)) as session:
+        async with session.get(url, raise_for_status=True) as response:
+            with open(dest, "wb") as out:
+                async for chunk in response.content.iter_chunked(1 << 16):
+                    out.write(chunk)
+
+
+def download(url: str, dest: Path, *, read_timeout: float) -> None:
+    """Sync entry point for :func:`adownload` (same loop rules as :func:`probe_get`)."""
+    _run_on_own_loop(functools.partial(adownload, url, dest, read_timeout=read_timeout))
+
+
+def _run_on_own_loop(make_coro: Callable[[], Coroutine[Any, Any, _T]]) -> _T:
+    # See probe_get: never run on (or clear) the caller's event loop.
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-        return pool.submit(asyncio.run, probe()).result()
+        return pool.submit(asyncio.run, make_coro()).result()

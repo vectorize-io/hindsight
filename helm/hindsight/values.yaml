@@ -23,7 +23,7 @@ api:
   terminationGracePeriodSeconds: 60
   # revisionHistoryLimit: 3  # overrides the global revisionHistoryLimit
   image:
-    repository: ghcr.io/vectorize-io/hindsight-api
+    repository: images.hindsight.ai/hindsight-api
     pullPolicy: IfNotPresent
     # tag defaults to .Values.version if not specified
 
@@ -174,7 +174,7 @@ worker:
   # the rest, then hands them back (~27s).
   terminationGracePeriodSeconds: 60
   image:
-    repository: ghcr.io/vectorize-io/hindsight-api
+    repository: images.hindsight.ai/hindsight-api
     pullPolicy: IfNotPresent
     # tag: ""  # defaults to .Values.version, then Chart.appVersion if not specified
 
@@ -292,7 +292,7 @@ controlPlane:
   replicaCount: 1
   # revisionHistoryLimit: 3  # overrides the global revisionHistoryLimit
   image:
-    repository: ghcr.io/vectorize-io/hindsight-control-plane
+    repository: images.hindsight.ai/hindsight-control-plane
     pullPolicy: IfNotPresent
     # tag defaults to .Values.version if not specified
 

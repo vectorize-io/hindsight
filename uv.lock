@@ -1934,7 +1934,7 @@ requires-dist = [
     { name = "sentence-transformers", marker = "extra == 'local-ml'", specifier = ">=6.2.0" },
     { name = "sqlalchemy", specifier = ">=2.0.44,<2.1" },
     { name = "testcontainers", marker = "extra == 'test'", specifier = ">=4.0.0" },
-    { name = "text2date", specifier = ">=0.1.0" },
+    { name = "text2date", specifier = ">=0.1.3" },
     { name = "tokenizers", marker = "extra == 'local-ml'", specifier = ">=0.23.1,<0.24.0" },
     { name = "tokenizers", marker = "extra == 'local-onnx'", specifier = ">=0.23.1,<0.24.0" },
     { name = "toktok-rs", specifier = ">=0.5.0" },
@@ -5323,15 +5323,16 @@ wheels = [
 
 [[package]]
 name = "text2date"
-version = "0.1.0"
+version = "0.1.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
+    { name = "threadpoolctl" },
     { name = "tzdata" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/8b/7d/819e356ef6ebdeadb9ed3eae0232abbcc142a0ce2a3061d1bd21309e9bc5/text2date-0.1.0.tar.gz", hash = "sha256:a441b57e442cf46f8ba1618471e13bf4c3c0441f476ce7e55b62bbd831dd0b11", size = 8995680, upload-time = "2026-11-27T10:46:43.876Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/53/fa/907d5ecaf03b87a3ca1644fd1e21af465e31a1f9f7abc92b38f747183323/text2date-0.1.3.tar.gz", hash = "sha256:7bd904abb922997b8972a26ff9e27b776b8eef3dad781b90d6526392b0e25abb", size = 8999101, upload-time = "2026-12-01T09:02:09.332Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6c/dd/faee65ce9adbe5a0ea5561ee7e4359800561e4b9757dd80c445bf69f1f11/text2date-0.1.0-py3-none-any.whl", hash = "sha256:5eda5136c20260d2ad25bd5914f06c1429829291ab03909713ed535f3d494303", size = 8995385, upload-time = "2026-11-27T10:46:41.693Z" },
+    { url = "https://files.pythonhosted.org/packages/37/e2/1f61f8c98f31418eb8ba62b2ef35d866caa82e5a7954843a0a4f17e0cb41/text2date-0.1.3-py3-none-any.whl", hash = "sha256:c6059b6847c58483a75a9a0212a20a81656b592262dc5cb039f1c80ab881d4b7", size = 8999153, upload-time = "2026-12-01T09:02:06.239Z" },
 ]
 
 [[package]]

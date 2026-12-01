@@ -64,6 +64,10 @@ def _should_monitor(scope: Scope) -> bool:
     # seconds of work on a big bank, abandoned whenever the user switches tab.
     if path.endswith("/graph") and scope.get("method") == "GET":
         return True
+    # The observation tree behind the control plane's Observations tab: every
+    # observation of the bank, seconds of work on a big one (#7029).
+    if path.endswith("/observations/tree") and scope.get("method") == "GET":
+        return True
     # Knowledge-bank search: a read like recall, queued in the same kind of admission
     # lane. Its body can carry a base64 image or clip, which is fine: the pump holds
     # at most one message ahead of the app.

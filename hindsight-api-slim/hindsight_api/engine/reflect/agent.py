@@ -361,8 +361,9 @@ async def _generate_structured_output(
 
         DynamicModel = _model_for(response_schema, "StructuredResponse")
 
-        # Include the full schema in the prompt for better LLM guidance
-        schema_str = json.dumps(response_schema, indent=2, ensure_ascii=False)
+        # Include the full schema in the prompt for better LLM guidance. Compact, like the
+        # providers' prompt-injected schemas: indentation only adds tokens (#6427).
+        schema_str = json.dumps(response_schema, separators=(",", ":"), ensure_ascii=False)
 
         # Build field descriptions for the prompt
         field_descriptions = []
@@ -994,6 +995,14 @@ async def _run_reflect_agent_inner(
                     # so a payload that never parsed is not swapped for an answer
                     # written by another prompt without the run saying so.
                     raise DocumentSectionsInvalidError(["(closing done): the model would not re-emit the document"])
+                if reply is not None:
+                    # A reply that names no ``done`` is thrown away and the answer written again,
+                    # which used to show only as a ``final`` step in the timings (#6956). A failed
+                    # call logs its own reason, and no request (nothing cached to ride) is normal.
+                    logger.warning(
+                        f"[REFLECT {reflect_id}] closing done reply named no done call; "
+                        "answering through the standalone synthesis prompt"
+                    )
                 return await _forced_final_synthesis(iterations_completed)
             try:
                 return await _process_done_tool(

@@ -93,10 +93,18 @@ async def test_an_async_ingest_is_one_operation_the_worker_finishes_even_split_i
     ops = (await kb.operations(knowledge_bank, limit=100)).body["operations"]
     ingests = [op for op in ops if op["task_type"] == "knowledge_ingest"]
     assert len(ingests) == 3 and parent_id in {op["id"] for op in ingests}, ingests
+    # The parent is marked as one (#6929): the background-operations panel, which hides parents, lists
+    # just the two children, and the parent itself lists them.
+    children = (await kb.operations(knowledge_bank, limit=100, exclude_parents=True)).body["operations"]
+    assert sorted(op["id"] for op in children) == sorted(op["id"] for op in ingests if op["id"] != parent_id)
     deadline = asyncio.get_running_loop().time() + 30
     while (status := (await kb.operation(knowledge_bank, parent_id)).body)["status"] != "completed":
         assert status["status"] in ("pending", "processing") and asyncio.get_running_loop().time() < deadline, status
         await asyncio.sleep(0.2)
+    assert [(c["sub_batch_index"], c["status"]) for c in status["child_operations"]] == [
+        (1, "completed"),
+        (2, "completed"),
+    ], status
 
 
 async def test_a_text_hit_comes_back_with_the_passages_around_it_as_the_budget_allows(kb, knowledge_bank):
@@ -263,6 +271,23 @@ async def test_deleting_a_document_removes_it_from_search(kb, knowledge_bank):
     assert (await kb.document(knowledge_bank, "billing")).status == 404
     assert (await kb.get(knowledge_bank)).body["document_count"] == 2
     assert (await kb.delete_document(knowledge_bank, "billing")).status == 404
+
+
+async def test_a_document_with_a_path_like_id_can_be_read_downloaded_and_deleted(kb, knowledge_bank):
+    # Syncing a docs tree names documents by their path. The published client sends the "/" encoded, and
+    # every per-document route must still reach the document (#6910): before, ingest, list and search
+    # took the id but reading, downloading and deleting it answered 404, so a sync could not prune.
+    doc_id = "guides/setup"
+    await kb.ingest(knowledge_bank, [{"document_id": doc_id, "text": GUIDES["keys"], "filename": "setup.md"}])
+
+    detail = await kb.document(knowledge_bank, doc_id)
+    assert detail.status == 200 and detail.body["document_id"] == doc_id, detail.body
+    assert (await kb.file(knowledge_bank, doc_id)).raw.decode() == GUIDES["keys"]
+    assert (await _hits(kb, knowledge_bank, query="rotate an api key", first=1)) == [doc_id]
+
+    assert (await kb.delete_document(knowledge_bank, doc_id)).status == 200
+    assert (await kb.document(knowledge_bank, doc_id)).status == 404
+    assert await _hits(kb, knowledge_bank, query="rotate an api key") == []
 
 
 def _text_pdf(text: str) -> bytes:

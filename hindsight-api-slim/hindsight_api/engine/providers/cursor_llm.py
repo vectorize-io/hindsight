@@ -406,7 +406,7 @@ class CursorLLM(LLMInterface):
             schema = provider_json_schema(response_format)
             prompt += (
                 "\n\nYou must respond with valid JSON matching this schema:\n"
-                f"{json.dumps(schema, indent=2, ensure_ascii=False)}\n\n"
+                f"{json.dumps(schema, separators=(',', ':'), ensure_ascii=False)}\n\n"
                 "Respond with ONLY the JSON, no markdown formatting."
             )
 
