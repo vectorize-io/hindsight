@@ -946,7 +946,8 @@ class GeminiLLM(LLMInterface):
             generation_config["responseMimeType"] = "application/json"
             if schema:
                 system_texts.append(
-                    "You must respond with valid JSON matching this schema:\n" + json.dumps(schema, ensure_ascii=False)
+                    "You must respond with valid JSON matching this schema:\n"
+                    + json.dumps(schema, separators=(",", ":"), ensure_ascii=False)
                 )
                 # #2699: Gemini always grammar-enforces structured output via its native
                 # response_schema (``strict`` is an OpenAI concept, meaningless here). Set

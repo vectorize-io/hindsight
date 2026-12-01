@@ -361,8 +361,9 @@ async def _generate_structured_output(
 
         DynamicModel = _model_for(response_schema, "StructuredResponse")
 
-        # Include the full schema in the prompt for better LLM guidance
-        schema_str = json.dumps(response_schema, indent=2, ensure_ascii=False)
+        # Include the full schema in the prompt for better LLM guidance. Compact, like the
+        # providers' prompt-injected schemas: indentation only adds tokens (#6427).
+        schema_str = json.dumps(response_schema, separators=(",", ":"), ensure_ascii=False)
 
         # Build field descriptions for the prompt
         field_descriptions = []
