@@ -44,9 +44,9 @@ def _pod_env(worker_id: str) -> dict[str, str]:
         # A hostname-derived id in a real pod: the new pod never has the old one's.
         "HINDSIGHT_API_WORKER_ID": worker_id,
         "HINDSIGHT_API_WORKER_SHUTDOWN_DRAIN_SECONDS": str(DRAIN_SECONDS),
-        # The interrupted run counts against the retry budget; the suite's 0 would
-        # fail the handed-back operation instead of letting the new pod run it.
-        "HINDSIGHT_API_WORKER_MAX_RETRIES": "1",
+        # The suite's WORKER_MAX_RETRIES of 0 stays on purpose: a signalled stop must
+        # not spend the retry budget (#7060). When it did, this story raised the
+        # budget to 1, and with 0 the old pod failed the operation it handed back.
     }
 
 
