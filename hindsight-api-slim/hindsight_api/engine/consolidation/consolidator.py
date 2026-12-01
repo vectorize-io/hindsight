@@ -2138,6 +2138,8 @@ async def _run_consolidation_job(
                 sub_deleted: int = 0
                 sub_llm_failed = False
                 sub_ids = [m["id"] for m in sub_batch]
+                # The facts the re-ask below may pick up again; their stamp waits for it (#7026).
+                reaskable = {str(i) for i in sub_ids if reasked.get(str(i), 0) < 2} if len(sub_batch) > 1 else set()
                 if obs_tags_list:
                     sub_results: list[dict[str, Any]] = []
                     for pass_index, obs_tags in enumerate(obs_tags_list):
@@ -2157,6 +2159,9 @@ async def _run_consolidation_job(
                             config=config,
                             obs_tags_override=obs_tags,
                             mark_consolidated_ids=sub_ids if is_final_pass else None,
+                            # A fact an earlier scope already acted on is never re-asked.
+                            reaskable_ids=reaskable
+                            - {str(m["id"]) for m, r in zip(sub_batch, sub_results) if r.get("action") != "skipped"},
                         )
                         sub_deleted += pass_deleted
                         if pass_failed:
@@ -2169,9 +2174,11 @@ async def _run_consolidation_job(
                             sub_results = pass_results
                         else:
                             for i, (existing, new) in enumerate(zip(sub_results, pass_results)):
-                                if existing.get("action") == "skipped" and new.get("action") != "skipped":
+                                if existing.get("action") == "skipped":
+                                    # The last scope's skip reason wins, so whether a fact is
+                                    # re-asked is what the stamping (final) pass decided (#7026).
                                     sub_results[i] = new
-                                elif existing.get("action") != "skipped" and new.get("action") != "skipped":
+                                elif new.get("action") != "skipped":
                                     existing_created = existing.get(
                                         "created", 1 if existing.get("action") == "created" else 0
                                     )
@@ -2200,6 +2207,7 @@ async def _run_consolidation_job(
                         perf=batch_perf,
                         config=config,
                         mark_consolidated_ids=sub_ids,
+                        reaskable_ids=reaskable,
                     )
 
                 all_deleted += sub_deleted
@@ -2219,12 +2227,13 @@ async def _run_consolidation_job(
                         f" {sub_batch[0]['id']}, marking consolidation_failed_at"
                     )
                 else:
-                    # A fact the response never acted on is stamped consolidated all the same, and
-                    # would never be shown to the model again. In a batch that is as likely an
-                    # oversight as a judgement (a small model handles seven of eight facts and
-                    # forgets the eighth), so the facts it left are asked again together, in a
-                    # smaller batch; one that batch forgets too gets a last call of its own.
-                    # Skipped while alone is the model's answer (chatter) and is never re-asked.
+                    # A fact the response never acted on, in a batch, is as likely an oversight as
+                    # a judgement (a small model handles seven of eight facts and forgets the
+                    # eighth), so the facts it left are asked again together, in a smaller batch;
+                    # one that batch forgets too gets a last call of its own. Skipped while alone
+                    # is the model's answer (chatter) and is never re-asked. The batch left these
+                    # facts unstamped (``reaskable``): stamping them with the first response is what
+                    # let a failed or cut-off re-ask leave them "consolidated" with nothing (#7026).
                     ignored = (
                         [
                             m
@@ -2753,6 +2762,7 @@ async def _process_memory_batch(
     config: Any = None,
     obs_tags_override: list[str] | None = None,
     mark_consolidated_ids: list[Any] | None = None,
+    reaskable_ids: set[str] | None = None,
 ) -> tuple[list[dict[str, Any]], int, bool]:
     """
     Process a batch of memories in a single LLM call.
@@ -2777,6 +2787,11 @@ async def _process_memory_batch(
             batch's write transaction, so the stamps share the fate of the observations
             derived from the same LLM response (#3876). None on a pass that is not the
             final one for these memories — the caller stamps once, on the last pass.
+        reaskable_ids: Of ``mark_consolidated_ids``, the facts the caller will ask about
+            again if this response leaves them unaddressed (result ``no_durable_knowledge``).
+            Those are not stamped here: the re-ask stamps them with its own writes, or marks
+            them failed. Stamped now, a re-ask that failed or never ran (a deferred job, a
+            worker stop) left them consolidated with no observation (#7026).
     """
     # Map the source memories this batch consumes onto the consolidation trace.
     record_source_memory_ids([str(m["id"]) for m in memories])
@@ -3277,6 +3292,11 @@ async def _process_memory_batch(
                     # half-applied batch orphan its sources forever: the pending-consolidation predicate
                     # excludes a stamped fact, so nothing would ever rebuild what the batch failed to
                     # write (#3876).
+                    if reaskable_ids:
+                        # The complement of the ``no_durable_knowledge`` result below: exactly the
+                        # facts the caller re-asks, so none is re-asked already stamped (#7026).
+                        addressed = per_memory_created | per_memory_updated | set(triage.chatter) | set(honored_skips)
+                        stamp_ids = [i for i in stamp_ids if str(i) not in reaskable_ids or str(i) in addressed]
                     if stamp_ids:
                         await get_memories().mark_consolidated(
                             conn=conn,
