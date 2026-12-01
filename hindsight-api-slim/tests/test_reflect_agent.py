@@ -3246,7 +3246,7 @@ class TestReflectFinishesThroughDone:
         assert closing["n_messages"] == previous["n_messages"] + 1
 
     @pytest.mark.asyncio
-    async def test_a_provider_that_will_not_call_done_falls_back_to_the_standalone_prompt(self, mock_functions):
+    async def test_a_provider_that_will_not_call_done_falls_back_to_the_standalone_prompt(self, mock_functions, caplog):
         provider = _ScriptedProvider(
             scripted=[
                 *self._searches(),
@@ -3274,6 +3274,8 @@ class TestReflectFinishesThroughDone:
 
         assert result.text == "synthesized"
         provider.call.assert_awaited()
+        # The thrown-away closing reply is said out loud, not only visible as a "final" step (#6956).
+        assert "closing done reply named no done call" in caplog.text
 
 
 class TestReflectKeepsItsPrefixStable:
