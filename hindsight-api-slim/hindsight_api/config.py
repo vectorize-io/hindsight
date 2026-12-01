@@ -212,6 +212,11 @@ ENV_LLM_STRUCTURED_OUTPUT_IN_PROMPT = "HINDSIGHT_API_LLM_STRUCTURED_OUTPUT_IN_PR
 # identify — and the off switch for an endpoint that rejects images despite its
 # model name.
 ENV_LLM_VISION = "HINDSIGHT_API_LLM_VISION"
+# The same override for one model only, so turning images on for a vision model behind a
+# gateway does not also claim the text-only reflect model reads them (#7069). Unset: falls
+# back to ENV_LLM_VISION.
+ENV_VLM_VISION = "HINDSIGHT_API_VLM_VISION"
+ENV_REFLECT_LLM_VISION = "HINDSIGHT_API_REFLECT_LLM_VISION"
 # Whether the LiteLLM-backed providers (``litellm``, ``litellmrouter``, ``bedrock``) mark the
 # prompt for the provider's prompt cache and keep one reply shape across a tool conversation.
 # Tri-state like ENV_LLM_VISION: unset turns it on for a model named "claude"; true/false
@@ -3763,6 +3768,10 @@ class HindsightConfig:
     # Tri-state override for "can this LLM read images?". None defers to the
     # provider's own answer; True/False overrides it. See ENV_LLM_VISION.
     llm_vision: bool | None = field(default=None, kw_only=True)
+    # Per-model versions of llm_vision: the model that reads retain attachments, and reflect's.
+    # None falls back to llm_vision. See ENV_VLM_VISION.
+    vlm_vision: bool | None = field(default=None, kw_only=True)
+    reflect_llm_vision: bool | None = field(default=None, kw_only=True)
     # Tri-state override for "mark the prompt for the cache?" on LiteLLM. None defers to the
     # model name. See ENV_LLM_LITELLM_PROMPT_CACHE.
     llm_litellm_prompt_cache: bool | None = field(default=None, kw_only=True)
@@ -5226,6 +5235,8 @@ class HindsightConfig:
             llm_send_bank_as_user=os.getenv(ENV_LLM_SEND_BANK_AS_USER, str(DEFAULT_LLM_SEND_BANK_AS_USER)).lower()
             in ("true", "1"),
             llm_vision=_parse_tristate_bool(ENV_LLM_VISION, os.getenv(ENV_LLM_VISION)),
+            vlm_vision=_parse_tristate_bool(ENV_VLM_VISION, os.getenv(ENV_VLM_VISION)),
+            reflect_llm_vision=_parse_tristate_bool(ENV_REFLECT_LLM_VISION, os.getenv(ENV_REFLECT_LLM_VISION)),
             llm_litellm_prompt_cache=_parse_tristate_bool(
                 ENV_LLM_LITELLM_PROMPT_CACHE, os.getenv(ENV_LLM_LITELLM_PROMPT_CACHE)
             ),

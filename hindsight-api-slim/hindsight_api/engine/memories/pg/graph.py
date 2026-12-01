@@ -498,11 +498,15 @@ async def entity_map_for_units(
         _as_uuids(unit_ids),
     )
     by_unit: dict[str, list[dict[str, str]]] = {}
+    # A set per unit, not a scan of its bucket per row: an observation inheriting hundreds of
+    # entities made the scan quadratic, on the event loop (#7029).
+    seen: set[tuple[str, str]] = set()
     for row in rows:
         unit_key = str(row["unit_id"])
         entity_id = str(row["entity_id"])
         bucket = by_unit.setdefault(unit_key, [])
-        if not any(existing["entity_id"] == entity_id for existing in bucket):
+        if (unit_key, entity_id) not in seen:
+            seen.add((unit_key, entity_id))
             bucket.append({"entity_id": entity_id, "canonical_name": row["canonical_name"]})
     return by_unit
 

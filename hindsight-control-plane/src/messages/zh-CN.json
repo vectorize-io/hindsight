@@ -2822,7 +2822,8 @@
     "observations": "观察",
     "filesMode": "文件",
     "constellationMode": "星图",
-    "sourcesLegend": "来源"
+    "sourcesLegend": "来源",
+    "refresh": "刷新"
   },
   "wrapped": {
     "brand": "Hindsight Wrapped",

@@ -133,3 +133,33 @@ async def test_scoped_submits_are_not_deduped(memory, request_context, no_inline
         assert await _count_pending(pool, bank_id) == 2
     finally:
         await _cleanup(pool, bank_id)
+
+
+@pytest.mark.asyncio
+async def test_a_pending_row_without_a_task_does_not_swallow_the_next_submit(
+    memory, request_context, no_inline_execution
+):
+    """#7017: a pending consolidation with no task_payload is never claimed by a worker. It
+    used to count as "already queued", so every later submit was deduplicated into it and the
+    bank stopped consolidating, silently and for good."""
+    bank_id = f"test-atomic-{uuid.uuid4().hex[:8]}"
+    pool = await memory._get_pool()
+    await _ensure_bank(pool, bank_id)
+    try:
+        shell = uuid.uuid4()
+        await pool.execute(
+            "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, task_payload) "
+            "VALUES ($1, $2, 'consolidation', 'pending', NULL)",
+            shell,
+            bank_id,
+        )
+        submitted = await memory.submit_async_consolidation(bank_id=bank_id, request_context=request_context)
+        assert not submitted.get("deduplicated")
+        assert submitted["operation_id"] != str(shell)
+        runnable = await pool.fetchval(
+            "SELECT task_payload IS NOT NULL FROM async_operations WHERE operation_id = $1",
+            uuid.UUID(submitted["operation_id"]),
+        )
+        assert runnable
+    finally:
+        await _cleanup(pool, bank_id)

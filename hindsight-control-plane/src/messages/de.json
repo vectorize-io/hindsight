@@ -2822,7 +2822,8 @@
     "observations": "Beobachtungen",
     "filesMode": "Dateien",
     "constellationMode": "Konstellation",
-    "sourcesLegend": "Quellen"
+    "sourcesLegend": "Quellen",
+    "refresh": "Aktualisieren"
   },
   "wrapped": {
     "brand": "Hindsight Wrapped",

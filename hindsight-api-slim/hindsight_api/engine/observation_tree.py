@@ -110,7 +110,10 @@ class TreeFolder:
 @dataclass
 class _Node:
     members: np.ndarray  # indices into the observation list
-    centroid: np.ndarray | None
+    # Grouped by entity (a topic, or the rest of one), so it links to related topics; a calendar
+    # misc file is not. (Each node used to keep its dense centroid, one float per entity in the
+    # bank: thousands of nodes over a 200k-entity vocabulary ran a large bank out of memory, #7029.)
+    clustered: bool
     children: list["_Node"] = field(default_factory=list)
     top_entities: list[str] = field(default_factory=list)
     slug: str = ""
@@ -151,6 +154,25 @@ class _Features:
         remap[members] = np.arange(len(members))
         return _Features(remap[self.rows[keep]], self.cols[keep], self.vals[keep], self.vocab, len(members))
 
+    def partition(self, labels: np.ndarray) -> dict[int, "_Features"]:
+        """``subset(np.flatnonzero(labels == c))`` for every label ``c`` at once, in one pass: a
+        subset per child scanned the whole group once per child, and a rest has thousands."""
+        sizes = np.bincount(labels)
+        by_label = np.argsort(labels, kind="stable")
+        # Each row's position among the rows sharing its label.
+        local = np.empty(self.n, dtype=np.int64)
+        local[by_label] = np.arange(self.n) - np.repeat(np.cumsum(sizes) - sizes, sizes)
+        entry_labels = labels[self.rows]
+        entries = np.argsort(entry_labels, kind="stable")
+        bounds = np.searchsorted(entry_labels[entries], np.arange(len(sizes) + 1))
+        parts: dict[int, _Features] = {}
+        for c in np.flatnonzero(sizes):
+            mine = entries[bounds[c] : bounds[c + 1]]
+            parts[int(c)] = _Features(
+                local[self.rows[mine]], self.cols[mine], self.vals[mine], self.vocab, int(sizes[c])
+            )
+        return parts
+
     def reweighted(self) -> "_Features":
         """Re-weight by rarity *inside this group*, so what the whole group shares (the
         reason it is a group) stops gluing it together and the split follows what differs."""
@@ -159,25 +181,6 @@ class _Features:
         norms = np.sqrt(np.bincount(self.rows, weights=vals**2, minlength=self.n))
         vals = vals / np.where(norms == 0, 1, norms)[self.rows]
         return _Features(self.rows, self.cols, vals, self.vocab, self.n)
-
-    def sims(self, centroids: np.ndarray) -> np.ndarray:
-        """Cosine similarity of every row to every centroid, shape (n, k)."""
-        out = np.empty((self.n, len(centroids)))
-        for c, centre in enumerate(centroids):
-            out[:, c] = np.bincount(self.rows, weights=self.vals * centre[self.cols], minlength=self.n)
-        return out
-
-    def centroids(self, labels: np.ndarray, k: int) -> np.ndarray:
-        cent = np.zeros((k, len(self.vocab)))
-        np.add.at(cent, (labels[self.rows], self.cols), self.vals)
-        norms = np.linalg.norm(cent, axis=1, keepdims=True)
-        return cent / np.where(norms == 0, 1, norms)
-
-    def dense_row(self, i: int) -> np.ndarray:
-        row = np.zeros(len(self.vocab))
-        mask = self.rows == i
-        row[self.cols[mask]] = self.vals[mask]
-        return row
 
 
 @dataclass
@@ -222,19 +225,47 @@ def _seed_entities(feats: _Features, k: int, exclude: frozenset[int], min_rows: 
     observations kept their file across a 1% change. Greedy coverage seeding stopped at one
     seed when one entity sat on most rows, leaving a 497-observation file.)"""
     mass = np.bincount(feats.cols, weights=feats.vals, minlength=len(feats.vocab))
-    df = np.bincount(feats.cols[feats.vals > 0], minlength=len(feats.vocab))
-    rows_of = {}
+    # Each entity's rows, as one slice of the positive entries sorted by entity: a mask over every
+    # entry per candidate made this quadratic in the size of the group.
+    positive = feats.vals > 0
+    by_col = np.argsort(feats.cols[positive], kind="stable")
+    rows_by_col = feats.rows[positive][by_col]
+    starts = np.searchsorted(feats.cols[positive][by_col], np.arange(len(feats.vocab) + 1))
+    df = np.diff(starts)
+    # Which chosen seeds sit on each row, so a candidate is only compared with the seeds it
+    # shares a row with (a seed sharing none has Jaccard 0): comparing it with every chosen seed
+    # was quadratic in a rest, which takes every small subject at once.
+    seeds_on: dict[int, list[int]] = {}
+    size_of: dict[int, int] = {}
     chosen: list[int] = []
     candidates = [c for c in np.flatnonzero(df >= min_rows) if int(c) not in exclude]
     for c in sorted(candidates, key=lambda c: (-round(mass[c], 9), feats.vocab[c])):
-        rows = set(feats.rows[(feats.cols == c) & (feats.vals > 0)].tolist())
-        if any(len(rows & rows_of[o]) / len(rows | rows_of[o]) > SEED_OVERLAP for o in chosen):
+        rows = set(rows_by_col[starts[c] : starts[c + 1]].tolist())
+        shared = Counter(o for r in rows for o in seeds_on.get(r, ()))
+        if any(n / (len(rows) + size_of[o] - n) > SEED_OVERLAP for o, n in shared.items()):
             continue
-        rows_of[int(c)] = rows
+        size_of[int(c)] = len(rows)
+        for r in rows:
+            seeds_on.setdefault(r, []).append(int(c))
         chosen.append(int(c))
         if len(chosen) == k:
             break
     return chosen
+
+
+def _best_group(n: int, rows: np.ndarray, score: np.ndarray, group: np.ndarray, min_score: float) -> np.ndarray:
+    """Per row, the group with the highest score at or over ``min_score``, ties to the lowest group
+    (what argmax over a dense (n, k) score matrix picks); -1 for a row with none. Sparse: the dense
+    matrix had a column per group, and a rest's groups number in the thousands."""
+    keep = score >= min_score
+    rows, score, group = rows[keep], score[keep], group[keep]
+    order = np.lexsort((group, -score, rows))
+    rows, group = rows[order], group[order]
+    first = np.ones(len(rows), dtype=bool)
+    first[1:] = rows[1:] != rows[:-1]
+    best = np.full(n, -1, dtype=np.int64)
+    best[rows[first]] = group[first]
+    return best
 
 
 def _assign(feats: _Features, seeds: list[int]) -> np.ndarray:
@@ -248,35 +279,52 @@ def _assign(feats: _Features, seeds: list[int]) -> np.ndarray:
     history landed in a topic about CLAUDE.md system stories.) No k-means rounds after this:
     each round let a small change in the bank ripple through every group."""
     k = len(seeds)
-    cent = np.zeros((k, len(feats.vocab)))
-    cent[np.arange(k), seeds] = 1.0
-    sims = feats.sims(cent)
-    labels = np.where(sims.max(axis=1) > 0, sims.argmax(axis=1), k)
-    loose = np.flatnonzero(labels == k)
-    if len(loose) and len(loose) < feats.n:
-        # Entities each seeded group carries on at least two rows.
-        counts = np.zeros((k, len(feats.vocab)))
-        placed = labels[feats.rows] < k
-        np.add.at(counts, (labels[feats.rows][placed], feats.cols[placed]), 1)
-        carried = counts >= 2
+    vocab_size = len(feats.vocab)
+    seed_of = np.full(vocab_size, -1, dtype=np.int64)
+    seed_of[seeds] = np.arange(k)
+    group = seed_of[feats.cols]
+    on_seed = (group >= 0) & (feats.vals > 0)
+    best = _best_group(feats.n, feats.rows[on_seed], feats.vals[on_seed], group[on_seed], 0.0)
+    labels = np.where(best >= 0, best, k)
+    loose = labels == k
+    if loose.any() and not loose.all():
+        # Entities each seeded group carries on at least two rows, as sorted (group, entity) keys.
+        placed = ~loose[feats.rows]
+        keys, counts = np.unique(labels[feats.rows[placed]] * vocab_size + feats.cols[placed], return_counts=True)
+        carried = keys[counts >= 2]
+        carried_col, carried_group = carried % vocab_size, carried // vocab_size
+        by_col = np.argsort(carried_col, kind="stable")
+        carried_col, carried_group = carried_col[by_col], carried_group[by_col]
+        # Each loose row's entries, once per group carrying that entity.
+        entry = np.flatnonzero(loose[feats.rows])
+        lo = np.searchsorted(carried_col, feats.cols[entry], side="left")
+        hi = np.searchsorted(carried_col, feats.cols[entry], side="right")
+        fan = hi - lo
+        entry = np.repeat(entry, fan)
+        groups = carried_group[np.repeat(lo, fan) + np.arange(fan.sum()) - np.repeat(np.cumsum(fan) - fan, fan)]
+        # The weight each loose row shares with each group, summed in entry order like the
+        # dense bincount was, so the shares come out bit for bit the same.
+        pair, inverse = np.unique(feats.rows[entry] * k + groups, return_inverse=True)
+        shared = np.bincount(inverse, weights=feats.vals[entry], minlength=len(pair))
         total = np.bincount(feats.rows, weights=feats.vals, minlength=feats.n)
-        shared = np.zeros((feats.n, k))
-        for g in range(k):
-            shared[:, g] = np.bincount(feats.rows, weights=feats.vals * carried[g, feats.cols], minlength=feats.n)
-        part = shared[loose] / np.where(total[loose] == 0, 1, total[loose])[:, None]
-        labels[loose] = np.where(part.max(axis=1) >= SHARE_TO_JOIN, part.argmax(axis=1), k)
+        pair_rows = pair // k
+        part = shared / np.where(total[pair_rows] == 0, 1, total[pair_rows])
+        joined = _best_group(feats.n, pair_rows, part, pair % k, SHARE_TO_JOIN)
+        labels[loose] = np.where(joined[loose] >= 0, joined[loose], k)
     return labels
 
 
 def _split(
-    feats: _Features,
+    sub: _Features,
     members: np.ndarray,
     depth: int,
     ancestors: frozenset[int] = frozenset(),
     leftovers: bool = False,
 ) -> _Node:
-    sub = feats.subset(members)
-    node = _Node(members=members, centroid=sub.centroids(np.zeros(sub.n, dtype=np.int64), 1)[0])
+    """Split ``members`` (observation indices), whose features are ``sub`` (one row per member, in
+    order). Each child gets its slice of ``sub``: slicing the whole bank's features at every node
+    cost a scan of the bank per node."""
+    node = _Node(members=members, clustered=True)
     # ``leftovers``: this is a folder's rest. It is split even when it fits one file, and around a
     # single subject: misc is for what has no name, so a subject in it is worth a file of its own.
     min_rows = SMALL_TOPIC_MIN if leftovers else LEAF_MIN
@@ -310,11 +358,12 @@ def _split(
     if len(kept) < 2 and not (leftovers and kept[0] != rest):
         return node
     node.children = []
+    parts = sub.partition(labels)
     for c in kept:
         own = frozenset([seeds[c]]) if c < rest else frozenset()
         # The rest is re-split with the small-topic minimum; a topic, even one found among
         # leftovers, is split like any other.
-        child = _split(feats, members[labels == c], depth + 1, ancestors | own, leftovers=c == rest)
+        child = _split(parts[c], members[labels == c], depth + 1, ancestors | own, leftovers=c == rest)
         child.seed = local.vocab[seeds[c]] if c < rest else ""
         child.rest = c == rest
         if child.rest and child.children:
@@ -327,17 +376,30 @@ def _split(
     return node
 
 
+@dataclass
+class _EntityCounts:
+    """How many of a folder's observations carry each entity, counted once for all its children
+    (recounting the parent per child was quadratic in a folder's number of topics)."""
+
+    df: Counter[int]
+    n: int
+
+    @classmethod
+    def of(cls, members: np.ndarray | list[int], obs_cols: list[list[int]]) -> "_EntityCounts":
+        return cls(Counter(c for i in members for c in obs_cols[i]), len(members))
+
+
 def _distinctive(
     members: np.ndarray | list[int],
-    parent: np.ndarray | list[int],
+    parent: _EntityCounts,
     obs_cols: list[list[int]],
     vocab: list[str],
     taken: frozenset[str] = frozenset(),
 ) -> list[str]:
     """Up to five entities common in ``members`` but rarer in ``parent``, most distinctive first."""
-    parent_df = Counter(c for i in parent for c in obs_cols[i])
+    parent_df = parent.df
     df = Counter(c for i in members for c in obs_cols[i])
-    n, parent_n = len(members), len(parent)
+    n, parent_n = len(members), parent.n
     scored = sorted(
         ((df[c] / n) * math.log((df[c] / n) / (parent_df[c] / parent_n)), vocab[c])
         for c in df
@@ -353,8 +415,9 @@ def _name_children(
 
     ``taken`` are the names its ancestors already use, so a child never repeats its parent."""
     used: set[str] = set()
+    parent = _EntityCounts.of(node.members, obs_cols)
     for child in node.children:
-        child.top_entities = _distinctive(child.members, node.members, obs_cols, vocab, taken)
+        child.top_entities = _distinctive(child.members, parent, obs_cols, vocab, taken)
         if not child.top_entities and not child.rest:
             # Nothing sets it apart from its parent (a bank small enough for one topic file):
             # title it after its most common entities (its path stays LONE_NAME).
@@ -447,7 +510,8 @@ def _ranked(node: _Node, observations: list[TreeObservation]) -> list[TreeObserv
 def _link(source: _Node, target: _Node) -> str:
     """A link relative to the file it sits in (./x.md, ../y/z.md), so the bundle works wherever it is
     mounted or unpacked: an absolute /x.md resolves against the host's root, not the bundle's."""
-    rel = posixpath.relpath(_file_path(target), posixpath.dirname(_file_path(source)) or ".")
+    # Anchored at "/" so relpath does not ask the OS for the working directory on every link.
+    rel = posixpath.relpath("/" + _file_path(target), "/" + posixpath.dirname(_file_path(source)))
     return rel if rel.startswith("../") else "./" + rel
 
 
@@ -568,17 +632,19 @@ def _split_misc(node: _Node, observations: list[TreeObservation], obs_cols: list
     Each bucket is titled after what sets it apart from the folder: they all used to carry the
     folder's misc title, so an index listed twenty files under one name."""
     children: list[_Node] = []
+    parent: _EntityCounts | None = None
     for child in node.children:
         if child.rest and not child.children and len(child.members) > LEAF_MAX:
+            parent = parent or _EntityCounts.of(node.members, obs_cols)
             buckets = _calendar_buckets([int(i) for i in child.members], observations)
             for key in sorted(buckets):
                 ids = buckets[key]
-                about = _distinctive(ids, node.members, obs_cols, vocab)
+                about = _distinctive(ids, parent, obs_cols, vocab)
                 slug = f"{MISC_NAME}-{key}"
                 children.append(
                     _Node(
                         members=np.array(ids),
-                        centroid=None,
+                        clustered=False,
                         top_entities=about,
                         slug=slug,
                         path=posixpath.join(node.path, slug),
@@ -610,9 +676,9 @@ def build_observation_tree(
     feats, obs_cols = bank.feats, bank.obs_cols
     with_features = np.array([i for i, cs in enumerate(obs_cols) if cs], dtype=np.int64)
     without = [i for i, cs in enumerate(obs_cols) if not cs]
-    root = _Node(members=np.arange(len(observations)), centroid=None)
+    root = _Node(members=np.arange(len(observations)), clustered=False)
     if len(with_features):
-        clustered = _split(feats, with_features, 0)
+        clustered = _split(feats.subset(with_features), with_features, 0)
         root.children = clustered.children or [clustered]
     _name_children(root, obs_cols, feats.vocab)
     if without:
@@ -621,24 +687,57 @@ def build_observation_tree(
             rest.members = np.concatenate([rest.members, np.array(without)])
         else:
             root.children.append(
-                _Node(members=np.array(without), centroid=None, slug=MISC_NAME, path=MISC_NAME, rest=True)
+                _Node(members=np.array(without), clustered=False, slug=MISC_NAME, path=MISC_NAME, rest=True)
             )
 
     _split_misc(root, observations, obs_cols, feats.vocab)
-    leaves = [leaf for leaf in _leaves(root) if leaf.centroid is not None and leaf is not root]
+    leaves = [leaf for leaf in _leaves(root) if leaf.clustered and leaf is not root]
+    return _render(root, observations, _related(feats, leaves), bank_title, str(tz))
+
+
+def _related(feats: _Features, leaves: list[_Node]) -> dict[str, list[_Node]]:
+    """Each topic's most similar topics in other folders, by the cosine of their centroids.
+
+    Sparse: each topic is compared only with the topics sharing one of its entities. (The dense
+    leaves x vocabulary matrix and its product were gigabytes on a large bank, #7029.)"""
     related: dict[str, list[_Node]] = {}
-    if len(leaves) > 1:
-        cent = np.array([leaf.centroid for leaf in leaves])
-        sims = cent @ cent.T
-        np.fill_diagonal(sims, -1)
-        for i, leaf in enumerate(leaves):
-            # Siblings are already listed in the parent's summary; link across branches instead.
-            parent = posixpath.dirname(leaf.path)
-            order = [j for j in np.argsort(-sims[i]) if sims[i, j] > 0 and posixpath.dirname(leaves[j].path) != parent][
-                :RELATED_TOP
-            ]
-            related[leaf.path] = [leaves[j] for j in order]
-    return _render(root, observations, related, bank_title, str(tz))
+    if len(leaves) < 2:
+        return related
+    # Every leaf's centroid at once, as (leaf, entity, weight) entries: the normalised sum of its
+    # observations' rows.
+    leaf_label = np.full(feats.n, -1, dtype=np.int64)
+    for i, leaf in enumerate(leaves):
+        leaf_label[leaf.members] = i
+    on_leaf = leaf_label[feats.rows] >= 0
+    vocab_size = len(feats.vocab)
+    keys, inverse = np.unique(leaf_label[feats.rows[on_leaf]] * vocab_size + feats.cols[on_leaf], return_inverse=True)
+    weight = np.bincount(inverse, weights=feats.vals[on_leaf], minlength=len(keys))
+    leaf_of, col = keys // vocab_size, keys % vocab_size
+    norms = np.sqrt(np.bincount(leaf_of, weights=weight**2, minlength=len(leaves)))
+    weight = weight / np.where(norms == 0, 1, norms)[leaf_of]
+    # The same entries sorted by entity, to find every leaf sharing one of a leaf's entities.
+    own = np.searchsorted(leaf_of, np.arange(len(leaves) + 1))
+    by_col = np.argsort(col, kind="stable")
+    col_leaf, col_sorted, col_weight = leaf_of[by_col], col[by_col], weight[by_col]
+    # Siblings are already listed in the parent's summary; link across branches instead.
+    folders = [posixpath.dirname(leaf.path) for leaf in leaves]
+    folder_of = np.unique(folders, return_inverse=True)[1]
+    for i, leaf in enumerate(leaves):
+        cols, vals = col[own[i] : own[i + 1]], weight[own[i] : own[i + 1]]
+        lo = np.searchsorted(col_sorted, cols, side="left")
+        fan = np.searchsorted(col_sorted, cols, side="right") - lo
+        entry = np.repeat(lo, fan) + np.arange(fan.sum()) - np.repeat(np.cumsum(fan) - fan, fan)
+        sims = np.bincount(col_leaf[entry], weights=col_weight[entry] * np.repeat(vals, fan), minlength=len(leaves))
+        candidates = np.flatnonzero((sims > 0) & (folder_of != folder_of[i]))
+        if len(candidates) > RELATED_TOP:
+            # The top few only: sorting every leaf sharing a common entity, per leaf, was quadratic.
+            # Everything tied with the last one kept stays in, so ties go to the lower leaf below
+            # rather than to whichever argpartition happened to keep: the tree is deterministic.
+            cut = np.partition(sims[candidates], len(candidates) - RELATED_TOP)[len(candidates) - RELATED_TOP]
+            candidates = candidates[sims[candidates] >= cut]
+        ranked = candidates[np.lexsort((candidates, -sims[candidates]))][:RELATED_TOP]
+        related[leaf.path] = [leaves[j] for j in ranked]
+    return related
 
 
 def iter_files(folder: TreeFolder) -> Iterator[TreeFile]:

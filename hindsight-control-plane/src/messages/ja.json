@@ -2822,7 +2822,8 @@
     "observations": "観察",
     "filesMode": "ファイル",
     "constellationMode": "コンステレーション",
-    "sourcesLegend": "ソース"
+    "sourcesLegend": "ソース",
+    "refresh": "更新"
   },
   "wrapped": {
     "brand": "Hindsight Wrapped",
