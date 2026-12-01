@@ -1087,7 +1087,9 @@ class OpenAICompatibleLLM(LLMInterface):
         if self.timeout:
             # Per-phase, not a bare float: a float sets connect to the full request
             # budget too, so an endpoint that never completes its handshake stalls for
-            # the whole llm_timeout instead of failing in seconds (issue #3881).
+            # the whole llm_timeout instead of failing in seconds (issue #3881). Built with
+            # openai's own Timeout: openai 3.x runs on httpx2 and rejects an httpx.Timeout
+            # at construction, while 2.x re-exports httpx's, so it fits both (#7065).
             client_kwargs["timeout"] = build_sdk_timeout(self.timeout, Timeout)
 
         self._client = AsyncOpenAI(**client_kwargs)

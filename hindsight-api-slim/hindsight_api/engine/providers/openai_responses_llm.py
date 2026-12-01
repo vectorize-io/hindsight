@@ -235,7 +235,8 @@ class OpenAIResponsesLLM(LLMInterface):
             else:
                 client_kwargs["base_url"] = self.base_url
         if self.timeout:
-            # Per-phase so the connect leg is capped independently (issue #3881).
+            # Per-phase so the connect leg is capped independently (issue #3881), built with
+            # openai's own Timeout so it works on openai 3.x (httpx2) and 2.x (httpx) (#7065).
             client_kwargs["timeout"] = build_sdk_timeout(self.timeout, Timeout)
 
         self._client = AsyncOpenAI(**client_kwargs)
