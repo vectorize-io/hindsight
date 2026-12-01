@@ -3110,6 +3110,8 @@ class MemoryEngine(MemoryEngineInterface):
         memory_llm_base_url = memory_llm_base_url or config.get_llm_base_url() or None
         # Track pg0 instance (if used)
         self._pg0: EmbeddedPostgres | None = None
+        # The in-flight pg0 start during initialize(), so a failed startup can wait for it.
+        self._pg0_starting: asyncio.Future[None] | None = None
         # The knowledge-bank service, created on first use (knowledge/service.py get_knowledge_service).
         self._knowledge_service: KnowledgeService | None = None
 
@@ -6499,11 +6501,31 @@ class MemoryEngine(MemoryEngineInterface):
         """Initialize the connection pool, models, and background workers.
 
         Loads models (embeddings, cross-encoder) in parallel with pg0 startup
-        for faster overall initialization.
+        for faster overall initialization. If startup fails, the pg0 this call
+        started is stopped before the error propagates: a failed startup never
+        reaches close(), and the atexit hook is too late to stop it cleanly
+        (issue #7031). A pg0 that was already running is left alone.
         """
         if self._initialized:
             return
+        try:
+            await self._initialize()
+        except BaseException:
+            # The pg0 start may still be in flight when a sibling init task
+            # fails first; let it land so we know whether it is ours to stop.
+            if self._pg0_starting is not None:
+                await asyncio.gather(self._pg0_starting, return_exceptions=True)
+            if self._pg0 is not None:
+                try:
+                    await self._pg0.stop()
+                    self._pg0 = None
+                except Exception as stop_error:
+                    logger.error(f"Failed to stop pg0 after a failed startup: {stop_error}")
+            raise
+        finally:
+            self._pg0_starting = None
 
+    async def _initialize(self) -> None:
         # Before anything can make an LLM call through it.
         if self._llm_request_extension is not None:
             await self._llm_request_extension.on_startup()
@@ -6608,8 +6630,11 @@ class MemoryEngine(MemoryEngineInterface):
         # eagerly here (single-threaded, before any request is served) so that
         # the per-request ensure_initialized() guard always short-circuits and
         # concurrent cold-start recalls can never double-load the model.
+        # Shielded so a timeout cancelling the gather does not abandon a pg0
+        # start halfway; initialize() waits for it on the failure path.
+        self._pg0_starting = asyncio.ensure_future(start_pg0())
         init_tasks = [
-            start_pg0(),
+            asyncio.shield(self._pg0_starting),
             init_embeddings(),
             init_query_analyzer(),
             init_cross_encoder(),
