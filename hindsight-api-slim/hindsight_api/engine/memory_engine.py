@@ -35,6 +35,12 @@ import asyncpg
 import numpy as np
 from pydantic import TypeAdapter, ValidationError
 
+from .._pg_extensions import (
+    MANAGED_EXTENSIONS,
+    STRANDED_EXTENSION_SCHEMAS_SQL,
+    VCHORD_SEARCH_SCHEMAS,
+    vchord_search_path,
+)
 from .._vector_index import (
     ann_search_tuning_settings,
     configured_vector_extension,
@@ -6692,8 +6698,12 @@ class MemoryEngine(MemoryEngineInterface):
         trgm_similarity_threshold = self._entity_trgm_probe_threshold
         text_search_extension = get_config().text_search_extension
 
+        # Computed on the first connection and reused: the catalog does not change under a running pool.
+        vchord_path: str | None = None
+
         # Per-connection initialization callback (PostgreSQL-specific for now)
         async def _init_connection(conn: asyncpg.Connection) -> None:
+            nonlocal vchord_path
             settings: list[tuple[str, str]] = []
 
             # VectorChord BM25 registers its objects in dedicated schemas
@@ -6706,8 +6716,20 @@ class MemoryEngine(MemoryEngineInterface):
             # Postgres does not, so we add them ourselves. Tenant tables are always
             # accessed via fully-qualified names (fq_table), so this does not
             # affect schema isolation. Only needed for the vchord backend.
+            # This path replaces the role's own, so schemas still holding one of
+            # our extensions (pgvector in an admin-owned `extensions` schema we
+            # could not relocate) are appended too, or pgvector stops resolving
+            # (#6826). Looked up once per process: concurrent first connections
+            # may each run the cheap catalog query, which is harmless.
             if text_search_extension == "vchord":
-                settings.append(("search_path", '"$user", public, bm25_catalog, tokenizer_catalog'))
+                if vchord_path is None:
+                    rows = await conn.fetch(
+                        STRANDED_EXTENSION_SCHEMAS_SQL.format(names="$1", exclude="$2"),
+                        list(MANAGED_EXTENSIONS),
+                        list(VCHORD_SEARCH_SCHEMAS),
+                    )
+                    vchord_path = vchord_search_path([row[0] for row in rows])
+                settings.append(("search_path", vchord_path))
 
             # Session-scoped (not SET LOCAL) so per-backend ANN tuning persists for
             # the connection lifetime. The dispatcher returns only safe, portable

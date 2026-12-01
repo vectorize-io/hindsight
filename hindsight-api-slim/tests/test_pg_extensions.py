@@ -16,6 +16,7 @@ from hindsight_api._pg_extensions import (
     ensure_extensions_in_public,
     extension_schema,
     relocate_extension_to_public,
+    vchord_search_path,
 )
 from hindsight_api._vector_index import bootstrap_extension
 from hindsight_api.migrations import _bootstrap_vector_extension_for_migrations
@@ -192,3 +193,12 @@ def _extension_names_in_source(sources: dict[Path, str]) -> set[str]:
             continue
         names.update(re.findall(r'create_extension\(\s*[^,]+,\s*"(\w+)"', source))
     return names
+
+
+def test_vchord_search_path_keeps_stranded_extension_schemas():
+    # #6826: the vchord path replaces the role's own, so a schema still holding
+    # pgvector (e.g. an admin-owned "extensions") must be appended or `vector` stops resolving.
+    assert vchord_search_path([]) == '"$user", "public", "bm25_catalog", "tokenizer_catalog"'
+    assert vchord_search_path(["extensions", 'we"ird']) == (
+        '"$user", "public", "bm25_catalog", "tokenizer_catalog", "extensions", "we""ird"'
+    )
