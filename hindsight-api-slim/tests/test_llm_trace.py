@@ -719,6 +719,52 @@ async def test_stats_split_by_model_and_operation(trace_api_client, memory, bank
 
 
 @pytest.mark.asyncio
+async def test_stats_report_time_in_calls_and_failures(trace_api_client, memory, bank_id):
+    """Each bucket sums its calls' durations; each split series also counts its failed calls."""
+    await trace_api_client.put(f"/v1/default/banks/{bank_id}", json={"name": "Trace Bank"})
+    calls = (
+        ("retain", "model-a", 0.2, None),
+        ("retain", "model-b", 0.5, RuntimeError("rate limited")),
+        ("reflect", "model-a", 1.0, RuntimeError("timeout")),
+    )
+    for operation, model, duration, error in calls:
+        token = set_trace_context(LLMTraceContext(bank_id=bank_id, operation=operation))
+        try:
+            memory._llm_recorder.record_llm_call(
+                provider="openai",
+                model=model,
+                scope=f"{operation}_call",
+                messages=[{"role": "user", "content": "x"}],
+                response_content=None if error else "y",
+                input_tokens=1,
+                output_tokens=0,
+                duration=duration,
+                error=error,
+            )
+        finally:
+            llm_trace.reset_trace_context(token)
+    await memory._llm_recorder.flush()
+
+    url = f"/v1/default/banks/{bank_id}/llm-requests/stats"
+    plain = (await trace_api_client.get(url, params={"period": "1d"})).json()["buckets"]
+    assert sum(b["duration_ms"] for b in plain) == 1700
+    assert sum(b["statuses"].get("error", 0) for b in plain) == 2
+
+    by_split = {}
+    for split_by in ("model", "operation"):
+        response = await trace_api_client.get(url, params={"period": "1d", "split_by": split_by})
+        assert response.status_code == 200
+        out: dict[str, tuple[int, int]] = {}
+        for bucket in response.json()["buckets"]:
+            for name, sums in bucket["series"].items():
+                errors, ms = out.get(name, (0, 0))
+                out[name] = (errors + sums["errors"], ms + sums["duration_ms"])
+        by_split[split_by] = out
+    assert by_split["model"] == {"model-a": (1, 1200), "model-b": (1, 500)}
+    assert by_split["operation"] == {"retain": (1, 700), "reflect": (1, 1000)}
+
+
+@pytest.mark.asyncio
 async def test_list_empty(trace_api_client, bank_id):
     await trace_api_client.put(f"/v1/default/banks/{bank_id}", json={"name": "Trace Bank"})
     response = await trace_api_client.get(f"/v1/default/banks/{bank_id}/llm-requests")

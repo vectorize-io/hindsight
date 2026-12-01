@@ -14,6 +14,7 @@ import asyncio
 
 import pytest
 from hindsight_client_api.api.llm_traces_api import LLMTracesApi
+from hindsight_client_api.exceptions import ServiceException
 
 from hindsight_system_tests.payloads import consolidation, extracted, fact
 
@@ -135,3 +136,56 @@ async def test_request_stats_split_by_model_and_operation(client, llm, bank_id, 
 
     plain = await traces.llm_request_stats(bank_id, period="1d")
     assert all(b.series is None for b in plain.buckets)
+
+
+async def test_request_stats_chart_time_in_calls_and_failed_calls(client, llm, bank_id, settled):
+    # The usage chart's Time and Failures lines come from the stats endpoint: each bucket's
+    # summed call durations and its failed calls, overall and per model or operation (#6546).
+    # A provider outage on one retain must show up there call for call, as the request list has it.
+    llm.on_step("extract_facts", contains="Lisbon").fails_with_status(503)
+    with pytest.raises(ServiceException):
+        await client.aretain(bank_id=bank_id, content="Alice lives in Lisbon.")
+    llm.reset()
+    llm.on_step("extract_facts").returns(extracted(fact("Bob lives in Porto")))
+    llm.on_step("consolidate").returns(consolidation())
+    await client.aretain(bank_id=bank_id, content="Bob lives in Porto.")
+    await settled(bank_id)
+
+    traces = LLMTracesApi(client._api_client)
+    # Rows are buffered and written in batches: read until the stats cover every listed call.
+    for _ in range(50):
+        listing = await traces.list_llm_requests(bank_id, limit=500)
+        plain = await traces.llm_request_stats(bank_id, period="1d")
+        if any(r.status == "error" for r in listing.items) and sum(b.total for b in plain.buckets) == len(
+            listing.items
+        ):
+            break
+        await asyncio.sleep(0.1)
+    else:
+        raise AssertionError(f"stats never caught up: {len(listing.items)} listed, {plain}")
+
+    failed = [r for r in listing.items if r.status == "error"]
+    assert sum(b.statuses.get("error", 0) for b in plain.buckets) == len(failed)
+    assert sum(b.duration_ms for b in plain.buckets) == sum(r.duration_ms or 0 for r in listing.items)
+
+    for split_by, key in (("model", "model"), ("operation", "operation")):
+        stats = await traces.llm_request_stats(bank_id, period="1d", split_by=split_by)
+        errors: dict[str, int] = {}
+        duration: dict[str, int] = {}
+        for bucket in stats.buckets:
+            series = bucket.series or {}
+            # Each bucket's lines add up to its own time and failures.
+            assert sum(s.duration_ms for s in series.values()) == bucket.duration_ms
+            assert sum(s.errors for s in series.values()) == bucket.statuses.get("error", 0)
+            for name, sums in series.items():
+                errors[name] = errors.get(name, 0) + sums.errors
+                duration[name] = duration.get(name, 0) + sums.duration_ms
+        expected_errors: dict[str, int] = {}
+        expected_duration: dict[str, int] = {}
+        for row in listing.items:
+            name = getattr(row, key) or "unknown"
+            expected_errors[name] = expected_errors.get(name, 0) + (row.status == "error")
+            expected_duration[name] = expected_duration.get(name, 0) + (row.duration_ms or 0)
+        assert errors == expected_errors
+        assert duration == expected_duration
+    assert expected_errors.get("retain", 0) == len(failed) > 0

@@ -18192,6 +18192,28 @@
           "tokens": {
             "type": "integer",
             "title": "Tokens"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
           }
         },
         "type": "object",
@@ -18200,7 +18222,7 @@
           "tokens"
         ],
         "title": "LLMRequestSeriesSums",
-        "description": "Calls and tokens (total + reasoning) of one model or operation within a time bucket."
+        "description": "Calls, tokens (total + reasoning), failed calls and time in calls of one model or operation within a time bucket."
       },
       "LLMRequestStatsBucket": {
         "properties": {
@@ -18221,6 +18243,17 @@
           },
           "tokens": {
             "$ref": "#/components/schemas/LLMRequestTokenSums"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
           },
           "series": {
             "anyOf": [

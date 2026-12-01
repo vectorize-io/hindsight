@@ -1572,6 +1572,8 @@
   "llmRequestsView": {
     "metricCalls": "호출",
     "metricTokens": "토큰",
+    "metricTime": "시간",
+    "metricFailures": "실패",
     "tokensInput": "입력",
     "tokensOutput": "출력",
     "tokensThoughts": "추론",
@@ -1642,6 +1644,9 @@
     "memoriesSource": "소스 메모리 ({count}):",
     "summaryCalls": "호출",
     "summaryTokens": "토큰",
+    "summaryTime": "호출 시간",
+    "summaryFailures": "실패한 호출",
+    "timeNote": "각 호출 소요 시간의 합입니다. 호출은 병렬로 실행되므로 경과 시간보다 길 수 있습니다.",
     "periodLabel": "기간",
     "showLabel": "표시",
     "linesLabel": "선",

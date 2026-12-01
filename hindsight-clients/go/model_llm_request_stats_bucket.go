@@ -25,6 +25,7 @@ type LLMRequestStatsBucket struct {
 	Statuses map[string]int32 `json:"statuses"`
 	Total int32 `json:"total"`
 	Tokens LLMRequestTokenSums `json:"tokens"`
+	DurationMs NullableInt32 `json:"duration_ms,omitempty"`
 	Series map[string]LLMRequestSeriesSums `json:"series,omitempty"`
 }
 
@@ -147,6 +148,48 @@ func (o *LLMRequestStatsBucket) SetTokens(v LLMRequestTokenSums) {
 	o.Tokens = v
 }
 
+// GetDurationMs returns the DurationMs field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *LLMRequestStatsBucket) GetDurationMs() int32 {
+	if o == nil || IsNil(o.DurationMs.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.DurationMs.Get()
+}
+
+// GetDurationMsOk returns a tuple with the DurationMs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *LLMRequestStatsBucket) GetDurationMsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DurationMs.Get(), o.DurationMs.IsSet()
+}
+
+// HasDurationMs returns a boolean if a field has been set.
+func (o *LLMRequestStatsBucket) HasDurationMs() bool {
+	if o != nil && o.DurationMs.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetDurationMs gets a reference to the given NullableInt32 and assigns it to the DurationMs field.
+func (o *LLMRequestStatsBucket) SetDurationMs(v int32) {
+	o.DurationMs.Set(&v)
+}
+// SetDurationMsNil sets the value for DurationMs to be an explicit nil
+func (o *LLMRequestStatsBucket) SetDurationMsNil() {
+	o.DurationMs.Set(nil)
+}
+
+// UnsetDurationMs ensures that no value is present for DurationMs, not even an explicit nil
+func (o *LLMRequestStatsBucket) UnsetDurationMs() {
+	o.DurationMs.Unset()
+}
+
 // GetSeries returns the Series field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *LLMRequestStatsBucket) GetSeries() map[string]LLMRequestSeriesSums {
 	if o == nil {
@@ -194,6 +237,9 @@ func (o LLMRequestStatsBucket) ToMap() (map[string]interface{}, error) {
 	toSerialize["statuses"] = o.Statuses
 	toSerialize["total"] = o.Total
 	toSerialize["tokens"] = o.Tokens
+	if o.DurationMs.IsSet() {
+		toSerialize["duration_ms"] = o.DurationMs.Get()
+	}
 	if o.Series != nil {
 		toSerialize["series"] = o.Series
 	}

@@ -1572,6 +1572,8 @@
   "llmRequestsView": {
     "metricCalls": "Aufrufe",
     "metricTokens": "Tokens",
+    "metricTime": "Zeit",
+    "metricFailures": "Fehler",
     "tokensInput": "Eingabe",
     "tokensOutput": "Ausgabe",
     "tokensThoughts": "Reasoning",
@@ -1642,6 +1644,9 @@
     "memoriesSource": "Quell-Erinnerungen ({count}):",
     "summaryCalls": "Aufrufe",
     "summaryTokens": "Tokens",
+    "summaryTime": "Zeit in Aufrufen",
+    "summaryFailures": "fehlgeschlagene Aufrufe",
+    "timeNote": "Summe der Dauer aller Aufrufe. Aufrufe laufen parallel, daher kann der Wert länger sein als die verstrichene Zeit.",
     "periodLabel": "Zeitraum",
     "showLabel": "Anzeigen",
     "linesLabel": "Linien",

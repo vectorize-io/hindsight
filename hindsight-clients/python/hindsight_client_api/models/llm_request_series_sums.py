@@ -18,17 +18,19 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, StrictInt
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
 
 class LLMRequestSeriesSums(BaseModel):
     """
-    Calls and tokens (total + reasoning) of one model or operation within a time bucket.
+    Calls, tokens (total + reasoning), failed calls and time in calls of one model or operation within a time bucket.
     """ # noqa: E501
     calls: StrictInt
     tokens: StrictInt
-    __properties: ClassVar[List[str]] = ["calls", "tokens"]
+    errors: Optional[StrictInt] = None
+    duration_ms: Optional[StrictInt] = None
+    __properties: ClassVar[List[str]] = ["calls", "tokens", "errors", "duration_ms"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -69,6 +71,16 @@ class LLMRequestSeriesSums(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if errors (nullable) is None
+        # and model_fields_set contains the field
+        if self.errors is None and "errors" in self.model_fields_set:
+            _dict['errors'] = None
+
+        # set to None if duration_ms (nullable) is None
+        # and model_fields_set contains the field
+        if self.duration_ms is None and "duration_ms" in self.model_fields_set:
+            _dict['duration_ms'] = None
+
         return _dict
 
     @classmethod
@@ -82,7 +94,9 @@ class LLMRequestSeriesSums(BaseModel):
 
         _obj = cls.model_validate({
             "calls": obj.get("calls"),
-            "tokens": obj.get("tokens")
+            "tokens": obj.get("tokens"),
+            "errors": obj.get("errors"),
+            "duration_ms": obj.get("duration_ms")
         })
         return _obj
 

@@ -13,6 +13,7 @@ import {
   LLMRequestStatsBucket,
   LLMStatsSplit,
 } from "@/lib/api";
+import { bucketValue, seriesValue, type ChartMetric } from "@/lib/llm-stats";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
@@ -157,7 +158,8 @@ function formatDurationMs(ms: number | null): string {
   if (ms === null || ms === undefined) return "—";
   if (ms < 1000) return `${ms}ms`;
   if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`;
-  return `${(ms / 60000).toFixed(1)}m`;
+  if (ms < 3_600_000) return `${(ms / 60000).toFixed(1)}m`;
+  return `${(ms / 3_600_000).toFixed(1)}h`;
 }
 
 // Compact token count: 950 → "950", 1300 → "1.3k", 2_400_000 → "2.4M".
@@ -814,7 +816,7 @@ function LLMRequestChart({ bankId }: { bankId: string }) {
   const [buckets, setBuckets] = useState<LLMRequestStatsBucket[]>([]);
   const [trunc, setTrunc] = useState("day");
   const [loading, setLoading] = useState(false);
-  const [metric, setMetric] = useState<"calls" | "tokens">("calls");
+  const [metric, setMetric] = useState<ChartMetric>("calls");
   const [cumulative, setCumulative] = useState(false);
   const [retentionDays, setRetentionDays] = useState<number | null>(null);
   // One line overall, one per model / operation (split server-side), or — for
@@ -853,10 +855,21 @@ function LLMRequestChart({ bankId }: { bankId: string }) {
   }, [bankId]);
 
   // Build per-bucket points, applying a running sum when cumulative is on.
-  const running = { calls: 0, input: 0, output: 0, thoughts: 0, cached: 0, total: 0 };
+  const running = {
+    calls: 0,
+    input: 0,
+    output: 0,
+    thoughts: 0,
+    cached: 0,
+    total: 0,
+    duration: 0,
+    failures: 0,
+  };
   const chartData = buckets.map((b) => {
     const point = {
       calls: b.total,
+      duration: bucketValue(b, "time"),
+      failures: bucketValue(b, "failures"),
       input: b.tokens?.input ?? 0,
       output: b.tokens?.output ?? 0,
       thoughts: b.tokens?.thoughts ?? 0,
@@ -870,6 +883,8 @@ function LLMRequestChart({ bankId }: { bankId: string }) {
       running.thoughts += point.thoughts;
       running.cached += point.cached;
       running.total += point.total;
+      running.duration += point.duration;
+      running.failures += point.failures;
     }
     const v = cumulative ? running : point;
     return { time: formatChartLabel(b.time, trunc), ...v };
@@ -884,7 +899,7 @@ function LLMRequestChart({ bankId }: { bankId: string }) {
     const point: Record<string, string | number> = { time: formatChartLabel(b.time, trunc) };
     for (const name of seriesNames) {
       const sums = b.series?.[name];
-      const v = sums ? (metric === "calls" ? sums.calls : sums.tokens) : 0;
+      const v = sums ? seriesValue(sums, metric) : 0;
       seriesRunning[name] = (cumulative ? (seriesRunning[name] ?? 0) : 0) + v;
       point[`s:${name}`] = seriesRunning[name];
     }
@@ -900,6 +915,16 @@ function LLMRequestChart({ bankId }: { bankId: string }) {
     padding: "4px 8px",
   };
 
+  const formatValue = (v: number) => (metric === "time" ? formatDurationMs(v) : formatTokens(v));
+  const tooltipFormatter =
+    metric === "time" ? (v: unknown) => formatDurationMs(Number(v)) : undefined;
+  const singleLine = {
+    calls: { key: "calls", name: t("metricCalls") },
+    tokens: { key: "total", name: t("tokensTotal") },
+    time: { key: "duration", name: t("metricTime") },
+    failures: { key: "failures", name: t("metricFailures") },
+  }[metric];
+
   const renderChart = () => {
     if (split === "model" || split === "operation") {
       return (
@@ -911,9 +936,9 @@ function LLMRequestChart({ bankId }: { bankId: string }) {
             tickLine={false}
             width={40}
             allowDecimals={false}
-            tickFormatter={(v) => formatTokens(Number(v))}
+            tickFormatter={(v) => formatValue(Number(v))}
           />
-          <Tooltip contentStyle={tooltipStyle} />
+          <Tooltip contentStyle={tooltipStyle} formatter={tooltipFormatter} />
           <Legend wrapperStyle={{ fontSize: "10px" }} />
           {seriesNames.map((name, i) => (
             <Line
@@ -982,7 +1007,6 @@ function LLMRequestChart({ bankId }: { bankId: string }) {
         </LineChart>
       );
     }
-    const dataKey = metric === "calls" ? "calls" : "total";
     return (
       <LineChart data={chartData} margin={{ top: 5, right: 5, bottom: 0, left: 5 }}>
         <XAxis dataKey="time" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
@@ -992,13 +1016,13 @@ function LLMRequestChart({ bankId }: { bankId: string }) {
           tickLine={false}
           width={40}
           allowDecimals={false}
-          tickFormatter={(v) => formatTokens(Number(v))}
+          tickFormatter={(v) => formatValue(Number(v))}
         />
-        <Tooltip contentStyle={tooltipStyle} />
+        <Tooltip contentStyle={tooltipStyle} formatter={tooltipFormatter} />
         <Line
           type="monotone"
-          dataKey={dataKey}
-          name={metric === "calls" ? t("metricCalls") : t("tokensTotal")}
+          dataKey={singleLine.key}
+          name={singleLine.name}
           stroke="var(--primary)"
           strokeWidth={2}
           dot={false}
@@ -1008,11 +1032,13 @@ function LLMRequestChart({ bankId }: { bankId: string }) {
     );
   };
 
-  const periodTotal = buckets.reduce(
-    (sum, b) =>
-      sum + (metric === "calls" ? b.total : (b.tokens?.total ?? 0) + (b.tokens?.thoughts ?? 0)),
-    0
-  );
+  const periodTotal = buckets.reduce((sum, b) => sum + bucketValue(b, metric), 0);
+  const summaryLabel = {
+    calls: t("summaryCalls"),
+    tokens: t("summaryTokens"),
+    time: t("summaryTime"),
+    failures: t("summaryFailures"),
+  }[metric];
   const periodLabel = periodOptions.find((o) => o.value === period)?.label ?? period;
   const periodDays = parseInt(period);
   const lineOptions = [
@@ -1034,10 +1060,15 @@ function LLMRequestChart({ bankId }: { bankId: string }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="text-2xl font-semibold tabular-nums">
-              {loading ? "—" : periodTotal.toLocaleString()}
+              {loading
+                ? "—"
+                : metric === "time"
+                  ? formatDurationMs(periodTotal)
+                  : periodTotal.toLocaleString()}
             </div>
             <div className="text-xs text-muted-foreground">
-              {metric === "calls" ? t("summaryCalls") : t("summaryTokens")} · {periodLabel}
+              <span title={metric === "time" ? t("timeNote") : undefined}>{summaryLabel}</span> ·{" "}
+              {periodLabel}
               {/* The server deletes older requests, so a longer period only covers the kept days. */}
               {retentionDays !== null && (
                 <span
@@ -1071,11 +1102,13 @@ function LLMRequestChart({ bankId }: { bankId: string }) {
               value={metric}
               onChange={(m) => {
                 setMetric(m);
-                if (m === "calls" && split === "tokenType") changeSplit("none");
+                if (m !== "tokens" && split === "tokenType") changeSplit("none");
               }}
               options={[
                 { value: "calls", label: t("metricCalls") },
                 { value: "tokens", label: t("metricTokens") },
+                { value: "time", label: t("metricTime") },
+                { value: "failures", label: t("metricFailures") },
               ]}
             />
           </div>

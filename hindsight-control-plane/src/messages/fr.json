@@ -1572,6 +1572,8 @@
   "llmRequestsView": {
     "metricCalls": "Appels",
     "metricTokens": "Tokens",
+    "metricTime": "Temps",
+    "metricFailures": "Échecs",
     "tokensInput": "Entrée",
     "tokensOutput": "Sortie",
     "tokensThoughts": "Raisonnement",
@@ -1642,6 +1644,9 @@
     "memoriesSource": "Mémoires sources ({count}) :",
     "summaryCalls": "appels",
     "summaryTokens": "tokens",
+    "summaryTime": "temps dans les appels",
+    "summaryFailures": "appels en échec",
+    "timeNote": "Somme de la durée de chaque appel. Les appels s'exécutent en parallèle, donc la valeur peut dépasser le temps écoulé.",
     "periodLabel": "Période",
     "showLabel": "Afficher",
     "linesLabel": "Lignes",

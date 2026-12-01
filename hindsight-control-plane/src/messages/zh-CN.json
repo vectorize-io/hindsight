@@ -1572,6 +1572,8 @@
   "llmRequestsView": {
     "metricCalls": "调用",
     "metricTokens": "Token",
+    "metricTime": "时间",
+    "metricFailures": "失败",
     "tokensInput": "输入",
     "tokensOutput": "输出",
     "tokensThoughts": "推理",
@@ -1642,6 +1644,9 @@
     "memoriesSource": "来源记忆 ({count}):",
     "summaryCalls": "次调用",
     "summaryTokens": "个令牌",
+    "summaryTime": "调用耗时",
+    "summaryFailures": "失败的调用",
+    "timeNote": "每次调用耗时之和。调用并行执行，因此可能超过实际经过的时间。",
     "periodLabel": "时间段",
     "showLabel": "显示",
     "linesLabel": "曲线",

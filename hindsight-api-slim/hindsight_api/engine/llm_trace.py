@@ -611,10 +611,14 @@ class LLMRequestTokenSums(BaseModel):
 
 
 class LLMRequestSeriesSums(BaseModel):
-    """Calls and tokens (total + reasoning) of one model or operation within a time bucket."""
+    """Calls, tokens (total + reasoning), failed calls and time in calls of one model or operation within a time bucket."""
 
     calls: int
     tokens: int
+    # Optional so a current client can still parse a response from a server that
+    # predates them; this server always sends both.
+    errors: int | None = None
+    duration_ms: int | None = None
 
 
 class LLMRequestStatsBucket(BaseModel):
@@ -624,6 +628,10 @@ class LLMRequestStatsBucket(BaseModel):
     statuses: dict[str, int]
     total: int
     tokens: LLMRequestTokenSums
+    # Summed duration of the bucket's calls. Calls run concurrently, so this is
+    # time spent in calls and can exceed the bucket's wall-clock length.
+    # Optional for clients reading an older server; this server always sends it.
+    duration_ms: int | None = None
     # Only with ``split_by``: per model or per operation, keyed by its name.
     series: dict[str, LLMRequestSeriesSums] | None = None
 

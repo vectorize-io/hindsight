@@ -19,10 +19,12 @@ import (
 // checks if the LLMRequestSeriesSums type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &LLMRequestSeriesSums{}
 
-// LLMRequestSeriesSums Calls and tokens (total + reasoning) of one model or operation within a time bucket.
+// LLMRequestSeriesSums Calls, tokens (total + reasoning), failed calls and time in calls of one model or operation within a time bucket.
 type LLMRequestSeriesSums struct {
 	Calls int32 `json:"calls"`
 	Tokens int32 `json:"tokens"`
+	Errors NullableInt32 `json:"errors,omitempty"`
+	DurationMs NullableInt32 `json:"duration_ms,omitempty"`
 }
 
 type _LLMRequestSeriesSums LLMRequestSeriesSums
@@ -94,6 +96,90 @@ func (o *LLMRequestSeriesSums) SetTokens(v int32) {
 	o.Tokens = v
 }
 
+// GetErrors returns the Errors field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *LLMRequestSeriesSums) GetErrors() int32 {
+	if o == nil || IsNil(o.Errors.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.Errors.Get()
+}
+
+// GetErrorsOk returns a tuple with the Errors field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *LLMRequestSeriesSums) GetErrorsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Errors.Get(), o.Errors.IsSet()
+}
+
+// HasErrors returns a boolean if a field has been set.
+func (o *LLMRequestSeriesSums) HasErrors() bool {
+	if o != nil && o.Errors.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetErrors gets a reference to the given NullableInt32 and assigns it to the Errors field.
+func (o *LLMRequestSeriesSums) SetErrors(v int32) {
+	o.Errors.Set(&v)
+}
+// SetErrorsNil sets the value for Errors to be an explicit nil
+func (o *LLMRequestSeriesSums) SetErrorsNil() {
+	o.Errors.Set(nil)
+}
+
+// UnsetErrors ensures that no value is present for Errors, not even an explicit nil
+func (o *LLMRequestSeriesSums) UnsetErrors() {
+	o.Errors.Unset()
+}
+
+// GetDurationMs returns the DurationMs field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *LLMRequestSeriesSums) GetDurationMs() int32 {
+	if o == nil || IsNil(o.DurationMs.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.DurationMs.Get()
+}
+
+// GetDurationMsOk returns a tuple with the DurationMs field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *LLMRequestSeriesSums) GetDurationMsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DurationMs.Get(), o.DurationMs.IsSet()
+}
+
+// HasDurationMs returns a boolean if a field has been set.
+func (o *LLMRequestSeriesSums) HasDurationMs() bool {
+	if o != nil && o.DurationMs.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetDurationMs gets a reference to the given NullableInt32 and assigns it to the DurationMs field.
+func (o *LLMRequestSeriesSums) SetDurationMs(v int32) {
+	o.DurationMs.Set(&v)
+}
+// SetDurationMsNil sets the value for DurationMs to be an explicit nil
+func (o *LLMRequestSeriesSums) SetDurationMsNil() {
+	o.DurationMs.Set(nil)
+}
+
+// UnsetDurationMs ensures that no value is present for DurationMs, not even an explicit nil
+func (o *LLMRequestSeriesSums) UnsetDurationMs() {
+	o.DurationMs.Unset()
+}
+
 func (o LLMRequestSeriesSums) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -106,6 +192,12 @@ func (o LLMRequestSeriesSums) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["calls"] = o.Calls
 	toSerialize["tokens"] = o.Tokens
+	if o.Errors.IsSet() {
+		toSerialize["errors"] = o.Errors.Get()
+	}
+	if o.DurationMs.IsSet() {
+		toSerialize["duration_ms"] = o.DurationMs.Get()
+	}
 	return toSerialize, nil
 }
 
