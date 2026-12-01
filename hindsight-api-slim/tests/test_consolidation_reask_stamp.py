@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
 
@@ -91,6 +92,8 @@ async def _setup(memory: MemoryEngine, request_context, texts: list[str], *, tag
     await memory.ensure_bank_profile(bank_id=bank_id, request_context=request_context)
     ids: dict[str, uuid.UUID] = {}
     base = datetime.now(timezone.utc) - timedelta(minutes=5)
+    # Seeded straight into the table, not through retain: the test needs the exact facts, their
+    # order in the batch and their observation scopes, with no extraction LLM call in between.
     async with memory._pool.acquire() as conn:
         for n, text in enumerate(texts):
             ids[text] = uuid.uuid4()
@@ -109,18 +112,24 @@ async def _setup(memory: MemoryEngine, request_context, texts: list[str], *, tag
     return bank_id, ids
 
 
-async def _state(memory: MemoryEngine, bank_id: str, mem_id: uuid.UUID):
-    async with memory._pool.acquire() as conn:
-        row = await conn.fetchrow(
-            "SELECT consolidated_at, consolidation_failed_at FROM memory_units WHERE id = $1", mem_id
-        )
-        cited = await conn.fetchval(
-            "SELECT COUNT(*) FROM memory_units WHERE bank_id = $1 AND fact_type = 'observation'"
-            " AND $2 = ANY(source_memory_ids)",
-            bank_id,
-            mem_id,
-        )
-    return row["consolidated_at"], row["consolidation_failed_at"], cited
+@dataclass
+class _FactState:
+    consolidated_at: str | None
+    failed_at: str | None
+    observations: int
+
+
+async def _state(memory: MemoryEngine, bank_id: str, mem_id: uuid.UUID, request_context) -> _FactState:
+    facts = await memory.list_memory_units(bank_id, fact_type="world", limit=100, request_context=request_context)
+    observations = await memory.list_memory_units(
+        bank_id, fact_type="observation", limit=100, request_context=request_context
+    )
+    (fact,) = [f for f in facts["items"] if f["id"] == str(mem_id)]
+    return _FactState(
+        consolidated_at=fact["consolidated_at"],
+        failed_at=fact["consolidation_failed_at"],
+        observations=sum(str(mem_id) in o["source_memory_ids"] for o in observations["items"]),
+    )
 
 
 async def _run(memory, bank_id, request_context, spy, **config):
@@ -155,8 +164,8 @@ async def test_reask_that_succeeds_stamps_the_fact_once_with_its_observation(mem
 
         assert calls == [sorted(texts), [texts[3]]]
         for text in texts:
-            consolidated_at, failed_at, cited = await _state(memory, bank_id, ids[text])
-            assert consolidated_at is not None and failed_at is None and cited == 1, text
+            st = await _state(memory, bank_id, ids[text], request_context)
+            assert st.consolidated_at is not None and st.failed_at is None and st.observations == 1, text
         # Each fact stamped once: the forgotten one by its re-ask, not by the first response.
         assert sorted(spy.stamped) == sorted(str(i) for i in ids.values())
     finally:
@@ -187,11 +196,11 @@ async def test_reask_that_fails_leaves_only_the_failure_stamp(memory: MemoryEngi
         )
 
         assert result["memories_failed"] == 1
-        consolidated_at, failed_at, cited = await _state(memory, bank_id, ids[texts[3]])
-        assert consolidated_at is None and failed_at is not None and cited == 0
+        st = await _state(memory, bank_id, ids[texts[3]], request_context)
+        assert st.consolidated_at is None and st.failed_at is not None and st.observations == 0
         for text in texts[:3]:
-            consolidated_at, failed_at, _ = await _state(memory, bank_id, ids[text])
-            assert consolidated_at is not None and failed_at is None, text
+            st = await _state(memory, bank_id, ids[text], request_context)
+            assert st.consolidated_at is not None and st.failed_at is None, text
         assert str(ids[texts[3]]) not in spy.stamped
     finally:
         memory._consolidation_llm_config = original_llm
@@ -220,11 +229,11 @@ async def test_reask_cut_off_by_a_deferring_error_leaves_the_fact_pending(memory
         with pytest.raises(ProviderRateLimitResetError):
             await _run(memory, bank_id, request_context, spy, consolidation_llm_batch_size=4)
 
-        consolidated_at, failed_at, cited = await _state(memory, bank_id, ids[texts[3]])
-        assert consolidated_at is None and failed_at is None and cited == 0
+        st = await _state(memory, bank_id, ids[texts[3]], request_context)
+        assert st.consolidated_at is None and st.failed_at is None and st.observations == 0
         for text in texts[:3]:
-            consolidated_at, _, _ = await _state(memory, bank_id, ids[text])
-            assert consolidated_at is not None, text
+            st = await _state(memory, bank_id, ids[text], request_context)
+            assert st.consolidated_at is not None, text
         stats = await memory.get_bank_stats(bank_id, request_context=request_context)
         assert stats["pending_consolidation"] == 1
     finally:
@@ -265,8 +274,8 @@ async def test_multi_scope_holds_back_only_facts_no_scope_addressed(memory: Memo
         # Only the fact no scope addressed is re-asked, once per scope.
         assert reask_calls == [neither, neither]
         for text in texts:
-            consolidated_at, failed_at, _ = await _state(memory, bank_id, ids[text])
-            assert consolidated_at is not None and failed_at is None, text
+            st = await _state(memory, bank_id, ids[text], request_context)
+            assert st.consolidated_at is not None and st.failed_at is None, text
         assert sorted(spy.stamped) == sorted(str(i) for i in ids.values())
         stats = await memory.get_bank_stats(bank_id, request_context=request_context)
         assert stats["pending_consolidation"] == 0

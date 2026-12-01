@@ -2216,12 +2216,13 @@ async def _run_consolidation_job(
                         f" {sub_batch[0]['id']}, marking consolidation_failed_at"
                     )
                 else:
-                    # A fact the response never acted on is stamped consolidated all the same, and
-                    # would never be shown to the model again. In a batch that is as likely an
-                    # oversight as a judgement (a small model handles seven of eight facts and
-                    # forgets the eighth), so the facts it left are asked again together, in a
-                    # smaller batch; one that batch forgets too gets a last call of its own.
-                    # Skipped while alone is the model's answer (chatter) and is never re-asked.
+                    # A fact the response never acted on, in a batch, is as likely an oversight as
+                    # a judgement (a small model handles seven of eight facts and forgets the
+                    # eighth), so the facts it left are asked again together, in a smaller batch;
+                    # one that batch forgets too gets a last call of its own. Skipped while alone
+                    # is the model's answer (chatter) and is never re-asked. The batch left these
+                    # facts unstamped (``reaskable``): stamping them with the first response is what
+                    # let a failed or cut-off re-ask leave them "consolidated" with nothing (#7026).
                     ignored = (
                         [
                             m
