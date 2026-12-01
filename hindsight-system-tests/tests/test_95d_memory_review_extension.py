@@ -76,6 +76,11 @@ async def test_the_extension_drops_and_tags_memories_and_observations(review_ser
     assert fact_tags == ["reviewed", "user:theodora"]
 
 
+#: The stored text of each memory: the extracted fact, then who it involves.
+OSLO = "Ingrid lives in Oslo | Involving: Ingrid"
+CARPENTER = "Ingrid works as a carpenter | Involving: Ingrid"
+
+
 async def test_appending_to_a_document_keeps_the_tags_the_review_gave_its_earlier_memories(review_server, llm, bank_id):
     """#6452: an append extracts only the new content, so the review never sees the document's
     earlier memories again. They must keep the tags it gave them, not fall back to the document's."""
@@ -100,7 +105,7 @@ async def test_appending_to_a_document_keeps_the_tags_the_review_gave_its_earlie
         )
         await wait_until_settled(client, bank_id)
         [(oslo_text, oslo_id, oslo_tags)] = await world_memories()
-        assert (oslo_text, oslo_tags) == ("Ingrid lives in Oslo", ["reviewed", "user:ingrid"])
+        assert (oslo_text, oslo_tags) == (OSLO, ["reviewed", "user:ingrid"])
 
         await client.aretain(
             bank_id=bank_id,
@@ -117,7 +122,7 @@ async def test_appending_to_a_document_keeps_the_tags_the_review_gave_its_earlie
 
     # The Oslo memory is the same one (not re-extracted), still carrying the review's tag.
     assert [(text, tags) for text, _, tags in stored] == [
-        ("Ingrid lives in Oslo", ["reviewed", "user:ingrid"]),
-        ("Ingrid works as a carpenter", ["reviewed", "user:ingrid"]),
+        (OSLO, ["reviewed", "user:ingrid"]),
+        (CARPENTER, ["reviewed", "user:ingrid"]),
     ], stored
     assert stored[0][1] == oslo_id
