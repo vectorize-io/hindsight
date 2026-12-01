@@ -29,6 +29,7 @@ import dataclasses
 import io
 import json
 import logging
+import sys
 import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from functools import lru_cache
@@ -42,7 +43,7 @@ from ..config import DecisionModelConfig, DecisionModelOperation
 from ..tracing import get_span_recorder
 from .aiohttp_session import LoopLocalSession, UpstreamHTTPError, per_phase_timeout, raise_for_status
 from .bank_attribution import reranker_bank_attribution_headers
-from .decision_rerank_interface import MAX_QUERY_TOKENS, MAX_REQUEST_TOKENS, DecisionRerank, EvidenceImage
+from .decision_rerank_interface import MAX_QUERY_TOKENS, DecisionRerank, EvidenceImage
 from .remote_retry import RetryPolicy, acall_with_retry
 from .token_encoding import count_tokens, truncate_to_tokens
 
@@ -308,6 +309,8 @@ _PAGE_IMPACT_OPTIONS: dict[str, str | None] = {
 _OPTION_KEY_OVERHEAD = 7  # JSON envelope overhead per choice option: '"c249": "' + comma/newline
 _LISTING_ITEM_OVERHEAD = 10  # Formatting overhead per item in cut listing: "[1] ...\n\n"
 _T = TypeVar("_T")
+# The question budget when the endpoint fits requests itself: larger than any request, so nothing is cut.
+_UNCUT = sys.maxsize
 
 
 class DecisionModel:
@@ -476,9 +479,8 @@ class DecisionModel:
         return DecisionRerank(
             count=lambda text: count_tokens(text, self.tokenizer),
             truncate=lambda text, max_tokens: truncate_to_tokens(text, max_tokens, self.tokenizer).text,
-            # With no token ceiling (the endpoint fits requests), the ceiling here only sizes the caps
-            # on the query, shared context and each memory, which keep the default's.
-            max_request_tokens=self.max_request_tokens or MAX_REQUEST_TOKENS,
+            # None when the endpoint fits requests itself: then nothing in a request is cut.
+            max_request_tokens=self.max_request_tokens,
         )
 
     # --- The listwise questions (see _RANK_INSTRUCTIONS_PREFIX), counted in ``tokenizer``.
@@ -493,12 +495,13 @@ class DecisionModel:
     # no purpose; reflect raises it (see rank()).
     SHORTLIST = 12
 
-    # The question budget when the setup names no window (max_request_tokens None: Hindsight
-    # Inference, which fits requests itself), sized for Jev: a defensive margin (26k vs its 32k)
-    # absorbs JSON framing and most cross-tokenizer divergence, but not all of it: on mixed-script
-    # text Jev counts twice what we do (#5715). A request the endpoint still finds too long is
-    # rebuilt at half the budget (see _within_window), down to MIN_QUESTION_TOKENS. A configured
-    # window is taken as it is, since a smaller one refused every first request (#6659).
+    # With no window set (max_request_tokens None: Hindsight Inference, which fits each request to
+    # its model's window itself), a question goes out whole: nothing here cuts it. It used to be cut
+    # to this Jev-sized budget (26k of Jev's 32k), and reflect's "is this enough?" verdict then never
+    # read the rounds past it, so the loop ran to its iteration cap (#6555). This budget is now only
+    # where a request the endpoint still finds too long is rebuilt, then halved (see _within_window),
+    # down to MIN_QUESTION_TOKENS. A configured window is taken as it is, since a smaller one refused
+    # every first request (#6659).
     MAX_QUESTION_TOKENS = 26_000
     # Three halvings: 26k -> 3.25k covers an 8x divergence, well past the 2x measured.
     # A request still refused there will never fit, so it fails rather than retrying on.
@@ -529,8 +532,8 @@ class DecisionModel:
 
     @property
     def question_tokens(self) -> int:
-        """The budget a listwise question starts at: the configured window, else MAX_QUESTION_TOKENS."""
-        return self.max_request_tokens or self.MAX_QUESTION_TOKENS
+        """The budget a listwise question starts at: the configured window, else no cut at all."""
+        return self.max_request_tokens or _UNCUT
 
     def _count(self, text: str) -> int:
         return count_tokens(text, self.tokenizer)
@@ -569,7 +572,7 @@ class DecisionModel:
         # The query appears in both state and instructions across rank and cut. Bounded once so
         # both share the identical query, preventing overflow in the cut and drift between the two.
         query_cap = min(MAX_QUERY_TOKENS, max(50, (self.question_tokens - 200) // 2))
-        if self._count(query) > query_cap:
+        if self.max_request_tokens is not None and self._count(query) > query_cap:
             query = self._truncate(query, query_cap)
         texts = list(docs)
         indices = list(range(len(texts)))
@@ -611,8 +614,8 @@ class DecisionModel:
         async def ask(question_budget: int) -> DecisionAnswer:
             # The pictures' own tokens are the endpoint's to count: a request it finds too long is rebuilt smaller.
             budget = max(100, question_budget - overhead - self._count(prefix) - self._count(pictures_text))
-            # Keeps the head of the evidence; the agent's own results come first (pages, then
-            # observations, then facts), so the tail is raw facts.
+            # Only cut when a window is set or the endpoint refused the whole evidence: then the
+            # head is kept, and reflect puts its newest round there.
             fitted = self._truncate(evidence, budget) if self._count(evidence) > budget else evidence
             state = f"{prefix}{fitted}" + (f"\n\nPictures:{pictures_text}" if assets else "")
             return await self._ask_one(state, "sufficient", question, "decision_evidence_sufficiency", assets)
@@ -678,15 +681,20 @@ class DecisionModel:
 
     async def _within_window(self, build: Callable[[int], Awaitable[_T]]) -> _T:
         """``build(budget)`` at the full question budget, halved each time the endpoint finds the
-        request longer than its window, since only the endpoint can count its own tokens."""
+        request longer than its window, since only the endpoint can count its own tokens.
+
+        With no window set the first request is not cut at all; one the endpoint still refuses as
+        too long is rebuilt at MAX_QUESTION_TOKENS, and halved from there.
+        """
         budget = self.question_tokens
         while True:
             try:
                 return await build(budget)
             except Exception as e:
-                if not overflowed_window(e) or budget // 2 < self.MIN_QUESTION_TOKENS:
+                retry_at = self.MAX_QUESTION_TOKENS if budget == _UNCUT else budget // 2
+                if not overflowed_window(e) or retry_at < self.MIN_QUESTION_TOKENS:
                     raise
-            budget //= 2
+            budget = retry_at
             logger.warning(f"Decision model: request overflowed the window, retrying at {budget} tokens")
 
     async def _rank_once(self, query: str, docs: list[str], indices: list[int]) -> list[int]:
