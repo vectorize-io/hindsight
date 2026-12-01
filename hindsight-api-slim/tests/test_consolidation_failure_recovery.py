@@ -391,6 +391,43 @@ class TestRecoverConsolidation:
         await memory_no_llm_verify.delete_bank(bank_id, request_context=request_context)
 
     @pytest.mark.asyncio
+    @pytest.mark.memory_backend_incompatible
+    async def test_recover_clears_failures_across_batches(
+        self, memory_no_llm_verify: MemoryEngine, request_context, monkeypatch
+    ):
+        """More failed rows than one update batch: every slice is cleared and the count is the
+        rows actually cleared, not a separate pre-count (#6020)."""
+        from hindsight_api.engine.memories.pg import engine_curation
+
+        monkeypatch.setattr(engine_curation, "REQUEUE_BATCH_SIZE", 2)
+        bank_id = f"test-recover-batches-{uuid.uuid4().hex[:8]}"
+        await memory_no_llm_verify.ensure_bank_profile(bank_id=bank_id, request_context=request_context)
+
+        async with memory_no_llm_verify._pool.acquire() as conn:
+            failed = await _insert_memories(conn, bank_id, [f"Grace ran race number {i}." for i in range(5)])
+            healthy = await _insert_memories(conn, bank_id, ["Grace likes tea."])
+            # Direct SQL forges the failed/consolidated markers: no public API sets them.
+            await conn.execute(
+                "UPDATE memory_units SET consolidation_failed_at = NOW() WHERE id = ANY($1::uuid[])", failed
+            )
+            await conn.execute("UPDATE memory_units SET consolidated_at = NOW() WHERE id = $1", healthy[0])
+
+        result = await memory_no_llm_verify.retry_failed_consolidation(bank_id, request_context=request_context)
+        assert result["retried_count"] == 5
+
+        rows = (
+            await memory_no_llm_verify.list_memory_units(
+                bank_id, fact_type="experience", limit=1000, request_context=request_context
+            )
+        )["items"]
+        by_id = {r["id"]: r for r in rows}
+        assert all(by_id[str(i)]["consolidation_failed_at"] is None for i in failed)
+        assert all(by_id[str(i)]["consolidated_at"] is None for i in failed)
+        assert by_id[str(healthy[0])]["consolidated_at"] is not None, "a healthy row must not be requeued"
+
+        await memory_no_llm_verify.delete_bank(bank_id, request_context=request_context)
+
+    @pytest.mark.asyncio
     async def test_recover_returns_zero_when_none_failed(self, memory_no_llm_verify: MemoryEngine, request_context):
         """retry_failed_consolidation returns 0 when no memories have failed."""
         bank_id = f"test-recover-zero-{uuid.uuid4().hex[:8]}"
