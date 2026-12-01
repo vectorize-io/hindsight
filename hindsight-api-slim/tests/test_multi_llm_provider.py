@@ -5,10 +5,12 @@ a sentinel or raise a chosen exception. No real providers / network.
 """
 
 import asyncio
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from hindsight_api.config import LLMStrategyConfig
+from hindsight_api.engine.llm_interface import ProviderRateLimitResetError
 from hindsight_api.engine.llm_wrapper import OutputTooLongError
 from hindsight_api.engine.multi_llm import (
     MultiLLMProvider,
@@ -94,6 +96,26 @@ async def test_failover_reraises_last_exception_when_all_fail():
     with pytest.raises(ValueError, match="last"):
         await _failover(a, b).call(messages=[])
     assert (a.calls, b.calls) == (1, 1)
+
+
+def _reset_at(hours: int) -> ProviderRateLimitResetError:
+    return ProviderRateLimitResetError(datetime(2026, 1, 1, tzinfo=UTC) + timedelta(hours=hours), f"reset in {hours}h")
+
+
+async def test_all_rate_limited_raises_the_earliest_reset():
+    # Member tried last resets latest; the deferral must still use the earliest reset (#6856).
+    a = FakeMember("a", _reset_at(2))
+    b = FakeMember("b", _reset_at(72))
+    with pytest.raises(ProviderRateLimitResetError, match="reset in 2h"):
+        await _failover(a, b).call(messages=[])
+
+
+async def test_transient_failure_wins_over_a_rate_limit_reset():
+    # One member failed without a reset time, so a plain retry may succeed: don't park.
+    a = FakeMember("a", RuntimeError("blip"))
+    b = FakeMember("b", _reset_at(72))
+    with pytest.raises(RuntimeError, match="blip"):
+        await _failover(a, b).call(messages=[])
 
 
 _RECALL = LLMToolCallResult(tool_calls=[LLMToolCall(id="c1", name="recall", arguments={})], finish_reason="tool_calls")
