@@ -551,7 +551,7 @@ export function BankOperationsView({
   };
 
   // `?operation=<id>` opens that operation's details, so a model call's trace can link here.
-  const linkedOperationId = useSearchParams().get("operation");
+  const linkedOperationId = useSearchParams()?.get("operation") ?? null;
   useEffect(() => {
     if (linkedOperationId && currentBank && !knowledgeBank) handleOperationClick(linkedOperationId);
     // Open once per linked id; handleOperationClick is recreated every render.

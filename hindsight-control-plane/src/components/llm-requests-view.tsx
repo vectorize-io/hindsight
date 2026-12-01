@@ -186,13 +186,14 @@ function metadataIdList(
   return Array.isArray(raw) ? raw.filter((v): v is string => typeof v === "string") : [];
 }
 
-// Trace-level mapping of the memory_units an operation produced/consumed,
-// rendered as truncated mono chips with the full id on hover.
+// The background operation a traced call was made by (metadata.operation_id).
 function metadataOperationId(metadata: Record<string, unknown> | null | undefined): string | null {
   const id = metadata?.operation_id;
   return typeof id === "string" && id ? id : null;
 }
 
+// Trace-level mapping of the memory_units an operation produced/consumed,
+// rendered as truncated mono chips with the full id on hover.
 function MemoryIdList({ label, ids }: { label: string; ids: string[] }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -713,12 +714,12 @@ export function TraceRuns({
   const t = useTranslations("llmRequestsView");
   const [runs, setRuns] = useState<TraceRun[]>([]);
   const [dialogEntry, setDialogEntry] = useState<LLMRequestEntry | null>(null);
-  const filterKey = JSON.stringify(filter);
+  const { document_id, operation_id } = filter;
 
   useEffect(() => {
     let cancelled = false;
     client
-      .listLLMRequests(bankId, { ...JSON.parse(filterKey), group: true, limit: 50 })
+      .listLLMRequests(bankId, { document_id, operation_id, group: true, limit: 50 })
       .then((data) => {
         if (cancelled) return;
         const byTrace = new Map<string, LLMRequestEntry[]>();
@@ -753,7 +754,7 @@ export function TraceRuns({
     };
     // `keep` is a filter over the same rows; re-fetching when its identity changes is not needed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bankId, filterKey]);
+  }, [bankId, document_id, operation_id]);
 
   if (runs.length === 0) return null;
 

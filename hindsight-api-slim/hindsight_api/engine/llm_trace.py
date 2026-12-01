@@ -339,6 +339,20 @@ def background_operation(operation_id: str | None) -> Iterator[None]:
         _background_operation_ctx.reset(token)
 
 
+def traced_call_metadata(ctx: LLMTraceContext | None) -> dict[str, Any]:
+    """The metadata a traced call is recorded with, the same for every recorder.
+
+    The operation run's metadata, then the per-call metadata (e.g. ``document_id``), then the
+    background operation running the call, if any.
+    """
+    metadata = dict(ctx.metadata) if ctx else {}
+    metadata.update(_call_metadata_ctx.get() or {})
+    operation_id = _background_operation_ctx.get()
+    if operation_id:
+        metadata["operation_id"] = operation_id
+    return metadata
+
+
 @dataclass(frozen=True)
 class SchemaToolTurn:
     """The tool turn an in-flight ``call`` makes through a response schema.
@@ -814,14 +828,7 @@ class LLMTraceRecorder:
         ended_at = datetime.now(timezone.utc)
         started_at = ended_at - timedelta(seconds=max(0.0, duration))
 
-        # Operation-level metadata + any per-call metadata (e.g. document_id).
-        metadata = dict(ctx.metadata) if ctx else {}
-        call_metadata = current_call_metadata()
-        if call_metadata:
-            metadata.update(call_metadata)
-        background_operation_id = _background_operation_ctx.get()
-        if background_operation_id:
-            metadata["operation_id"] = background_operation_id
+        metadata = traced_call_metadata(ctx)
 
         llm_info: dict[str, Any] = {}
         request_params = current_request_context()
