@@ -11,9 +11,9 @@ import {
   LLMCallType,
   LLMRequestEntry,
   LLMRequestStatsBucket,
-  LLMRequestSeriesSums,
   LLMStatsSplit,
 } from "@/lib/api";
+import { bucketValue, seriesValue, type ChartMetric } from "@/lib/llm-stats";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
@@ -802,24 +802,6 @@ export function TraceRuns({
 }
 
 // ---- Chart Section ----
-
-type ChartMetric = "calls" | "tokens" | "time" | "failures";
-
-// Time is the summed duration of the calls (they overlap, so it can exceed
-// elapsed time); failures are calls that ended in an error.
-function bucketValue(b: LLMRequestStatsBucket, metric: ChartMetric): number {
-  if (metric === "calls") return b.total;
-  if (metric === "time") return b.duration_ms ?? 0;
-  if (metric === "failures") return b.statuses?.error ?? 0;
-  return (b.tokens?.total ?? 0) + (b.tokens?.thoughts ?? 0);
-}
-
-function seriesValue(sums: LLMRequestSeriesSums, metric: ChartMetric): number {
-  if (metric === "calls") return sums.calls;
-  if (metric === "time") return sums.duration_ms ?? 0;
-  if (metric === "failures") return sums.errors ?? 0;
-  return sums.tokens;
-}
 
 function LLMRequestChart({ bankId }: { bankId: string }) {
   const t = useTranslations("llmRequestsView");
