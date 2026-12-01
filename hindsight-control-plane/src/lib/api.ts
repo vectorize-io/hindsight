@@ -933,6 +933,10 @@ export class ControlPlaneClient {
         mental_model_id?: string | null;
         created_at: string;
         updated_at?: string | null;
+        /** When a worker picked it up (last attempt); null while queued and on parent batches. */
+        started_at?: string | null;
+        /** When it completed, failed or was cancelled; null while it runs. */
+        completed_at?: string | null;
         status: string;
         error_message: string | null;
         /** How many times the worker retried this operation after a failure. */
@@ -1775,6 +1779,8 @@ export class ControlPlaneClient {
       operation_type: string | null;
       created_at: string | null;
       updated_at: string | null;
+      /** When a worker picked it up (last attempt); a parent batch takes its first sub-batch's. */
+      started_at?: string | null;
       completed_at: string | null;
       error_message: string | null;
       next_retry_at?: string | null;

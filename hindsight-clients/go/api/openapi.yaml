@@ -15136,6 +15136,12 @@ components:
         updated_at:
           nullable: true
           type: string
+        started_at:
+          nullable: true
+          type: string
+        completed_at:
+          nullable: true
+          type: string
         status:
           title: Status
           type: string
@@ -15197,6 +15203,9 @@ components:
           nullable: true
           type: string
         updated_at:
+          nullable: true
+          type: string
+        started_at:
           nullable: true
           type: string
         completed_at:

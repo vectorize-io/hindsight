@@ -3985,6 +3985,19 @@ class OperationResponse(BaseModel):
         default=None,
         description="When this operation's row last changed (claim, progress heartbeat, or completion).",
     )
+    started_at: str | None = Field(
+        default=None,
+        description=(
+            "When a worker picked the operation up for its current or last attempt. A retry or a "
+            "deferral clears it, so it describes the last attempt, not the first. Null while the "
+            "operation waits in the queue. Null for a parent batch operation in this list: a worker runs "
+            "its sub-batches, never the parent itself; the single-operation read derives it from them."
+        ),
+    )
+    completed_at: str | None = Field(
+        default=None,
+        description="When the operation ended: set when it completes, fails or is cancelled. Null while it runs.",
+    )
     status: str
     error_message: str | None
     retry_count: int | None = Field(
@@ -4154,6 +4167,15 @@ class OperationStatusResponse(BaseModel):
     )
     created_at: str | None = None
     updated_at: str | None = None
+    started_at: str | None = Field(
+        default=None,
+        description=(
+            "When a worker picked the operation up for its current or last attempt. A retry or a "
+            "deferral clears it, so it describes the last attempt, not the first. Null while the "
+            "operation waits in the queue. For a parent batch operation, which a worker never runs "
+            "itself, it is the earliest start among its sub-batches."
+        ),
+    )
     completed_at: str | None = None
     error_message: str | None = None
     retry_count: int | None = Field(
