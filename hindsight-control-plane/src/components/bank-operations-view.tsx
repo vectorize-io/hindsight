@@ -343,6 +343,17 @@ export function BankOperationsView({
     return ms === null ? "—" : formatDurationMs(ms);
   };
 
+  // Short label for Started / Ended: the row already carries a full Created date, and three of
+  // them side by side would crowd the table. The full time is on hover.
+  const renderShortTimeCell = (at?: string | null) => (
+    <TableCell
+      className="text-sm text-muted-foreground whitespace-nowrap"
+      title={at ? new Date(at).toLocaleString() : undefined}
+    >
+      {at ? formatWatermark(at) : "—"}
+    </TableCell>
+  );
+
   // Render the last-known progress snapshot for a running operation. The worker writes
   // it per LLM batch / sub-batch; a snapshot that keeps advancing (and a heartbeat that
   // stays fresh) means a healthy long-running job, a frozen one means it may be stuck.
@@ -756,17 +767,8 @@ export function BankOperationsView({
                       <TableCell className="text-sm text-muted-foreground">
                         {new Date(op.created_at).toLocaleString()}
                       </TableCell>
-                      {/* Short labels: the row already carries a full Created date, and
-                          three of them side by side would crowd the table. Full time on hover. */}
-                      {[op.started_at, op.completed_at].map((at, i) => (
-                        <TableCell
-                          key={i}
-                          className="text-sm text-muted-foreground whitespace-nowrap"
-                          title={at ? new Date(at).toLocaleString() : undefined}
-                        >
-                          {at ? formatWatermark(at) : "—"}
-                        </TableCell>
-                      ))}
+                      {renderShortTimeCell(op.started_at)}
+                      {renderShortTimeCell(op.completed_at)}
                       <TableCell className="text-sm text-muted-foreground whitespace-nowrap tabular-nums">
                         {formatRunTime(op.started_at, op.completed_at)}
                       </TableCell>

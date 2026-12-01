@@ -4148,6 +4148,7 @@ class OperationStatusResponse(BaseModel):
                 "operation_type": "refresh_mental_model",
                 "created_at": "2024-01-15T10:30:00Z",
                 "updated_at": "2024-01-15T10:31:30Z",
+                "started_at": "2024-01-15T10:30:05Z",
                 "completed_at": "2024-01-15T10:31:30Z",
                 "error_message": None,
             }
