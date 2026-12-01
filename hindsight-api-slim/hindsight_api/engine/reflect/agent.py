@@ -994,6 +994,14 @@ async def _run_reflect_agent_inner(
                     # so a payload that never parsed is not swapped for an answer
                     # written by another prompt without the run saying so.
                     raise DocumentSectionsInvalidError(["(closing done): the model would not re-emit the document"])
+                if reply is not None:
+                    # A reply that names no ``done`` is thrown away and the answer written again,
+                    # which used to show only as a ``final`` step in the timings (#6956). A failed
+                    # call logs its own reason, and no request (nothing cached to ride) is normal.
+                    logger.warning(
+                        f"[REFLECT {reflect_id}] closing done reply named no done call; "
+                        "answering through the standalone synthesis prompt"
+                    )
                 return await _forced_final_synthesis(iterations_completed)
             try:
                 return await _process_done_tool(
