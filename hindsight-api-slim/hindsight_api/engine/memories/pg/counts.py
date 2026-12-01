@@ -169,13 +169,19 @@ async def memories_timeseries(
     rows without an event timestamp still appear.
     """
     bucket_expr = time_field if time_field == "created_at" else f"COALESCE({time_field}, created_at)"
+    # On the created_at chart, `updated_at >= $2` drops no row: a memory's updated_at
+    # is never earlier than its created_at (pinned by
+    # test_memories_timeseries_counts_every_row_in_the_window). It lets the planner read
+    # only the window through `(bank_id, updated_at DESC)` instead of scanning the whole
+    # table (#6950). It does not hold for the COALESCE'd event-time fields.
+    window = f"{bucket_expr} >= $2 AND updated_at >= $2" if time_field == "created_at" else f"{bucket_expr} >= $2"
     groups = build_tag_groups_where_clause(tag_groups, 3)
     rows = await conn.fetch(
         f"""
         SELECT date_trunc('{trunc}', {bucket_expr} AT TIME ZONE 'UTC') AS bucket,
                fact_type, COUNT(*) AS count
         FROM {fq_table("memory_units")}
-        WHERE bank_id = $1 AND {bucket_expr} >= $2 {groups.sql}
+        WHERE bank_id = $1 AND {window} {groups.sql}
         GROUP BY bucket, fact_type
         ORDER BY bucket
         """,

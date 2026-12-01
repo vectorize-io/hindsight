@@ -231,6 +231,78 @@ async def test_memories_timeseries_reflects_retained_memories(api_client, test_b
 
 
 @pytest.mark.asyncio
+@pytest.mark.memory_backend_incompatible
+async def test_memories_timeseries_counts_every_row_in_the_window(api_client, memory, test_bank_id):
+    """The created_at chart also filters ``updated_at >= since`` to use the
+    ``(bank_id, updated_at DESC)`` index (#6950). That drops no row only while every
+    write path keeps ``updated_at >= created_at``: run the ones a memory goes through
+    (retain, edit, invalidate + restore, consolidation), then check the order holds and
+    the chart still counts exactly the rows a plain ``created_at`` filter counts."""
+    ctx = RequestContext()
+    try:
+        response = await api_client.post(
+            f"/v1/default/banks/{test_bank_id}/memories",
+            json={
+                "items": [{"content": "Alice is a software engineer. Bob works on infrastructure.", "context": "team"}]
+            },
+        )
+        assert response.status_code == 200
+        listing = await memory.list_memory_units(test_bank_id, fact_type=["world", "experience"], request_context=ctx)
+        fact_ids = [unit["id"] for unit in listing["items"]]
+        assert len(fact_ids) >= 2
+        await memory.update_memory_unit(
+            test_bank_id, fact_ids[0], text="Alice is a staff engineer.", request_context=ctx
+        )
+        await memory.update_memory_unit(test_bank_id, fact_ids[1], state="invalidated", request_context=ctx)
+        await memory.update_memory_unit(test_bank_id, fact_ids[1], state="valid", request_context=ctx)
+        await memory.run_consolidation(test_bank_id, request_context=ctx)
+
+        since = datetime.now(timezone.utc) - timedelta(days=30)
+        # Raw SQL on purpose: no engine API exposes `updated_at` against `created_at`, can
+        # backdate `created_at`, or counts by `created_at` without the predicate under test.
+        async with memory._pool.acquire() as conn:
+            # An old memory refreshed today, and one outside the window: neither may leak in.
+            for age_days in (40, 400):
+                await conn.execute(
+                    "INSERT INTO memory_units (id, bank_id, text, fact_type, created_at, updated_at) "
+                    "VALUES ($1, $2, 'old', 'world', now() - make_interval(days => $3), now())",
+                    uuid.uuid4(),
+                    test_bank_id,
+                    age_days,
+                )
+            assert (
+                await conn.fetchval(
+                    "SELECT COUNT(*) FROM memory_units WHERE bank_id = $1 AND updated_at < created_at", test_bank_id
+                )
+                == 0
+            )
+            expected = {
+                r["fact_type"]: r["count"]
+                for r in await conn.fetch(
+                    "SELECT fact_type, COUNT(*) AS count FROM memory_units "
+                    "WHERE bank_id = $1 AND created_at >= $2 GROUP BY fact_type",
+                    test_bank_id,
+                    since,
+                )
+            }
+            rows = await counts.memories_timeseries(
+                conn=conn,
+                fq_table=fq_store_table,
+                bank_id=test_bank_id,
+                time_field="created_at",
+                trunc="day",
+                since=since,
+            )
+        charted: dict[str, int] = {}
+        for row in rows:
+            charted[row["fact_type"]] = charted.get(row["fact_type"], 0) + row["count"]
+        assert charted == expected
+        assert sum(expected.values()) >= 2
+    finally:
+        await api_client.delete(f"/v1/default/banks/{test_bank_id}")
+
+
+@pytest.mark.asyncio
 async def test_stats_summary_sums_up_the_window(api_client, test_bank_id):
     """The summary counts the window's memories per hour and its documents per coding agent,
     quotes its first memory, and leaves out what falls outside the window."""
