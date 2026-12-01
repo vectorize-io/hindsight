@@ -18,7 +18,7 @@ from datetime import datetime
 import pytest
 
 from hindsight_system_tests import KnowledgeBanks
-from hindsight_system_tests.payloads import extracted, fact
+from hindsight_system_tests.payloads import consolidation, extracted, fact
 
 pytestmark = pytest.mark.asyncio
 
@@ -31,6 +31,8 @@ def _at(value: str | None) -> datetime:
 async def test_an_async_retain_says_when_it_ran(client, llm, bank_id, settled):
     await client.acreate_bank(bank_id=bank_id, name="Alice")
     llm.on_step("extract_facts").returns(extracted(fact("Alice moved to Berlin", who="Alice", entities=["Alice"])))
+    # The retain queues a consolidation; this story is about when operations ran, not what it learns.
+    llm.on_step("consolidate").returns(consolidation())
 
     receipt = await client.aretain(bank_id=bank_id, content="Alice moved to Berlin.", retain_async=True)
     await settled(bank_id)
