@@ -375,8 +375,8 @@ def test_dedup_decision_legacy_raw_text_defaults_to_keep(caplog) -> None:
 def test_dedup_prompt_contract_requests_json_not_key_value() -> None:
     prompt = _DEDUP_PROMPT.format(new="The agent checked health at 14:07.", existing="Health was checked.")
 
-    assert '{"action": "merge", "text": "...", "reason": "..."}' in prompt
-    assert '{"action": "keep", "text": "", "reason": "..."}' in prompt
+    assert '{"action": "merge", "reason": "...", "text": "..."}' in prompt
+    assert '{"action": "keep", "reason": "...", "text": ""}' in prompt
     assert '"text" to an empty string' in prompt
     assert "Do NOT use key=value" in prompt
     assert 'respond action="merge"' not in prompt
@@ -901,3 +901,18 @@ async def test_process_batch_embeds_recall_queries_in_one_call() -> None:
         "fact 1": [1.0],
         "fact 2": [2.0],
     }
+
+
+def test_dedup_key_order_survives_ollama_alphabetical_sort() -> None:
+    """Ollama's native path sorts schema properties alphabetically (ollama/ollama#18717).
+
+    The grammar then forces that order. If the prompt shows another order, the model
+    tries to write a key the grammar forbids and keeps generating inside ``text``,
+    stalling consolidation (#6952). Schema order, sorted order and prompt order must agree.
+    """
+    keys = list(_DedupDecision.model_json_schema()["properties"])
+    assert keys == sorted(keys)
+    for shape in ('{{"action": "merge"', '{{"action": "keep"'):
+        line = next(ln for ln in _DEDUP_PROMPT.splitlines() if ln.startswith(shape))
+        positions = [line.index(f'"{k}"') for k in keys]
+        assert positions == sorted(positions), line

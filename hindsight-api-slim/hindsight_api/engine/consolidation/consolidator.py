@@ -173,9 +173,12 @@ _DEDUP_TOP_K = 5
 class _DedupDecision(BaseModel):
     """Focused 1-by-1 verdict for whether a new observation duplicates an existing one."""
 
+    # Keys stay in alphabetical order, matching the prompt: Ollama's native path sorts schema
+    # properties alphabetically (ollama/ollama#18717), and a prompt that shows another order
+    # makes the model run on inside "text" (#6952).
     action: Literal["merge", "keep"] = "keep"
-    text: str = ""  # the synthesized merged observation (when action == "merge")
     reason: str = ""
+    text: str = ""  # the synthesized merged observation (when action == "merge")
 
     @field_validator("action", mode="before")
     @classmethod
@@ -210,10 +213,10 @@ stored, and it is highly similar to an EXISTING one:
 Respond with ONLY one valid JSON object matching one of these shapes:
 
 For duplicate facts:
-{{"action": "merge", "text": "...", "reason": "..."}}
+{{"action": "merge", "reason": "...", "text": "..."}}
 
 For distinct facts:
-{{"action": "keep", "text": "", "reason": "..."}}
+{{"action": "keep", "reason": "...", "text": ""}}
 
 Do NOT use key=value lines, markdown fences, or any text outside the JSON object.
 
