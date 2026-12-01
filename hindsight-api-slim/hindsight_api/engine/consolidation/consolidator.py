@@ -65,6 +65,7 @@ from ..llm_trace import (
 )
 from ..llm_wrapper import reask_messages, sanitize_llm_output
 from ..memories import StoredMemory, get_memories
+from ..remote_retry import is_transient_remote_error, status_code_of
 from ..response_models import Budget
 from ..retain import embedding_utils
 from ..schema import fq_table
@@ -3888,8 +3889,9 @@ def _build_observations_for_llm(
 
 
 # Backoff for the OUTER batch retry ladder (the provider runs its own, independently).
-# Deliberately short: it only has to ride out a blip, and the caller's adaptive
-# bisection is the real recovery path for anything longer-lived.
+# Deliberately short: it only has to ride out a blip. Anything longer-lived is recovered
+# by the caller's adaptive bisection when it is input-shaped, and by retrying the whole
+# operation later when it is a provider outage (#7025).
 _OUTER_RETRY_INITIAL_BACKOFF = 1.0
 _OUTER_RETRY_MAX_BACKOFF = 8.0
 
@@ -4243,6 +4245,24 @@ async def _consolidate_batch_with_llm(
             if attempt < max_attempts:
                 await asyncio.sleep(min(_OUTER_RETRY_INITIAL_BACKOFF * (2 ** (attempt - 1)), _OUTER_RETRY_MAX_BACKOFF))
 
+    if (
+        len(memories) == 1
+        and last_exc is not None
+        and (is_transient_remote_error(last_exc) or status_code_of(last_exc) == 402)
+    ):
+        # One fact still failing on an outage (5xx, timeout, a 429 with no reset hint, 402) is
+        # not that fact's fault: stamping it `consolidation_failed_at` dead-lettered whole
+        # backlogs during a provider outage, and only a manual recover brought them back (#7025).
+        # Raise instead: the worker retries the operation with its capped backoff and the fact
+        # stays pending. Bigger batches still bisect first, since a timeout can be size-shaped.
+        # ponytail: a fact whose content makes the provider 5xx every time holds the bank's
+        # consolidation back; counting transport failures per fact would let it fail alone.
+        logger.error(
+            f"[CONSOLIDATION] LLM batch call failed after {attempts_made}/{max_attempts} attempt(s) for "
+            f"{batch_label} on a provider outage; retrying the operation later instead of marking the "
+            f"fact failed. Last error: {last_exc}"
+        )
+        raise last_exc
     logger.error(
         f"[CONSOLIDATION] LLM batch call failed after {attempts_made}/{max_attempts} attempt(s) for "
         f"{batch_label}, skipping batch (the caller will bisect it). Last error: {last_exc}"
