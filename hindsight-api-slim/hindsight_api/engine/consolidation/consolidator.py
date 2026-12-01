@@ -3870,6 +3870,10 @@ _OUTER_RETRY_INITIAL_BACKOFF = 1.0
 _OUTER_RETRY_MAX_BACKOFF = 8.0
 
 
+class _IncompleteAnswerError(ValueError):
+    """The re-asked answer still leaves a newer fact's change without its new text (#6957)."""
+
+
 class _BatchFailureClass(StrEnum):
     """How the batch retry loop must treat an exception from the LLM call."""
 
@@ -3908,6 +3912,8 @@ def _classify_batch_failure(exc: Exception) -> _BatchFailureClass:
        parse error that is on top of the four the provider already burned. A
        schema-invalid reply has also already had its one re-ask with the errors
        (``_call_with_one_reask``), which does vary the input; failing that too, it lands here.
+       So does an answer still leaving a newer fact's change without its text after that
+       re-ask (``_IncompleteAnswerError``, #6957).
 
     ``FAIL_FAST`` is not "give up": the batch is still reported failed, so the
     caller's adaptive bisection halves it and tries again. That path *does* vary
@@ -3926,10 +3932,6 @@ def _classify_batch_failure(exc: Exception) -> _BatchFailureClass:
     if getattr(exc, "retryable", None) is False:
         return _BatchFailureClass.FAIL_FAST
     return _BatchFailureClass.RETRY
-
-
-class _IncompleteAnswerError(ValueError):
-    """The re-asked answer still leaves a newer fact's change without its new text (#6957)."""
 
 
 async def _call_with_one_reask(

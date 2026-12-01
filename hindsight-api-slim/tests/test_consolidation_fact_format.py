@@ -7,6 +7,7 @@ model's own verdicts decide, the code only reads them — and what the prompt is
 
 import json
 import re
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from types import SimpleNamespace
 from typing import Any
@@ -478,7 +479,13 @@ def test_a_newer_change_with_no_text_writes_nothing_while_an_older_one_is_the_ea
     ]
 
 
-async def _launch_batch(replies: list[dict[str, Any]]) -> tuple[_BatchLLMResult, list[dict[str, Any]]]:
+@dataclass
+class _LaunchRun:
+    result: _BatchLLMResult
+    calls: list[dict[str, Any]]
+
+
+async def _launch_batch(replies: list[dict[str, Any]]) -> _LaunchRun:
     """Two facts against one observation stated on day 20: F1 (day 10) is older than it, F2
     (day 25) newer. Each LLM call answers with the next of ``replies``."""
 
@@ -516,30 +523,30 @@ async def _launch_batch(replies: list[dict[str, Any]]) -> tuple[_BatchLLMResult,
         {"id": "f-new", "text": "The launch moved to 10 December.", "mentioned_at": at(25)},
     ]
     result = await _consolidate_batch_with_llm(_LLM(), memories, pool, {}, config, closest={"f-old": ["o-launch"]})
-    return result, calls
+    return _LaunchRun(result=result, calls=calls)
 
 
-def _launch_reply(new_text: str, *, with_newer: bool = True) -> dict[str, Any]:
-    older = {"fact_id": "F1", "kind": "lasting", "existing": [{"observation_id": "O1", "effect": "changes"}]}
-    newer = {"fact_id": "F2", "kind": "lasting", "existing": [{"observation_id": "O1", "effect": "changes"}]}
-    newer["existing"][0]["text"] = new_text
-    return {"facts": [older, newer] if with_newer else [older]}
-
-
-EARLIER_STATE = "(2026-11-10 00:00: The launch was planned for 1 December.)"
+def _launch_reply(new_text: str | None) -> dict[str, Any]:
+    """F1 changes O1 with empty text (older: the earlier-state answer); F2, when ``new_text`` is
+    not None, changes it with ``new_text``."""
+    facts = [{"fact_id": "F1", "kind": "lasting", "existing": [{"observation_id": "O1", "effect": "changes"}]}]
+    if new_text is not None:
+        change = {"observation_id": "O1", "effect": "changes", "text": new_text}
+        facts.append({"fact_id": "F2", "kind": "lasting", "existing": [change]})
+    return {"facts": facts}
 
 
 async def test_a_newer_change_with_no_text_is_asked_again() -> None:
     """#6957: the blank correction is named back to the model and its second answer is written.
     The older fact's blank text is its earlier state, not part of the complaint."""
-    result, calls = await _launch_batch([_launch_reply(""), _launch_reply("The Cedar launch is on 10 December.")])
+    run = await _launch_batch([_launch_reply(""), _launch_reply("The Cedar launch is on 10 December.")])
 
-    assert not result.failed
+    assert not run.result.failed
     # The newer value replaces the older fact's note; both facts stay cited.
-    assert [(u.text, sorted(u.source_fact_ids)) for u in result.updates] == [
+    assert [(u.text, sorted(u.source_fact_ids)) for u in run.result.updates] == [
         ("The Cedar launch is on 10 December.", ["f-new", "f-old"])
     ]
-    first, second = calls
+    first, second = run.calls
     assert second["messages"][:2] == first["messages"]
     complaint = second["messages"][3]["content"]
     assert "fact F2, observation O1: effect is 'changes' but text is empty" in complaint
@@ -549,14 +556,16 @@ async def test_a_newer_change_with_no_text_is_asked_again() -> None:
 async def test_a_newer_change_left_blank_twice_fails_the_batch() -> None:
     """Still blank when asked again: the batch fails (and is bisected) instead of counting the
     correction applied with the old text."""
-    result, calls = await _launch_batch([_launch_reply(""), _launch_reply("")])
+    run = await _launch_batch([_launch_reply(""), _launch_reply("")])
 
-    assert result.failed
-    assert len(calls) == 2
+    assert run.result.failed
+    assert len(run.calls) == 2
 
 
 async def test_an_older_fact_left_blank_is_not_asked_again() -> None:
-    result, calls = await _launch_batch([_launch_reply("", with_newer=False)])
+    run = await _launch_batch([_launch_reply(None)])
 
-    assert len(calls) == 1
-    assert [u.text for u in result.updates] == [f"The Cedar launch is on 3 December. {EARLIER_STATE}"]
+    assert len(run.calls) == 1
+    assert [u.text for u in run.result.updates] == [
+        "The Cedar launch is on 3 December. (2026-11-10 00:00: The launch was planned for 1 December.)"
+    ]
