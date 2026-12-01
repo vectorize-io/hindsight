@@ -64,14 +64,12 @@ class _FakeConn:
 
 @pytest.mark.asyncio
 async def test_restore_rows_prepares_with_no_connection_held(monkeypatch):
-    counter = _HeldConnections(None)
-    conn = _FakeConn(counter)
-
     @asynccontextmanager
     async def fake_acquire(_backend, *_args, **_kwargs):
         yield conn
 
-    counter.real = fake_acquire
+    counter = _HeldConnections(fake_acquire)
+    conn = _FakeConn(counter)
     monkeypatch.setattr(db_utils, "acquire_with_retry", counter.acquire)
     monkeypatch.setattr(importer, "_RESTORE_BATCH_SIZE", 2)
     held_while_decoding: list[int] = []
@@ -105,6 +103,7 @@ async def test_bank_import_decodes_history_with_no_connection_held(memory, reque
         )
         backend = await memory._get_backend()
         async with acquire_with_retry(backend) as conn:
+            # Seeded directly: no engine method writes history rows without running refreshes.
             await conn.executemany(
                 f"INSERT INTO {fq_store_table('mental_model_history')} (mental_model_id, bank_id, content, changed_at) "
                 f"VALUES ('mm-hold', $1, $2::jsonb, now())",

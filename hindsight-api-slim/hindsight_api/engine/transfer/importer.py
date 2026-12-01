@@ -762,7 +762,7 @@ async def _regenerate_mental_model_embeddings(embeddings_model: Any, mm_rows: li
     ``"{name} {content}"`` text ``create_mental_model`` embeds so a restored model
     ranks identically to a freshly written one. Runs off-connection (no DB conn is
     held across the embedding call — see the retain path); returns id -> vector
-    literal for the caller to apply in the restore transaction.
+    literal for the caller to apply once the rows are restored.
     """
     if not mm_rows:
         return {}
@@ -891,44 +891,40 @@ async def _restore_pages(conn_or_backend: Any, bank_id: str, pages: list[Transfe
     if not pages:
         return 0
     async with as_connection(conn_or_backend) as conn:
-        return await _restore_pages_on_conn(conn, bank_id, pages)
-
-
-async def _restore_pages_on_conn(conn: Any, bank_id: str, pages: list[TransferPage]) -> int:
-    inserted = 0
-    id_map: dict[str, str] = {}
-    for page in pages:
-        # Page ids are globally unique within a schema, unlike the
-        # bank-scoped mental-model ids. A document transfer is a merge, so a
-        # source page can already exist in the target schema; remap only those
-        # collisions and rewrite parent links below.
-        page_id = page.id
-        if await conn.fetchval(
-            f"SELECT 1 FROM {fq_table('knowledge_pages')} WHERE id = $1 AND bank_id <> $2", page_id, bank_id
-        ):
-            page_id = str(uuid.uuid4())
-        id_map[page.id] = page_id
-    for page in _topological_page_order(pages):
-        await conn.execute(
-            f"""
-            INSERT INTO {fq_table("knowledge_pages")}
-                (id, bank_id, parent_id, kind, name, mental_model_id, sort_order, managed, created_at, updated_at)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE($9, now()), COALESCE($10, now()))
-            ON CONFLICT DO NOTHING
-            """,
-            id_map[page.id],
-            bank_id,
-            id_map.get(page.parent_id) if page.parent_id else None,
-            page.kind,
-            page.name,
-            page.mental_model_id,
-            page.sort_order,
-            page.managed,
-            page.created_at,
-            page.updated_at,
-        )
-        inserted += 1
-    return inserted
+        inserted = 0
+        id_map: dict[str, str] = {}
+        for page in pages:
+            # Page ids are globally unique within a schema, unlike the
+            # bank-scoped mental-model ids. A document transfer is a merge, so a
+            # source page can already exist in the target schema; remap only those
+            # collisions and rewrite parent links below.
+            page_id = page.id
+            if await conn.fetchval(
+                f"SELECT 1 FROM {fq_table('knowledge_pages')} WHERE id = $1 AND bank_id <> $2", page_id, bank_id
+            ):
+                page_id = str(uuid.uuid4())
+            id_map[page.id] = page_id
+        for page in _topological_page_order(pages):
+            await conn.execute(
+                f"""
+                INSERT INTO {fq_table("knowledge_pages")}
+                    (id, bank_id, parent_id, kind, name, mental_model_id, sort_order, managed, created_at, updated_at)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE($9, now()), COALESCE($10, now()))
+                ON CONFLICT DO NOTHING
+                """,
+                id_map[page.id],
+                bank_id,
+                id_map.get(page.parent_id) if page.parent_id else None,
+                page.kind,
+                page.name,
+                page.mental_model_id,
+                page.sort_order,
+                page.managed,
+                page.created_at,
+                page.updated_at,
+            )
+            inserted += 1
+        return inserted
 
 
 #: async_operations statuses that mean "the worker still owes this work".
