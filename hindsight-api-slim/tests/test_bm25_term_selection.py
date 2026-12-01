@@ -99,7 +99,7 @@ async def test_drops_stopwords_before_counting():
 
 
 # --------------------------------------------------------------------------
-# Document-frequency ceiling (HINDSIGHT_API_BM25_MAX_TERM_DOC_FREQ, #6953)
+# Document-frequency ceiling (HINDSIGHT_API_TEXT_SEARCH_EXTENSION_NATIVE_MAX_TERM_DOC_FREQ, #6953)
 # --------------------------------------------------------------------------
 
 

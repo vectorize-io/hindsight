@@ -162,10 +162,10 @@ async def build_bm25_query_text(
     # cost while preserving the high-signal terms a blunt first-N cap would discard.
     # PG-native only; best-effort (falls back to first-N when stats are unavailable).
     # Opt out via bm25_selective_terms to cap by position instead.
-    # bm25_max_term_doc_freq (off by default) also drops common terms from queries
+    # text_search_extension_native_max_term_doc_freq (off by default) also drops common terms from queries
     # under the cap: a short all-common-words query otherwise matches and ranks a
     # large share of the bank and can push PostgreSQL off the GIN index (#6953).
-    max_doc_freq = config.bm25_max_term_doc_freq
+    max_doc_freq = config.text_search_extension_native_max_term_doc_freq
     if (
         text_search_extension == "native"
         and (0 < max_query_terms < len(tokens) or max_doc_freq < 1.0)

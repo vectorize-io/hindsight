@@ -323,10 +323,6 @@ def _memory_on(extension: str) -> dict[str, _TableState]:
     return {"memory_units": state, "mental_models": state}
 
 
-def _statements(conn: _Connection) -> list[str]:
-    return [" ".join(s.split()) for s in conn.statements]
-
-
 def test_kb_passages_as_migrated_is_left_alone_on_native(monkeypatch):
     """The default: the migration's tsvector column and GIN index, under their original name
     idx_kb_passages_search, already match — no DDL, no second index under a new name."""
@@ -371,12 +367,10 @@ def test_kb_passages_as_migrated_is_left_alone_on_native(monkeypatch):
         ),
     ],
 )
-def test_populated_native_kb_passages_converts_in_place(monkeypatch, extension, column_ddl, index_ddl):
-    """A deployment with knowledge-bank passages that runs another backend: unlike the memory tables
-    the passages convert in place (everything derives from their text), or it could not boot."""
+def test_empty_kb_passages_take_the_configured_backend(monkeypatch, extension, column_ddl, index_ddl):
     conn = _run(
         monkeypatch,
-        {**_memory_on(extension), "kb_passages": _TableState(column="tsvector", index="gin", rows=50)},
+        {**_memory_on(extension), "kb_passages": _TableState(column="tsvector", index="gin", rows=0)},
         extension=extension,
     )
 
@@ -387,33 +381,18 @@ def test_populated_native_kb_passages_converts_in_place(monkeypatch, extension, 
     assert not any("memory_units" in s or "mental_models" in s for s in conn.ddl)
 
 
-def test_vchord_kb_passages_are_tokenized_for_existing_rows(monkeypatch):
-    conn = _run(
+@pytest.mark.parametrize("extension", ["pg_search", "pg_textsearch", "pgroonga", "vchord"])
+def test_populated_kb_passages_refuse_a_backend_switch(monkeypatch, extension):
+    """Knowledge-bank passages refuse a switch exactly as the memory tables do: no in-place conversion."""
+    conn = _connect(
         monkeypatch,
-        {**_memory_on("vchord"), "kb_passages": _TableState(column="tsvector", index="gin", rows=50)},
-        extension="vchord",
+        {**_memory_on(extension), "kb_passages": _TableState(column="tsvector", index="gin", rows=50)},
     )
 
-    assert (
-        "UPDATE public.kb_passages SET search_vector = "
-        "tokenize(COALESCE(text, ''), 'llmlingua2')::bm25_catalog.bm25vector" in _statements(conn)
-    )
+    with pytest.raises(RuntimeError, match=r"(?s)kb_passages\(50 rows\).*delete the knowledge banks"):
+        migrations.ensure_text_search_extension("postgresql://unused", text_search_extension=extension)
 
-
-def test_kb_passages_back_to_native_refills_the_simple_words(monkeypatch):
-    conn = _run(
-        monkeypatch,
-        {**_MEMORY_NATIVE, "kb_passages": _TableState(column="text", index="pgroonga", rows=50)},
-        extension="native",
-    )
-
-    statements = _statements(conn)
-    assert "ALTER TABLE public.kb_passages ADD COLUMN IF NOT EXISTS search_vector tsvector" in statements
-    assert "UPDATE public.kb_passages SET search_vector = to_tsvector('simple', coalesce(text, ''))" in statements
-    assert (
-        conn.ddl[-1]
-        == "CREATE INDEX IF NOT EXISTS idx_kb_passages_search ON public.kb_passages USING gin(search_vector)"
-    )
+    _assert_no_schema_changes(conn)
 
 
 def test_kb_passages_pg_search_tokenizer_reaches_the_index(monkeypatch):
@@ -435,7 +414,7 @@ def test_store_owned_memories_still_reconciles_kb_passages(monkeypatch):
     """A custom memories store owns the memories, not the knowledge banks."""
     conn = _run(
         monkeypatch,
-        {**_MEMORY_NATIVE, "kb_passages": _TableState(column="tsvector", index="gin", rows=50)},
+        {**_MEMORY_NATIVE, "kb_passages": _TableState(column="tsvector", index="gin", rows=0)},
         extension="pgroonga",
         store_owned_memories=True,
     )
