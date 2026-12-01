@@ -126,6 +126,14 @@ def extension_schema(conn: _Executable, name: str) -> str | None:
     return installed.schema if installed else None
 
 
+#: Shared by the sync (migrations) and asyncpg (runtime pool) lookups; only the
+#: bind-parameter style differs.
+STRANDED_EXTENSION_SCHEMAS_SQL = (
+    "SELECT DISTINCT n.nspname FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace "
+    "WHERE e.extname = ANY({names}) AND n.nspname <> ALL({exclude}) ORDER BY 1"
+)
+
+
 def stranded_extension_schemas(conn: _Executable, exclude: tuple[str, ...]) -> list[str]:
     """Schemas outside ``exclude`` that still hold a managed extension.
 
@@ -141,15 +149,8 @@ def stranded_extension_schemas(conn: _Executable, exclude: tuple[str, ...]) -> l
     return [row[0] for row in rows]
 
 
-#: Shared by the sync (migrations) and asyncpg (runtime pool) lookups; only the
-#: bind-parameter style differs.
-STRANDED_EXTENSION_SCHEMAS_SQL = (
-    "SELECT DISTINCT n.nspname FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace "
-    "WHERE e.extname = ANY({names}) AND n.nspname <> ALL({exclude}) ORDER BY 1"
-)
-
-#: Where VectorChord BM25 registers its objects (vchord_bm25 -> bm25_catalog,
-#: pg_tokenizer -> tokenizer_catalog).
+#: Schemas the vchord search_path always lists: ``public`` plus where VectorChord
+#: BM25 registers its objects (vchord_bm25 -> bm25_catalog, pg_tokenizer -> tokenizer_catalog).
 VCHORD_SEARCH_SCHEMAS: tuple[str, ...] = ("public", "bm25_catalog", "tokenizer_catalog")
 
 
@@ -158,7 +159,8 @@ def vchord_search_path(stranded: list[str]) -> str:
 
     It replaces the role's own path, so schemas still holding a managed extension
     (e.g. pgvector in an admin-owned ``extensions`` schema) are appended, or
-    ``vector`` casts fail with ``type "vector" does not exist`` (#6826).
+    pgvector's type and operator classes stop resolving (``type "vector" does not
+    exist``, ``operator class "vector_cosine_ops" does not exist``) (#6826).
     """
     return ", ".join(['"$user"', *('"' + s.replace('"', '""') + '"' for s in (*VCHORD_SEARCH_SCHEMAS, *stranded))])
 

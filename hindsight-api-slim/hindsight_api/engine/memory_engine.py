@@ -6721,6 +6721,11 @@ class MemoryEngine(MemoryEngineInterface):
             # Postgres does not, so we add them ourselves. Tenant tables are always
             # accessed via fully-qualified names (fq_table), so this does not
             # affect schema isolation. Only needed for the vchord backend.
+            # This path replaces the role's own, so schemas still holding one of
+            # our extensions (pgvector in an admin-owned `extensions` schema we
+            # could not relocate) are appended too, or pgvector stops resolving
+            # (#6826). Looked up once per process: concurrent first connections
+            # may each run the cheap catalog query, which is harmless.
             if text_search_extension == "vchord":
                 if vchord_path is None:
                     rows = await conn.fetch(
