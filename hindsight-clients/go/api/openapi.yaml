@@ -1613,7 +1613,8 @@ paths:
         "200":
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/MemoryUnitResponse'
           description: Successful Response
         "422":
           content:
@@ -1665,7 +1666,8 @@ paths:
         "200":
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/MemoryUnitResponse'
           description: Successful Response
         "422":
           content:
@@ -8960,6 +8962,14 @@ components:
     ChunkAttachment:
       description: "An attachment referenced by retained text, and where to fetch\
         \ it."
+      example:
+        filename: filename
+        media_type: media_type
+        byte_size: 0
+        kind: kind
+        id: id
+        hash: hash
+        url: url
       properties:
         id:
           description: The id inside the text's placeholder; a prefix of the bytes'
@@ -13756,6 +13766,215 @@ components:
       required:
       - id
       title: MemoryUnitListItem
+    MemoryUnitResponse:
+      description: |-
+        One memory unit, as GET and PATCH /memories/{memory_id} return it.
+
+        The routes answer with the store's dict as-is: they are served with
+        ``response_model_exclude_unset``, so a key the store did not emit (``history``,
+        ``source_memory_ids``, ``source_memories``, ``attachments``) stays absent rather than
+        turning into a null, and ``extra="allow"`` keeps any key not declared here.
+      example:
+        date: ""
+        consolidated_at: consolidated_at
+        occurred_start: occurred_start
+        metadata: "{}"
+        attachments:
+        - filename: filename
+          media_type: media_type
+          byte_size: 0
+          kind: kind
+          id: id
+          hash: hash
+          url: url
+        - filename: filename
+          media_type: media_type
+          byte_size: 0
+          kind: kind
+          id: id
+          hash: hash
+          url: url
+        consolidation_failed_at: consolidation_failed_at
+        observation_scopes: Observation_Scopes_1
+        invalidation_reason: invalidation_reason
+        history:
+        - ""
+        - ""
+        type: type
+        document_id: document_id
+        chunk_id: chunk_id
+        source_memory_ids:
+        - source_memory_ids
+        - source_memory_ids
+        tags:
+        - tags
+        - tags
+        source_memories:
+        - occurred_start: occurred_start
+          context: context
+          mentioned_at: mentioned_at
+          id: id
+          text: ""
+          type: type
+        - occurred_start: occurred_start
+          context: context
+          mentioned_at: mentioned_at
+          id: id
+          text: ""
+          type: type
+        entities:
+        - entities
+        - entities
+        invalidated_at: invalidated_at
+        context: ""
+        mentioned_at: mentioned_at
+        occurred_end: occurred_end
+        edited_at: edited_at
+        id: id
+        text: ""
+        state: valid
+      properties:
+        id:
+          description: Memory unit ID
+          title: Id
+          type: string
+        text:
+          default: ""
+          description: The fact text
+          title: Text
+          type: string
+        context:
+          default: ""
+          description: Context the memory was captured in
+          title: Context
+          type: string
+        date:
+          default: ""
+          description: "Event date (ISO 8601), empty when unknown"
+          title: Date
+          type: string
+        type:
+          nullable: true
+          type: string
+        mentioned_at:
+          nullable: true
+          type: string
+        occurred_start:
+          nullable: true
+          type: string
+        occurred_end:
+          nullable: true
+          type: string
+        entities:
+          default: []
+          description: Canonical names of the entities the memory mentions
+          items:
+            nullable: true
+            type: string
+          type: array
+        document_id:
+          nullable: true
+          type: string
+        chunk_id:
+          nullable: true
+          type: string
+        tags:
+          default: []
+          description: Tags on this memory unit
+          items:
+            type: string
+          type: array
+        metadata:
+          additionalProperties: false
+          default: {}
+          description: Arbitrary metadata stored with the memory
+          title: Metadata
+          type: object
+        observation_scopes:
+          $ref: '#/components/schemas/Observation_Scopes_1'
+        state:
+          $ref: '#/components/schemas/MemoryUnitState'
+        invalidation_reason:
+          nullable: true
+          type: string
+        invalidated_at:
+          nullable: true
+          type: string
+        edited_at:
+          nullable: true
+          type: string
+        consolidated_at:
+          nullable: true
+          type: string
+        consolidation_failed_at:
+          nullable: true
+          type: string
+        history:
+          items: {}
+          nullable: true
+          type: array
+        source_memory_ids:
+          items:
+            type: string
+          nullable: true
+          type: array
+        source_memories:
+          items:
+            $ref: '#/components/schemas/MemoryUnitSourceMemory'
+          nullable: true
+          type: array
+        attachments:
+          items:
+            $ref: '#/components/schemas/ChunkAttachment'
+          nullable: true
+          type: array
+      required:
+      - id
+      title: MemoryUnitResponse
+    MemoryUnitSourceMemory:
+      description: "A source fact an observation was consolidated from, as the detail\
+        \ view shows it."
+      example:
+        occurred_start: occurred_start
+        context: context
+        mentioned_at: mentioned_at
+        id: id
+        text: ""
+        type: type
+      properties:
+        id:
+          description: Source memory unit ID
+          title: Id
+          type: string
+        text:
+          default: ""
+          description: The source fact text
+          title: Text
+          type: string
+        type:
+          nullable: true
+          type: string
+        context:
+          nullable: true
+          type: string
+        occurred_start:
+          nullable: true
+          type: string
+        mentioned_at:
+          nullable: true
+          type: string
+      required:
+      - id
+      title: MemoryUnitSourceMemory
+    MemoryUnitState:
+      description: |-
+        Curation state of a memory unit. A named enum, not a Literal, so generated clients
+        don't name it after the field (see ``ObservationTreeFileKind``).
+      enum:
+      - valid
+      - invalidated
+      title: MemoryUnitState
+      type: string
     MentalModelDeltaOperations:
       description: Structured operations a delta refresh emitted against the existing
         document.
@@ -17936,6 +18155,17 @@ components:
         \ applies ('combined' unless configured)."
       nullable: true
       title: ObservationScopes
+    Observation_Scopes_1:
+      anyOf:
+      - type: string
+      - items:
+          items:
+            type: string
+          type: array
+        type: array
+      description: Observation scopes the memory was retained with
+      nullable: true
+      title: Observation Scopes
     MentalModelRefreshScope_tag_groups_inner:
       anyOf:
       - $ref: '#/components/schemas/TagGroupLeaf'

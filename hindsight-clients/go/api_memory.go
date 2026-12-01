@@ -758,7 +758,7 @@ func (r ApiGetMemoryRequest) Authorization(authorization string) ApiGetMemoryReq
 	return r
 }
 
-func (r ApiGetMemoryRequest) Execute() (interface{}, *http.Response, error) {
+func (r ApiGetMemoryRequest) Execute() (*MemoryUnitResponse, *http.Response, error) {
 	return r.ApiService.GetMemoryExecute(r)
 }
 
@@ -782,13 +782,13 @@ func (a *MemoryAPIService) GetMemory(ctx context.Context, bankId string, memoryI
 }
 
 // Execute executes the request
-//  @return interface{}
-func (a *MemoryAPIService) GetMemoryExecute(r ApiGetMemoryRequest) (interface{}, *http.Response, error) {
+//  @return MemoryUnitResponse
+func (a *MemoryAPIService) GetMemoryExecute(r ApiGetMemoryRequest) (*MemoryUnitResponse, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
 		formFiles            []formFile
-		localVarReturnValue  interface{}
+		localVarReturnValue  *MemoryUnitResponse
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "MemoryAPIService.GetMemory")
@@ -2328,7 +2328,7 @@ func (r ApiUpdateMemoryRequest) Authorization(authorization string) ApiUpdateMem
 	return r
 }
 
-func (r ApiUpdateMemoryRequest) Execute() (interface{}, *http.Response, error) {
+func (r ApiUpdateMemoryRequest) Execute() (*MemoryUnitResponse, *http.Response, error) {
 	return r.ApiService.UpdateMemoryExecute(r)
 }
 
@@ -2352,13 +2352,13 @@ func (a *MemoryAPIService) UpdateMemory(ctx context.Context, bankId string, memo
 }
 
 // Execute executes the request
-//  @return interface{}
-func (a *MemoryAPIService) UpdateMemoryExecute(r ApiUpdateMemoryRequest) (interface{}, *http.Response, error) {
+//  @return MemoryUnitResponse
+func (a *MemoryAPIService) UpdateMemoryExecute(r ApiUpdateMemoryRequest) (*MemoryUnitResponse, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
 		formFiles            []formFile
-		localVarReturnValue  interface{}
+		localVarReturnValue  *MemoryUnitResponse
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "MemoryAPIService.UpdateMemory")

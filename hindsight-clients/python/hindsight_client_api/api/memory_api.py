@@ -28,6 +28,7 @@ from hindsight_client_api.models.dry_run_extraction_result import DryRunExtracti
 from hindsight_client_api.models.graph_data_response import GraphDataResponse
 from hindsight_client_api.models.list_memory_units_response import ListMemoryUnitsResponse
 from hindsight_client_api.models.list_tags_response import ListTagsResponse
+from hindsight_client_api.models.memory_unit_response import MemoryUnitResponse
 from hindsight_client_api.models.observation_scopes_response import ObservationScopesResponse
 from hindsight_client_api.models.observation_tree_folder import ObservationTreeFolder
 from hindsight_client_api.models.recall_request import RecallRequest
@@ -1663,7 +1664,7 @@ class MemoryApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> object:
+    ) -> MemoryUnitResponse:
         """Get memory unit
 
         Get a single memory unit by ID with all its metadata including entities and tags. Note: the 'history' field is deprecated and always returns an empty list - use GET /memories/{memory_id}/history instead.
@@ -1707,7 +1708,7 @@ class MemoryApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "MemoryUnitResponse",
             '422': "HTTPValidationError",
         }
         response_data = await self.api_client.call_api(
@@ -1739,7 +1740,7 @@ class MemoryApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[object]:
+    ) -> ApiResponse[MemoryUnitResponse]:
         """Get memory unit
 
         Get a single memory unit by ID with all its metadata including entities and tags. Note: the 'history' field is deprecated and always returns an empty list - use GET /memories/{memory_id}/history instead.
@@ -1783,7 +1784,7 @@ class MemoryApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "MemoryUnitResponse",
             '422': "HTTPValidationError",
         }
         response_data = await self.api_client.call_api(
@@ -1859,7 +1860,7 @@ class MemoryApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "MemoryUnitResponse",
             '422': "HTTPValidationError",
         }
         response_data = await self.api_client.call_api(
@@ -4977,7 +4978,7 @@ class MemoryApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> object:
+    ) -> MemoryUnitResponse:
         """Curate memory unit
 
         Edit a memory's text and/or change its curation state (invalidate / revert). Invalidated memories are excluded from recall, consolidation, and graph maintenance but kept for audit (reversible). Only world/experience facts can be curated; observations are derived.
@@ -5024,7 +5025,7 @@ class MemoryApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "MemoryUnitResponse",
             '422': "HTTPValidationError",
         }
         response_data = await self.api_client.call_api(
@@ -5057,7 +5058,7 @@ class MemoryApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[object]:
+    ) -> ApiResponse[MemoryUnitResponse]:
         """Curate memory unit
 
         Edit a memory's text and/or change its curation state (invalidate / revert). Invalidated memories are excluded from recall, consolidation, and graph maintenance but kept for audit (reversible). Only world/experience facts can be curated; observations are derived.
@@ -5104,7 +5105,7 @@ class MemoryApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "MemoryUnitResponse",
             '422': "HTTPValidationError",
         }
         response_data = await self.api_client.call_api(
@@ -5184,7 +5185,7 @@ class MemoryApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "MemoryUnitResponse",
             '422': "HTTPValidationError",
         }
         response_data = await self.api_client.call_api(
