@@ -102,7 +102,7 @@ def search(monkeypatch):
                 text_search_extension_pg_search_tokenizer="",
                 bm25_max_query_terms=20,
                 bm25_selective_terms=bm25_selective_terms,
-                bm25_max_term_doc_freq=1.0,
+                text_search_extension_native_max_term_doc_freq=1.0,
             ),
         )
         resolved.clear()

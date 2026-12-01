@@ -361,18 +361,18 @@ def test_embedding_similarity_thresholds_must_be_between_zero_and_one(
         HindsightConfig.from_env()
 
 
-def test_bm25_max_term_doc_freq_defaults_off_reads_env_and_rejects_out_of_range(monkeypatch):
+def test_text_search_extension_native_max_term_doc_freq_defaults_off_reads_env_and_rejects_out_of_range(monkeypatch):
     """The #6953 document-frequency ceiling is off (1.0) unless set, and must stay within 0..1."""
-    from hindsight_api.config import ENV_BM25_MAX_TERM_DOC_FREQ, HindsightConfig
+    from hindsight_api.config import ENV_TEXT_SEARCH_EXTENSION_NATIVE_MAX_TERM_DOC_FREQ, HindsightConfig
 
-    monkeypatch.delenv(ENV_BM25_MAX_TERM_DOC_FREQ, raising=False)
-    assert HindsightConfig.from_env().bm25_max_term_doc_freq == 1.0
+    monkeypatch.delenv(ENV_TEXT_SEARCH_EXTENSION_NATIVE_MAX_TERM_DOC_FREQ, raising=False)
+    assert HindsightConfig.from_env().text_search_extension_native_max_term_doc_freq == 1.0
 
-    monkeypatch.setenv(ENV_BM25_MAX_TERM_DOC_FREQ, "0.05")
-    assert HindsightConfig.from_env().bm25_max_term_doc_freq == 0.05
+    monkeypatch.setenv(ENV_TEXT_SEARCH_EXTENSION_NATIVE_MAX_TERM_DOC_FREQ, "0.05")
+    assert HindsightConfig.from_env().text_search_extension_native_max_term_doc_freq == 0.05
 
     for invalid_value in ("1.5", "-0.1"):
-        monkeypatch.setenv(ENV_BM25_MAX_TERM_DOC_FREQ, invalid_value)
+        monkeypatch.setenv(ENV_TEXT_SEARCH_EXTENSION_NATIVE_MAX_TERM_DOC_FREQ, invalid_value)
         with pytest.raises(ValueError):
             HindsightConfig.from_env()
 
