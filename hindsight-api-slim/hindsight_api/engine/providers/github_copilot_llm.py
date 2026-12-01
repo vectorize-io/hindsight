@@ -564,7 +564,7 @@ class GitHubCopilotLLM(LLMInterface):
                     schema = provider_json_schema(response_format)
                     system_suffix = (
                         "Respond with only valid JSON matching this schema, no prose and no code fence:\n"
-                        + json.dumps(schema, indent=2, ensure_ascii=False)
+                        + json.dumps(schema, separators=(",", ":"), ensure_ascii=False)
                     )
 
                 async with attempt_context() if attempt_context is not None else nullcontext():

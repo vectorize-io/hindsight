@@ -157,7 +157,7 @@ def _inject_schema_into_input(input_items: list[dict[str, Any]], schema: dict[st
     """
     schema_msg = (
         f"\n\nYou must respond with valid JSON matching this schema:\n"
-        f"{json.dumps(schema, indent=2, ensure_ascii=False)}"
+        f"{json.dumps(schema, separators=(',', ':'), ensure_ascii=False)}"
     )
     items = [dict(item) for item in input_items]
     for item in items:

@@ -116,6 +116,10 @@ async def test_non_strict_keeps_text_injection_fallback():
     # lands inside the (single) block.
     system_text = "".join(block["text"] for block in (kwargs.get("system") or []))
     assert "valid JSON matching this schema" in system_text
+    # #6427: the schema is compact JSON, so whitespace doesn't inflate the request body.
+    schema_json = system_text.split("valid JSON matching this schema:\n", 1)[1]
+    assert json.loads(schema_json) == _Decision.model_json_schema()
+    assert "\n" not in schema_json and ": " not in schema_json
     assert isinstance(result, _Decision)
 
 

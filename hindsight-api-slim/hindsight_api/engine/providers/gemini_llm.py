@@ -412,7 +412,7 @@ class GeminiLLM(LLMInterface):
             schema = provider_json_schema(cast("type[BaseModel]", response_format))
             schema_msg = (
                 f"\n\nYou must respond with valid JSON matching this schema:\n"
-                f"{json.dumps(schema, indent=2, ensure_ascii=False)}"
+                f"{json.dumps(schema, separators=(',', ':'), ensure_ascii=False)}"
             )
             return (system_instruction + schema_msg) if system_instruction else schema_msg
 
