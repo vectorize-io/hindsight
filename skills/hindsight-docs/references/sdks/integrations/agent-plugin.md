@@ -1,7 +1,7 @@
 
 # Agent Plugins
 
-Portable long-term memory for any [Agent Plugins](https://agent-plugins.org) client, powered by [Hindsight](https://vectorize.io/hindsight).
+Portable long-term memory for any [Agent Plugins](https://agent-plugins.org) client, powered by [Hindsight](https://hindsight.ai).
 
 [Agent Plugins](https://agent-plugins.org) is the vendor-neutral open standard (developed with Amazon, Cursor, Microsoft, OpenAI, and Vercel) for packaging **Agent Skills + MCP servers** into a single distributable plugin. Instead of a separate integration per tool, Hindsight ships **one** plugin that every compatible client can load — at launch: **ChatGPT / Codex, Cursor, GitHub Copilot, Kiro, and VS Code**.
 
@@ -12,8 +12,8 @@ Codex's Agent Plugins loader drops this plugin's `Authorization` header, so the 
 
 > **💡 Recommended: Hindsight Cloud**
 >
-[Sign up free](https://ui.hindsight.vectorize.io) for a Hindsight Cloud API key — no self-hosting, no local daemon to manage.
-1. Get your `hsk_...` API key from [ui.hindsight.vectorize.io/connect](https://ui.hindsight.vectorize.io/connect).
+[Sign up free](https://ui.hindsight.ai) for a Hindsight Cloud API key — no self-hosting, no local daemon to manage.
+1. Get your `hsk_...` API key from [ui.hindsight.ai/connect](https://ui.hindsight.ai/connect).
 2. Set the environment variables the plugin reads:
 
    ```bash
@@ -67,7 +67,7 @@ The plugin reads two environment variables, interpolated into `mcp.json`:
 Most clients substitute `${VAR}`; some (VS Code, Cursor) use `${env:VAR}`. If your client doesn't interpolate, paste the literal key and bank id into `mcp.json`. This does not work in Codex, which removes the `Authorization` header regardless of its value.
 **Bank selection when `HINDSIGHT_BANK_ID` is unset.** A client that substitutes variables sends an empty `X-Bank-Id`, and the server uses the `default` bank. A client that does *not* substitute sends the literal text `${HINDSIGHT_BANK_ID}`, which Hindsight treats as a bank name: reads fail with bank-not-found, and the first `retain` creates a bank with that name. Set the variable, or paste the bank id literally, to avoid this.
 
-**Self-hosting:** replace the host in `mcp.json` (`https://api.hindsight.vectorize.io`) with your deployment's URL. A local server with the MCP endpoint open needs no API key.
+**Self-hosting:** replace the host in `mcp.json` (`https://api.hindsight.ai`) with your deployment's URL. A local server with the MCP endpoint open needs no API key.
 
 ## Codex
 
@@ -99,4 +99,4 @@ For the fully automatic experience — recall injected before every prompt and t
 
 - [Agent Plugins standard](https://agent-plugins.org)
 - [Hindsight MCP Server reference](../../developer/mcp-server.md)
-- [Hindsight Cloud sign-up](https://ui.hindsight.vectorize.io)
+- [Hindsight Cloud sign-up](https://ui.hindsight.ai)

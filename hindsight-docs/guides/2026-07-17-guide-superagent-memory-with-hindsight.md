@@ -14,7 +14,7 @@ If you want **Superagent memory with Hindsight**, the cleanest setup is the `hin
 
 This is a good fit because memory is a high-value attack surface. Anything you retain is trusted context that comes back later, so a single injected instruction or leaked email can persist across sessions. `SafeHindsight` wraps the Hindsight client so the guard and redact steps run automatically on the retain path, and the guard step runs on the recall and reflect paths, without changing how you call memory.
 
-This guide walks through installing the package, setting the required keys, choosing a guard and redact model, and a quick verification flow so you can confirm the safety middleware is actually running. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the package, setting the required keys, choosing a guard and redact model, and a quick verification flow so you can confirm the safety middleware is actually running. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the package, setting the required keys, choo
 Before you start, make sure you have:
 
 - Python 3.10 or newer
-- A reachable Hindsight backend, [Hindsight Cloud](https://ui.hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://ui.hindsight.ai) or a self-hosted server
 - A Superagent API key from [superagent.sh](https://www.superagent.sh)
 - An OpenAI API key (or another [supported LLM provider](https://docs.superagent.sh/sdk)) to back the guard and redact models
 
@@ -59,7 +59,7 @@ export OPENAI_API_KEY=sk-...
 
 ## Step 3: Construct SafeHindsight
 
-`SafeHindsight` connects to Hindsight Cloud (`https://api.hindsight.vectorize.io`) by default, using `HINDSIGHT_API_KEY`.
+`SafeHindsight` connects to Hindsight Cloud (`https://api.hindsight.ai`) by default, using `HINDSIGHT_API_KEY`.
 
 ```python
 import asyncio
@@ -79,7 +79,7 @@ async def main():
 asyncio.run(main())
 ```
 
-To target a [self-hosted server](https://hindsight.vectorize.io/developer/installation) instead of Cloud, pass `hindsight_api_url="http://localhost:8888"`.
+To target a [self-hosted server](https://hindsight.ai/oss/developer/installation) instead of Cloud, pass `hindsight_api_url="http://localhost:8888"`.
 
 For the guard and redact models, `gpt-4.1-nano` is the recommended choice — it's fast, cheap, and accurately distinguishes prompt injection from legitimate content that happens to contain PII. Superagent also publishes open-weight guard models (`superagent/guard-0.6b`, `guard-1.7b`, `guard-4b`) that can be [self-hosted](https://docs.superagent.sh/sdk/models) via Ollama or vLLM.
 
@@ -92,7 +92,7 @@ For the guard and redact models, `gpt-4.1-nano` is the recommended choice — it
 
 Each safety check can be enabled or disabled per operation, so you can run guard only, redact only, or the full pipeline. For bulk storage, `retain_batch` runs guard and redact per item; if any item is blocked, the entire batch is aborted before anything is stored.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Handling blocked inputs
 
@@ -163,9 +163,9 @@ The wrapper raises `GuardBlockedError`, which includes the reasoning, violation 
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Superagent integration docs](https://hindsight.vectorize.io/docs/integrations/superagent)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Superagent integration docs](https://hindsight.ai/oss/docs/integrations/superagent)

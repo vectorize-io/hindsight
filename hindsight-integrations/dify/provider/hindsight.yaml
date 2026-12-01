@@ -12,13 +12,13 @@ credentials_for_provider:
   api_url:
     type: text-input
     required: true
-    default: https://api.hindsight.vectorize.io
+    default: https://api.hindsight.ai
     label:
       en_US: API URL
     placeholder:
-      en_US: https://api.hindsight.vectorize.io
+      en_US: https://api.hindsight.ai
     help:
-      en_US: "Hindsight API base URL. Use https://api.hindsight.vectorize.io for Hindsight Cloud, or your self-hosted URL (e.g., http://localhost:8888)."
+      en_US: "Hindsight API base URL. Use https://api.hindsight.ai for Hindsight Cloud, or your self-hosted URL (e.g., http://localhost:8888)."
   api_key:
     type: secret-input
     required: false

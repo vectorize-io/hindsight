@@ -48,4 +48,4 @@ If you haven't yet:
 pip install hindsight-client -U
 ```
 
-[Star Hindsight on GitHub](https://github.com/vectorize-io/hindsight) or [self-host with a single Docker command](https://hindsight.vectorize.io/developer/installation).
+[Star Hindsight on GitHub](https://github.com/vectorize-io/hindsight) or [self-host with a single Docker command](https://hindsight.ai/oss/developer/installation).

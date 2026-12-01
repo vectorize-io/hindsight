@@ -13,7 +13,7 @@ hide_table_of_contents: true
 
 [GitHub Copilot CLI](https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-copilot-cli) brings the Copilot agent into your terminal: it plans, edits files, runs commands, and works a task end to end. It is genuinely good at the task in front of it. It is also completely amnesiac between sessions. Close the terminal, come back tomorrow, and it has forgotten that this repo uses `pnpm` not `npm`, the architecture decision you talked through last week, and the approach you already ruled out.
 
-`hindsight-copilot-cli` fixes that without changing how you work. It plugs [Hindsight](https://vectorize.io/hindsight) into Copilot CLI through its hooks, so the agent recalls the relevant project history when a session starts and retains what the session produced when it ends. No memory commands to run, no tools to invoke by hand.
+`hindsight-copilot-cli` fixes that without changing how you work. It plugs [Hindsight](https://hindsight.ai) into Copilot CLI through its hooks, so the agent recalls the relevant project history when a session starts and retains what the session produced when it ends. No memory commands to run, no tools to invoke by hand.
 
 <!-- truncate -->
 
@@ -22,7 +22,7 @@ hide_table_of_contents: true
 - Two steps: `pip install hindsight-copilot-cli` then `hindsight-copilot-cli install`.
 - It uses Copilot CLI's **hooks**: recall runs on `sessionStart`, retain runs on `agentStop` and `sessionEnd`. It is automatic.
 - **Subagents get memory too**: every spawned subagent is seeded with baseline project context on `subagentStart`.
-- Memory lives in a Hindsight bank you control, [Cloud](https://ui.hindsight.vectorize.io) or self-hosted, and it is portable across your other tools.
+- Memory lives in a Hindsight bank you control, [Cloud](https://ui.hindsight.ai) or self-hosted, and it is portable across your other tools.
 - Honest limitation: recall fires once per session start, not before every prompt (a Copilot CLI hook constraint, explained below).
 
 ## Why a terminal agent needs memory most
@@ -33,7 +33,7 @@ Persistent memory is what turns a series of isolated sessions into an agent that
 
 ## Setup
 
-First, get a Hindsight instance. The fast path is [Hindsight Cloud](https://ui.hindsight.vectorize.io): sign up free, grab an API key, nothing to run.
+First, get a Hindsight instance. The fast path is [Hindsight Cloud](https://ui.hindsight.ai): sign up free, grab an API key, nothing to run.
 
 Then install the integration and run the one-time installer:
 
@@ -41,7 +41,7 @@ Then install the integration and run the one-time installer:
 pip install hindsight-copilot-cli
 
 # Hindsight Cloud
-hindsight-copilot-cli install --api-url https://api.hindsight.vectorize.io --api-token your-api-key
+hindsight-copilot-cli install --api-url https://api.hindsight.ai --api-token your-api-key
 
 # or a local server, omit the flags
 hindsight-copilot-cli install
@@ -103,7 +103,7 @@ Yes. Run a local Hindsight server and install without the API flags, and nothing
 
 ## Try it
 
-If you already use Copilot CLI, the fastest way to feel the difference is to install the integration, work through a task, then start a fresh session tomorrow and watch it pick up where you left off. [Grab a free Hindsight Cloud key](https://ui.hindsight.vectorize.io) and run `hindsight-copilot-cli install`.
+If you already use Copilot CLI, the fastest way to feel the difference is to install the integration, work through a task, then start a fresh session tomorrow and watch it pick up where you left off. [Grab a free Hindsight Cloud key](https://ui.hindsight.ai) and run `hindsight-copilot-cli install`.
 
 ## Further reading
 

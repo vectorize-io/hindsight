@@ -22,9 +22,20 @@ CLI_INSTALL_DIRS = [
     Path.home() / ".local" / "bin",  # Standard location from get-cli installer
     Path.home() / ".hindsight" / "bin",  # Alternative location
 ]
-CLI_INSTALLER_URL = "https://hindsight.vectorize.io/get-cli"
+# The installer, tried in order: its current address, then the previous one, which
+# still serves it (or redirects to it), so an install works while either is up.
+CLI_INSTALLER_URLS = ("https://hindsight.ai/get-cli", "https://hindsight.vectorize.io/get-cli")
+CLI_INSTALLER_URL = CLI_INSTALLER_URLS[0]
+
+
+def cli_installer_command(urls: tuple[str, ...] = CLI_INSTALLER_URLS) -> str:
+    """Shell command that downloads the installer from the first URL that answers and runs it."""
+    download = " || ".join(f"curl -fsSL {url}" for url in urls)
+    return f"({download}) | bash"
+
+
 # Windows has no get-cli installer: the release ships a native binary we download directly.
-CLI_RELEASE_BASE_URL = "https://github.com/vectorize-io/hindsight/releases/download"
+CLI_RELEASE_BASE_URL = "https://github.com/hindsightai/hindsight/releases/download"
 CLI_WINDOWS_ASSET = "hindsight-windows-amd64.exe"
 
 
@@ -218,14 +229,14 @@ def _install_cli_posix(cli_version: str) -> bool:
     import subprocess
     import sys
 
-    print(f"  Installer URL: {CLI_INSTALLER_URL}")
+    print(f"  Installer URLs: {', '.join(CLI_INSTALLER_URLS)}")
     env = os.environ.copy()
     env["HINDSIGHT_CLI_VERSION"] = cli_version
     try:
         # Bytes, not text: a locale that can't decode the installer's output
         # must not hide the real error behind a UnicodeDecodeError.
         result = subprocess.run(
-            ["bash", "-c", f"curl -fsSL {CLI_INSTALLER_URL} | bash"],
+            ["bash", "-c", cli_installer_command()],
             capture_output=True,
             env=env,
         )

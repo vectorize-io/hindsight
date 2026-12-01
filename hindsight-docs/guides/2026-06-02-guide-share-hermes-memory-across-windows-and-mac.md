@@ -122,4 +122,4 @@ Yes. Mixed-platform engineering teams are a strong use case.
 
 - Read [give Hermes cross-device memory with Hindsight Cloud](/guides/2026/06/02/guide-hermes-cross-device-memory-with-hindsight-cloud)
 - Read [Hermes Agent on Windows: Set Up Persistent Memory with Hindsight](/blog/2026/06/01/hermes-hindsight-windows-setup)
-- Start with [the Hermes integration docs](https://hindsight.vectorize.io/sdks/integrations/hermes)
+- Start with [the Hermes integration docs](https://hindsight.ai/oss/sdks/integrations/hermes)

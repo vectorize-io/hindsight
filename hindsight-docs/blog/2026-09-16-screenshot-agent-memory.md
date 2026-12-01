@@ -27,7 +27,7 @@ Your agent reads the prose and remembers the prose. The screenshot becomes a fil
 
 ## This isn't file upload
 
-Hindsight Cloud has [accepted file uploads since March](https://hindsight.vectorize.io/blog/2026/03/09/hindsight-document-upload): drop in a PDF, extract text, retain it. That's still the right tool when the file is the unit.
+Hindsight Cloud has [accepted file uploads since March](https://hindsight.ai/oss/blog/2026/03/09/hindsight-document-upload): drop in a PDF, extract text, retain it. That's still the right tool when the file is the unit.
 
 A screenshot pasted mid-conversation isn't a document. Treating it as one loses the thing worth keeping: it was attached *there*, after that sentence, as evidence for that claim.
 
@@ -157,7 +157,7 @@ Not in 0.10.0. The fields are on the HTTP responses; the MCP recall tool returns
 
 ## Learn more
 
-- [Inside retain()](https://hindsight.vectorize.io/blog/2026/07/13/inside-retain-agent-memory) is the write path this extends
-- [What's new in Hindsight 0.10.0](https://hindsight.vectorize.io/blog/2026/09/14/version-0-10-0) covers the rest of the release
-- [Cross-Encoder Reranking](https://hindsight.vectorize.io/blog/2026/08/28/cross-encoder-reranking-agent-memory) explains what happens to a fact after it's retrieved
-- [Stop Growing Your Always-On Context](https://hindsight.vectorize.io/blog/2026/09/16/stop-growing-your-system-prompt) argues for retrieving evidence per turn
+- [Inside retain()](https://hindsight.ai/oss/blog/2026/07/13/inside-retain-agent-memory) is the write path this extends
+- [What's new in Hindsight 0.10.0](https://hindsight.ai/oss/blog/2026/09/14/version-0-10-0) covers the rest of the release
+- [Cross-Encoder Reranking](https://hindsight.ai/oss/blog/2026/08/28/cross-encoder-reranking-agent-memory) explains what happens to a fact after it's retrieved
+- [Stop Growing Your Always-On Context](https://hindsight.ai/oss/blog/2026/09/16/stop-growing-your-system-prompt) argues for retrieving evidence per turn

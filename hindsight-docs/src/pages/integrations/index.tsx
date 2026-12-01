@@ -24,7 +24,7 @@ import styles from './index.module.css';
 const FEATURED_IDS = ['coding-agents', 'hermes', 'openclaw'];
 
 const SUBMIT_INTEGRATION_URL =
-  'https://github.com/vectorize-io/hindsight/issues/new?template=feature_request.yml&title=Integration%3A+';
+  'https://github.com/hindsightai/hindsight/issues/new?template=feature_request.yml&title=Integration%3A+';
 
 type IntegrationType = 'official' | 'community';
 

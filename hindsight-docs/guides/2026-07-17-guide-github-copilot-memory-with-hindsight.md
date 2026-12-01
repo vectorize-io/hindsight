@@ -14,7 +14,7 @@ If you want **GitHub Copilot memory with Hindsight**, the cleanest setup is the 
 
 This is a good fit for VS Code Copilot because it supports two things the integration uses: MCP servers in `.vscode/mcp.json` (including HTTP servers with headers, so the Hindsight MCP endpoint connects directly), and `.github/copilot-instructions.md`, which Copilot applies to every chat in the workspace. The MCP server gives agent mode `recall`, `retain`, and `reflect` tools; the instructions file holds the rule that tells Copilot to recall relevant memory at the start of a task and retain durable facts as it works.
 
-This guide walks through installing the CLI, running `init` to wire everything up, understanding how the memory bank is scoped, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the CLI, running `init` to wire everything up, understanding how the memory bank is scoped, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the CLI, running `init` to wire everything u
 Before you start, make sure you have:
 
 - VS Code with GitHub Copilot, and Copilot Chat in **agent mode**
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - A project folder open as your VS Code workspace, since `init` writes into `.vscode/` and `.github/`
 
 ## Step 1: Install the CLI
@@ -61,7 +61,7 @@ hindsight-copilot init --api-token YOUR_HINDSIGHT_API_KEY --bank-id my-project
   "servers": {
     "hindsight": {
       "type": "http",
-      "url": "https://api.hindsight.vectorize.io/mcp/my-project/",
+      "url": "https://api.hindsight.ai/mcp/my-project/",
       "headers": { "Authorization": "Bearer hsk_..." }
     }
   }
@@ -91,7 +91,7 @@ VS Code Copilot has no per-prompt wrapper here — instead the integration leans
 
 That combination means you don't have to remember to call the tools yourself — the rule tells Copilot when to reach for them.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Memory banks
 
@@ -156,9 +156,9 @@ Run `hindsight-copilot uninstall`, which removes the `hindsight` MCP server entr
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [GitHub Copilot integration docs](https://hindsight.vectorize.io/docs/integrations/github-copilot)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [GitHub Copilot integration docs](https://hindsight.ai/oss/docs/integrations/github-copilot)

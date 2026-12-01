@@ -268,7 +268,7 @@ hindsight-embed profile delete my-app
 This CLI is designed to work with AI coding assistants like Claude Code, Cursor, and Windsurf. Install the Hindsight skill:
 
 ```bash
-curl -fsSL https://hindsight.vectorize.io/get-skill | bash
+curl -fsSL https://hindsight.ai/oss/get-skill | bash
 ```
 
 This will configure the LLM provider and install the skill to your assistant's skills directory.

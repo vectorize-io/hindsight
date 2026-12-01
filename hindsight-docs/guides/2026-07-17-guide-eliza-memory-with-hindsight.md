@@ -14,7 +14,7 @@ If you want **elizaOS memory with Hindsight**, the cleanest setup is the `@vecto
 
 This is a good fit for elizaOS because the framework already exposes provider and evaluator seams. The plugin hooks into both: `HINDSIGHT_MEMORY` runs during prompt composition to inject recalled memory, and `HINDSIGHT_RETAIN` runs after the turn to persist what was said. Both are enabled by default, layer on top of elizaOS's existing memory, and fail safe — a Hindsight outage never blocks the agent from responding.
 
-This guide walks through installing the plugin, wiring in a Hindsight client, understanding the per-user bank strategy, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the plugin, wiring in a Hindsight client, understanding the per-user bank strategy, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the plugin, wiring in a Hindsight client, un
 Before you start, make sure you have:
 
 - An elizaOS agent using `@elizaos/core` `^1.7.2` (the plugin declares it as a peer dependency)
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - A Hindsight API key or the base URL for your self-hosted server, available to the client
 
 ## Step 1: Install the plugin
@@ -112,13 +112,13 @@ elizaOS exposes provider and evaluator seams, and the plugin uses both:
 
 With `retain.async` on by default, retain is fire-and-forget, so it never adds latency to a turn.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Per-user memory banks
 
 By default each agent message is stored under a memory **bank** keyed by the message's `entityId`, giving every user an isolated memory store. That keeps one user's memory from leaking into another's.
 
-If you want a different strategy, pass `bank` as a fixed string to use one shared bank for all messages, or a `(message) => string` function to derive the bank per message. See the [integration docs](https://hindsight.vectorize.io/docs/integrations/eliza) for the full option list.
+If you want a different strategy, pass `bank` as a fixed string to use one shared bank for all messages, or a `(message) => string` function to derive the bank per message. See the [integration docs](https://hindsight.ai/oss/docs/integrations/eliza) for the full option list.
 
 ## Verify that memory is working
 
@@ -174,9 +174,9 @@ No. Both components fail safe, and retain is fire-and-forget by default (`retain
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [elizaOS integration docs](https://hindsight.vectorize.io/docs/integrations/eliza)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [elizaOS integration docs](https://hindsight.ai/oss/docs/integrations/eliza)

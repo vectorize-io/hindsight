@@ -168,7 +168,7 @@ which is what records the current pin.
 
 ## Requirements
 
-- **Cloud:** API key from [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io)
+- **Cloud:** API key from [ui.hindsight.ai](https://ui.hindsight.ai)
 - **Local Embedded:** API key for a supported LLM provider (OpenAI, Anthropic, Gemini, Groq, OpenRouter, MiniMax, Ollama, or any OpenAI-compatible endpoint). Embeddings and reranking run locally — no additional API keys needed.
 - **Local External:** A running Hindsight instance (Docker or self-hosted) reachable over HTTP.
 
@@ -188,7 +188,7 @@ echo "HINDSIGHT_API_KEY=your-key" >> ~/.hermes/.env
 
 ### Cloud
 
-Connects to the Hindsight Cloud API. Requires an API key from [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io).
+Connects to the Hindsight Cloud API. Requires an API key from [ui.hindsight.ai](https://ui.hindsight.ai).
 
 ### Local Embedded
 
@@ -231,7 +231,7 @@ Some keys also accept an older name: `apiKey` for `api_key`, `budget` for `recal
 | Key | Default | Description |
 |-----|---------|-------------|
 | `mode` | `cloud` | `cloud`, `local_embedded`, or `local_external` |
-| `api_url` | `https://api.hindsight.vectorize.io` (cloud), `http://localhost:8888` (local_external) | API URL. Falls back to `HINDSIGHT_API_URL` when unset. |
+| `api_url` | `https://api.hindsight.ai` (cloud), `http://localhost:8888` (local_external) | API URL. Falls back to `HINDSIGHT_API_URL` when unset. |
 | `api_key` | — | Hindsight API key. Required for cloud, optional for local_external. Falls back to `HINDSIGHT_API_KEY` when unset; the setup wizard stores it there. |
 | `timeout` | `120` | Seconds to wait for each Hindsight API request. Falls back to `HINDSIGHT_TIMEOUT` when unset. |
 

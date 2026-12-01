@@ -4,7 +4,7 @@ import os
 from dataclasses import dataclass
 from typing import Optional
 
-DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.vectorize.io"
+DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.ai"
 HINDSIGHT_API_KEY_ENV = "HINDSIGHT_API_KEY"
 DEFAULT_BANK_ID_TEMPLATE = "{app_name}::{user_id}"
 

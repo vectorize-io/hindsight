@@ -14,7 +14,7 @@ If you want **Flowise memory with Hindsight**, the setup is three Tool nodes —
 
 This is a good fit for Flowise because Flowise is the LangChain-derived visual builder, and its agents already know how to call tools. You attach the memory nodes, share one Hindsight credential across them, and the agent learns to recall context before answering and retain it after meaningful exchanges. Memory is scoped per bank, so you can isolate one user or session from another by setting a Default Bank ID on each node.
 
-This guide walks through copying the nodes into a Flowise checkout, creating the Hindsight credential, wiring the three tools into a conversational agent, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through copying the nodes into a Flowise checkout, creating the Hindsight credential, wiring the three tools into a conversational agent, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -32,7 +32,7 @@ Before you start, make sure you have:
 
 - A Flowise checkout you can build and run locally (`git clone` of `FlowiseAI/Flowise`)
 - `pnpm` available to build and run Flowise
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - A Hindsight API key (`hsk_...`) from the Hindsight dashboard
 
 ## Step 1: Copy the nodes into a Flowise checkout
@@ -63,10 +63,10 @@ Once Flowise starts, the three Hindsight tool nodes are available in the node pa
 
 In Flowise, create a new credential of type **Hindsight API**:
 
-- **API URL** — defaults to `https://api.hindsight.vectorize.io` (Cloud); change it for a self-hosted server
+- **API URL** — defaults to `https://api.hindsight.ai` (Cloud); change it for a self-hosted server
 - **API Key** — your `hsk_...` key (optional for self-hosted unauthenticated instances)
 
-If you don't have a key yet, [sign up free at Hindsight Cloud](https://ui.hindsight.vectorize.io) and grab an API key from the dashboard, or [self-host](https://hindsight.vectorize.io/developer/installation) a server. All three tool nodes can share the same credential.
+If you don't have a key yet, [sign up free at Hindsight Cloud](https://ui.hindsight.ai) and grab an API key from the dashboard, or [self-host](https://hindsight.ai/oss/developer/installation) a server. All three tool nodes can share the same credential.
 
 ## Step 3: Attach the three tools to an agent
 
@@ -85,7 +85,7 @@ The three nodes map to Hindsight's core memory operations, and the agent passes 
 - **Hindsight Recall** searches a bank for memories relevant to a query and returns ranked results. It has **Default Bank ID** and **Default Budget** (`low` / `mid` / `high`) fields, and the agent passes `bankId`, `query`, and optional `budget`, `maxTokens`, `tags`.
 - **Hindsight Reflect** returns an LLM-synthesized answer over the bank. It has **Default Bank ID** and **Default Budget** fields, and the agent passes `bankId`, `query`, and optional `budget`.
 
-The Default Bank ID on each node is used when the agent doesn't pass its own `bankId`. For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+The Default Bank ID on each node is used when the agent doesn't pass its own `bankId`. For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Verify that memory is working
 
@@ -142,9 +142,9 @@ Flowise distributes nodes only inside its main monorepo, so today you copy the n
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Flowise integration docs](https://hindsight.vectorize.io/docs/integrations/flowise)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Flowise integration docs](https://hindsight.ai/oss/docs/integrations/flowise)

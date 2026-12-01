@@ -11,7 +11,7 @@ hide_table_of_contents: true
 
 ![How Hindsight bounded retain's memory by a budget instead of by the document: windowed sizing, streamed chunking, and a streamed sub-batch split keep peak memory flat across document sizes](/img/blog/retain-memory-budget.png)
 
-Retaining one large document into [Hindsight](https://hindsight.vectorize.io) used to cost memory proportional to the *document*, not to the work being done. Feed it a 90 MB body and peak allocation climbed with it, which is exactly the shape you do not want in a worker you are trying to size and pack. Hindsight 0.9.2 rebuilt the front half of the retain pipeline so peak memory stays flat from a 4 MB body to a 90 MB one, and added an explicit budget you can size a worker against.
+Retaining one large document into [Hindsight](https://hindsight.ai/oss) used to cost memory proportional to the *document*, not to the work being done. Feed it a 90 MB body and peak allocation climbed with it, which is exactly the shape you do not want in a worker you are trying to size and pack. Hindsight 0.9.2 rebuilt the front half of the retain pipeline so peak memory stays flat from a 4 MB body to a 90 MB one, and added an explicit budget you can size a worker against.
 
 The interesting part is where the memory actually went. It was not where anyone assumed.
 
@@ -139,6 +139,6 @@ No, this is the retain (write) front half. Recall has its own budgeting, and 0.9
 ---
 
 **Learn more:**
-- [What's new in Hindsight 0.9.2](https://hindsight.vectorize.io/blog/2026/08/24/version-0-9-2) — the release this shipped in
-- [How we built a 4-way parallel hybrid search](https://hindsight.vectorize.io/blog/2026/03/27/parallel-hybrid-search) — the other side of the pipeline, on the recall path
+- [What's new in Hindsight 0.9.2](https://hindsight.ai/oss/blog/2026/08/24/version-0-9-2) — the release this shipped in
+- [How we built a 4-way parallel hybrid search](https://hindsight.ai/oss/blog/2026/03/27/parallel-hybrid-search) — the other side of the pipeline, on the recall path
 - [Hindsight on GitHub](https://github.com/vectorize-io/hindsight) — the open-source memory engine

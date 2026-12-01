@@ -34,7 +34,7 @@ Your own frontmatter `tags`/`aliases` are carried through too.
 
 ## Installation
 
-> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.vectorize.io) — sign up free, get an API key, and skip self-hosting.
+> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.ai) — sign up free, get an API key, and skip self-hosting.
 
 While in beta, install via [BRAT](https://github.com/TfTHacker/obsidian42-brat): add the repo [`vectorize-io/hindsight-obsidian`](https://github.com/vectorize-io/hindsight-obsidian) — the dedicated plugin repo BRAT installs from (see [Distribution](#distribution--maintainers)) — then enable it under **Settings → Community plugins**.
 
@@ -50,20 +50,20 @@ hindsight-api
 
 Open **Settings → Hindsight**:
 
-| Setting                   | Default                              | Description                                                                                                      |
-| ------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| API URL                   | `https://api.hindsight.vectorize.io` | Hindsight server (use `http://localhost:8888` for self-hosted)                                                   |
-| API key                   | —                                    | Hindsight Cloud API key                                                                                          |
-| Bank name                 | `obsidian`                           | Shared bank for all your vaults (separated by `vault:` tags)                                                     |
-| Include / exclude folders | —                                    | Limit which notes sync                                                                                           |
-| Exclude tags              | —                                    | Notes whose frontmatter `tags` include one of these (e.g. `private`) never sync; already-synced ones are removed |
-| Retain strategy           | bank default                         | Named retain strategy on the bank for every note; a note's frontmatter `hindsight_retain_strategy` overrides it  |
-| Sync on edit              | on                                   | Re-ingest notes automatically as you edit                                                                        |
-| Observation consolidation | server default                       | Optional named observation scope for newly ingested content                                                      |
-| Date facts by             | creation time                        | Last-edit time dates facts by frontmatter `updated`/`modified`, else the file's modified time                    |
-| Default chat depth        | low                                  | Reflect budget for chat answers                                                                                  |
-| Remember conversations    | **off**                              | When on, chat turns are stored in Hindsight (creates memory outside your vault)                                  |
-| Prefix document IDs       | on                                   | Vault-prefixes ids so shared-bank vaults don't collide; turn off only for a single-vault setup                   |
+| Setting                   | Default                    | Description                                                                                                      |
+| ------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| API URL                   | `https://api.hindsight.ai` | Hindsight server (use `http://localhost:8888` for self-hosted)                                                   |
+| API key                   | —                          | Hindsight Cloud API key                                                                                          |
+| Bank name                 | `obsidian`                 | Shared bank for all your vaults (separated by `vault:` tags)                                                     |
+| Include / exclude folders | —                          | Limit which notes sync                                                                                           |
+| Exclude tags              | —                          | Notes whose frontmatter `tags` include one of these (e.g. `private`) never sync; already-synced ones are removed |
+| Retain strategy           | bank default               | Named retain strategy on the bank for every note; a note's frontmatter `hindsight_retain_strategy` overrides it  |
+| Sync on edit              | on                         | Re-ingest notes automatically as you edit                                                                        |
+| Observation consolidation | server default             | Optional named observation scope for newly ingested content                                                      |
+| Date facts by             | creation time              | Last-edit time dates facts by frontmatter `updated`/`modified`, else the file's modified time                    |
+| Default chat depth        | low                        | Reflect budget for chat answers                                                                                  |
+| Remember conversations    | **off**                    | When on, chat turns are stored in Hindsight (creates memory outside your vault)                                  |
+| Prefix document IDs       | on                         | Vault-prefixes ids so shared-bank vaults don't collide; turn off only for a single-vault setup                   |
 
 ## Commands
 
@@ -81,7 +81,7 @@ npm install -g @vectorize-io/hindsight-obsidian
 # one-shot reconcile (cron-friendly)
 hindsight-obsidian-sync reconcile \
   --vault ~/Vaults/Brain --bank my-vault \
-  --api-url https://api.hindsight.vectorize.io --api-token hsk_...
+  --api-url https://api.hindsight.ai --api-token hsk_...
 
 # or keep it running and sync changes live
 hindsight-obsidian-sync reconcile --vault ~/Vaults/Brain --bank my-vault --watch

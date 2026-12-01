@@ -8,7 +8,7 @@ moved every memory provider out of the core tree, so it is now maintained by the
 [vectorize-io/hindsight](https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/hermes)
 and the catalog pins it from there.
 
-[View Changelog →](https://hindsight.vectorize.io/changelog/integrations/hermes)
+[View Changelog →](https://hindsight.ai/oss/changelog/integrations/hermes)
 
 ## Install
 
@@ -155,7 +155,7 @@ which is what records the current pin.
 
 ## Requirements
 
-- **Cloud:** API key from [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io)
+- **Cloud:** API key from [ui.hindsight.ai](https://ui.hindsight.ai)
 - **Local Embedded:** API key for a supported LLM provider (OpenAI, Anthropic, Gemini, Groq, OpenRouter, MiniMax, Ollama, or any OpenAI-compatible endpoint). Embeddings and reranking run locally — no additional API keys needed.
 - **Local External:** A running Hindsight instance (Docker or self-hosted) reachable over HTTP.
 
@@ -175,7 +175,7 @@ echo "HINDSIGHT_API_KEY=your-key" >> ~/.hermes/.env
 
 ### Cloud
 
-Connects to the Hindsight Cloud API. Requires an API key from [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io).
+Connects to the Hindsight Cloud API. Requires an API key from [ui.hindsight.ai](https://ui.hindsight.ai).
 
 ### Local Embedded
 
@@ -218,7 +218,7 @@ Some keys also accept an older name: `apiKey` for `api_key`, `budget` for `recal
 | Key | Default | Description |
 |-----|---------|-------------|
 | `mode` | `cloud` | `cloud`, `local_embedded`, or `local_external` |
-| `api_url` | `https://api.hindsight.vectorize.io` (cloud), `http://localhost:8888` (local_external) | API URL. Falls back to `HINDSIGHT_API_URL` when unset. |
+| `api_url` | `https://api.hindsight.ai` (cloud), `http://localhost:8888` (local_external) | API URL. Falls back to `HINDSIGHT_API_URL` when unset. |
 | `api_key` | — | Hindsight API key. Required for cloud, optional for local_external. Falls back to `HINDSIGHT_API_KEY` when unset; the setup wizard stores it there. |
 | `timeout` | `120` | Seconds to wait for each Hindsight API request. Falls back to `HINDSIGHT_TIMEOUT` when unset. |
 
@@ -233,7 +233,7 @@ Some keys also accept an older name: `apiKey` for `api_key`, `budget` for `recal
 | `recall_additional_banks` | — | Extra banks to recall from but never write to, searched after the write banks. Alias `recallAdditionalBanks`, the name the Claude Code integration uses. A bank also listed in `additional_banks` stays writable. |
 | `trusted_project_dirs` | — | Absolute folders whose git repositories may choose their own bank with a `.hindsight/config.toml`. Empty by default, so a cloned repository cannot redirect your memory. |
 
-A bank's missions, dispositions, mental models and directives come from a [bank template](https://hindsight.vectorize.io/templates), which `hermes memory setup` offers to apply, or from the bank's config (control plane or `PATCH /v1/default/banks/{bank_id}/config`). The old `bank_mission` and `bank_retain_mission` keys were never applied and are no longer read.
+A bank's missions, dispositions, mental models and directives come from a [bank template](https://hindsight.ai/oss/templates), which `hermes memory setup` offers to apply, or from the bank's config (control plane or `PATCH /v1/default/banks/{bank_id}/config`). The old `bank_mission` and `bank_retain_mission` keys were never applied and are no longer read.
 
 #### Multiple banks
 
@@ -359,7 +359,7 @@ Each recalled memory, in auto-recall and in the `hindsight_recall` tool, carries
 >
 > Previously recall returned all three fact types. It now returns only observations.
 >
-> Per [Hindsight's docs](https://hindsight.vectorize.io/developer/observations), observations are the **consolidated** knowledge layer Hindsight builds on top of raw facts: deduplicated beliefs grounded in evidence, refined as new facts arrive, with proof counts and freshness signals. Raw `world` / `experience` facts are the individual supporting evidence that feeds them. For per-turn context injection, observations are denser per token and avoid feeding the model multiple raw facts that one observation already summarizes.
+> Per [Hindsight's docs](https://hindsight.ai/oss/developer/observations), observations are the **consolidated** knowledge layer Hindsight builds on top of raw facts: deduplicated beliefs grounded in evidence, refined as new facts arrive, with proof counts and freshness signals. Raw `world` / `experience` facts are the individual supporting evidence that feeds them. For per-turn context injection, observations are denser per token and avoid feeding the model multiple raw facts that one observation already summarizes.
 >
 > Restore the broad recall with `"recall_types": "observation,world,experience"` (string or JSON list) in `~/.hermes/hindsight/config.json`. This applies to **both** auto-recall and the `hindsight_recall` tool — both read the same `recall_types` setting (the tool schema has no per-call `types` argument), so narrowing the default narrows both paths.
 
@@ -593,7 +593,7 @@ rejects tag names (`_EXACT_COMMIT_RE`), so a user pinning to a specific release 
 **First release only:** the release creates `changelog/integrations/hermes`, and
 `check-integrations.mjs` then requires the doc page to link it. The page is generated, so add the
 link to this README (as the other integrations do, absolute so it also works on GitHub):
-`[View Changelog →](https://hindsight.vectorize.io/changelog/integrations/hermes)`. It cannot go in
+`[View Changelog →](https://hindsight.ai/oss/changelog/integrations/hermes)`. It cannot go in
 earlier — the docs build runs `onBrokenLinks: 'throw'` and the page does not exist until the
 release commit.
 

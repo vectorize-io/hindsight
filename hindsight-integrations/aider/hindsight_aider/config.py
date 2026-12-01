@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, Optional
 
-DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.vectorize.io"
+DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.ai"
 HINDSIGHT_API_KEY_ENV = "HINDSIGHT_API_KEY"
 
 USER_CONFIG_FILE = Path.home() / ".hindsight" / "aider.json"

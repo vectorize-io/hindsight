@@ -26,7 +26,7 @@ If you have ever launched the same `Explore` agent twice in a row to find a thin
 - Each subagent's `memory` directory is siloed from every other subagent's. The code-reviewer doesn't see what the security-auditor learned, and vice versa.
 - A shared memory layer (Hindsight on a single project bank) gives every subagent — plus the orchestrator — one common, accumulating understanding
 - The pattern mirrors filesystem-vs-memory: per-subagent `MEMORY.md` files are a hard drive; a shared learning bank is closer to a memory
-- [Hindsight](https://github.com/vectorize-io/hindsight) is the memory layer; the [hindsight-memory plugin](https://hindsight.vectorize.io/integrations) wires it into Claude Code's session hooks automatically
+- [Hindsight](https://github.com/vectorize-io/hindsight) is the memory layer; the [hindsight-memory plugin](https://hindsight.ai/oss/integrations) wires it into Claude Code's session hooks automatically
 
 ---
 
@@ -128,7 +128,7 @@ This is not a small ergonomic win. It is the difference between subagents being 
 
 ## Setting It Up
 
-The integration is intentionally low-effort. The [hindsight-memory plugin](https://hindsight.vectorize.io/integrations) for Claude Code uses the standard [hook architecture](https://docs.claude.com/en/docs/claude-code/hooks):
+The integration is intentionally low-effort. The [hindsight-memory plugin](https://hindsight.ai/oss/integrations) for Claude Code uses the standard [hook architecture](https://docs.claude.com/en/docs/claude-code/hooks):
 
 - `SessionStart` — health check on the memory bank
 - `UserPromptSubmit` — auto-recall relevant memories before the model is called
@@ -152,7 +152,7 @@ A typical project setup lives at `~/.hindsight/claude-code.json`:
 }
 ```
 
-The `bankId` is the shared identity — every session in this project, and every subagent it spawns, writes to and reads from `my-project`. If you want per-project, per-user, or per-channel isolation, set `dynamicBankId: true` and configure `dynamicBankGranularity` (e.g. `["agent", "project"]` or `["user"]`). The [memory bank reference](https://hindsight.vectorize.io/developer/api/memory-banks) covers the patterns; the same set of hooks supports all of them.
+The `bankId` is the shared identity — every session in this project, and every subagent it spawns, writes to and reads from `my-project`. If you want per-project, per-user, or per-channel isolation, set `dynamicBankId: true` and configure `dynamicBankGranularity` (e.g. `["agent", "project"]` or `["user"]`). The [memory bank reference](https://hindsight.ai/oss/developer/api/memory-banks) covers the patterns; the same set of hooks supports all of them.
 
 That is the entire setup. After a few sessions of normal work, you can run a subagent against this bank and watch the orchestrator surface preferences and decisions a previous subagent figured out, in a previous session.
 
@@ -211,7 +211,7 @@ That is one piece of a broader self-driving-agents push we will say more about s
 
 Shared memory is not always the right choice. A few honest tradeoffs:
 
-- **Bank scope matters.** A single bank shared across unrelated projects creates noise. Use one bank per project, or one bank per team where appropriate. The [memory bank reference](https://hindsight.vectorize.io/developer/api/memory-banks) covers the patterns.
+- **Bank scope matters.** A single bank shared across unrelated projects creates noise. Use one bank per project, or one bank per team where appropriate. The [memory bank reference](https://hindsight.ai/oss/developer/api/memory-banks) covers the patterns.
 - **Sensitive context.** If a subagent is reading customer data, think carefully about what gets retained. The plugin's retention is configurable; you can keep specific data out of the bank.
 - **Single-shot work.** If you almost never use subagents and your sessions are isolated, the value is lower. Memory pays off when work is iterative.
 - **The first few days.** A new bank is empty. The compounding effect kicks in once a few sessions have built it up — usually within a week of normal use.
@@ -237,17 +237,17 @@ Subagents are how Claude Code scales beyond one context window. A shared memory 
 
 ## Further Reading
 
-- [The Missing Layer in Every Agent Harness](https://hindsight.vectorize.io/blog/2026/05/04/agent-harness-needs-memory) — the broader case for why harnesses need memory
-- [Your Agent Is Not Forgetful. It Was Never Given a Memory.](https://hindsight.vectorize.io/blog/2026/04/23/your-agent-is-not-forgetful) — the foundational argument
-- [Claude Code on Telegram: Pair-Programming from Anywhere](https://hindsight.vectorize.io/blog/2026/03/23/claude-code-telegram) — the cross-surface Claude Code setup; same shared-memory pattern at the surface level
-- [Adding Persistent Memory to OpenClaw with Hindsight](https://hindsight.vectorize.io/blog/2026/03/06/adding-memory-to-openclaw-with-hindsight) — the companion harness integration; the same hook pattern applies directly to Claude Code
-- [Memory banks reference](https://hindsight.vectorize.io/developer/api/memory-banks) — scoping patterns for projects, teams, and per-user banks
+- [The Missing Layer in Every Agent Harness](https://hindsight.ai/oss/blog/2026/05/04/agent-harness-needs-memory) — the broader case for why harnesses need memory
+- [Your Agent Is Not Forgetful. It Was Never Given a Memory.](https://hindsight.ai/oss/blog/2026/04/23/your-agent-is-not-forgetful) — the foundational argument
+- [Claude Code on Telegram: Pair-Programming from Anywhere](https://hindsight.ai/oss/blog/2026/03/23/claude-code-telegram) — the cross-surface Claude Code setup; same shared-memory pattern at the surface level
+- [Adding Persistent Memory to OpenClaw with Hindsight](https://hindsight.ai/oss/blog/2026/03/06/adding-memory-to-openclaw-with-hindsight) — the companion harness integration; the same hook pattern applies directly to Claude Code
+- [Memory banks reference](https://hindsight.ai/oss/developer/api/memory-banks) — scoping patterns for projects, teams, and per-user banks
 
 ---
 
 ## Next Steps
 
-- [Sign up for Hindsight Cloud](https://ui.hindsight.vectorize.io) and add memory to Claude Code in minutes
-- Read the [quickstart](https://hindsight.vectorize.io/developer/api/quickstart) for self-hosted deployment
-- Browse the [integration guides](https://hindsight.vectorize.io/integrations) for Claude Code and other harnesses
-- Configure [memory banks](https://hindsight.vectorize.io/developer/api/memory-banks) to match how your team works — one project bank, per-user banks, or shared team banks
+- [Sign up for Hindsight Cloud](https://ui.hindsight.ai) and add memory to Claude Code in minutes
+- Read the [quickstart](https://hindsight.ai/oss/developer/api/quickstart) for self-hosted deployment
+- Browse the [integration guides](https://hindsight.ai/oss/integrations) for Claude Code and other harnesses
+- Configure [memory banks](https://hindsight.ai/oss/developer/api/memory-banks) to match how your team works — one project bank, per-user banks, or shared team banks

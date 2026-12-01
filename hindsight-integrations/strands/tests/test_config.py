@@ -13,7 +13,7 @@ from hindsight_strands.config import (
 
 class TestDefaults:
     def test_default_api_url(self):
-        assert DEFAULT_HINDSIGHT_API_URL == "https://api.hindsight.vectorize.io"
+        assert DEFAULT_HINDSIGHT_API_URL == "https://api.hindsight.ai"
 
     def test_env_var_name(self):
         assert HINDSIGHT_API_KEY_ENV == "HINDSIGHT_API_KEY"

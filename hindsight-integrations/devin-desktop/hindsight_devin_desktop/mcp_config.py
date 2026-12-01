@@ -18,7 +18,7 @@ an optional ``bank_id``, so one connection can address the user's global bank
     {
       "mcpServers": {
         "hindsight": {
-          "serverUrl": "https://api.hindsight.vectorize.io/mcp/",
+          "serverUrl": "https://api.hindsight.ai/mcp/",
           "headers": {
             "Authorization": "Bearer hsk_...",
             "X-Bank-Id": "devin-desktop"

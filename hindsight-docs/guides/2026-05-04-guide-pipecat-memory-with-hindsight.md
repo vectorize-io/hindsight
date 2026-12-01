@@ -14,7 +14,7 @@ If you want **Pipecat voice agent memory with Hindsight**, the cleanest setup is
 
 This is more reliable than hoping the assistant will summarize its own history correctly. Hindsight handles the memory loop, while Pipecat keeps doing the real time audio and LLM orchestration it is already good at.
 
-If you want the underlying reference open while you work, keep [the Pipecat integration docs](https://hindsight.vectorize.io/docs/integrations/pipecat), [the docs home](https://hindsight.vectorize.io/docs), [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart), [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall), and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain) nearby.
+If you want the underlying reference open while you work, keep [the Pipecat integration docs](https://hindsight.ai/oss/docs/integrations/pipecat), [the docs home](https://hindsight.ai/oss/docs), [the quickstart guide](https://hindsight.ai/oss/docs/quickstart), [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall), and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain) nearby.
 
 <!-- truncate -->
 
@@ -44,14 +44,14 @@ pip install hindsight-pipecat
 
 ## Step 2: Connect Pipecat to Hindsight
 
-> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.vectorize.io) — free tier, no self-hosting required.
+> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.ai) — free tier, no self-hosting required.
 
 ```python
 from hindsight_pipecat import HindsightMemoryService
 
 memory = HindsightMemoryService(
     bank_id="user-123",
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",  # or set HINDSIGHT_API_KEY env var
 )
 ```
@@ -66,7 +66,7 @@ from hindsight_pipecat import HindsightMemoryService
 
 memory = HindsightMemoryService(
     bank_id="user-123",
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
     recall_budget="mid",
     recall_max_tokens=4096,
@@ -119,9 +119,9 @@ Often yes, if the phone number maps cleanly to one user. Otherwise choose the st
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted memory backend
-- Read [the full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Compare a related workflow in [team shared memory for AI coding agents](https://hindsight.vectorize.io/blog/team-shared-memory-ai-coding-agents)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted memory backend
+- Read [the full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow [the quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Compare a related workflow in [team shared memory for AI coding agents](https://hindsight.ai/oss/blog/team-shared-memory-ai-coding-agents)

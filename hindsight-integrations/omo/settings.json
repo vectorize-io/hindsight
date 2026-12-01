@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+  "hindsightApiUrl": "https://api.hindsight.ai",
   "hindsightApiToken": null,
   "bankId": "omo",
   "bankMission": "You are an OMO (oh-my-openagent) orchestrator. Focus on technical discussions, decisions, architectural context, and coding patterns relevant to the user's projects.",

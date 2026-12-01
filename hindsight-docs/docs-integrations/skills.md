@@ -30,7 +30,7 @@ The skill supports two deployment modes:
 ### Option 1: Interactive Installer (Recommended)
 
 ```bash
-curl -fsSL https://hindsight.vectorize.io/get-skill | bash
+curl -fsSL https://hindsight.ai/oss/get-skill | bash
 ```
 
 The installer will:
@@ -43,20 +43,20 @@ The installer will:
 
 ```bash
 # Claude Code (interactive mode selection)
-curl -fsSL https://hindsight.vectorize.io/get-skill | bash -s -- --app claude
+curl -fsSL https://hindsight.ai/oss/get-skill | bash -s -- --app claude
 
 # OpenCode
-curl -fsSL https://hindsight.vectorize.io/get-skill | bash -s -- --app opencode
+curl -fsSL https://hindsight.ai/oss/get-skill | bash -s -- --app opencode
 
 # Codex CLI
-curl -fsSL https://hindsight.vectorize.io/get-skill | bash -s -- --app codex
+curl -fsSL https://hindsight.ai/oss/get-skill | bash -s -- --app codex
 ```
 
 ### Install with Cloud Mode
 
 ```bash
 # Direct cloud setup (skips interactive prompts for mode)
-curl -fsSL https://hindsight.vectorize.io/get-skill | bash -s -- --app claude --mode cloud
+curl -fsSL https://hindsight.ai/oss/get-skill | bash -s -- --app claude --mode cloud
 ```
 
 ### Option 2: Using add-skill
@@ -141,7 +141,7 @@ Hindsight Skill (SKILL.md)
 hindsight-cli
     │
     ▼
-Hindsight Cloud API (https://api.hindsight.vectorize.io)
+Hindsight Cloud API (https://api.hindsight.ai)
     │
     ▼
 Shared Memory Bank (team-accessible)
@@ -163,11 +163,11 @@ uvx hindsight-embed configure
 
 ## Cloud Mode Setup
 
-Cloud mode connects to [Hindsight Cloud](https://ui.hindsight.vectorize.io), allowing teams to share memories about a codebase. When one team member learns something, everyone benefits.
+Cloud mode connects to [Hindsight Cloud](https://ui.hindsight.ai), allowing teams to share memories about a codebase. When one team member learns something, everyone benefits.
 
 ### Prerequisites
 
-1. A Hindsight Cloud account ([sign up](https://ui.hindsight.vectorize.io))
+1. A Hindsight Cloud account ([sign up](https://ui.hindsight.ai))
 2. An API key from your team admin
 3. A bank ID for your project (e.g., `team-acme-frontend`)
 
@@ -176,14 +176,14 @@ Cloud mode connects to [Hindsight Cloud](https://ui.hindsight.vectorize.io), all
 Run the installer with cloud mode:
 
 ```bash
-curl -fsSL https://hindsight.vectorize.io/get-skill | bash -s -- --mode cloud
+curl -fsSL https://hindsight.ai/oss/get-skill | bash -s -- --mode cloud
 ```
 
 You'll be prompted for:
 
 | Setting | Description | Example |
 |---------|-------------|---------|
-| **Cloud API URL** | Hindsight Cloud endpoint | `https://api.hindsight.vectorize.io` |
+| **Cloud API URL** | Hindsight Cloud endpoint | `https://api.hindsight.ai` |
 | **API Key** | Your authentication key | `hs_xxx...` |
 | **Bank ID** | Shared memory bank for your team | `team-acme-frontend` |
 
@@ -193,7 +193,7 @@ Cloud mode creates two files:
 
 **`~/.hindsight/config`** — API connection settings (TOML format):
 ```toml
-api_url = "https://api.hindsight.vectorize.io"
+api_url = "https://api.hindsight.ai"
 api_key = "hs_xxx..."
 ```
 
@@ -256,7 +256,7 @@ If you work on multiple projects, you can have different skills installed for ea
 
 ```bash
 # Environment variable override (temporary)
-HINDSIGHT_API_URL=https://api.hindsight.vectorize.io \
+HINDSIGHT_API_URL=https://api.hindsight.ai \
 HINDSIGHT_API_KEY=hs_xxx \
 hindsight memory recall different-bank "query"
 ```
@@ -304,13 +304,13 @@ cat ~/.claude/skills/hindsight/SKILL.md | grep "memory retain"
 
 To change the bank ID, reinstall the skill:
 ```bash
-curl -fsSL https://hindsight.vectorize.io/get-skill | bash -s -- --mode cloud
+curl -fsSL https://hindsight.ai/oss/get-skill | bash -s -- --mode cloud
 ```
 
 **Network/firewall issues:**
 ```bash
 # Test connectivity to cloud API
-curl -I https://api.hindsight.vectorize.io/health
+curl -I https://api.hindsight.ai/health
 ```
 
 ## Requirements
@@ -322,4 +322,4 @@ curl -I https://api.hindsight.vectorize.io/health
 ### Cloud Mode
 - Python 3.10+ (for `uvx`)
 - Hindsight Cloud API key
-- Network access to `https://api.hindsight.vectorize.io`
+- Network access to `https://api.hindsight.ai`

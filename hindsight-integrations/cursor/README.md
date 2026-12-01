@@ -1,17 +1,17 @@
 # Hindsight Memory Plugin for Cursor
 
-Biomimetic long-term memory for [Cursor](https://cursor.com) using [Hindsight](https://vectorize.io/hindsight). Automatically recalls relevant context at session start and retains conversation transcripts for future use.
+Biomimetic long-term memory for [Cursor](https://cursor.com) using [Hindsight](https://hindsight.ai). Automatically recalls relevant context at session start and retains conversation transcripts for future use.
 
 ## Quick Start
 
 ### Option A — Hindsight Cloud (fastest)
 
-No local server needed. [Sign up for Hindsight Cloud](https://ui.hindsight.vectorize.io) and create an API key under **Settings > API Keys**.
+No local server needed. [Sign up for Hindsight Cloud](https://ui.hindsight.ai) and create an API key under **Settings > API Keys**.
 
 ```bash
 cd /path/to/your-project
 pip install hindsight-cursor
-hindsight-cursor init --api-url https://api.hindsight.vectorize.io --api-token YOUR_HINDSIGHT_API_TOKEN
+hindsight-cursor init --api-url https://api.hindsight.ai --api-token YOUR_HINDSIGHT_API_TOKEN
 ```
 
 > If Cursor is already open, **fully quit and reopen it** after installing. Plugins load at startup.
@@ -232,7 +232,7 @@ python -m pytest tests/ -v
 
 ## Links
 
-- [Hindsight Documentation](https://vectorize.io/hindsight)
+- [Hindsight Documentation](https://hindsight.ai)
 - [Cursor Documentation](https://docs.cursor.com)
 - [GitHub Repository](https://github.com/vectorize-io/hindsight)
 

@@ -60,4 +60,4 @@ The 0.7 line still has a few releases left. Self-hosted users should watch for t
 
 Thanks for getting us here. If you starred along the way, you're part of why.
 
-[Star Hindsight on GitHub](https://github.com/vectorize-io/hindsight) or [self-host with a single Docker command](https://hindsight.vectorize.io/developer/installation).
+[Star Hindsight on GitHub](https://github.com/vectorize-io/hindsight) or [self-host with a single Docker command](https://hindsight.ai/oss/developer/installation).

@@ -1,12 +1,12 @@
 # Using hindsight-openclaw with NemoClaw
 
-This guide covers running the `hindsight-openclaw` plugin inside a [NemoClaw](https://nemoclaw.ai) sandbox. NemoClaw runs OpenClaw inside an OpenShell sandbox, so the plugin's outbound calls to `api.hindsight.vectorize.io` must be explicitly allowed in the sandbox's network egress policy.
+This guide covers running the `hindsight-openclaw` plugin inside a [NemoClaw](https://nemoclaw.ai) sandbox. NemoClaw runs OpenClaw inside an OpenShell sandbox, so the plugin's outbound calls to `api.hindsight.ai` must be explicitly allowed in the sandbox's network egress policy.
 
 ## Prerequisites
 
 - NemoClaw installed and a sandbox created (`nemoclaw onboard`)
 - OpenClaw installed (`brew install openclaw` or equivalent)
-- A Hindsight API key from [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io)
+- A Hindsight API key from [ui.hindsight.ai](https://ui.hindsight.ai)
 - The plugin source built (`npm run build` in this directory)
 
 ## Step 1: Create a Hindsight memory bank
@@ -14,7 +14,7 @@ This guide covers running the `hindsight-openclaw` plugin inside a [NemoClaw](ht
 Create the bank the plugin will write to. The bank ID follows the pattern `{bankIdPrefix}-openclaw` when `dynamicBankId` is false:
 
 ```bash
-curl -X PUT "https://api.hindsight.vectorize.io/v1/default/banks/my-sandbox-openclaw" \
+curl -X PUT "https://api.hindsight.ai/v1/default/banks/my-sandbox-openclaw" \
   -H "Authorization: Bearer <your-hindsight-api-key>" \
   -H "Content-Type: application/json" \
   -d '{"mission": "Memory bank for my NemoClaw sandbox."}'
@@ -49,7 +49,7 @@ Add the plugin config to `~/.openclaw/openclaw.json` under `plugins.entries.hind
       "hindsight-openclaw": {
         "enabled": true,
         "config": {
-          "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+          "hindsightApiUrl": "https://api.hindsight.ai",
           "hindsightApiToken": "<your-hindsight-api-key>",
           "llmProvider": "claude-code",
           "dynamicBankId": false,
@@ -74,7 +74,7 @@ Add the plugin config to `~/.openclaw/openclaw.json` under `plugins.entries.hind
 
 ## Step 4: Add the Hindsight network policy to the sandbox
 
-The sandbox blocks all outbound traffic by default. You need to add `api.hindsight.vectorize.io` to the egress policy.
+The sandbox blocks all outbound traffic by default. You need to add `api.hindsight.ai` to the egress policy.
 
 Get the current full policy by running `openshell sandbox get <name>` and save it to a YAML file, then add the `hindsight` block under `network_policies`:
 
@@ -84,7 +84,7 @@ network_policies:
   hindsight:
     name: hindsight
     endpoints:
-      - host: api.hindsight.vectorize.io
+      - host: api.hindsight.ai
         port: 443
         protocol: rest
         tls: terminate
@@ -129,7 +129,7 @@ Watch the logs to confirm the plugin loaded and the API is reachable:
 ```bash
 # Should see:
 # [Hindsight] Plugin loaded successfully
-# [Hindsight] ✓ Using external API: https://api.hindsight.vectorize.io
+# [Hindsight] ✓ Using external API: https://api.hindsight.ai
 # [Hindsight] External API health: {"status":"healthy","database":"connected"}
 # [Hindsight] Default bank: my-sandbox-openclaw
 # [Hindsight] ✓ Ready (external API mode)
@@ -163,7 +163,7 @@ openclaw agent --agent main --session-id test-2 \
 You can also verify directly against the API:
 
 ```bash
-curl -s -X POST "https://api.hindsight.vectorize.io/v1/default/banks/my-sandbox-openclaw/memories/recall" \
+curl -s -X POST "https://api.hindsight.ai/v1/default/banks/my-sandbox-openclaw/memories/recall" \
   -H "Authorization: Bearer <your-hindsight-api-key>" \
   -H "Content-Type: application/json" \
   -d '{"query": "what do you know about the user", "max_tokens": 512}'

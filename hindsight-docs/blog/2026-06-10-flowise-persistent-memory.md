@@ -125,10 +125,10 @@ Reflect is the right tool when the agent needs a summary rather than raw facts. 
 
 You need a Hindsight account and an API key. The fastest path is **Hindsight Cloud**.
 
-1. **Sign up** at [hindsight.vectorize.io](https://ui.hindsight.vectorize.io). Free tier is enough to try the integration end to end.
+1. **Sign up** at [hindsight.ai/oss](https://ui.hindsight.ai). Free tier is enough to try the integration end to end.
 2. **Create an API key** from the dashboard. It looks like `hsk_...`.
 3. **In Flowise**, open **Credentials** → **Add Credential** → **Hindsight API**:
-   - **API URL**: defaults to `https://api.hindsight.vectorize.io`. Leave as-is for Cloud; change for self-hosted (e.g. `http://localhost:8888`).
+   - **API URL**: defaults to `https://api.hindsight.ai`. Leave as-is for Cloud; change for self-hosted (e.g. `http://localhost:8888`).
    - **API Key**: paste your `hsk_...` key. Leave blank if you're hitting an unauthenticated self-hosted instance.
 4. Save the credential. All three tool nodes pick it up from the same `hindsightApi` name.
 
@@ -207,7 +207,7 @@ It doesn't take prompt engineering to get this behavior; the tool descriptions a
 
 ## Next Steps
 
-- **Hindsight Cloud:** [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io)
+- **Hindsight Cloud:** [ui.hindsight.ai](https://ui.hindsight.ai)
 - **Integration docs:** [Flowise + Hindsight](/sdks/integrations/flowise)
 - **Source:** [`vectorize-io/hindsight/hindsight-integrations/flowise`](https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/flowise)
 - **Hindsight API reference:** [API quickstart](/developer/api/quickstart)

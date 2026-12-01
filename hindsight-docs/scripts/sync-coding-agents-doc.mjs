@@ -110,7 +110,7 @@ function build() {
     // site (and so the docs-skill generator can turn them into file-relative paths, which it
     // cannot do with an absolute URL). The README keeps them absolute because it also renders
     // on GitHub, where site-relative would 404.
-    .replace(/https:\/\/hindsight\.vectorize\.io\/([^\s"')]+)/g, '/$1')
+    .replace(/https:\/\/(?:hindsight\.ai\/oss|hindsight\.vectorize\.io)\/([^\s"')]+)/g, '/$1')
     // Raw HTML attributes are not rewritten by Docusaurus the way Markdown links and images are,
     // so a site-relative `src` would ignore the site's baseUrl when it is served under a path
     // prefix. Resolve those through useBaseUrl, like any other JSX on the site.

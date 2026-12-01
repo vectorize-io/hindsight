@@ -1771,7 +1771,7 @@ DEFAULT_RERANKER_TYPESAFE_BASE_URL = "https://api.typesafe.ai"
 # Hindsight Inference: embeddings (OpenAI-compatible /v1/embeddings), reranking (Cohere-style
 # /v1/rerank) and the decision model (System One). hs-rerank-1 reranks and hs-decide-1-flash decides.
 # Keys come from the provider's own *_HINDSIGHT_API_KEY or `hindsight-admin cloud login`.
-HINDSIGHT_INFERENCE_URL = "https://inference.hindsight.vectorize.io"
+HINDSIGHT_INFERENCE_URL = "https://inference.hindsight.ai"
 DEFAULT_EMBEDDINGS_HINDSIGHT_MODEL = "hs-embed-1"
 DEFAULT_RERANKER_HINDSIGHT_MODEL = "hs-rerank-1"
 DEFAULT_RERANKER_TYPESAFE_MAX_CONCURRENT = 24

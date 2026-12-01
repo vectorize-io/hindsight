@@ -10,7 +10,7 @@ hide_table_of_contents: true
 
 ![在 ChatGPT 和 Perplexity 之间共享 Hindsight 内存](/img/guides/guide-share-hindsight-memory-across-chatgpt-and-perplexity.png)
 
-如果您想**在 ChatGPT 和 Perplexity 之间共享 Hindsight 内存**，关键的决定不是连接器本身。这是库的边界。两个工具已经可以与 Hindsight 对话，但只有当它们故意写入并从同一个内存库读取时，它们才感觉像是一个工作流。在设置共享路径时，使用 [ChatGPT 指南](https://hindsight.vectorize.io/sdks/integrations/chatgpt)、[Perplexity 指南](https://hindsight.vectorize.io/sdks/integrations/perplexity)、[MCP 服务器文档](https://hindsight.vectorize.io/sdks/developer/mcp-server) 和 [快速入门指南](https://hindsight.vectorize.io/sdks/developer/quickstart) 作为技术参考。
+如果您想**在 ChatGPT 和 Perplexity 之间共享 Hindsight 内存**，关键的决定不是连接器本身。这是库的边界。两个工具已经可以与 Hindsight 对话，但只有当它们故意写入并从同一个内存库读取时，它们才感觉像是一个工作流。在设置共享路径时，使用 [ChatGPT 指南](https://hindsight.ai/oss/sdks/integrations/chatgpt)、[Perplexity 指南](https://hindsight.ai/oss/sdks/integrations/perplexity)、[MCP 服务器文档](https://hindsight.ai/oss/sdks/developer/mcp-server) 和 [快速入门指南](https://hindsight.ai/oss/sdks/developer/quickstart) 作为技术参考。
 
 <!-- truncate -->
 
@@ -27,7 +27,7 @@ hide_table_of_contents: true
 例如，如果两个工具都在帮助同一次发布，请使用一个库，例如：
 
 ```text
-https://api.hindsight.vectorize.io/mcp/product-launch/
+https://api.hindsight.ai/mcp/product-launch/
 ```
 
 这可以保持上下文的具体性。如果将无关的工作倒入同一个共享库，跨工具回忆就会变得嘈杂，整个设置开始感觉不那么值得信任。
@@ -39,7 +39,7 @@ https://api.hindsight.vectorize.io/mcp/product-launch/
 例如，两个工具都可以针对：
 
 ```text
-https://api.hindsight.vectorize.io/mcp/product-launch/
+https://api.hindsight.ai/mcp/product-launch/
 ```
 
 然后保持自定义指令一致。要求两个工具保留持久的发现、决定和约束，而不是每个随意的旁述。如果 ChatGPT 存储架构选择，而 Perplexity 存储源支持的研究，共享库就变得比任何一个工具都更有价值。
@@ -64,7 +64,7 @@ https://api.hindsight.vectorize.io/mcp/product-launch/
 - 定期在 Hindsight Cloud 中查看嘈杂的记忆
 - 如果研究和个人偏好数据不应混合，则再次分割工作
 
-如果您需要更深入的控制，下一层是 [保留 API](https://hindsight.vectorize.io/sdks/api/retain)、[回忆 API](https://hindsight.vectorize.io/sdks/api/recall) 和来自 [文档首页](https://hindsight.vectorize.io) 的库级别配置。共享内存在保持范围时最有用。
+如果您需要更深入的控制，下一层是 [保留 API](https://hindsight.ai/oss/sdks/api/retain)、[回忆 API](https://hindsight.ai/oss/sdks/api/recall) 和来自 [文档首页](https://hindsight.ai/oss) 的库级别配置。共享内存在保持范围时最有用。
 
 ## ChatGPT 和 Perplexity 各帮助最多的地方
 
@@ -88,8 +88,8 @@ Perplexity 应该通常保留研究发现和来源。ChatGPT 应该通常保留�
 
 ## 后续步骤
 
-- [Hindsight Cloud](https://hindsight.vectorize.io)
-- [ChatGPT 集成指南](https://hindsight.vectorize.io/sdks/integrations/chatgpt)
-- [Perplexity 集成指南](https://hindsight.vectorize.io/sdks/integrations/perplexity)
-- [MCP 服务器文档](https://hindsight.vectorize.io/sdks/developer/mcp-server)
-- [快速入门指南](https://hindsight.vectorize.io/sdks/developer/quickstart)
+- [Hindsight Cloud](https://hindsight.ai)
+- [ChatGPT 集成指南](https://hindsight.ai/oss/sdks/integrations/chatgpt)
+- [Perplexity 集成指南](https://hindsight.ai/oss/sdks/integrations/perplexity)
+- [MCP 服务器文档](https://hindsight.ai/oss/sdks/developer/mcp-server)
+- [快速入门指南](https://hindsight.ai/oss/sdks/developer/quickstart)

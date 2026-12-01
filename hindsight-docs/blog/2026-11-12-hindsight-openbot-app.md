@@ -36,7 +36,7 @@ That is the hard half. The missing half is a memory that persists with them.
 
 ## What the Hindsight app gives your agents
 
-Connecting the app adds [Hindsight](https://hindsight.vectorize.io) as an MCP server at the multi-bank address `https://api.hindsight.vectorize.io/mcp`, and every agent picks up three capabilities:
+Connecting the app adds [Hindsight](https://hindsight.ai/oss) as an MCP server at the multi-bank address `https://api.hindsight.ai/mcp`, and every agent picks up three capabilities:
 
 - **Retain** new facts and events as it works, rather than only at the end of a session
 - **Recall** them by meaning, time and entity, so the right fact surfaces even when the words do not match
@@ -58,7 +58,7 @@ Tell Codex on Monday that you only deploy on Fridays after the staging smoke tes
 
 That is the demo, and it takes about two minutes to run yourself. Watching a second agent answer from the first one's conversation lands differently than reading about it.
 
-OpenBot agents keep their own per-agent memory, and that does not go away. Hindsight is the shared, lasting layer alongside it: one bank every agent can read and write, that the other AI tools you connect to Hindsight can read and write too. Being honest about the seam, an agent now has two sets of memory tools and may still write something to the built-in store where nothing else will see it. The [Hindsight Memory skill](https://hindsight.vectorize.io/skills/openbot/hindsight-memory/SKILL.md) exists for that reason: it steers agents toward Hindsight consistently rather than leaving the choice to chance.
+OpenBot agents keep their own per-agent memory, and that does not go away. Hindsight is the shared, lasting layer alongside it: one bank every agent can read and write, that the other AI tools you connect to Hindsight can read and write too. Being honest about the seam, an agent now has two sets of memory tools and may still write something to the built-in store where nothing else will see it. The [Hindsight Memory skill](https://hindsight.ai/oss/skills/openbot/hindsight-memory/SKILL.md) exists for that reason: it steers agents toward Hindsight consistently rather than leaving the choice to chance.
 
 What your agents retain goes to your own Hindsight Cloud account.
 
@@ -92,4 +92,4 @@ Prefer to keep everything local? Hindsight is open source, and a self-hosted ser
 
 The fastest way to see the difference is also the smallest. Connect Hindsight, point two different agents at the same bank, and ask the second one something only the first was told.
 
-Connect Hindsight from OpenBot's Apps marketplace, or read the [Hindsight documentation](https://docs.hindsight.vectorize.io) and the [MCP server reference](/developer/mcp-server) for the full tool list, bank-selection rules and self-hosting setup.
+Connect Hindsight from OpenBot's Apps marketplace, or read the [Hindsight documentation](https://docs.hindsight.ai) and the [MCP server reference](/developer/mcp-server) for the full tool list, bank-selection rules and self-hosting setup.

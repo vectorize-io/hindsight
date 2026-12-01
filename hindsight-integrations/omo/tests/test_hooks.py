@@ -145,7 +145,7 @@ class TestRecallHook:
             "recall", hook_input, monkeypatch, tmp_path,
             urlopen_side_effect=should_not_be_called,
             extra_settings={
-                "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+                "hindsightApiUrl": "https://api.hindsight.ai",
                 "hindsightApiToken": None,
             },
         )

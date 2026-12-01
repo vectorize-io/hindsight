@@ -18,7 +18,7 @@ pip install hindsight-agno
 
 ## Quick Start
 
-> ✨ **Recommended: [Hindsight Cloud](https://ui.hindsight.vectorize.io)** — free tier, no self-hosting required. Sign up and grab an API key in under a minute.
+> ✨ **Recommended: [Hindsight Cloud](https://ui.hindsight.ai)** — free tier, no self-hosting required. Sign up and grab an API key in under a minute.
 
 ```python
 from agno.agent import Agent
@@ -29,7 +29,7 @@ agent = Agent(
     model=OpenAIChat(id="gpt-4o-mini"),
     tools=[HindsightTools(
         bank_id="user-123",
-        hindsight_api_url="https://api.hindsight.vectorize.io",
+        hindsight_api_url="https://api.hindsight.ai",
         api_key="hsk_...",  # or set HINDSIGHT_API_KEY env var
     )],
 )
@@ -51,11 +51,11 @@ If you're running Hindsight locally with `./scripts/dev/start-api.sh`, point at 
 ```python
 tools=[HindsightTools(
     bank_id="user-123",
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
 )]
 ```
 
-See the [Hindsight installation guide](https://hindsight.vectorize.io/developer/installation) for self-hosting setup.
+See the [Hindsight installation guide](https://hindsight.ai/oss/developer/installation) for self-hosting setup.
 
 ## With Memory Instructions
 
@@ -68,11 +68,11 @@ agent = Agent(
     model=OpenAIChat(id="gpt-4o-mini"),
     tools=[HindsightTools(
         bank_id="user-123",
-        hindsight_api_url="https://api.hindsight.vectorize.io",
+        hindsight_api_url="https://api.hindsight.ai",
     )],
     instructions=[memory_instructions(
         bank_id="user-123",
-        hindsight_api_url="https://api.hindsight.vectorize.io",
+        hindsight_api_url="https://api.hindsight.ai",
     )],
 )
 ```
@@ -84,7 +84,7 @@ Include only the tools you need:
 ```python
 tools = [HindsightTools(
     bank_id="user-123",
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     enable_retain=True,
     enable_recall=True,
     enable_reflect=False,  # Omit reflect
@@ -103,7 +103,7 @@ The bank ID is resolved in order:
 # Per-user banks from RunContext
 agent = Agent(
     model=OpenAIChat(id="gpt-4o-mini"),
-    tools=[HindsightTools(hindsight_api_url="https://api.hindsight.vectorize.io")],
+    tools=[HindsightTools(hindsight_api_url="https://api.hindsight.ai")],
     user_id="user-123",  # Used as bank_id
 )
 
@@ -115,7 +115,7 @@ agent = Agent(
     model=OpenAIChat(id="gpt-4o-mini"),
     tools=[HindsightTools(
         bank_resolver=resolve_bank,
-        hindsight_api_url="https://api.hindsight.vectorize.io",
+        hindsight_api_url="https://api.hindsight.ai",
     )],
 )
 ```
@@ -128,7 +128,7 @@ Instead of passing connection details to every toolkit, configure once:
 from hindsight_agno import configure, HindsightTools
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="your-api-key",       # Or set HINDSIGHT_API_KEY env var
     budget="mid",                  # Recall budget: low/mid/high
     max_tokens=4096,               # Max tokens for recall results
@@ -181,7 +181,7 @@ tools = [HindsightTools(bank_id="user-123")]
 
 | Parameter | Default | Description |
 |---|---|---|
-| `hindsight_api_url` | Hindsight Cloud (`https://api.hindsight.vectorize.io`) | Hindsight API URL |
+| `hindsight_api_url` | Hindsight Cloud (`https://api.hindsight.ai`) | Hindsight API URL |
 | `api_key` | `HINDSIGHT_API_KEY` env | API key for authentication |
 | `budget` | `"mid"` | Default recall budget level |
 | `max_tokens` | `4096` | Default max tokens for recall |

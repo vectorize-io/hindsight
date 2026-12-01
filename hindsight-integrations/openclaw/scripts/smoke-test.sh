@@ -256,7 +256,7 @@ main() {
   # -------------------------------------------------------------------------
   run_setup_mode "cloud (default URL, SecretRef)" \
     --mode cloud --token-env HINDSIGHT_CLOUD_TOKEN
-  [[ "$(get_config_value plugins.entries.hindsight-openclaw.config.hindsightApiUrl)" == "https://api.hindsight.vectorize.io" ]] \
+  [[ "$(get_config_value plugins.entries.hindsight-openclaw.config.hindsightApiUrl)" == "https://api.hindsight.ai" ]] \
     || fail "cloud mode: hindsightApiUrl not set to the default URL"
 
   run_setup_mode "cloud (inline --token)" \

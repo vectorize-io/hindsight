@@ -263,7 +263,7 @@ async def run_preflight(url: str, token: str | None, session: aiohttp.ClientSess
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check a Hindsight MCP endpoint is ready for Meta Muse.")
-    parser.add_argument("url", help="MCP URL, e.g. https://api.hindsight.vectorize.io/mcp")
+    parser.add_argument("url", help="MCP URL, e.g. https://api.hindsight.ai/mcp")
     parser.add_argument(
         "--token-env",
         default="HINDSIGHT_API_KEY",

@@ -14,7 +14,7 @@ If you want **Vapi memory with Hindsight**, the cleanest setup is the `hindsight
 
 This is a good fit for Vapi because Vapi doesn't expose a per-turn hook, but it does fire server webhooks around each call. The handler uses both events: it recalls memory on the `assistant-request` webhook and merges it into the assistant config before the call begins, then retains the transcript on the `end-of-call-report` webhook after the call ends. Memory is scoped per bank, so you control whether a caller's history is isolated per user or shared.
 
-This guide walks through installing the package, wiring it into an HTTP server, pointing it at your Hindsight backend, understanding the bank scoping options, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the package, wiring it into an HTTP server, pointing it at your Hindsight backend, understanding the bank scoping options, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the package, wiring it into an HTTP server, 
 Before you start, make sure you have:
 
 - A Vapi account with an assistant and access to the dashboard **Server URL** setting
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - An HTTP server you can point Vapi at (the examples below use FastAPI)
 
 ## Step 1: Install the package
@@ -55,7 +55,7 @@ from hindsight_vapi import HindsightVapiWebhook
 app = FastAPI()
 memory = HindsightVapiWebhook(
     bank_id="user-123",
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_your_token_here",
 )
 
@@ -109,7 +109,7 @@ Vapi doesn't expose a per-turn hook, so memory is injected **once per call** at 
 
 Memory accumulates across calls. By the second or third call with the same caller, Hindsight surfaces relevant history automatically — previous decisions, account details, stated preferences.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Outbound calls
 
@@ -191,9 +191,9 @@ Use the interactive webhook simulator in the package `examples/` directory: `pyt
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Vapi integration docs](https://hindsight.vectorize.io/docs/integrations/vapi)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Vapi integration docs](https://hindsight.ai/oss/docs/integrations/vapi)

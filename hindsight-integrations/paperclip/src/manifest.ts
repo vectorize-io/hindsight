@@ -32,7 +32,7 @@ const manifest: PaperclipPluginManifestV1 = {
         title: "Hindsight API URL",
         description:
           "Base URL of your Hindsight instance. Defaults to Hindsight Cloud. Use http://localhost:8888 for self-hosted.",
-        default: "https://api.hindsight.vectorize.io",
+        default: "https://api.hindsight.ai",
       },
       hindsightApiKeyRef: {
         // `format` drives the host's secret picker; the picker writes a

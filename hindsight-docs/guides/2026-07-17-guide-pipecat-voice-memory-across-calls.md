@@ -48,7 +48,7 @@ from hindsight_pipecat import HindsightMemoryService
 # caller_number comes from your transport / telephony provider
 memory = HindsightMemoryService(
     bank_id=f"caller-{caller_number}",   # stable per-caller key
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",  # or set HINDSIGHT_API_KEY env var
 )
 ```
@@ -87,7 +87,7 @@ The placement is load-bearing: `memory` must sit **after** `user_aggregator` (so
 
 ## Connect Pipecat to Hindsight
 
-This guide assumes the integration is already installed and wired. If you have not done that yet, follow the setup guide first: [Add Pipecat Voice Agent Memory with Hindsight](https://hindsight.vectorize.io/guides/2026/05/04/guide-pipecat-memory-with-hindsight). It covers `pip install hindsight-pipecat`, pointing at Hindsight Cloud or a local server, and the base pipeline wiring. Come back here for the per-caller strategy.
+This guide assumes the integration is already installed and wired. If you have not done that yet, follow the setup guide first: [Add Pipecat Voice Agent Memory with Hindsight](https://hindsight.ai/oss/guides/2026/05/04/guide-pipecat-memory-with-hindsight). It covers `pip install hindsight-pipecat`, pointing at Hindsight Cloud or a local server, and the base pipeline wiring. Come back here for the per-caller strategy.
 
 ## Voice-specific concerns: latency and recall budget
 
@@ -99,7 +99,7 @@ Voice is unforgiving about latency in a way text chat is not — a caller notice
 ```python
 memory = HindsightMemoryService(
     bank_id=f"caller-{caller_number}",
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
     recall_budget="low",       # favor latency for real-time voice
     recall_max_tokens=2048,    # cap injected context so TTS starts fast
@@ -153,10 +153,10 @@ The substance of completed turn pairs — requests, decisions, stated preference
 
 ## Next Steps
 
-- Follow the [Pipecat setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-pipecat-memory-with-hindsight) if you have not installed the integration yet
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) for a hosted memory backend
-- Read [the full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Pipecat integration docs](https://hindsight.vectorize.io/docs/integrations/pipecat)
+- Follow the [Pipecat setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-pipecat-memory-with-hindsight) if you have not installed the integration yet
+- Start with [Hindsight Cloud](https://hindsight.ai) for a hosted memory backend
+- Read [the full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow [the quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Pipecat integration docs](https://hindsight.ai/oss/docs/integrations/pipecat)

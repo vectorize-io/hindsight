@@ -23,7 +23,7 @@ OpenBot memory is not persistent in the same way. It lives inside a thread, and 
 - Memory outlives the thread, survives context compaction, and survives restarts
 - Every agent pointed at the **same bank reads the same memory**, so what Codex learns, Claude knows
 - Setup is a click and a sign-in from the marketplace, or a URL and a header by hand
-- Works with [Hindsight Cloud](https://ui.hindsight.vectorize.io/signup) or a self-hosted server
+- Works with [Hindsight Cloud](https://ui.hindsight.ai/signup) or a self-hosted server
 
 ---
 
@@ -51,7 +51,7 @@ The integration connects an OpenBot agent to Hindsight over MCP. Connect an agen
 
 A bank is a shared destination rather than a per-agent store. Two agents on one bank read and write the same memory. That single property is what changes how a team of agents behaves.
 
-Two things are worth separating here. The MCP connection is a **capability**: you add it once in the Local server's settings and its tools reach every agent. The optional **[Hindsight Memory skill](https://hindsight.vectorize.io/skills/openbot/hindsight-memory/SKILL.md)** is the **habit**: recall before acting, retain what is durable. The skill is enabled per agent, with no all-agents switch, though Claude agents load it automatically from `~/.agents/skills/<slug>/`.
+Two things are worth separating here. The MCP connection is a **capability**: you add it once in the Local server's settings and its tools reach every agent. The optional **[Hindsight Memory skill](https://hindsight.ai/oss/skills/openbot/hindsight-memory/SKILL.md)** is the **habit**: recall before acting, retain what is durable. The skill is enabled per agent, with no all-agents switch, though Claude agents load it automatically from `~/.agents/skills/<slug>/`.
 
 ---
 
@@ -64,13 +64,13 @@ One difference worth knowing: the listing connects to Hindsight's **multi-bank**
 To pin a connection to exactly one bank, add it by hand instead. In OpenBot, open the **Local** server's settings → **MCP** → **Connect to a custom MCP**, pick **Streamable HTTP**, and enter the server URL and an `Authorization` header:
 
 ```
-URL:    https://api.hindsight.vectorize.io/mcp/<bank>/
+URL:    https://api.hindsight.ai/mcp/<bank>/
 Header: Authorization: Bearer hsk_your_key
 ```
 
 The connection is added at the server level, so its tools reach every agent; enable the memory skill on the agents you want using it.
 
-That URL defaults to [Hindsight Cloud](https://ui.hindsight.vectorize.io/signup). Self-hosting is the same shape with a different host:
+That URL defaults to [Hindsight Cloud](https://ui.hindsight.ai/signup). Self-hosting is the same shape with a different host:
 
 ```bash
 pip install hindsight-all
@@ -150,8 +150,8 @@ The real fix is upstream. There is an open feature request ([#3682](https://gith
 
 ## Next steps
 
-- **[Sign up for Hindsight Cloud](https://ui.hindsight.vectorize.io/signup)** and generate a key, which takes about a minute
+- **[Sign up for Hindsight Cloud](https://ui.hindsight.ai/signup)** and generate a key, which takes about a minute
 - Install Hindsight from OpenBot's **Apps** marketplace, or add the MCP URL by hand in the Local server settings (**MCP → Connect to a custom MCP**)
 - Enable the Hindsight Memory skill on the agents you care about
-- Read the [OpenBot integration reference](https://hindsight.vectorize.io/sdks/integrations/openbot) for the full tool list and self-hosting detail
+- Read the [OpenBot integration reference](https://hindsight.ai/oss/sdks/integrations/openbot) for the full tool list and self-hosting detail
 - Point two different agents at one bank and run the walkthrough above

@@ -98,7 +98,7 @@ With Hermes' `compression.checkpoint_required: true`, Hermes only compresses a c
 - **Cron runs no longer auto-recall.** Every cron prompt starts with a fixed notice longer than the recall query, so cron runs searched for that notice instead of the job. Set `recall_cron: true` to turn auto-recall back on. The recall and reflect tools still work in cron runs.
 - **Kanban workers read memory but don't write to it.** Their reports used to duplicate what the parent session already saves. Set `retain_kanban: true` when the workers' runs are the only record of their work.
 - **Cloud mode needs an API key.** A cloud config with a URL and no key used to report itself as available, then send every request unauthenticated. For a self-hosted server without a key, use `local_external`.
-- **`bank_mission` and `bank_retain_mission` are removed.** The plugin read them but never sent them to the bank. Set missions with a [bank template](https://hindsight.vectorize.io/templates) or in the bank's config.
+- **`bank_mission` and `bank_retain_mission` are removed.** The plugin read them but never sent them to the bank. Set missions with a [bank template](https://hindsight.ai/oss/templates) or in the bank's config.
 - **The page tools are offered by default.** Set `page_tools: false` to hide them.
 - **Newer default models for the local server.** With `local_embedded` and no `llm_model` set, `openai` now uses `gpt-5-nano` instead of `gpt-4o-mini`, and `minimax` uses `MiniMax-M3`. `gpt-5-nano` thinks before it answers, so calls are slower and the thinking tokens are billed. Set `llm_model` to keep the old model.
 

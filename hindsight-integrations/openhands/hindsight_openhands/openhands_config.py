@@ -6,7 +6,7 @@ OpenHands' ``config.toml``::
 
     [mcp]
     shttp_servers = [
-        {url = "https://api.hindsight.vectorize.io/mcp/<bank>/", api_key = "hsk_..."}
+        {url = "https://api.hindsight.ai/mcp/<bank>/", api_key = "hsk_..."}
     ]
 
 ``config.toml`` is hand-edited TOML (comments, formatting), so we round-trip it

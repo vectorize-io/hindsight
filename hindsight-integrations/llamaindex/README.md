@@ -78,5 +78,5 @@ configure(
 
 ## Documentation
 
-- [Integration docs](https://hindsight.vectorize.io/sdks/integrations/llamaindex)
-- [Hindsight API docs](https://docs.hindsight.vectorize.io)
+- [Integration docs](https://hindsight.ai/oss/sdks/integrations/llamaindex)
+- [Hindsight API docs](https://docs.hindsight.ai)

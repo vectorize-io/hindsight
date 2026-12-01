@@ -16,7 +16,7 @@ An agent that remembers everything is an agent that remembers nothing useful. Si
 
 <!-- truncate -->
 
-This is a consolidation problem, not a retrieval problem. Every long-running [agent memory](https://vectorize.io/what-is-agent-memory) system eventually needs a policy that decides what becomes a memory, how related facts get unified, how confidence in old facts degrades, and when memories leave the system entirely. Most agent memory systems are explicit about retrieval architecture and silent about consolidation policy. That silence is where production failures live.
+This is a consolidation problem, not a retrieval problem. Every long-running [agent memory](https://hindsight.ai/what-is-agent-memory) system eventually needs a policy that decides what becomes a memory, how related facts get unified, how confidence in old facts degrades, and when memories leave the system entirely. Most agent memory systems are explicit about retrieval architecture and silent about consolidation policy. That silence is where production failures live.
 
 This post lays out a four-lever framework for agent memory consolidation — importance, merge, decay, eviction — and walks through how [Mem0](https://mem0.ai), [Zep](https://www.getzep.com), [Letta](https://www.letta.com), [LangChain](https://www.langchain.com), and Hindsight handle (or skip) each one.
 
@@ -151,11 +151,11 @@ The next time you evaluate an agent memory system, ask four questions about its 
 
 If the answer to any of these is "the LLM decides at write time" or "we don't model that," you have found where your production agent will quietly drift. Retrieval scores are the easy part. The hard part is the policy layer that decides what should have survived to be retrieved in the first place.
 
-Hindsight's architecture — fact extraction, LLM-powered consolidation, multi-strategy retrieval, cross-encoder reranking — is built on the premise that good consolidation makes eviction unnecessary for performance. Agent memory systems are not constrained by the biological limits that make human memory attrition necessary. The goal is not to mimic those limits; it is to get consolidation right so that what is in memory is always the right thing to retrieve. The architecture is documented at [hindsight.vectorize.io](https://hindsight.vectorize.io), and the source is MIT-licensed on GitHub.
+Hindsight's architecture — fact extraction, LLM-powered consolidation, multi-strategy retrieval, cross-encoder reranking — is built on the premise that good consolidation makes eviction unnecessary for performance. Agent memory systems are not constrained by the biological limits that make human memory attrition necessary. The goal is not to mimic those limits; it is to get consolidation right so that what is in memory is always the right thing to retrieve. The architecture is documented at [hindsight.ai/oss](https://hindsight.ai/oss), and the source is MIT-licensed on GitHub.
 
 **Further reading:**
 
-- [What Is Agent Memory?](https://vectorize.io/what-is-agent-memory) — foundational concepts
-- [Best AI Agent Memory Systems in 2026](https://vectorize.io/articles/best-ai-agent-memory-systems) — comparison of all 8 major frameworks
-- [Agent Memory vs RAG](https://vectorize.io/articles/agent-memory-vs-rag) — key architectural differences
-- [Hindsight vs Zep](https://vectorize.io/articles/hindsight-vs-zep) — how Hindsight compares to Zep on temporal modeling
+- [What Is Agent Memory?](https://hindsight.ai/what-is-agent-memory) — foundational concepts
+- [Best AI Agent Memory Systems in 2026](https://hindsight.ai/articles/best-ai-agent-memory-systems) — comparison of all 8 major frameworks
+- [Agent Memory vs RAG](https://hindsight.ai/articles/agent-memory-vs-rag) — key architectural differences
+- [Hindsight vs Zep](https://hindsight.ai/articles/hindsight-vs-zep) — how Hindsight compares to Zep on temporal modeling

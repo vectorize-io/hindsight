@@ -14,7 +14,7 @@ If you want **AgentCore Runtime memory with Hindsight**, the cleanest pattern is
 
 This matters because AgentCore Runtime sessions are intentionally short lived. Without an external memory layer, the agent can keep losing context whenever the runtime environment turns over.
 
-If you want the underlying reference open while you work, keep [the AgentCore Runtime integration docs](https://hindsight.vectorize.io/docs/integrations/agentcore), [the docs home](https://hindsight.vectorize.io/docs), [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart), [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall), and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain) nearby.
+If you want the underlying reference open while you work, keep [the AgentCore Runtime integration docs](https://hindsight.ai/oss/docs/integrations/agentcore), [the docs home](https://hindsight.ai/oss/docs), [the quickstart guide](https://hindsight.ai/oss/docs/quickstart), [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall), and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain) nearby.
 
 <!-- truncate -->
 
@@ -44,14 +44,14 @@ pip install hindsight-agentcore
 
 ## Step 2: Connect AgentCore Runtime to Hindsight
 
-> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.vectorize.io) — free tier, no self-hosting required.
+> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.ai) — free tier, no self-hosting required.
 
 ```python
 import os
 from hindsight_agentcore import configure
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key=os.environ["HINDSIGHT_API_KEY"],
 )
 ```
@@ -119,9 +119,9 @@ Yes. The integration supports async retention so user turns do not have to wait 
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted memory backend
-- Read [the full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Compare a related workflow in [Agno persistent memory](https://hindsight.vectorize.io/blog/agno-persistent-memory)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted memory backend
+- Read [the full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow [the quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Compare a related workflow in [Agno persistent memory](https://hindsight.ai/oss/blog/agno-persistent-memory)

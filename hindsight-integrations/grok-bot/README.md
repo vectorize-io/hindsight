@@ -45,7 +45,7 @@ will be updated when that happens.
 ## Configuration
 
 There is nothing to configure in the plugin. It connects to Hindsight Cloud's MCP server
-at `https://api.hindsight.vectorize.io/mcp`, and Grok Bot runs the OAuth flow against it
+at `https://api.hindsight.ai/mcp`, and Grok Bot runs the OAuth flow against it
 (discovery, dynamic client registration and PKCE). The connection reaches every bank in
 the organization you authorize.
 

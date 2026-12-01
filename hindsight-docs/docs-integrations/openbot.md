@@ -6,7 +6,7 @@ description: "Give your OpenBot teammates persistent long-term memory that outli
 
 # OpenBot
 
-Give your [OpenBot](https://openbot.run) teammates a memory that lasts, powered by [Hindsight](https://hindsight.vectorize.io). OpenBot runs a team of persistent AI agents on your own computer — Claude, Codex, Grok, Gemini, OpenCode and more. Connect Hindsight as an MCP server and every agent can **recall** what it learned in earlier threads, **retain** new facts as it works, and **reflect** over everything it knows about you and your projects.
+Give your [OpenBot](https://openbot.run) teammates a memory that lasts, powered by [Hindsight](https://hindsight.ai/oss). OpenBot runs a team of persistent AI agents on your own computer — Claude, Codex, Grok, Gemini, OpenCode and more. Connect Hindsight as an MCP server and every agent can **recall** what it learned in earlier threads, **retain** new facts as it works, and **reflect** over everything it knows about you and your projects.
 
 ## Why this matters
 
@@ -36,16 +36,16 @@ Two things follow:
 
 ## Installation
 
-> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.vectorize.io/signup) — sign up free, create a bank, grab an API key, and skip self-hosting.
+> ✨ **Recommended:** [Hindsight Cloud](https://ui.hindsight.ai/signup) — sign up free, create a bank, grab an API key, and skip self-hosting.
 
 ### Via the OpenBot marketplace (recommended)
 
-Open the marketplace from the storefront button at the bottom of OpenBot's **left rail** (it is not in the main navigation), then open **Apps**, find **Hindsight**, and click **Connect** ([listing on the web](https://openbot.run/plugins/hindsight)). You are not asked for a URL: the listing is pinned to Hindsight Cloud's multi-bank address, `https://api.hindsight.vectorize.io/mcp`. Choose how to authenticate:
+Open the marketplace from the storefront button at the bottom of OpenBot's **left rail** (it is not in the main navigation), then open **Apps**, find **Hindsight**, and click **Connect** ([listing on the web](https://openbot.run/plugins/hindsight)). You are not asked for a URL: the listing is pinned to Hindsight Cloud's multi-bank address, `https://api.hindsight.ai/mcp`. Choose how to authenticate:
 
 | Option          | What happens                                                                                                                 |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | **Sign in**     | Sign in to Hindsight Cloud in the browser and pick the organization OpenBot may use. An Owner or Admin has to approve it.      |
-| **Use an API key instead** | Paste a key (`hsk_…`) from the [Connect page](https://ui.hindsight.vectorize.io/connect). OpenBot stores it encrypted. |
+| **Use an API key instead** | Paste a key (`hsk_…`) from the [Connect page](https://ui.hindsight.ai/connect). OpenBot stores it encrypted. |
 
 Then enable the app for the agents that should share the memory.
 
@@ -59,7 +59,7 @@ If you want a connection locked to a single bank, with no `bank_id` to pass and 
 
 Use this when you want one connection scoped to exactly one bank, or when you are self-hosting. In OpenBot's **server settings**, add a URL MCP server:
 
-- **URL**: `https://api.hindsight.vectorize.io/mcp/<bank>/`
+- **URL**: `https://api.hindsight.ai/mcp/<bank>/`
 - **Header**: `Authorization: Bearer hsk_…`
 
 ## Self-hosting
@@ -89,7 +89,7 @@ See the [MCP server reference](/developer/mcp-server) for the full tool list and
 
 ## Make it automatic (optional)
 
-Connecting the app gives agents the memory _tools_; the **Hindsight Memory skill** gives them the _habit_ — recall before acting, retain durable facts, and use Hindsight's tools instead of OpenBot's built-in memory. [Download `SKILL.md`](https://hindsight.vectorize.io/skills/openbot/hindsight-memory/SKILL.md), add it to OpenBot's skill library, and enable it for the agents that use Hindsight.
+Connecting the app gives agents the memory _tools_; the **Hindsight Memory skill** gives them the _habit_ — recall before acting, retain durable facts, and use Hindsight's tools instead of OpenBot's built-in memory. [Download `SKILL.md`](https://hindsight.ai/oss/skills/openbot/hindsight-memory/SKILL.md), add it to OpenBot's skill library, and enable it for the agents that use Hindsight.
 
 **Enabling it across agents.** A skill is enabled **per agent** — there's no "all agents" switch, and new agents don't inherit it automatically:
 

@@ -12,7 +12,7 @@ Quick start:
     from hindsight_agentcore import HindsightRuntimeAdapter, TurnContext, configure
 
     configure(
-        hindsight_api_url="https://api.hindsight.vectorize.io",
+        hindsight_api_url="https://api.hindsight.ai",
         api_key=os.environ["HINDSIGHT_API_KEY"],
     )
 

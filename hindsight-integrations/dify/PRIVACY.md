@@ -14,7 +14,7 @@ The Hindsight Dify plugin sends data to a Hindsight API instance (Hindsight Clou
 
 ## Where data goes
 
-- **Hindsight Cloud (`https://api.hindsight.vectorize.io`)**: data is processed and stored by Vectorize, Inc. See [https://hindsight.vectorize.io/privacy](https://hindsight.vectorize.io/privacy).
+- **Hindsight Cloud (`https://api.hindsight.ai`)**: data is processed and stored by Vectorize, Inc. See [https://hindsight.ai/oss/privacy](https://hindsight.ai/oss/privacy).
 - **Self-hosted Hindsight**: data stays inside your own infrastructure.
 
 ## Credentials

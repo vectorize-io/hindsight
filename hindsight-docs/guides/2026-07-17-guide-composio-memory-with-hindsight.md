@@ -14,7 +14,7 @@ If you want **Composio memory with Hindsight**, the cleanest setup is the `hinds
 
 This is a good fit for Composio because the integration registers custom tools via `composio.experimental.tool()` and binds them to a session. The memory bank for each call is the session's `user_id`, so a single registered tool set isolates memory per user automatically, with a configurable fallback bank when a call has no `user_id`.
 
-This guide walks through installing the package, pointing it at your Hindsight backend, registering the tools on a session, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the package, pointing it at your Hindsight backend, registering the tools on a session, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -32,7 +32,7 @@ Before you start, make sure you have:
 
 - Python >= 3.10
 - Composio installed and working (composio >= 0.13.1, < 1) with a `COMPOSIO_API_KEY`
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 
 ## Step 1: Install the package
 
@@ -62,7 +62,7 @@ composio = Composio()  # uses COMPOSIO_API_KEY
 
 tools = register_hindsight_tools(
     composio,
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",  # or set HINDSIGHT_API_KEY env var
 )
 ```
@@ -76,7 +76,7 @@ tools = register_hindsight_tools(
 )
 ```
 
-See the [installation guide](https://hindsight.vectorize.io/developer/installation) for self-hosting setup.
+See the [installation guide](https://hindsight.ai/oss/developer/installation) for self-hosting setup.
 
 ## Step 3: Register the tools on a session
 
@@ -102,7 +102,7 @@ If you only want some of them, pass `enable_retain`, `enable_recall`, or `enable
 ```python
 tools = register_hindsight_tools(
     composio,
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     enable_retain=True,
     enable_recall=True,
     enable_reflect=False,  # omit reflect
@@ -119,7 +119,7 @@ The integration exposes Hindsight's three core operations as Composio custom too
 
 Because the tools are registered directly on the session, the agent decides when to store and when to search — memory is part of the same tool-calling loop it already runs.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Per-user memory banks
 
@@ -133,7 +133,7 @@ If neither is available, the tool raises an error. To set a fallback bank:
 ```python
 tools = register_hindsight_tools(
     composio,
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     default_bank="shared",  # used only when a session has no user_id
 )
 ```
@@ -144,7 +144,7 @@ You can also configure connection details, budgets, and tags once globally inste
 from hindsight_composio import configure, register_hindsight_tools
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="your-api-key",       # or set HINDSIGHT_API_KEY env var
     default_bank="shared",         # fallback bank when no user_id
     budget="mid",                  # recall/reflect budget: low/mid/high
@@ -212,9 +212,9 @@ Composio's custom-tools API is currently experimental. This integration targets 
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Composio integration docs](https://hindsight.vectorize.io/docs/integrations/composio)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Composio integration docs](https://hindsight.ai/oss/docs/integrations/composio)

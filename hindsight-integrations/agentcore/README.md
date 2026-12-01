@@ -1,6 +1,6 @@
 # hindsight-agentcore
 
-Persistent memory for [Amazon Bedrock AgentCore Runtime](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html) agents using [Hindsight](https://hindsight.vectorize.io).
+Persistent memory for [Amazon Bedrock AgentCore Runtime](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html) agents using [Hindsight](https://hindsight.ai/oss).
 
 AgentCore Runtime sessions are explicitly ephemeral — they terminate on inactivity and reprovision fresh environments. This package adds durable cross-session memory so agents remember users, decisions, and learned patterns across any number of Runtime sessions.
 
@@ -34,14 +34,14 @@ pip install hindsight-agentcore
 
 ## Quick Start
 
-> ✨ **Recommended: [Hindsight Cloud](https://ui.hindsight.vectorize.io)** — free tier, no self-hosting required. Sign up and grab an API key in under a minute.
+> ✨ **Recommended: [Hindsight Cloud](https://ui.hindsight.ai)** — free tier, no self-hosting required. Sign up and grab an API key in under a minute.
 
 ```python
 import os
 from hindsight_agentcore import HindsightRuntimeAdapter, TurnContext, configure
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key=os.environ["HINDSIGHT_API_KEY"],
 )
 
@@ -200,7 +200,7 @@ adapter = HindsightRuntimeAdapter(bank_resolver=my_resolver)
 
 ## Deployment
 
-**Hindsight Cloud** — [sign up](https://ui.hindsight.vectorize.io), set `hindsight_api_url` to your Cloud endpoint.
+**Hindsight Cloud** — [sign up](https://ui.hindsight.ai), set `hindsight_api_url` to your Cloud endpoint.
 
 **Self-hosted on AWS** — run Hindsight on ECS/EKS with RDS PostgreSQL (pgvector). Network path stays in your AWS account.
 

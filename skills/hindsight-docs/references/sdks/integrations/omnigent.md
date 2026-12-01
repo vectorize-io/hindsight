@@ -12,7 +12,7 @@ pip install "omnigent[memory]"
 export HINDSIGHT_API_KEY=hsk_...
 ```
 
-Get an API key from [Hindsight Cloud](https://ui.hindsight.vectorize.io), or point at a self-hosted server with `HINDSIGHT_API_URL`.
+Get an API key from [Hindsight Cloud](https://ui.hindsight.ai), or point at a self-hosted server with `HINDSIGHT_API_URL`.
 
 ## Setup
 
@@ -73,7 +73,7 @@ To share memory between two agents, point them at the same `bank_id`.
 | Field | Description | Default |
 |---|---|---|
 | `api_key` | Hindsight API key | _(required for Cloud)_ |
-| `api_url` | Hindsight API base URL | `https://api.hindsight.vectorize.io` |
+| `api_url` | Hindsight API base URL | `https://api.hindsight.ai` |
 | `bank_id` | Memory bank name | `agent_id` or `conversation_id` |
 | `budget` | Recall token budget (`low` / `mid` / `high`) | `mid` |
 | `max_tokens` | Maximum tokens returned by recall | `4096` |

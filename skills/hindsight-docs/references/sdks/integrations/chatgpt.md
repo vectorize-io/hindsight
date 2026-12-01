@@ -1,7 +1,7 @@
 
 # ChatGPT
 
-Add persistent, searchable memory to [ChatGPT](https://chatgpt.com) using [Hindsight](https://vectorize.io/hindsight). Store insights from your conversations and automatically recall relevant context in future sessions—all secured with OAuth.
+Add persistent, searchable memory to [ChatGPT](https://chatgpt.com) using [Hindsight](https://hindsight.ai). Store insights from your conversations and automatically recall relevant context in future sessions—all secured with OAuth.
 
 ## Overview
 
@@ -16,7 +16,7 @@ ChatGPT's built-in memory helps with preferences, but knowledge from specific co
 
 ### 1. Create a Hindsight Cloud Account
 
-[Sign up free](https://ui.hindsight.vectorize.io) for Hindsight Cloud.
+[Sign up free](https://ui.hindsight.ai) for Hindsight Cloud.
 
 ### 2. Add Hindsight as a Connector in ChatGPT
 
@@ -25,9 +25,9 @@ ChatGPT's built-in memory helps with preferences, but knowledge from specific co
 3. Click **Create connector**
 4. Fill in:
    - **Name:** `Hindsight` (or your preferred name)
-   - **URL:** `https://api.hindsight.vectorize.io/mcp/default/`
+   - **URL:** `https://api.hindsight.ai/mcp/default/`
 5. Click **Create** — a browser window opens for Hindsight Cloud login
-6. Sign in to [Hindsight Cloud](https://ui.hindsight.vectorize.io) and approve access
+6. Sign in to [Hindsight Cloud](https://ui.hindsight.ai) and approve access
 7. Return to ChatGPT; the connector is now active
 
 To use in a chat: click **+** in the message composer → **More** → select **Hindsight**
@@ -103,7 +103,7 @@ Later, when you ask ChatGPT *"How should we structure our database?"*, Hindsight
 
 Each connector accesses one memory bank. Simpler for most users.
 
-- **URL:** `https://api.hindsight.vectorize.io/mcp/YOUR_BANK_ID/`
+- **URL:** `https://api.hindsight.ai/mcp/YOUR_BANK_ID/`
 - **Setup:** Just enter the URL in the Connector settings
 - **Best for:** Dedicated memory per tool (e.g., ChatGPT uses a `writing` bank)
 
@@ -111,7 +111,7 @@ Each connector accesses one memory bank. Simpler for most users.
 
 Both tools access multiple banks via bank_id parameter.
 
-- **URL:** `https://api.hindsight.vectorize.io/mcp`
+- **URL:** `https://api.hindsight.ai/mcp`
 - **Setup:** Requires additional configuration in Hindsight Cloud
 - **Best for:** When ChatGPT and Perplexity collaborate on the same project
 

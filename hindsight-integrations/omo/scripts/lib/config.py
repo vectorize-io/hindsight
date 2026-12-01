@@ -3,7 +3,7 @@
 Loads settings from settings.json (plugin defaults) merged with environment
 variable overrides.
 
-Cloud-first: defaults to https://api.hindsight.vectorize.io.
+Cloud-first: defaults to https://api.hindsight.ai.
 Set HINDSIGHT_API_URL to use a self-hosted instance instead.
 """
 
@@ -37,7 +37,7 @@ DEFAULTS = {
     "retainMetadata": {},
     "recallAdditionalBanks": [],
     # Connection — cloud by default
-    "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+    "hindsightApiUrl": "https://api.hindsight.ai",
     "hindsightApiToken": None,
     "requestTimeoutSeconds": None,
     # Bank

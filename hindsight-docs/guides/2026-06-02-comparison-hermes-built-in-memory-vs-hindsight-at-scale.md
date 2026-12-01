@@ -132,4 +132,4 @@ Yes. That is a sensible path for many teams.
 
 - Read [Hindsight is now a native memory provider in Hermes Agent](/blog/2026/04/06/hermes-native-memory-provider)
 - Review [Hermes memory bank strategy for production](/guides/2026/04/20/guide-hermes-memory-bank-strategy-for-production)
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want the shortest path to shared or cross-device memory
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want the shortest path to shared or cross-device memory

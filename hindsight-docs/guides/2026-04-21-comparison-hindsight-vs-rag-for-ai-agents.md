@@ -14,7 +14,7 @@ If you are weighing **agent memory vs RAG**, the wrong move is to treat them as 
 
 That distinction matters because many teams reach for RAG first, then discover later that they were trying to solve a memory problem with a document retrieval stack. Other teams do the opposite, reaching for a memory system when what they really needed was static corpus search. Both mistakes are expensive.
 
-This guide explains what each approach actually does, where each one is strong, where each one breaks, and when a hybrid architecture is the best answer. If you want the lower-level reference material while you read, keep the [docs home](https://hindsight.vectorize.io/docs), [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart), [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall), and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain) nearby.
+This guide explains what each approach actually does, where each one is strong, where each one breaks, and when a hybrid architecture is the best answer. If you want the lower-level reference material while you read, keep the [docs home](https://hindsight.ai/oss/docs), [the quickstart guide](https://hindsight.ai/oss/docs/quickstart), [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall), and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain) nearby.
 
 <!-- truncate -->
 
@@ -65,7 +65,7 @@ That makes it better suited for:
 - time-bounded questions
 - multi-agent shared memory
 
-The architecture is explained in [the recall architecture guide](https://hindsight.vectorize.io/docs/developer/retrieval) and [the RAG vs Hindsight doc](https://hindsight.vectorize.io/docs/developer/rag-vs-hindsight).
+The architecture is explained in [the recall architecture guide](https://hindsight.ai/oss/docs/developer/retrieval) and [the RAG vs Hindsight doc](https://hindsight.ai/oss/docs/developer/rag-vs-hindsight).
 
 ## Side-by-side comparison
 
@@ -116,7 +116,7 @@ Examples:
 - personal assistant that should retain preferences and commitments
 - multi-agent workflow where one agent should build on another's work
 
-This is the memory layer described in [Team Shared Memory for AI Coding Agents](https://hindsight.vectorize.io/blog/team-shared-memory-ai-coding-agents) and [One Memory for Every AI Tool I Use](https://hindsight.vectorize.io/blog/one-memory-for-every-ai-tool).
+This is the memory layer described in [Team Shared Memory for AI Coding Agents](https://hindsight.ai/oss/blog/team-shared-memory-ai-coding-agents) and [One Memory for Every AI Tool I Use](https://hindsight.ai/oss/blog/one-memory-for-every-ai-tool).
 
 ## Where RAG breaks down for memory
 
@@ -245,9 +245,9 @@ RAG is great at surfacing relevant text from a corpus. Hindsight is built to pre
 
 ## Next steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want managed persistent memory for agents
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Compare the underlying model in [the RAG vs Hindsight guide](https://hindsight.vectorize.io/docs/developer/rag-vs-hindsight)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want managed persistent memory for agents
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Compare the underlying model in [the RAG vs Hindsight guide](https://hindsight.ai/oss/docs/developer/rag-vs-hindsight)

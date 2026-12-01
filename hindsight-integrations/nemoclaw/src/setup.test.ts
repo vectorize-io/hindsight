@@ -23,7 +23,7 @@ vi.mock("fs/promises", () => ({
 
 const BASE_ARGS: CliArgs = {
   sandbox: "my-assistant",
-  apiUrl: "https://api.hindsight.vectorize.io",
+  apiUrl: "https://api.hindsight.ai",
   apiToken: "hsk_test123",
   bankPrefix: "my-sandbox",
   skipPolicy: false,

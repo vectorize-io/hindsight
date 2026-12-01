@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   HINDSIGHT_CLOUD_API_URL,
+  isHindsightCloudUrl,
   DEFAULT_RECALL_QUERY,
   buildRetainContent,
   recordAssistantMessage,
@@ -56,6 +57,41 @@ describe("resolveAutoMemory", () => {
   it("allows a self-hosted url with no auth", () => {
     const r = resolveAutoMemory({ apiUrl: "http://localhost:8000", apiKey: null }, EMPTY_ENV);
     expect(r.apiUrl).toBe("http://localhost:8000");
+  });
+});
+
+describe("isHindsightCloudUrl", () => {
+  it("matches Cloud on its domain and on the old one, which is still served", () => {
+    expect(HINDSIGHT_CLOUD_API_URL).toBe("https://api.hindsight.ai");
+    for (const url of [
+      "https://api.hindsight.ai",
+      "https://api.hindsight.ai/",
+      "https://hindsight.ai",
+      "https://api.hindsight.vectorize.io",
+      "https://api.london.hindsight.vectorize.io/v1",
+    ]) {
+      expect(isHindsightCloudUrl(url), url).toBe(true);
+    }
+  });
+
+  it("does not match look-alikes or self-hosted servers", () => {
+    for (const url of [
+      "https://nothindsight.ai",
+      "https://hindsight.ai.example.com",
+      "http://localhost:8000",
+      "not a url",
+    ]) {
+      expect(isHindsightCloudUrl(url), url).toBe(false);
+    }
+  });
+
+  it("requires a key for Cloud on either domain", () => {
+    expect(() =>
+      resolveAutoMemory({ apiUrl: "https://api.hindsight.vectorize.io" }, EMPTY_ENV)
+    ).toThrow(/API key/);
+    expect(() => resolveAutoMemory({ apiUrl: "https://api.hindsight.ai" }, EMPTY_ENV)).toThrow(
+      /API key/
+    );
   });
 });
 

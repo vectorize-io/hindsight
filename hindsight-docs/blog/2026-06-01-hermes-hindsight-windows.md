@@ -65,7 +65,7 @@ Select mode
 
 What each mode asks for:
 
-- **Cloud** — your `hsk_...` token from [ui.hindsight.vectorize.io/connect](https://ui.hindsight.vectorize.io/connect). The default API URL (`https://api.hindsight.vectorize.io`) is correct — just accept it.
+- **Cloud** — your `hsk_...` token from [ui.hindsight.ai/connect](https://ui.hindsight.ai/connect). The default API URL (`https://api.hindsight.ai`) is correct — just accept it.
 - **Local Embedded** — the wizard downloads and runs Hindsight locally (~200MB on first install, including the embedded PostgreSQL binary). You'll be prompted for an LLM provider (OpenAI, Anthropic, Gemini, Groq, Ollama, etc.), an API key for that provider, and an optional model override. Nothing else to install — `uvx` handles fetching `hindsight-embed`, and the daemon spawns automatically.
 - **Local External** — point Hermes at a Hindsight instance you're already running (your own server, a teammate's, a self-hosted box). Provide the API URL and, if the instance requires it, an API key.
 
@@ -160,13 +160,13 @@ Same payoff as on any other platform. Session one, Hermes knows nothing about yo
 
 Hermes just shipped native Windows. Hindsight has been there. Plug them together and your codebase memory compounds on the platform you already work on.
 
-Set it up with `hermes memory setup`, or start with the [Hindsight Windows installation guide](https://hindsight.vectorize.io/developer/installation#windows).
+Set it up with `hermes memory setup`, or start with the [Hindsight Windows installation guide](https://hindsight.ai/oss/developer/installation#windows).
 
 ---
 
 **Further reading:**
 - [Building a Hermes Coding Assistant That Remembers Your Codebase](/blog/2026/05/25/hermes-coding-assistant-codebase-memory) — the platform-agnostic version of this post
-- [What Is Agent Memory?](https://vectorize.io/what-is-agent-memory/) — foundational concepts
+- [What Is Agent Memory?](https://hindsight.ai/what-is-agent-memory/) — foundational concepts
 - [Hindsight v0.4.21 — Native Windows Support](/blog/2026/03/30/version-0-4-21) — the original Windows release
 - [Hindsight v0.5.5 — Windows embedded-mode polish](/blog/2026/04/28/version-0-5-5) — local pg0 on Windows
-- [Best AI Agent Memory Systems in 2026](https://vectorize.io/articles/best-ai-agent-memory-systems/) — full landscape comparison
+- [Best AI Agent Memory Systems in 2026](https://hindsight.ai/articles/best-ai-agent-memory-systems/) — full landscape comparison

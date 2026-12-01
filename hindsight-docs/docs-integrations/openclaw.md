@@ -6,9 +6,9 @@ description: "Add persistent, automated memory to your OpenClaw agent with Hinds
 
 # OpenClaw
 
-Local, long term memory for [OpenClaw](https://openclaw.ai) agents using [Hindsight](https://vectorize.io/hindsight).
+Local, long term memory for [OpenClaw](https://openclaw.ai) agents using [Hindsight](https://hindsight.ai).
 
-This plugin integrates [hindsight-embed](https://vectorize.io/hindsight/cli), a standalone daemon that bundles Hindsight's memory engine (API + PostgreSQL) into a single command. Everything runs locally on your machine, reuses the LLM you're already paying for, and costs nothing extra.
+This plugin integrates [hindsight-embed](https://hindsight.ai/oss/cli), a standalone daemon that bundles Hindsight's memory engine (API + PostgreSQL) into a single command. Everything runs locally on your machine, reuses the LLM you're already paying for, and costs nothing extra.
 
 [View Changelog →](/changelog/integrations/openclaw)
 
@@ -34,7 +34,7 @@ npx --package @vectorize-io/hindsight-openclaw hindsight-openclaw-setup
 
 The wizard walks you through picking one of three install modes:
 
-- **Cloud** — managed Hindsight at `https://api.hindsight.vectorize.io`. Paste your cloud API token when prompted (masked input). No local setup needed.
+- **Cloud** — managed Hindsight at `https://api.hindsight.ai`. Paste your cloud API token when prompted (masked input). No local setup needed.
 - **External API** — your own running Hindsight deployment. Prompts for the URL and, optionally, the token value (masked).
 - **Embedded daemon** — spawns a local `hindsight-embed` daemon on this machine. Prompts for the LLM provider (OpenAI / Anthropic / Gemini / Groq / Claude Code / OpenAI Codex / Ollama) and the API key (masked).
 

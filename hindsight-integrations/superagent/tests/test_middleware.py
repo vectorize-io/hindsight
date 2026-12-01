@@ -77,7 +77,7 @@ class TestSafeHindsightInit:
             mock_cls.return_value = _mock_hindsight_client()
             safe = SafeHindsight(bank_id="test", safety_client=safety)
             call_kwargs = mock_cls.call_args.kwargs
-            assert call_kwargs["base_url"] == "https://api.hindsight.vectorize.io"
+            assert call_kwargs["base_url"] == "https://api.hindsight.ai"
             assert safe._bank_id == "test"
 
     def test_creates_with_explicit_clients(self) -> None:

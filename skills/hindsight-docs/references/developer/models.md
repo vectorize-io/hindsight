@@ -22,9 +22,9 @@ Every provider is set the same way, with `HINDSIGHT_API_LLM_PROVIDER` and, for m
 
 :::tip[Not sure which one to pick?]
 
-The **[Model Leaderboard →](https://benchmarks.hindsight.vectorize.io/)** runs every LLM through Hindsight's own evals, alone and with the decision model, and ranks them on quality and cost.
+The **[Model Leaderboard →](https://benchmarks.hindsight.ai/)** runs every LLM through Hindsight's own evals, alone and with the decision model, and ranks them on quality and cost.
 
-<a href="https://benchmarks.hindsight.vectorize.io/"><ThemedImage alt="Model Leaderboard: LLMs ranked by score, quality and cost on all Hindsight operations" sources={{light: useBaseUrl('/img/leaderboard-light.png'), dark: useBaseUrl('/img/leaderboard-dark.png')}} /></a>
+<a href="https://benchmarks.hindsight.ai/"><ThemedImage alt="Model Leaderboard: LLMs ranked by score, quality and cost on all Hindsight operations" sources={{light: useBaseUrl('/img/leaderboard-light.png'), dark: useBaseUrl('/img/leaderboard-dark.png')}} /></a>
 
 ### Provider Capabilities
 
@@ -1176,7 +1176,7 @@ Turns text into vectors for semantic search. The default, `BAAI/bge-small-en-v1.
 Hindsight reads the embedding dimension at startup and sizes the database for it. Once memories are stored, a server will not start on a model with other dimensions. To switch models, re-embed everything in place with [`hindsight-admin reembed`](./admin-cli.md#reembed); do it for a switch with the same dimensions too, or old and new vectors end up mixed.
 ### Hindsight Inference {#embeddings-hindsight}
 
-[Hindsight Inference](https://inference.hindsight.vectorize.io) serves `hs-embed-1`, an embedding model built for agent memory, at $0.005 per million input tokens: eight languages, 384-dimensional vectors.
+[Hindsight Inference](https://inference.hindsight.ai) serves `hs-embed-1`, an embedding model built for agent memory, at $0.005 per million input tokens: eight languages, 384-dimensional vectors.
 
 <ProviderSetup>
 
@@ -1426,7 +1426,7 @@ Orders recall's candidates by relevance to the query. The default, [`hindsight-a
 
 ### Hindsight Inference {#reranker-hindsight}
 
-[Hindsight Inference](https://inference.hindsight.vectorize.io) serves `hs-rerank-1`, a cross-encoder built for agent memory: eight languages, queries and documents up to 8,192 tokens.
+[Hindsight Inference](https://inference.hindsight.ai) serves `hs-rerank-1`, a cross-encoder built for agent memory: eight languages, queries and documents up to 8,192 tokens.
 
 <ProviderSetup>
 
@@ -1701,7 +1701,7 @@ When the endpoint serves another model than the provider's default, also set `HI
 
 ### Hindsight Inference {#decision-hindsight}
 
-`hs-decide-1-flash` on the [Hindsight Inference](https://inference.hindsight.vectorize.io) Decisions API. Used by consolidation, reflect and pages, and by recall when you turn it on.
+`hs-decide-1-flash` on the [Hindsight Inference](https://inference.hindsight.ai) Decisions API. Used by consolidation, reflect and pages, and by recall when you turn it on.
 
 <ProviderSetup>
 

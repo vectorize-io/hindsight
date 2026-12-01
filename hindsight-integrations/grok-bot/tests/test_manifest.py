@@ -107,7 +107,7 @@ def test_mcp_server_is_remote_and_uses_oauth() -> None:
     # registration. So the plugin carries no credential, header or ${VAR} to configure.
     servers = _mcp().mcp_servers
     assert list(servers) == ["hindsight"]
-    assert servers["hindsight"].url == "https://api.hindsight.vectorize.io/mcp"
+    assert servers["hindsight"].url == "https://api.hindsight.ai/mcp"
     assert servers["hindsight"].headers is None
     assert "${" not in MCP_JSON.read_text()
 
@@ -136,9 +136,9 @@ def test_readme_documents_configuration() -> None:
 
 
 def test_homepage_is_the_live_docs_page() -> None:
-    # The OSS docs deploy to hindsight.vectorize.io (docusaurus.config `url`).
-    # docs.hindsight.vectorize.io is the separate Hindsight Cloud docs site, where this route
+    # The OSS docs deploy to hindsight.ai/oss (docusaurus.config `url`).
+    # docs.hindsight.ai is the separate Hindsight Cloud docs site, where this route
     # is a 404. The marketplace listing's Website link is this field, pinned to the reviewed
     # commit, so a wrong domain survives until the next review.
-    assert _plugin().homepage == f"https://hindsight.vectorize.io/sdks/integrations/{PLUGIN_DIR.name}"
+    assert _plugin().homepage == f"https://hindsight.ai/oss/sdks/integrations/{PLUGIN_DIR.name}"
     assert (REPO_ROOT / "hindsight-docs" / "docs-integrations" / f"{PLUGIN_DIR.name}.md").exists()

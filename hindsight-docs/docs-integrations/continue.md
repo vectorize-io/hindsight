@@ -6,7 +6,7 @@ description: "Add long-term memory to the Continue.dev coding assistant with Hin
 
 # Continue
 
-Long-term memory for the [Continue.dev](https://continue.dev) coding assistant, powered by [Hindsight](https://vectorize.io/hindsight). Recall relevant project memory directly into chat, and optionally let the agent recall and retain automatically in agent mode.
+Long-term memory for the [Continue.dev](https://continue.dev) coding assistant, powered by [Hindsight](https://hindsight.ai). Recall relevant project memory directly into chat, and optionally let the agent recall and retain automatically in agent mode.
 
 [View Changelog →](/changelog/integrations/continue)
 
@@ -45,7 +45,7 @@ context:
       description: Recall long-term memory from Hindsight
 ```
 
-Use a [Hindsight Cloud](https://hindsight.vectorize.io) key, or point at a self-hosted server with `HINDSIGHT_API_URL=http://localhost:8888`.
+Use a [Hindsight Cloud](https://hindsight.ai) key, or point at a self-hosted server with `HINDSIGHT_API_URL=http://localhost:8888`.
 
 ## Automatic recall (optional)
 

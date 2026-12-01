@@ -6,10 +6,10 @@ description: "Add persistent long-term memory to Google's Gemini Spark assistant
 
 # Gemini Spark
 
-Long-term memory for [Gemini Spark](https://blog.google/products/gemini/gemini-spark/), Google's always-on agentic assistant, via [Hindsight](https://vectorize.io/hindsight)'s MCP server.
+Long-term memory for [Gemini Spark](https://blog.google/products/gemini/gemini-spark/), Google's always-on agentic assistant, via [Hindsight](https://hindsight.ai)'s MCP server.
 
 :::tip Hindsight Cloud (recommended)
-[Sign up free](https://ui.hindsight.vectorize.io) — get an API key instantly, no infrastructure to run. The setup below works with both Cloud and self-hosted Hindsight.
+[Sign up free](https://ui.hindsight.ai) — get an API key instantly, no infrastructure to run. The setup below works with both Cloud and self-hosted Hindsight.
 :::
 
 ## How It Works
@@ -31,7 +31,7 @@ Gemini Spark (Google Cloud)
         |
         | HTTPS + MCP (Streamable HTTP)
         v
-Hindsight Cloud (api.hindsight.vectorize.io)
+Hindsight Cloud (api.hindsight.ai)
 ```
 
 ### With self-hosted Hindsight
@@ -54,7 +54,7 @@ Self-hosted Hindsight + hindsight-embed (MCP server)
 
 ### Option 1: Hindsight Cloud (recommended)
 
-1. Sign up at [vectorize.io/hindsight](https://vectorize.io/hindsight/) and create a memory bank
+1. Sign up at [vectorize.io/hindsight](https://hindsight.ai) and create a memory bank
 2. Copy your API key from the dashboard
 3. Register Hindsight in Spark's MCP config (see below)
 

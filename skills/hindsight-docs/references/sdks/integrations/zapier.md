@@ -1,7 +1,7 @@
 
 # Zapier
 
-Long-term agent memory for [Zapier](https://zapier.com) via [Hindsight](https://hindsight.vectorize.io). The Hindsight Zapier app adds three actions — **Retain**, **Recall**, **Reflect** — plus instant **triggers** that start a Zap when a memory event fires, so memory flows between Hindsight and 7,000+ apps.
+Long-term agent memory for [Zapier](https://zapier.com) via [Hindsight](https://hindsight.ai/oss). The Hindsight Zapier app adds three actions — **Retain**, **Recall**, **Reflect** — plus instant **triggers** that start a Zap when a memory event fires, so memory flows between Hindsight and 7,000+ apps.
 
 ## Why this matters
 
@@ -16,8 +16,8 @@ Zapier connects everything: Gmail, Slack, Sheets, HubSpot, Notion, forms, and th
 
 > **💡 Recommended: Hindsight Cloud**
 >
-[Sign up free](https://ui.hindsight.vectorize.io) and grab an API key — no self-hosting required.
-1. **Sign up** at [Hindsight Cloud](https://ui.hindsight.vectorize.io) (free tier) or [self-host](../../developer/installation.md)
+[Sign up free](https://ui.hindsight.ai) and grab an API key — no self-hosting required.
+1. **Sign up** at [Hindsight Cloud](https://ui.hindsight.ai) (free tier) or [self-host](../../developer/installation.md)
 2. **Get an API key** (`hsk_...`) from the Hindsight dashboard
 
 > **📝 Availability**
@@ -32,9 +32,9 @@ Every Hindsight operation is a plain REST call, so you can drive it from Zapier'
 
 - **Method:** `POST`
 - **URL** (Hindsight Cloud):
-  - Retain — `https://api.hindsight.vectorize.io/v1/default/banks/<bank>/memories`
-  - Recall — `https://api.hindsight.vectorize.io/v1/default/banks/<bank>/memories/recall`
-  - Reflect — `https://api.hindsight.vectorize.io/v1/default/banks/<bank>/reflect`
+  - Retain — `https://api.hindsight.ai/v1/default/banks/<bank>/memories`
+  - Recall — `https://api.hindsight.ai/v1/default/banks/<bank>/memories/recall`
+  - Reflect — `https://api.hindsight.ai/v1/default/banks/<bank>/reflect`
 - **Headers:** `Authorization: Bearer hsk_...` and `Content-Type: application/json`
 - **Body:** the JSON payload for the operation — see the [API Reference](../../openapi.json) for the exact fields.
 

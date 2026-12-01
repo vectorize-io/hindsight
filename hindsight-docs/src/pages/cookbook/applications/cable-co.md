@@ -11,14 +11,14 @@ This is a complete, runnable application demonstrating Hindsight integration.
 :::
 
 
-An AI copilot that assists a customer service representative (CSR) by suggesting responses and actions for simulated customer scenarios. The CSR approves or rejects each suggestion with feedback. The copilot learns from corrections via [Hindsight](https://hindsight.vectorize.io) and stops repeating mistakes.
+An AI copilot that assists a customer service representative (CSR) by suggesting responses and actions for simulated customer scenarios. The CSR approves or rejects each suggestion with feedback. The copilot learns from corrections via [Hindsight](https://hindsight.ai/oss) and stops repeating mistakes.
 
 ## Prerequisites
 
 - Python 3.11+
 - Node.js 18+
 - An OpenAI API key (for GPT-4o)
-- A Hindsight API key ([sign up](https://hindsight.vectorize.io))
+- A Hindsight API key ([sign up](https://ui.hindsight.ai))
 
 ## Quick Start
 
@@ -38,7 +38,7 @@ pip install -r requirements.txt
 cat > .env << 'EOF'
 OPENAI_API_KEY=sk-your-openai-key
 HINDSIGHT_API_KEY=hsk_your-hindsight-key
-HINDSIGHT_API_URL=https://api.hindsight.vectorize.io
+HINDSIGHT_API_URL=https://api.hindsight.ai
 HINDSIGHT_BANK_NAME=cable-connect-demo
 EOF
 
@@ -102,7 +102,7 @@ All configuration is via environment variables in `backend/.env`:
 |----------|---------|-------------|
 | `OPENAI_API_KEY` | — | Your OpenAI API key (required) |
 | `HINDSIGHT_API_KEY` | — | Your Hindsight API key (required) |
-| `HINDSIGHT_API_URL` | `https://api.hindsight.vectorize.io` | Hindsight API endpoint |
+| `HINDSIGHT_API_URL` | `https://api.hindsight.ai` | Hindsight API endpoint |
 | `HINDSIGHT_BANK_NAME` | `cable-connect-demo` | Name of the memory bank |
 | `LLM_MODEL` | `openai/gpt-4o` | LLM model (via LiteLLM format) |
 | `BACKEND_PORT` | `8002` | Backend server port |

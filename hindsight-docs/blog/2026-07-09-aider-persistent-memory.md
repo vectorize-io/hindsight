@@ -23,7 +23,7 @@ hide_table_of_contents: true
 - **Before** the session it recalls relevant project memory and injects it via Aider's own `--read` context file.
 - **After** the session it retains the transcript to Hindsight, so the next session starts with what this one learned.
 - Memory is scoped **per git repo**, so Aider shares one memory with your other Hindsight editor integrations on the same project.
-- Works with [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server. It is [agent memory](https://vectorize.io/what-is-agent-memory) that outlives the conversation.
+- Works with [Hindsight Cloud](https://hindsight.ai) or a self-hosted server. It is [agent memory](https://hindsight.ai/what-is-agent-memory) that outlives the conversation.
 
 ## The problem: a great pair programmer with no yesterday
 
@@ -60,7 +60,7 @@ That is the whole change: type `hindsight-aider` where you used to type `aider`.
 
 ## Cloud or self-hosted
 
-For **Hindsight Cloud**, set `HINDSIGHT_API_TOKEN` to a key from your dashboard. The API URL defaults to `https://api.hindsight.vectorize.io`, so there is nothing else to configure.
+For **Hindsight Cloud**, set `HINDSIGHT_API_TOKEN` to a key from your dashboard. The API URL defaults to `https://api.hindsight.ai`, so there is nothing else to configure.
 
 For a **self-hosted** server, point at your own base URL with `HINDSIGHT_API_URL=http://localhost:8888`. An open local server needs no token.
 
@@ -68,7 +68,7 @@ Configuration resolves from `~/.hindsight/aider.json` or environment variables:
 
 | Setting | Env var | Default |
 | --- | --- | --- |
-| API URL | `HINDSIGHT_API_URL` | `https://api.hindsight.vectorize.io` |
+| API URL | `HINDSIGHT_API_URL` | `https://api.hindsight.ai` |
 | API token | `HINDSIGHT_API_TOKEN` | none (required for Cloud) |
 | Bank id | `HINDSIGHT_AIDER_BANK_ID` | git repo name |
 | Auto-recall | `HINDSIGHT_AIDER_AUTO_RECALL` | `true` |
@@ -104,7 +104,7 @@ A static file captures what you thought to write down and never updates itself. 
 
 ## Further reading
 
-- [What is agent memory?](https://vectorize.io/what-is-agent-memory): the concepts behind recall and retention.
-- [Best AI agent memory systems](https://vectorize.io/articles/best-ai-agent-memory-systems): how the major memory frameworks compare.
+- [What is agent memory?](https://hindsight.ai/what-is-agent-memory): the concepts behind recall and retention.
+- [Best AI agent memory systems](https://hindsight.ai/articles/best-ai-agent-memory-systems): how the major memory frameworks compare.
 - [Cursor persistent memory](/blog/2026/06/12/cursor-persistent-memory): the same idea for the AI-first editor.
 - [One memory for every AI tool](/blog/2026/04/07/one-memory-for-every-ai-tool): point Aider and your other agents at the same bank.

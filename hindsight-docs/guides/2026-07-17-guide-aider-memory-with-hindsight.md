@@ -14,7 +14,7 @@ If you want **Aider memory with Hindsight**, the cleanest setup is the `hindsigh
 
 This is a good fit for Aider because Aider has no MCP client or per-prompt hook, but it does load read-only context files and write a chat-history file. The wrapper uses both: it injects recalled memory as a read-only file at launch, and reads the session slice of the chat history to retain when you exit. Memory is scoped per git repo, so a project's memory stays isolated from unrelated work.
 
-This guide walks through installing the wrapper, pointing it at your Hindsight backend, understanding the per-repo bank strategy, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the wrapper, pointing it at your Hindsight backend, understanding the per-repo bank strategy, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the wrapper, pointing it at your Hindsight b
 Before you start, make sure you have:
 
 - Aider installed and working (`aider-chat`)
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - A git repository, since Aider memory is scoped per repo
 
 ## Step 1: Install the wrapper
@@ -75,7 +75,7 @@ Aider has no MCP client and no per-prompt hook, so the wrapper works at the two 
 
 Recall happens once per session because Aider cannot be hooked mid-conversation. That fits its session-oriented workflow: each session starts with what the project has learned and saves what it learned on exit.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Per-repo memory banks
 
@@ -136,13 +136,13 @@ Per git repo, using the repo name as the bank by default.
 
 ### Is this similar to other coding-agent integrations?
 
-Yes in spirit. Aider uses read-only context files and chat history instead of a plugin or MCP, but the recall-before / retain-after pattern is the same. Compare the [OpenCode integration](https://hindsight.vectorize.io/sdks/integrations/coding-agents) and [the Claude Code integration](https://hindsight.vectorize.io/sdks/integrations/coding-agents).
+Yes in spirit. Aider uses read-only context files and chat history instead of a plugin or MCP, but the recall-before / retain-after pattern is the same. Compare the [OpenCode integration](https://hindsight.ai/oss/sdks/integrations/coding-agents) and [the Claude Code integration](https://hindsight.ai/oss/sdks/integrations/coding-agents).
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Aider integration docs](https://hindsight.vectorize.io/docs/integrations/aider)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Aider integration docs](https://hindsight.ai/oss/docs/integrations/aider)

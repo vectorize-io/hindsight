@@ -12,7 +12,7 @@ import os
 from dataclasses import dataclass
 from typing import Literal
 
-DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.vectorize.io"
+DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.ai"
 HINDSIGHT_API_KEY_ENV = "HINDSIGHT_API_KEY"
 HINDSIGHT_API_URL_ENV = "HINDSIGHT_API_URL"
 HINDSIGHT_BANK_ID_ENV = "HINDSIGHT_CONTINUE_BANK_ID"

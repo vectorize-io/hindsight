@@ -3,13 +3,13 @@
 
 [View Changelog →](../../changelog/integrations/agent-framework.md)
 
-Persistent memory for [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) — the successor to Semantic Kernel — using [Hindsight](https://vectorize.io/hindsight). The integration plugs in as a **context provider**, so every agent run automatically recalls relevant memories into the agent's context and retains the conversation afterward. No MCP, and no tools the model has to remember to call.
+Persistent memory for [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) — the successor to Semantic Kernel — using [Hindsight](https://hindsight.ai). The integration plugs in as a **context provider**, so every agent run automatically recalls relevant memories into the agent's context and retains the conversation afterward. No MCP, and no tools the model has to remember to call.
 
 ## Quick Start
 
 > **💡 Recommended: Hindsight Cloud**
 >
-[Sign up free](https://ui.hindsight.vectorize.io) for a Hindsight Cloud API key — no self-hosting required.
+[Sign up free](https://ui.hindsight.ai) for a Hindsight Cloud API key — no self-hosting required.
 ```bash
 pip install hindsight-agent-framework
 export HINDSIGHT_API_KEY=your-hindsight-key

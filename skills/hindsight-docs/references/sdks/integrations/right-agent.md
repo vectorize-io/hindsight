@@ -1,7 +1,7 @@
 
 # Right Agent
 
-Persistent memory for [Right Agent](https://github.com/onsails/right-agent) using [Hindsight](https://hindsight.vectorize.io).
+Persistent memory for [Right Agent](https://github.com/onsails/right-agent) using [Hindsight](https://hindsight.ai/oss).
 
 Right Agent runs [Claude Code](https://docs.anthropic.com/en/docs/claude-code) inside [OpenShell](https://github.com/NVIDIA/OpenShell) sandboxes. Each agent is its own Telegram bot — DMs, groups, and forum topics each get their own Claude Code session, all sharing one chat-tagged Hindsight bank.
 
@@ -26,7 +26,7 @@ right up
 ? hindsight bank id (default: my-agent): <press Enter to accept>
 ```
 
-Get an API key at [Hindsight Cloud](https://ui.hindsight.vectorize.io).
+Get an API key at [Hindsight Cloud](https://ui.hindsight.ai).
 
 The agent auto-retains every turn and auto-recalls relevant context on every new message.
 
@@ -101,7 +101,7 @@ The aggregator reads `HINDSIGHT_API_KEY` at startup and uses it as the fallback 
 
 **`HINDSIGHT_API_KEY` ignored.** The `memory.api_key` field in `agent.yaml` takes precedence over the environment variable. Leave `api_key` empty (or remove it) to fall back to `HINDSIGHT_API_KEY`.
 
-**Quota exhausted.** Right Agent surfaces a chat-level notice when Hindsight returns a quota error. Writes are dropped while quota is exhausted; reads keep working. Top up at [Hindsight Cloud](https://ui.hindsight.vectorize.io) and queued retains catch up on the next successful write.
+**Quota exhausted.** Right Agent surfaces a chat-level notice when Hindsight returns a quota error. Writes are dropped while quota is exhausted; reads keep working. Top up at [Hindsight Cloud](https://ui.hindsight.ai) and queued retains catch up on the next successful write.
 
 **Switching from `file` to `hindsight` (or vice versa).** Run `right agent config <agent>` and re-run the wizard, then `right restart <agent>`. An existing local `MEMORY.md` is preserved but ignored while in Hindsight mode; switching back surfaces it again.
 
@@ -109,4 +109,4 @@ The aggregator reads `HINDSIGHT_API_KEY` at startup and uses it as the fallback 
 
 - [Right Agent on GitHub](https://github.com/onsails/right-agent)
 - [Install guide](https://github.com/onsails/right-agent/blob/master/docs/INSTALL.md)
-- [Hindsight Cloud signup](https://ui.hindsight.vectorize.io)
+- [Hindsight Cloud signup](https://ui.hindsight.ai)

@@ -14,7 +14,7 @@ If you want **LangGraph persistent memory with Hindsight**, the cleanest setup i
 
 Hindsight is a good fit here because the integration supports three patterns. You can expose retain, recall, and reflect as tools, add pre built recall and retain nodes around your LLM node, or use the BaseStore adapter when you want LangGraph native storage semantics.
 
-If you want the underlying reference open while you work, keep [the LangGraph integration docs](https://hindsight.vectorize.io/docs/integrations/langgraph), [the docs home](https://hindsight.vectorize.io/docs), [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart), [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall), and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain) nearby.
+If you want the underlying reference open while you work, keep [the LangGraph integration docs](https://hindsight.ai/oss/docs/integrations/langgraph), [the docs home](https://hindsight.ai/oss/docs), [the quickstart guide](https://hindsight.ai/oss/docs/quickstart), [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall), and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain) nearby.
 
 <!-- truncate -->
 
@@ -50,7 +50,7 @@ from hindsight_client import Hindsight
 client = Hindsight(base_url="http://localhost:8888")
 ```
 
-For [Hindsight Cloud](https://hindsight.vectorize.io), set the base URL to `https://api.hindsight.vectorize.io` and pass your API token through the client configuration you already use in your app.
+For [Hindsight Cloud](https://hindsight.ai), set the base URL to `https://api.hindsight.ai` and pass your API token through the client configuration you already use in your app.
 
 ## Step 3: Wire memory into your runtime
 
@@ -112,9 +112,9 @@ Per user is the safest default. Add tenant or thread context when your app needs
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted memory backend
-- Read [the full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow [the quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Compare a related workflow in [Agno persistent memory](https://hindsight.vectorize.io/blog/agno-persistent-memory)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted memory backend
+- Read [the full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow [the quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Compare a related workflow in [Agno persistent memory](https://hindsight.ai/oss/blog/agno-persistent-memory)

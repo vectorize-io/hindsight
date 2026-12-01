@@ -25,7 +25,7 @@ class TestConfigure:
 
     def test_configure_defaults(self):
         config = configure()
-        assert config.hindsight_api_url == "https://api.hindsight.vectorize.io"
+        assert config.hindsight_api_url == "https://api.hindsight.ai"
         assert config.budget == "mid"
         assert config.max_tokens == 4096
         assert config.recall_tags_match == "any"

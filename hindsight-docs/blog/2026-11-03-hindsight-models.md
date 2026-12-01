@@ -18,14 +18,14 @@ import YouTubeVideo from '@site/src/components/YouTubeVideo';
 
 <div className="post-wide">
 
-<a href="https://benchmarks.hindsight.vectorize.io/leaderboards/all-operations"><ThemedImage alt={"Quality against cost for every LLM on all of Hindsight; an arrow joins each LLM to the same LLM with hs-decide-1-flash, which sits to the left (cheaper) and mostly higher (better)"} sources={{light: useBaseUrl("/img/blog/hindsight-models/chart-all-operations-light.png"), dark: useBaseUrl("/img/blog/hindsight-models/chart-all-operations-dark.png")}} /></a>
+<a href="https://benchmarks.hindsight.ai/leaderboards/all-operations"><ThemedImage alt={"Quality against cost for every LLM on all of Hindsight; an arrow joins each LLM to the same LLM with hs-decide-1-flash, which sits to the left (cheaper) and mostly higher (better)"} sources={{light: useBaseUrl("/img/blog/hindsight-models/chart-all-operations-light.png"), dark: useBaseUrl("/img/blog/hindsight-models/chart-all-operations-dark.png")}} /></a>
 
 </div>
 
 ## TL;DR
 
 - **Better and cheaper.** With `hs-decide-1-flash` making the small judgments, six of seven LLMs give better answers across Hindsight, and five get cheaper. On `gemini-3.8-flash`, the operations the decision model takes part in cost 2.5x less, spend 1.9x less time in model calls and score 2.2 points higher.
-- **New: the Hindsight Inference API, and open weights.** All three models are hosted behind one API, from $0.005 per million input tokens, that works with Cohere and OpenAI clients; new accounts get $5 of free credit. **[Sign up for Hindsight Inference →](https://inference.hindsight.vectorize.io)** ([docs](https://docs.hindsight.vectorize.io/cloud/inference/overview/)) The weights are on [Hugging Face](https://huggingface.co/hindsight-ai), the decision model under Apache 2.0 and the other two under MIT.
+- **New: the Hindsight Inference API, and open weights.** All three models are hosted behind one API, from $0.005 per million input tokens, that works with Cohere and OpenAI clients; new accounts get $5 of free credit. **[Sign up for Hindsight Inference →](https://inference.hindsight.ai)** ([docs](https://docs.hindsight.ai/cloud/inference/overview/)) The weights are on [Hugging Face](https://huggingface.co/hindsight-ai), the decision model under Apache 2.0 and the other two under MIT.
 - **A cheap LLM near a frontier one.** `glm-5.3-flash` with the decision model scores within 2 points of `gemini-3.8-flash` alone, at 19x less cost.
 - **167 ms per decision-model request** at the median; an LLM call takes 1 to 7 seconds.
 - **Leaner recall.** Recall can drop irrelevant and repeated memories before they reach your agent, so your agent's own LLM reads fewer tokens.
@@ -72,7 +72,7 @@ If the decision model fails, reflect falls back to agent turns.
 
 ## Results
 
-Every number here is on [benchmarks.hindsight.vectorize.io](https://benchmarks.hindsight.vectorize.io): Hindsight's own system evals, run on Hindsight 1.2.0 against a fresh server through the public API. Each LLM runs alone and with `hs-decide-1-flash` on the same cases, all graded by the same judge, `gemini-3.1-flash-lite` (also one of the seven LLMs tested, so its own rows are self-graded).
+Every number here is on [benchmarks.hindsight.ai](https://benchmarks.hindsight.ai): Hindsight's own system evals, run on Hindsight 1.2.0 against a fresh server through the public API. Each LLM runs alone and with `hs-decide-1-flash` on the same cases, all graded by the same judge, `gemini-3.1-flash-lite` (also one of the seven LLMs tested, so its own rows are self-graded).
 
 - **Quality** is the share of cases passed, each graded by the judge; for all of Hindsight, the mean over operations.
 - **Cost** is the tokens really used at list prices, decision-model tokens included at $0.02 per million, per thousand cases. "All of Hindsight" is an equal mix of the eval's operations (retain, consolidation, reflect, knowledge pages); a real workload weighs them differently.
@@ -84,7 +84,7 @@ Each chart plots quality against cost, one point per LLM; an arrow joins an LLM 
 
 <div className="post-wide">
 
-<a href="https://benchmarks.hindsight.vectorize.io/leaderboards/all-operations"><ThemedImage alt={"All of Hindsight: quality against cost for each LLM, with arrows to the same LLM with hs-decide-1-flash"} sources={{light: useBaseUrl("/img/blog/hindsight-models/chart-all-operations-light.png"), dark: useBaseUrl("/img/blog/hindsight-models/chart-all-operations-dark.png")}} /></a>
+<a href="https://benchmarks.hindsight.ai/leaderboards/all-operations"><ThemedImage alt={"All of Hindsight: quality against cost for each LLM, with arrows to the same LLM with hs-decide-1-flash"} sources={{light: useBaseUrl("/img/blog/hindsight-models/chart-all-operations-light.png"), dark: useBaseUrl("/img/blog/hindsight-models/chart-all-operations-dark.png")}} /></a>
 
 </div>
 
@@ -109,7 +109,7 @@ The decision model makes Hindsight cheaper and faster almost everywhere, and bet
 
 <div className="post-wide">
 
-<a href="https://benchmarks.hindsight.vectorize.io/leaderboards/reflect"><ThemedImage alt={"Reflect: quality against cost for each LLM, with arrows to the same LLM with hs-decide-1-flash"} sources={{light: useBaseUrl("/img/blog/hindsight-models/chart-reflect-light.png"), dark: useBaseUrl("/img/blog/hindsight-models/chart-reflect-dark.png")}} /></a>
+<a href="https://benchmarks.hindsight.ai/leaderboards/reflect"><ThemedImage alt={"Reflect: quality against cost for each LLM, with arrows to the same LLM with hs-decide-1-flash"} sources={{light: useBaseUrl("/img/blog/hindsight-models/chart-reflect-light.png"), dark: useBaseUrl("/img/blog/hindsight-models/chart-reflect-dark.png")}} /></a>
 
 </div>
 
@@ -119,7 +119,7 @@ Five of the seven arrows point left. The LLM takes about half the turns (4.4 →
 
 <div className="post-wide">
 
-<a href="https://benchmarks.hindsight.vectorize.io/leaderboards/refresh-pages"><ThemedImage alt={"Refresh pages: quality against cost for each LLM, with arrows to the same LLM with hs-decide-1-flash"} sources={{light: useBaseUrl("/img/blog/hindsight-models/chart-refresh-pages-light.png"), dark: useBaseUrl("/img/blog/hindsight-models/chart-refresh-pages-dark.png")}} /></a>
+<a href="https://benchmarks.hindsight.ai/leaderboards/refresh-pages"><ThemedImage alt={"Refresh pages: quality against cost for each LLM, with arrows to the same LLM with hs-decide-1-flash"} sources={{light: useBaseUrl("/img/blog/hindsight-models/chart-refresh-pages-light.png"), dark: useBaseUrl("/img/blog/hindsight-models/chart-refresh-pages-dark.png")}} /></a>
 
 </div>
 
@@ -129,7 +129,7 @@ Here the arrows point up and left at once. `gpt-6-luna` goes from 82.5 to 90.0 a
 
 <div className="post-wide">
 
-<a href="https://benchmarks.hindsight.vectorize.io/leaderboards/consolidation"><ThemedImage alt={"Consolidation: quality against cost for each LLM, with arrows to the same LLM with hs-decide-1-flash"} sources={{light: useBaseUrl("/img/blog/hindsight-models/chart-consolidation-light.png"), dark: useBaseUrl("/img/blog/hindsight-models/chart-consolidation-dark.png")}} /></a>
+<a href="https://benchmarks.hindsight.ai/leaderboards/consolidation"><ThemedImage alt={"Consolidation: quality against cost for each LLM, with arrows to the same LLM with hs-decide-1-flash"} sources={{light: useBaseUrl("/img/blog/hindsight-models/chart-consolidation-light.png"), dark: useBaseUrl("/img/blog/hindsight-models/chart-consolidation-dark.png")}} /></a>
 
 </div>
 
@@ -176,13 +176,13 @@ The decision model answers every question about a request in one pass and serves
 
 ### How they compare
 
-Full tables: [Hindsight Models benchmarks](https://benchmarks.hindsight.vectorize.io/models).
+Full tables: [Hindsight Models benchmarks](https://benchmarks.hindsight.ai/models).
 
 **Decision model.** We compared `hs-decide-1-flash` with the other open decision models of its size: `StartLux-Decision 0.8B Instant`, `d3-lite` (vLLM Semantic Router) and `decider-0.8b` (Mapika). It has the best mean over eight benchmarks (75.6, against 74.5, 73.4 and 66.6), and its lead is in the memory judgments Hindsight makes: telling whether a new memory changes a page (79.5, against 56.0–72.0) and skipping refreshes that wouldn't change anything (89.4, against 45.0–78.3). On general decision benchmarks it trails: the public Decision Index (36.1, against 53.8 for StartLux) and dialogue inference (75.8, against 83.0 for StartLux and 88.0 for `d3-lite`).
 
 <div className="post-wide">
 
-<a href="https://benchmarks.hindsight.vectorize.io/models/decision"><ThemedImage alt={"Decision model benchmarks: hs-decide-1-flash against other open decision models"} sources={{light: useBaseUrl("/img/blog/hindsight-models/decision-light.png"), dark: useBaseUrl("/img/blog/hindsight-models/decision-dark.png")}} /></a>
+<a href="https://benchmarks.hindsight.ai/models/decision"><ThemedImage alt={"Decision model benchmarks: hs-decide-1-flash against other open decision models"} sources={{light: useBaseUrl("/img/blog/hindsight-models/decision-light.png"), dark: useBaseUrl("/img/blog/hindsight-models/decision-dark.png")}} /></a>
 
 </div>
 
@@ -190,7 +190,7 @@ Full tables: [Hindsight Models benchmarks](https://benchmarks.hindsight.vectoriz
 
 <div className="post-wide">
 
-<a href="https://benchmarks.hindsight.vectorize.io/models/reranker"><ThemedImage alt={"Reranker benchmarks: hs-rerank-1 against open rerankers up to 278M parameters"} sources={{light: useBaseUrl("/img/blog/hindsight-models/reranker-light.png"), dark: useBaseUrl("/img/blog/hindsight-models/reranker-dark.png")}} /></a>
+<a href="https://benchmarks.hindsight.ai/models/reranker"><ThemedImage alt={"Reranker benchmarks: hs-rerank-1 against open rerankers up to 278M parameters"} sources={{light: useBaseUrl("/img/blog/hindsight-models/reranker-light.png"), dark: useBaseUrl("/img/blog/hindsight-models/reranker-dark.png")}} /></a>
 
 </div>
 
@@ -198,19 +198,19 @@ Full tables: [Hindsight Models benchmarks](https://benchmarks.hindsight.vectoriz
 
 <div className="post-wide">
 
-<a href="https://benchmarks.hindsight.vectorize.io/models/embeddings"><ThemedImage alt={"Embedding benchmarks: hs-embed-1 against open embedding models up to 118M parameters, six of twelve benchmarks shown"} sources={{light: useBaseUrl("/img/blog/hindsight-models/embeddings-light.png"), dark: useBaseUrl("/img/blog/hindsight-models/embeddings-dark.png")}} /></a>
+<a href="https://benchmarks.hindsight.ai/models/embeddings"><ThemedImage alt={"Embedding benchmarks: hs-embed-1 against open embedding models up to 118M parameters, six of twelve benchmarks shown"} sources={{light: useBaseUrl("/img/blog/hindsight-models/embeddings-light.png"), dark: useBaseUrl("/img/blog/hindsight-models/embeddings-dark.png")}} /></a>
 
 </div>
 
 ## Hindsight Inference
 
-Hindsight Inference serves the same three models to any application. It's part of Hindsight Cloud: sign in at [inference.hindsight.vectorize.io](https://inference.hindsight.vectorize.io) with your Cloud account (same organization, teams and credit balance), and new accounts start with $5 of free credit.
+Hindsight Inference serves the same three models to any application. It's part of Hindsight Cloud: sign in at [inference.hindsight.ai](https://inference.hindsight.ai) with your Cloud account (same organization, teams and credit balance), and new accounts start with $5 of free credit.
 
 **Try every model in the Playground before writing any code.** Pick reranking, embeddings or a decision, and it comes prefilled with an example you can edit. Each run shows the answer, how long it took, the tokens and what it cost. Here the reranker, asked which company Mia joined as principal ML engineer, puts the right memory first, and with **Drop irrelevant documents** on it hands back two of the four instead of all of them, the same pruning recall uses:
 
 <div className="post-wide">
 
-<a href="https://inference.hindsight.vectorize.io/playground"><img alt="The Hindsight Inference Playground: a rerank of four memories with Drop irrelevant documents on returns the right memory first and drops two" src={useBaseUrl("/img/blog/hindsight-models/playground-rerank.png")} /></a>
+<a href="https://inference.hindsight.ai/playground"><img alt="The Hindsight Inference Playground: a rerank of four memories with Drop irrelevant documents on returns the right memory first and drops two" src={useBaseUrl("/img/blog/hindsight-models/playground-rerank.png")} /></a>
 
 </div>
 
@@ -224,11 +224,11 @@ When it does what you want, the Playground shows the same request as code (curl,
 
 **Already on Cohere Rerank?** Point your client here and set the model to `hs-decide-1-flash`: same code, and it hands back only what's relevant.
 
-None of the three generates text, so you pay for input tokens only. Point your Cohere client at `https://inference.hindsight.vectorize.io` or your OpenAI client at `https://inference.hindsight.vectorize.io/v1`, change the model name, and keep the rest of your code. Full reference: [Inference docs](https://docs.hindsight.vectorize.io/cloud/inference/overview/).
+None of the three generates text, so you pay for input tokens only. Point your Cohere client at `https://inference.hindsight.ai` or your OpenAI client at `https://inference.hindsight.ai/v1`, change the model name, and keep the rest of your code. Full reference: [Inference docs](https://docs.hindsight.ai/cloud/inference/overview/).
 
 ## Try it
 
 - **Self-hosted Hindsight:** run `hindsight-admin cloud login` and [turn on the decision model](/developer/decision-models). $5 of free credit covers the decision model for about 4,000 reflects.
-- **Your own app:** [open the Playground](https://inference.hindsight.vectorize.io/playground), try the three models, then create an API key ([Inference docs](https://docs.hindsight.vectorize.io/cloud/inference/overview/)).
-- **Open weights:** get them on [Hugging Face](https://huggingface.co/hindsight-ai), and see every result on [benchmarks.hindsight.vectorize.io](https://benchmarks.hindsight.vectorize.io).
+- **Your own app:** [open the Playground](https://inference.hindsight.ai/playground), try the three models, then create an API key ([Inference docs](https://docs.hindsight.ai/cloud/inference/overview/)).
+- **Open weights:** get them on [Hugging Face](https://huggingface.co/hindsight-ai), and see every result on [benchmarks.hindsight.ai](https://benchmarks.hindsight.ai).
 - Star us on [GitHub](https://github.com/vectorize-io/hindsight).

@@ -61,7 +61,7 @@ export interface RawConfig {
    * Omitted, it is inferred: "daemon" is never assumed, so an existing config keeps talking to
    * whatever `apiUrl` it already names. */
   serverMode?: "cloud" | "self-hosted" | "daemon";
-  apiUrl?: string; // Hindsight API base URL (default https://api.hindsight.vectorize.io — Cloud; set to http://localhost:8888 for a local server)
+  apiUrl?: string; // Hindsight API base URL (default https://api.hindsight.ai — Cloud; set to http://localhost:8888 for a local server)
   apiToken?: string; // bearer token (optional)
   /** The name the installer registers the MCP server under in every agent (`install --mcp-name`,
    *  default "hindsight"), so it can sit beside a server of the user's own called "hindsight".
@@ -675,7 +675,7 @@ function resolveAutoInject(raw: RawConfig): AutoInject {
   return raw.autoReflect === false ? "none" : "reflect";
 }
 
-export const CLOUD_URL = "https://api.hindsight.vectorize.io";
+export const CLOUD_URL = "https://api.hindsight.ai";
 
 export function resolveConfig(raw: RawConfig = {}): Config {
   const serverMode = ["cloud", "self-hosted", "daemon"].includes(raw.serverMode as string)

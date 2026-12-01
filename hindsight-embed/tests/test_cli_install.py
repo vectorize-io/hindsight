@@ -13,7 +13,7 @@ from .http_stub import reply, serve
 
 
 def test_windows_download_url_matches_release_asset() -> None:
-    expected = "https://github.com/vectorize-io/hindsight/releases/download/v1.2.1/hindsight-windows-amd64.exe"
+    expected = "https://github.com/hindsightai/hindsight/releases/download/v1.2.1/hindsight-windows-amd64.exe"
     assert daemon_client.cli_windows_download_url("1.2.1") == expected
     assert daemon_client.cli_windows_download_url("v1.2.1") == expected
 

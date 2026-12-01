@@ -43,7 +43,7 @@ For a detailed comparison, see [RAG vs Memory](developer/rag-vs-hindsight.md).
 
 Hindsight is purpose-built for agent memory with unique advantages:
 
-- **State-of-the-art accuracy**: Ranked #1 LongMemEval benchmarks for agent memory (see [details](https://benchmarks.hindsight.vectorize.io/))
+- **State-of-the-art accuracy**: Ranked #1 LongMemEval benchmarks for agent memory (see [details](https://benchmarks.hindsight.ai/))
 - **Built on proven technology**: PostgreSQL - battle-tested, reliable, and widely understood
 - **Cloud-native architecture**: Designed for modern cloud deployments with horizontal scalability
 - **Flexible deployment**: Self-host or use Hindsight Cloud - works with any LLM provider
@@ -108,9 +108,9 @@ See [Models](developer/models.md) for the full list of supported providers, reco
 
 ### Which model should I use with Hindsight?
 
-The **[Model Leaderboard](https://benchmarks.hindsight.vectorize.io/)** benchmarks models across accuracy, speed, cost, and reliability for retain, reflect, and observation consolidation — it's the best place to find the right trade-off for your use case.
+The **[Model Leaderboard](https://benchmarks.hindsight.ai/)** benchmarks models across accuracy, speed, cost, and reliability for retain, reflect, and observation consolidation — it's the best place to find the right trade-off for your use case.
 
-[](https://benchmarks.hindsight.vectorize.io/)
+[](https://benchmarks.hindsight.ai/)
 
 See [Models](developer/models.md) for the full list of supported and tested models, provider defaults, and configuration examples.
 
@@ -120,7 +120,7 @@ See [Models](developer/models.md) for the full list of supported and tested mode
 
 No! You have two options:
 
-1. **Hindsight Cloud** - Fully managed service at [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io)
+1. **Hindsight Cloud** - Fully managed service at [ui.hindsight.ai](https://ui.hindsight.ai)
 2. **Self-hosted** - Deploy on your own infrastructure using Docker or direct installation
 
 See [Installation](developer/installation.md) for self-hosting instructions.
@@ -452,4 +452,4 @@ Yes — by giving the consuming LLM better-grounded context to reason from. Thre
 
 ## Still have questions?
 
-Join our [Slack community](https://vectorize.io/slack) or report issues on [GitHub](https://github.com/vectorize-io/hindsight/issues).
+Join our [Slack community](https://hindsight.ai/slack) or report issues on [GitHub](https://github.com/vectorize-io/hindsight/issues).

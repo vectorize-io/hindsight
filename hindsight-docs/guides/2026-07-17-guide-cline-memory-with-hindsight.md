@@ -14,7 +14,7 @@ If you want **Cline memory with Hindsight**, the cleanest setup is the `hindsigh
 
 This is a good fit for Cline because it does not rely on MCP. Cline exposes lifecycle hooks — small scripts that run at key moments — and the integration installs hooks on `TaskStart`, `UserPromptSubmit`, `TaskComplete`, and `TaskCancel`. Because it runs on hooks, memory is deterministic: it happens automatically and doesn't depend on the model deciding to call a tool.
 
-This guide walks through installing the CLI, running the installer against your Hindsight backend, enabling hooks in Cline, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the CLI, running the installer against your Hindsight backend, enabling hooks in Cline, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the CLI, running the installer against your 
 Before you start, make sure you have:
 
 - Cline installed and working in VS Code
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - macOS or Linux (Cline hooks do not run on Windows) with Python 3 available
 
 ## Step 1: Install the CLI
@@ -52,7 +52,7 @@ For Hindsight Cloud:
 
 ```bash
 hindsight-cline install \
-  --api-url https://api.hindsight.vectorize.io --api-token YOUR_KEY
+  --api-url https://api.hindsight.ai --api-token YOUR_KEY
 ```
 
 Use `hindsight-cline install --global` to install for all projects, or `hindsight-cline uninstall` to remove it later (add `--global` if you installed globally).
@@ -76,7 +76,7 @@ Cline exposes lifecycle hooks, and the integration works at four of them:
 
 Recalled memories are injected as a `<hindsight_memories>` context block. Cline doesn't hand hooks a transcript, so the integration accumulates each task's prompts locally and retains them at task end. Memories land in a single bank (`cline` by default).
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Configuration
 
@@ -136,9 +136,9 @@ macOS and Linux only. Cline hooks do not run on Windows, and they require Python
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Cline integration docs](https://hindsight.vectorize.io/docs/integrations/cline)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Cline integration docs](https://hindsight.ai/oss/docs/integrations/cline)

@@ -14,13 +14,13 @@ import type {
 export class HindsightApi implements ICredentialType {
   name = "hindsightApi";
   displayName = "Hindsight API";
-  documentationUrl = "https://hindsight.vectorize.io/developer/api/quickstart";
+  documentationUrl = "https://hindsight.ai/oss/developer/api/quickstart";
   properties: INodeProperties[] = [
     {
       displayName: "API URL",
       name: "apiUrl",
       type: "string",
-      default: "https://api.hindsight.vectorize.io",
+      default: "https://api.hindsight.ai",
       description:
         "Base URL of the Hindsight API. Defaults to Hindsight Cloud; change for self-hosted instances.",
       required: true,

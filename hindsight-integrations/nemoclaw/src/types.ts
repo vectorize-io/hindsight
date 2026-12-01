@@ -59,5 +59,5 @@ export interface SandboxPolicy {
 }
 
 export const HINDSIGHT_POLICY_NAME = "hindsight";
-export const HINDSIGHT_HOST = "api.hindsight.vectorize.io";
+export const HINDSIGHT_HOST = "api.hindsight.ai";
 export const OPENCLAW_BINARY = "/usr/local/bin/openclaw";

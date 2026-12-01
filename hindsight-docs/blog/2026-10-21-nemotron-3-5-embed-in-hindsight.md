@@ -64,7 +64,7 @@ Nemotron scores 55.1 mean nDCG@10, the highest of any model we scored on these t
 
 ## 5. It ranks first on the Hindsight embedding leaderboard
 
-The [Hindsight embedding leaderboard](https://benchmarks.hindsight.vectorize.io/leaderboard/embeddings) runs each model end to end as Hindsight's embedder, through retain and recall, and ranks it on retrieval quality, speed and cost. Nemotron ranks first, with the highest MRR (0.852) and recall@5 (94.8%) on the board.
+The [Hindsight embedding leaderboard](https://benchmarks.hindsight.ai/leaderboard/embeddings) runs each model end to end as Hindsight's embedder, through retain and recall, and ranks it on retrieval quality, speed and cost. Nemotron ranks first, with the highest MRR (0.852) and recall@5 (94.8%) on the board.
 
 ![The Hindsight embedding leaderboard](/img/blog/nemotron-3-5-embed-leaderboard.png)
 

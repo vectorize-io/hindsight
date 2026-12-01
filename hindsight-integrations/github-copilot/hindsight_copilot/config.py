@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.vectorize.io"
+DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.ai"
 DEFAULT_BANK_ID = "copilot"
 
 USER_CONFIG_FILE = Path.home() / ".hindsight" / "copilot.json"

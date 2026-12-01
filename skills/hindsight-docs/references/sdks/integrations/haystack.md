@@ -100,7 +100,7 @@ configure(
 tools = create_hindsight_tools(bank_id="user-123")
 ```
 
-The API URL defaults to Hindsight Cloud (`https://api.hindsight.vectorize.io`), and the API key falls back to the `HINDSIGHT_API_KEY` environment variable.
+The API URL defaults to Hindsight Cloud (`https://api.hindsight.ai`), and the API key falls back to the `HINDSIGHT_API_KEY` environment variable.
 
 ## Requirements
 
@@ -112,7 +112,7 @@ The API URL defaults to Hindsight Cloud (`https://api.hindsight.vectorize.io`), 
 
 A running Hindsight instance:
 
-**Hindsight Cloud (recommended):** [Sign up](https://ui.hindsight.vectorize.io) — no self-hosting required.
+**Hindsight Cloud (recommended):** [Sign up](https://ui.hindsight.ai) — no self-hosting required.
 
 **Self-hosted:**
 

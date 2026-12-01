@@ -43,7 +43,7 @@ hindsight-zed init --api-token YOUR_HINDSIGHT_API_KEY --bank-id my-memory
 recall/retain rule to `~/.config/zed/AGENTS.md`. Restart Zed, open the Agent
 Panel, and the `hindsight` server should show a green dot.
 
-Use a [Hindsight Cloud](https://hindsight.vectorize.io) key, or point at a
+Use a [Hindsight Cloud](https://hindsight.ai) key, or point at a
 self-hosted server with `--api-url http://localhost:8888` (no token needed for an
 open local server).
 
@@ -70,7 +70,7 @@ open local server).
 {
   "context_servers": {
     "hindsight": {
-      "url": "https://api.hindsight.vectorize.io/mcp/my-memory/",
+      "url": "https://api.hindsight.ai/mcp/my-memory/",
       "headers": {
         "Authorization": "Bearer YOUR_HINDSIGHT_API_KEY",
       },
@@ -87,11 +87,11 @@ the start of each task and `retain` durable facts.
 
 ## Configuration
 
-| Setting   | Env var                 | Default                              |
-| --------- | ----------------------- | ------------------------------------ |
-| API URL   | `HINDSIGHT_API_URL`     | `https://api.hindsight.vectorize.io` |
-| API token | `HINDSIGHT_API_TOKEN`   | _(none; required for Cloud)_         |
-| Bank id   | `HINDSIGHT_ZED_BANK_ID` | `zed`                                |
+| Setting   | Env var                 | Default                      |
+| --------- | ----------------------- | ---------------------------- |
+| API URL   | `HINDSIGHT_API_URL`     | `https://api.hindsight.ai`   |
+| API token | `HINDSIGHT_API_TOKEN`   | _(none; required for Cloud)_ |
+| Bank id   | `HINDSIGHT_ZED_BANK_ID` | `zed`                        |
 
 These can also live in `~/.hindsight/zed.json` (written by `init`).
 

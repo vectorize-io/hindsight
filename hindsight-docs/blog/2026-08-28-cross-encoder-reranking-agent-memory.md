@@ -15,7 +15,7 @@ Retrieval is the part everyone talks about. Embeddings, BM25, graph traversal, t
 
 But fusion doesn't tell you what's *relevant*. It tells you what several independent systems each thought was plausible, blended into one list. The stage that decides what your agent actually reads is the one that runs last, and it's the one that gets the least attention.
 
-This is a look inside that stage in [Hindsight](https://hindsight.vectorize.io) — the cross-encoder reranker. How it scores, why the secondary signals are multiplicative instead of additive, the subtle failure mode that turns a reranker into a date sort, and how to configure it so an unreachable model degrades instead of taking recall down with it.
+This is a look inside that stage in [Hindsight](https://hindsight.ai/oss) — the cross-encoder reranker. How it scores, why the secondary signals are multiplicative instead of additive, the subtle failure mode that turns a reranker into a date sort, and how to configure it so an unreachable model degrades instead of taking recall down with it.
 
 <!-- truncate -->
 
@@ -246,4 +246,4 @@ Only if you turn that on. `HINDSIGHT_API_RERANKER_SEND_BANK_AS_HEADER` adds an `
 - [Inside retain(): How One Sentence Becomes Memory](/blog/2026/07/13/inside-retain-agent-memory) — how the facts being reranked got there
 - [Mental Models: A Deep Dive](/blog/2026/06/05/mental-models-deep-dive) — what Hindsight builds on top of consolidated observations
 
-Hindsight is open source. The reranking stage lives in `hindsight-api-slim/hindsight_api/engine/search/reranking.py`, and every setting above is documented in the [configuration reference](https://hindsight.vectorize.io/docs/developer/configuration).
+Hindsight is open source. The reranking stage lives in `hindsight-api-slim/hindsight_api/engine/search/reranking.py`, and every setting above is documented in the [configuration reference](https://hindsight.ai/oss/docs/developer/configuration).

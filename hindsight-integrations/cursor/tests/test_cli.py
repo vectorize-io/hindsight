@@ -106,7 +106,7 @@ class TestInit:
                 _Args(
                     project=str(project),
                     force=False,
-                    api_url="https://api.hindsight.vectorize.io",
+                    api_url="https://api.hindsight.ai",
                     api_token="tok_123",
                     bank_id="my-bank",
                     no_mcp=False,
@@ -115,7 +115,7 @@ class TestInit:
 
         assert config_file.exists()
         cfg = json.loads(config_file.read_text())
-        assert cfg["hindsightApiUrl"] == "https://api.hindsight.vectorize.io"
+        assert cfg["hindsightApiUrl"] == "https://api.hindsight.ai"
         assert cfg["hindsightApiToken"] == "tok_123"
         assert cfg["bankId"] == "my-bank"
 
@@ -165,7 +165,7 @@ class TestInit:
                 _Args(
                     project=str(project),
                     force=False,
-                    api_url="https://api.hindsight.vectorize.io",
+                    api_url="https://api.hindsight.ai",
                     api_token="tok_123",
                     bank_id="my-bank",
                     no_mcp=False,
@@ -176,7 +176,7 @@ class TestInit:
         assert mcp_file.exists()
         mcp = json.loads(mcp_file.read_text())
         assert "hindsight" in mcp["mcpServers"]
-        assert mcp["mcpServers"]["hindsight"]["url"] == "https://api.hindsight.vectorize.io/mcp/my-bank/"
+        assert mcp["mcpServers"]["hindsight"]["url"] == "https://api.hindsight.ai/mcp/my-bank/"
         assert mcp["mcpServers"]["hindsight"]["headers"]["Authorization"] == "Bearer tok_123"
 
     def test_skips_mcp_without_api_url(self, tmp_path, fake_plugin_data):
@@ -200,7 +200,7 @@ class TestInit:
                 _Args(
                     project=str(project),
                     force=False,
-                    api_url="https://api.hindsight.vectorize.io",
+                    api_url="https://api.hindsight.ai",
                     api_token=None,
                     bank_id="cursor",
                     no_mcp=True,

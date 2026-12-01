@@ -1,6 +1,6 @@
 # Hindsight for Dify
 
-Persistent long-term memory for [Dify](https://dify.ai) workflows via [Hindsight](https://hindsight.vectorize.io).
+Persistent long-term memory for [Dify](https://dify.ai) workflows via [Hindsight](https://hindsight.ai/oss).
 
 Three tools — **Retain**, **Recall**, **Reflect** — drop into any Dify workflow alongside your other nodes.
 
@@ -10,12 +10,12 @@ Three tools — **Retain**, **Recall**, **Reflect** — drop into any Dify workf
 
 ## Setup
 
-> ✨ **Recommended: [Hindsight Cloud](https://ui.hindsight.vectorize.io)** — free tier, no self-hosting required. Sign up and grab an API key in under a minute.
+> ✨ **Recommended: [Hindsight Cloud](https://ui.hindsight.ai)** — free tier, no self-hosting required. Sign up and grab an API key in under a minute.
 
-1. **Sign up** at [Hindsight Cloud](https://ui.hindsight.vectorize.io) (free tier) or [self-host](https://hindsight.vectorize.io/developer/installation).
+1. **Sign up** at [Hindsight Cloud](https://ui.hindsight.ai) (free tier) or [self-host](https://hindsight.ai/oss/developer/installation).
 2. **Get an API key** from the Hindsight dashboard.
 3. **In Dify**, install this plugin (Marketplace or upload `.difypkg`), then add credentials:
-   - **API URL**: `https://api.hindsight.vectorize.io` (Cloud) or your self-hosted URL
+   - **API URL**: `https://api.hindsight.ai` (Cloud) or your self-hosted URL
    - **API Key**: your `hsk_...` key (optional for self-hosted unauthenticated instances)
 
 ## Tools
@@ -59,4 +59,4 @@ Get an LLM-synthesized answer over the bank. Returns a `text` field.
 ## Source
 
 - GitHub: [`vectorize-io/hindsight`](https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/dify)
-- Docs: [hindsight.vectorize.io/sdks/integrations/dify](https://hindsight.vectorize.io/sdks/integrations/dify)
+- Docs: [hindsight.ai/oss/sdks/integrations/dify](https://hindsight.ai/oss/sdks/integrations/dify)

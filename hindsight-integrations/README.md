@@ -1,6 +1,6 @@
 # Hindsight Integrations
 
-First-party integrations that give popular AI agents, frameworks, and CLIs persistent long-term memory via [Hindsight](https://vectorize.io/hindsight).
+First-party integrations that give popular AI agents, frameworks, and CLIs persistent long-term memory via [Hindsight](https://hindsight.ai).
 
 Each integration lives in its own subdirectory with its own README, configuration, and tests. Pick the one that matches the agent or framework you're using.
 

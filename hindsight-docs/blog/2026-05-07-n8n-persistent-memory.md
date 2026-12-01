@@ -21,7 +21,7 @@ We just shipped a fix. **The Hindsight community node adds persistent memory to 
 
 - The new `@vectorize-io/n8n-nodes-hindsight` community node gives any n8n workflow access to Hindsight's persistent memory layer
 - One node, three operations: **Retain** (store), **Recall** (search), **Reflect** (LLM-synthesized answer)
-- Works with [Hindsight Cloud](https://ui.hindsight.vectorize.io) or [self-hosted Hindsight](https://hindsight.vectorize.io/developer/installation)
+- Works with [Hindsight Cloud](https://ui.hindsight.ai) or [self-hosted Hindsight](https://hindsight.ai/oss/developer/installation)
 - Install today via Settings → Community Nodes on self-hosted n8n; **n8n Cloud install is pending Verified Node review**
 - Real-use examples below: support workflows that learn from every closed ticket, sales-call coaches that remember every prior touchpoint, Slack bots that build a continuous relationship with the user
 
@@ -121,10 +121,10 @@ After restart, the **Hindsight** node appears in the node panel.
 
 Whether you're on self-hosted or Cloud, you need a Hindsight API credential:
 
-1. **Sign up** at [Hindsight Cloud](https://ui.hindsight.vectorize.io) (free tier) or [self-host Hindsight](https://hindsight.vectorize.io/developer/installation)
+1. **Sign up** at [Hindsight Cloud](https://ui.hindsight.ai) (free tier) or [self-host Hindsight](https://hindsight.ai/oss/developer/installation)
 2. **Get an API key** from the Hindsight dashboard
 3. **In n8n**, create a new **Hindsight API** credential:
-   - **API URL**: `https://api.hindsight.vectorize.io` (or your self-hosted URL)
+   - **API URL**: `https://api.hindsight.ai` (or your self-hosted URL)
    - **API Key**: your `hsk_...` key (leave blank if you're hitting an unauthenticated self-hosted instance)
 
 That's the entire setup. The Hindsight node is now usable in any workflow.
@@ -185,10 +185,10 @@ The mental model that makes this click: **n8n owns the workflow graph; Hindsight
 This means a few useful things:
 
 - The same Hindsight bank can be shared across multiple n8n workflows. The support workflow's writes are visible to the sales workflow's reads if you point them at the same `bankId`.
-- The same bank can be shared across n8n and your other Hindsight integrations. A bank that your [Claude Code plugin](https://hindsight.vectorize.io/integrations) writes to can be read by an n8n workflow, and vice versa.
+- The same bank can be shared across n8n and your other Hindsight integrations. A bank that your [Claude Code plugin](https://hindsight.ai/oss/integrations) writes to can be read by an n8n workflow, and vice versa.
 - Tags are the way to scope. `tags: ["user:42", "shared"]` with `tagsMatch: "any_strict"` gives you per-user isolation plus shared knowledge in a single bank.
 
-For multi-tenant workflows — a SaaS where every customer's automations should be isolated — the [memory bank reference](https://hindsight.vectorize.io/developer/api/memory-banks) covers the per-tenant scoping patterns. The most common pattern is one bank per tenant; n8n's expression language makes it easy to set the `bankId` field dynamically based on the trigger payload.
+For multi-tenant workflows — a SaaS where every customer's automations should be isolated — the [memory bank reference](https://hindsight.ai/oss/developer/api/memory-banks) covers the per-tenant scoping patterns. The most common pattern is one bank per tenant; n8n's expression language makes it easy to set the `bankId` field dynamically based on the trigger payload.
 
 ---
 
@@ -216,17 +216,17 @@ If you've been building automations in n8n that involve any LLM step, any custom
 
 ## Further Reading
 
-- [The Missing Layer in Every Agent Harness](https://hindsight.vectorize.io/blog/2026/05/04/agent-harness-needs-memory) — the broader case for why memory is the missing layer in any agent runtime
-- [Your Agent Is Not Forgetful. It Was Never Given a Memory.](https://hindsight.vectorize.io/blog/2026/04/23/your-agent-is-not-forgetful) — the foundational argument
-- [Hindsight integrations](https://hindsight.vectorize.io/integrations) — the full list of supported clients, harnesses, and frameworks (n8n is the latest)
-- [Memory banks reference](https://hindsight.vectorize.io/developer/api/memory-banks) — scoping patterns for projects, teams, and per-tenant isolation
+- [The Missing Layer in Every Agent Harness](https://hindsight.ai/oss/blog/2026/05/04/agent-harness-needs-memory) — the broader case for why memory is the missing layer in any agent runtime
+- [Your Agent Is Not Forgetful. It Was Never Given a Memory.](https://hindsight.ai/oss/blog/2026/04/23/your-agent-is-not-forgetful) — the foundational argument
+- [Hindsight integrations](https://hindsight.ai/oss/integrations) — the full list of supported clients, harnesses, and frameworks (n8n is the latest)
+- [Memory banks reference](https://hindsight.ai/oss/developer/api/memory-banks) — scoping patterns for projects, teams, and per-tenant isolation
 
 ---
 
 ## Next Steps
 
-- [Sign up for Hindsight Cloud](https://ui.hindsight.vectorize.io) to get an API key in minutes
+- [Sign up for Hindsight Cloud](https://ui.hindsight.ai) to get an API key in minutes
 - Install the [Hindsight n8n node](https://www.npmjs.com/package/@vectorize-io/n8n-nodes-hindsight) on your self-hosted n8n
-- Read the [n8n integration docs](https://hindsight.vectorize.io/integrations) for full operation reference
-- Browse the [memory banks reference](https://hindsight.vectorize.io/developer/api/memory-banks) for multi-tenant scoping patterns
+- Read the [n8n integration docs](https://hindsight.ai/oss/integrations) for full operation reference
+- Browse the [memory banks reference](https://hindsight.ai/oss/developer/api/memory-banks) for multi-tenant scoping patterns
 - Watch this post for the n8n Cloud install update once Verified Node review completes

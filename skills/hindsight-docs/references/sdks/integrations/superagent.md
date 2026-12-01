@@ -1,7 +1,7 @@
 
 # Superagent
 
-Safety middleware for [Hindsight](https://vectorize.io/hindsight) memory operations, powered by [Superagent](https://www.superagent.sh). Wrap your memory client with `SafeHindsight` to guard against prompt injection and strip PII before anything is written to memory — and to screen queries before they reach recall or reflect.
+Safety middleware for [Hindsight](https://hindsight.ai) memory operations, powered by [Superagent](https://www.superagent.sh). Wrap your memory client with `SafeHindsight` to guard against prompt injection and strip PII before anything is written to memory — and to screen queries before they reach recall or reflect.
 
 [View Changelog →](../../changelog/integrations/superagent.md)
 
@@ -9,7 +9,7 @@ Safety middleware for [Hindsight](https://vectorize.io/hindsight) memory operati
 
 > **💡 Recommended: Hindsight Cloud**
 >
-[Sign up free](https://ui.hindsight.vectorize.io) and grab an API key — no self-hosting required.
+[Sign up free](https://ui.hindsight.ai) and grab an API key — no self-hosting required.
 ```bash
 pip install hindsight-superagent
 ```
@@ -20,7 +20,7 @@ Guard and Redact run on every `retain` by default, so the example below calls Su
 
 | Variable             | Purpose                                                                                                                                    |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `HINDSIGHT_API_KEY`  | Authenticates your Hindsight Cloud workspace. [Sign up free](https://ui.hindsight.vectorize.io) to grab one.                        |
+| `HINDSIGHT_API_KEY`  | Authenticates your Hindsight Cloud workspace. [Sign up free](https://ui.hindsight.ai) to grab one.                        |
 | `SUPERAGENT_API_KEY` | Authenticates Superagent's guard/redact calls. [Get one at superagent.sh](https://www.superagent.sh).                                      |
 | `OPENAI_API_KEY`     | Backs the `guard_model` / `redact_model` (e.g. `openai/gpt-4.1-nano`). Any [supported LLM provider](https://docs.superagent.sh/sdk) works. |
 
@@ -30,7 +30,7 @@ export SUPERAGENT_API_KEY=sa-...
 export OPENAI_API_KEY=sk-...
 ```
 
-`SafeHindsight` connects to [Hindsight Cloud](https://ui.hindsight.vectorize.io) (`https://api.hindsight.vectorize.io`) by default, using `HINDSIGHT_API_KEY`. To target a [self-hosted server](https://hindsight.vectorize.io/developer/installation) instead, pass `hindsight_api_url="http://localhost:8888"`.
+`SafeHindsight` connects to [Hindsight Cloud](https://ui.hindsight.ai) (`https://api.hindsight.ai`) by default, using `HINDSIGHT_API_KEY`. To target a [self-hosted server](https://hindsight.ai/oss/developer/installation) instead, pass `hindsight_api_url="http://localhost:8888"`.
 
 ```python
 import asyncio

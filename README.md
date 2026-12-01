@@ -2,17 +2,17 @@
 
 ![Hindsight Banner](./hindsight-docs/static/img/hindsight-github-banner.png)
 
-[Documentation](https://hindsight.vectorize.io) • [Integrations](https://hindsight.vectorize.io/integrations) • [Cookbook](https://hindsight.vectorize.io/cookbook) • [Benchmarks](https://benchmarks.hindsight.vectorize.io/) • [Paper](https://arxiv.org/abs/2512.12818) • [Hindsight Cloud](https://ui.hindsight.vectorize.io)
+[Documentation](https://hindsight.ai/oss) • [Integrations](https://hindsight.ai/oss/integrations) • [Cookbook](https://hindsight.ai/oss/cookbook) • [Benchmarks](https://benchmarks.hindsight.ai/) • [Paper](https://arxiv.org/abs/2512.12818) • [Hindsight Cloud](https://ui.hindsight.ai)
 
-[![Release](https://github.com/vectorize-io/hindsight/actions/workflows/release.yml/badge.svg)](https://github.com/vectorize-io/hindsight/actions/workflows/release.yml)
+[![Release](https://github.com/hindsightai/hindsight/actions/workflows/release.yml/badge.svg)](https://github.com/hindsightai/hindsight/actions/workflows/release.yml)
 [![Version](https://img.shields.io/pypi/v/hindsight-api?logo=python&logoColor=white&label=version&color=blue)](https://pypi.org/project/hindsight-api/)
 [![PyPI Downloads](https://img.shields.io/pypi/dm/hindsight-client?logo=pypi&logoColor=white&label=PyPI&color=blue)](https://pypi.org/project/hindsight-client/)
 [![NPM Downloads](https://img.shields.io/npm/dm/%40vectorize-io%2Fhindsight-client?logo=npm&logoColor=white&label=NPM&color=blue)](https://www.npmjs.com/package/@vectorize-io/hindsight-client)
-[![Slack Community](https://img.shields.io/badge/Slack-Join%20Community-4A154B?logo=slack)](https://vectorize.io/slack)
+[![Slack Community](https://img.shields.io/badge/Slack-Join%20Community-4A154B?logo=slack)](https://hindsight.ai/slack)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 <br/>
 <p align="center">
- <a href="https://www.star-history.com/vectorize-io/hindsight"><img src="https://api.star-history.com/badge?repo=vectorize-io/hindsight&type=rank" alt="Star History Rank" /> <img src="https://api.star-history.com/badge?repo=vectorize-io/hindsight&type=trending" alt="GitHub Trending Repository of the Day" /></a>
+ <a href="https://www.star-history.com/hindsightai/hindsight"><img src="https://api.star-history.com/badge?repo=hindsightai/hindsight&type=rank" alt="Star History Rank" /> <img src="https://api.star-history.com/badge?repo=hindsightai/hindsight&type=trending" alt="GitHub Trending Repository of the Day" /></a>
 </p>
 
 </div>
@@ -27,7 +27,7 @@ Hindsight™ is an agent memory system built to create smarter agents that learn
 
 It eliminates the shortcomings of alternative techniques such as RAG and knowledge graph and delivers state-of-the-art performance on long term memory tasks.
 
-> 🆕 **[Introducing Hindsight Models](https://hindsight.vectorize.io/blog/2026/11/03/hindsight-models)**: decision, rerank and embedding models built for agent memory. Open weights on [Hugging Face](https://huggingface.co/hindsight-ai), or hosted on Hindsight Inference. [Read the post →](https://hindsight.vectorize.io/blog/2026/11/03/hindsight-models)
+> 🆕 **[Vectorize is now Hindsight AI](https://hindsight.ai/blog/vectorize-is-now-hindsight-ai)**: the company behind Hindsight now goes by its name, at [hindsight.ai](https://hindsight.ai). The project stays MIT licensed, now at [github.com/hindsightai](https://github.com/hindsightai). [Read the announcement →](https://hindsight.ai/blog/vectorize-is-now-hindsight-ai)
 
 **Contents**
 
@@ -47,7 +47,7 @@ Hindsight is the most accurate agent memory system ever tested according to benc
 
 ![Overview](./hindsight-docs/static/img/hindsight-benchmarks.png)
 
-> Live, continuously updated results — including per-model accuracy, latency and cost — are published at [benchmarks.hindsight.vectorize.io](https://benchmarks.hindsight.vectorize.io/).
+> Live, continuously updated results — including per-model accuracy, latency and cost — are published at [benchmarks.hindsight.ai](https://benchmarks.hindsight.ai/).
 
 The benchmark performance data for Hindsight has been independently reproduced by research collaborators at the Virginia Tech [Sanghani Center for Artificial Intelligence and Data Analytics](https://sanghani.cs.vt.edu/) and The Washington Post. Other scores are self-reported by software vendors.
 
@@ -57,7 +57,7 @@ Hindsight is being used in production at Fortune 500 enterprises and by a growin
 
 > 🤖 **Using a coding agent?** Install the Hindsight documentation skill for instant access to docs while you code:
 > ```bash
-> npx skills add https://github.com/vectorize-io/hindsight --skill hindsight-docs
+> npx skills add https://github.com/hindsightai/hindsight --skill hindsight-docs
 > ```
 > Works with Claude Code, Cursor, and other AI coding assistants.
 
@@ -81,7 +81,7 @@ docker run -it --pull always --name hindsight --restart unless-stopped -p 8888:8
 >API: http://localhost:8888
 >UI: http://localhost:9999
 
-Hindsight works with **25+ LLM providers** via `HINDSIGHT_API_LLM_PROVIDER` — hosted (`openai`, `anthropic`, `gemini`, `groq`, `bedrock`, `vertexai`, `minimax`, `deepseek`, `atlas`, `meta`, …), fully local (`ollama`, `lmstudio`, `llamacpp`), any OpenAI-compatible endpoint, and gateways (`litellm`, `litellmrouter`) that reach the rest. Existing subscriptions work too: `openai-codex` (ChatGPT Plus/Pro), `claude-code` (Claude Pro/Max), `cursor` (Cursor) and `github-copilot` (GitHub Copilot) need no API key. See [supported models](https://hindsight.vectorize.io/developer/models).
+Hindsight works with **25+ LLM providers** via `HINDSIGHT_API_LLM_PROVIDER` — hosted (`openai`, `anthropic`, `gemini`, `groq`, `bedrock`, `vertexai`, `minimax`, `deepseek`, `atlas`, `meta`, …), fully local (`ollama`, `lmstudio`, `llamacpp`), any OpenAI-compatible endpoint, and gateways (`litellm`, `litellmrouter`) that reach the rest. Existing subscriptions work too: `openai-codex` (ChatGPT Plus/Pro), `claude-code` (Claude Pro/Max), `cursor` (Cursor) and `github-copilot` (GitHub Copilot) need no API key. See [supported models](https://hindsight.ai/oss/developer/models).
 
 #### Docker (external PostgreSQL)
 
@@ -92,7 +92,7 @@ cd docker/docker-compose
 docker compose up
 ```
 
-> Oracle AI Database is also supported for enterprise deployments with full feature parity. See the [storage documentation](https://hindsight.vectorize.io/developer/storage) for details.
+> Oracle AI Database is also supported for enterprise deployments with full feature parity. See the [storage documentation](https://hindsight.ai/oss/developer/storage) for details.
 
 #### Bare metal (pip)
 
@@ -114,11 +114,11 @@ helm install hindsight oci://images.hindsight.ai/charts/hindsight \
 
 #### Managed (no server)
 
-[Hindsight Cloud](https://vectorize.io/pricing) is the hosted option: managed infrastructure that scales automatically, plus a dashboard, backups, team collaboration and a 99.9% uptime SLA. Billing is usage-based with free credits to start — no fixed monthly or per-seat fee. Point any client at `https://api.hindsight.vectorize.io` with your API key and skip the deployment entirely.
+[Hindsight Cloud](https://hindsight.ai/pricing) is the hosted option: managed infrastructure that scales automatically, plus a dashboard, backups, team collaboration and a 99.9% uptime SLA. Billing is usage-based with free credits to start — no fixed monthly or per-seat fee. Point any client at `https://api.hindsight.ai` with your API key and skip the deployment entirely.
 
-[Compare self-hosted, Cloud and Enterprise →](https://vectorize.io/pricing) · [Sign up →](https://ui.hindsight.vectorize.io)
+[Compare self-hosted, Cloud and Enterprise →](https://hindsight.ai/pricing) · [Sign up →](https://ui.hindsight.ai)
 
-All options, including Windows and air-gapped setups, are covered in the [installation guide](https://hindsight.vectorize.io/developer/installation).
+All options, including Windows and air-gapped setups, are covered in the [installation guide](https://hindsight.ai/oss/developer/installation).
 
 ### 2. Connect a client
 
@@ -126,7 +126,7 @@ All options, including Windows and air-gapped setups, are covered in the [instal
 pip install hindsight-client -U                                  # Python
 npm install @vectorize-io/hindsight-client                        # Node.js / TypeScript
 go get github.com/vectorize-io/hindsight/hindsight-clients/go     # Go
-curl -fsSL https://hindsight.vectorize.io/get-cli | bash          # CLI
+curl -fsSL https://hindsight.ai/get-cli | bash          # CLI
 ```
 
 #### Python
@@ -163,7 +163,7 @@ const main = async () => {
 main();
 ```
 
-Full reference: [Python](https://hindsight.vectorize.io/sdks/python) · [Node.js](https://hindsight.vectorize.io/sdks/nodejs) · [Go](https://hindsight.vectorize.io/sdks/go) · [CLI](https://hindsight.vectorize.io/sdks/cli) · [REST API](https://hindsight.vectorize.io/api-reference)
+Full reference: [Python](https://hindsight.ai/oss/sdks/python) · [Node.js](https://hindsight.ai/oss/sdks/nodejs) · [Go](https://hindsight.ai/oss/sdks/go) · [CLI](https://hindsight.ai/oss/sdks/cli) · [REST API](https://hindsight.ai/oss/api-reference)
 
 ### Supported Platforms
 
@@ -174,7 +174,7 @@ Full reference: [Python](https://hindsight.vectorize.io/sdks/python) · [Node.js
 | **macOS** (Intel / x86_64) | ✅ | ⚠️ | ✅ |
 | **Windows** (x86_64) | ✅ | ✅ | ✅ |
 
-⚠️ Intel Macs: use `hindsight-all-slim` — see the [installation guide](https://hindsight.vectorize.io/developer/installation#supported-platforms) for details.
+⚠️ Intel Macs: use `hindsight-all-slim` — see the [installation guide](https://hindsight.ai/oss/developer/installation#supported-platforms) for details.
 
 ### Python Embedded (no server required)
 
@@ -198,7 +198,7 @@ with HindsightServer(
     results = client.recall(bank_id="my-bank", query="Where does Alice work?")
 ```
 
-A [Node.js equivalent](https://hindsight.vectorize.io/sdks/hindsight-all-npm) and a [daemon CLI](https://hindsight.vectorize.io/sdks/embed) are also available.
+A [Node.js equivalent](https://hindsight.ai/oss/sdks/hindsight-all-npm) and a [daemon CLI](https://hindsight.ai/oss/sdks/embed) are also available.
 
 ---
 
@@ -232,7 +232,7 @@ response = client.chat.completions.create(
 )
 ```
 
-`wrap_anthropic()` does the same for the Anthropic SDK, and every setting — bank, recall budget, fact types, reflect instead of recall — can be overridden per call with `hindsight_*` kwargs. LiteLLM sits underneath, so the same integration covers **100+ models**. See the [LiteLLM integration](https://hindsight.vectorize.io/sdks/integrations/litellm).
+`wrap_anthropic()` does the same for the Anthropic SDK, and every setting — bank, recall budget, fact types, reflect instead of recall — can be overridden per call with `hindsight_*` kwargs. LiteLLM sits underneath, so the same integration covers **100+ models**. See the [LiteLLM integration](https://hindsight.ai/oss/sdks/integrations/litellm).
 
 If you need explicit control over *when* memories are stored and recalled, use the [SDKs or REST API](#2-connect-a-client) directly instead.
 
@@ -242,12 +242,12 @@ If you need explicit control over *when* memories are stored and recalled, use t
 
 | | |
 |---|---|
-| **Coding agents** | [Claude Code](https://hindsight.vectorize.io/sdks/integrations/claude-code) · [Codex](https://hindsight.vectorize.io/sdks/integrations/codex) · [Cursor](https://hindsight.vectorize.io/sdks/integrations/cursor) · [GitHub Copilot](https://hindsight.vectorize.io/sdks/integrations/github-copilot) · [opencode](https://hindsight.vectorize.io/sdks/integrations/opencode) · [Cline](https://hindsight.vectorize.io/sdks/integrations/cline) · [Aider](https://hindsight.vectorize.io/sdks/integrations/aider) · [Zed](https://hindsight.vectorize.io/sdks/integrations/zed) · [Continue](https://hindsight.vectorize.io/sdks/integrations/continue) · [Roo Code](https://hindsight.vectorize.io/sdks/integrations/roo-code) · [OpenHands](https://hindsight.vectorize.io/sdks/integrations/openhands) |
-| **Agent frameworks** | [LangGraph / LangChain](https://hindsight.vectorize.io/sdks/integrations/langgraph) · [LlamaIndex](https://hindsight.vectorize.io/sdks/integrations/llamaindex) · [CrewAI](https://hindsight.vectorize.io/sdks/integrations/crewai) · [Pydantic AI](https://hindsight.vectorize.io/sdks/integrations/pydantic-ai) · [OpenAI Agents SDK](https://hindsight.vectorize.io/sdks/integrations/openai-agents) · [Google ADK](https://hindsight.vectorize.io/sdks/integrations/google-adk) · [Agno](https://hindsight.vectorize.io/sdks/integrations/agno) · [Strands](https://hindsight.vectorize.io/sdks/integrations/strands) · [AutoGen](https://hindsight.vectorize.io/sdks/integrations/autogen) · [Microsoft Agent Framework](https://hindsight.vectorize.io/sdks/integrations/agent-framework) · [Vercel AI SDK](https://hindsight.vectorize.io/sdks/integrations/ai-sdk) · [Haystack](https://hindsight.vectorize.io/sdks/integrations/haystack) |
-| **No-code / low-code** | [n8n](https://hindsight.vectorize.io/sdks/integrations/n8n) · [Zapier](https://hindsight.vectorize.io/sdks/integrations/zapier) · [Dify](https://hindsight.vectorize.io/sdks/integrations/dify) · [Flowise](https://hindsight.vectorize.io/sdks/integrations/flowise) |
-| **Apps & tools** | [ChatGPT](https://hindsight.vectorize.io/sdks/integrations/chatgpt) · [Perplexity](https://hindsight.vectorize.io/sdks/integrations/perplexity) · [Obsidian](https://hindsight.vectorize.io/sdks/integrations/obsidian) · [Pipecat](https://hindsight.vectorize.io/sdks/integrations/pipecat) · [Vapi](https://hindsight.vectorize.io/sdks/integrations/vapi) |
+| **Coding agents** | [Claude Code](https://hindsight.ai/oss/sdks/integrations/claude-code) · [Codex](https://hindsight.ai/oss/sdks/integrations/codex) · [Cursor](https://hindsight.ai/oss/sdks/integrations/cursor) · [GitHub Copilot](https://hindsight.ai/oss/sdks/integrations/github-copilot) · [opencode](https://hindsight.ai/oss/sdks/integrations/opencode) · [Cline](https://hindsight.ai/oss/sdks/integrations/cline) · [Aider](https://hindsight.ai/oss/sdks/integrations/aider) · [Zed](https://hindsight.ai/oss/sdks/integrations/zed) · [Continue](https://hindsight.ai/oss/sdks/integrations/continue) · [Roo Code](https://hindsight.ai/oss/sdks/integrations/roo-code) · [OpenHands](https://hindsight.ai/oss/sdks/integrations/openhands) |
+| **Agent frameworks** | [LangGraph / LangChain](https://hindsight.ai/oss/sdks/integrations/langgraph) · [LlamaIndex](https://hindsight.ai/oss/sdks/integrations/llamaindex) · [CrewAI](https://hindsight.ai/oss/sdks/integrations/crewai) · [Pydantic AI](https://hindsight.ai/oss/sdks/integrations/pydantic-ai) · [OpenAI Agents SDK](https://hindsight.ai/oss/sdks/integrations/openai-agents) · [Google ADK](https://hindsight.ai/oss/sdks/integrations/google-adk) · [Agno](https://hindsight.ai/oss/sdks/integrations/agno) · [Strands](https://hindsight.ai/oss/sdks/integrations/strands) · [AutoGen](https://hindsight.ai/oss/sdks/integrations/autogen) · [Microsoft Agent Framework](https://hindsight.ai/oss/sdks/integrations/agent-framework) · [Vercel AI SDK](https://hindsight.ai/oss/sdks/integrations/ai-sdk) · [Haystack](https://hindsight.ai/oss/sdks/integrations/haystack) |
+| **No-code / low-code** | [n8n](https://hindsight.ai/oss/sdks/integrations/n8n) · [Zapier](https://hindsight.ai/oss/sdks/integrations/zapier) · [Dify](https://hindsight.ai/oss/sdks/integrations/dify) · [Flowise](https://hindsight.ai/oss/sdks/integrations/flowise) |
+| **Apps & tools** | [ChatGPT](https://hindsight.ai/oss/sdks/integrations/chatgpt) · [Perplexity](https://hindsight.ai/oss/sdks/integrations/perplexity) · [Obsidian](https://hindsight.ai/oss/sdks/integrations/obsidian) · [Pipecat](https://hindsight.ai/oss/sdks/integrations/pipecat) · [Vapi](https://hindsight.ai/oss/sdks/integrations/vapi) |
 
-👉 [**Browse all integrations**](https://hindsight.vectorize.io/integrations)
+👉 [**Browse all integrations**](https://hindsight.ai/oss/integrations)
 
 ### Coding Agents
 
@@ -258,7 +258,7 @@ npx @vectorize-io/hindsight-coding-agents install all          # every detected 
 npx @vectorize-io/hindsight-coding-agents install claude-code  # or just one
 ```
 
-Supports Claude Code, Codex CLI, Cursor CLI, GitHub Copilot CLI, opencode, Kilo CLI, Cline CLI, Antigravity CLI, Devin CLI, pi, Prime Agent, Grok Build and DeepSeek Harness. Ingestion is automatic — there is no setup command. See the [coding agents integration](https://hindsight.vectorize.io/sdks/integrations/coding-agents).
+Supports Claude Code, Codex CLI, Cursor CLI, GitHub Copilot CLI, opencode, Kilo CLI, Cline CLI, Antigravity CLI, Devin CLI, pi, Prime Agent, Grok Build and DeepSeek Harness. Ingestion is automatic — there is no setup command. See the [coding agents integration](https://hindsight.ai/oss/sdks/integrations/coding-agents).
 
 ### MCP Server
 
@@ -268,7 +268,7 @@ Every server ships a built-in [Model Context Protocol](https://modelcontextproto
 http://localhost:8888/mcp/{bank_id}/
 ```
 
-Point any MCP client at it to expose retain, recall and reflect as tools. See the [MCP server docs](https://hindsight.vectorize.io/developer/mcp-server).
+Point any MCP client at it to expose retain, recall and reflect as tools. See the [MCP server docs](https://hindsight.ai/oss/developer/mcp-server).
 
 ---
 
@@ -306,7 +306,7 @@ Behind the scenes, retain uses an LLM to extract key facts, temporal data, entit
 
 <video src="https://github.com/user-attachments/assets/0555177d-6635-467d-97cb-9dcddb999b15" controls muted></video>
 
-[Retain docs →](https://hindsight.vectorize.io/developer/retain)
+[Retain docs →](https://hindsight.ai/oss/developer/retain)
 
 #### Recall
 
@@ -327,7 +327,7 @@ Recall performs 4 retrieval strategies in parallel:
 
 The individual results are merged, ordered by relevance using reciprocal rank fusion and a cross-encoder reranking model, then trimmed as needed to fit within the token limit.
 
-[Recall docs →](https://hindsight.vectorize.io/developer/retrieval)
+[Recall docs →](https://hindsight.ai/oss/developer/retrieval)
 
 #### Reflect
 
@@ -345,13 +345,13 @@ For example, reflect supports use cases such as:
 
 <video src="https://github.com/user-attachments/assets/1dd8aa20-5ad0-4536-823e-0fadf8051d57" controls muted></video>
 
-[Reflect docs →](https://hindsight.vectorize.io/developer/reflect)
+[Reflect docs →](https://hindsight.ai/oss/developer/reflect)
 
 ### Observations
 
 Retained facts don't stay a flat pile. In the background, Hindsight consolidates related facts into **observations** — deduplicated beliefs the bank has built up over time. Each observation keeps its supporting evidence with exact quotes and a proof count, and is *refined* rather than overwritten when new evidence arrives, so new information strengthens, weakens or extends an existing belief instead of silently replacing it.
 
-[Observations docs →](https://hindsight.vectorize.io/developer/observations)
+[Observations docs →](https://hindsight.ai/oss/developer/observations)
 
 ### Mental Models & Pages
 
@@ -359,7 +359,7 @@ A **mental model** is a standing answer to a question about a bank ("What are th
 
 **Pages** are mental models with the mechanics hidden: living documents a bank writes about itself, organized in folders like a wiki, searchable, and projectable onto disk as ordinary markdown. Supply a name and a question; every other decision is a default you can override.
 
-[Mental models →](https://hindsight.vectorize.io/developer/mental-models) · [Pages →](https://hindsight.vectorize.io/developer/pages)
+[Mental models →](https://hindsight.ai/oss/developer/mental-models) · [Pages →](https://hindsight.ai/oss/developer/pages)
 
 ### Decision Models
 
@@ -378,16 +378,16 @@ hindsight-admin cloud login
 export HINDSIGHT_API_DECISION_MODEL_PROVIDER=hindsight
 ```
 
-[Decision models docs →](https://hindsight.vectorize.io/developer/decision-models) · [Launch post →](https://hindsight.vectorize.io/blog/2026/11/03/hindsight-models)
+[Decision models docs →](https://hindsight.ai/oss/developer/decision-models) · [Launch post →](https://hindsight.ai/oss/blog/2026/11/03/hindsight-models)
 
 ### Memory Banks
 
-A **bank** is an isolated memory store — one "brain" for one user, agent, or project. Isolation is strict: no cross-bank leakage. Banks carry background context and **disposition traits** (skepticism, literalism, empathy) that shape how reflect reasons over their memories, and can be created from declarative [bank templates](https://hindsight.vectorize.io/developer/api/bank-templates).
+A **bank** is an isolated memory store — one "brain" for one user, agent, or project. Isolation is strict: no cross-bank leakage. Banks carry background context and **disposition traits** (skepticism, literalism, empathy) that shape how reflect reasons over their memories, and can be created from declarative [bank templates](https://hindsight.ai/oss/developer/api/bank-templates).
 
 Two more things worth knowing:
 
-- **Multilingual by default.** Input language is detected and preserved end to end — facts stay in their original language and entities keep their native script (张伟 stays 张伟, not "Zhang Wei"). [Docs →](https://hindsight.vectorize.io/developer/multilingual)
-- **Memory Defense.** An opt-in, per-bank policy that scans every retain for secrets and PII against 45 patterns and either redacts the match (`[REDACTED:github_token]`) or blocks the item before it reaches storage. [Docs →](https://hindsight.vectorize.io/developer/memory-defense)
+- **Multilingual by default.** Input language is detected and preserved end to end — facts stay in their original language and entities keep their native script (张伟 stays 张伟, not "Zhang Wei"). [Docs →](https://hindsight.ai/oss/developer/multilingual)
+- **Memory Defense.** An opt-in, per-bank policy that scans every retain for secrets and PII against 45 patterns and either redacts the match (`[REDACTED:github_token]`) or blocks the item before it reaches storage. [Docs →](https://hindsight.ai/oss/developer/memory-defense)
 
 ---
 
@@ -409,7 +409,7 @@ Satisfying these requirements in Hindsight is straightforward. When new user inp
 
 ![Per-User Memories](./hindsight-docs/static/img/per-user-memory-howto.png)
 
-More patterns in the [Cookbook](https://hindsight.vectorize.io/cookbook) and [Best Practices](https://hindsight.vectorize.io/best-practices).
+More patterns in the [Cookbook](https://hindsight.ai/oss/cookbook) and [Best Practices](https://hindsight.ai/oss/best-practices).
 
 ---
 
@@ -417,34 +417,34 @@ More patterns in the [Cookbook](https://hindsight.vectorize.io/cookbook) and [Be
 
 | | |
 |---|---|
-| **Storage** | PostgreSQL + pgvector, or Oracle AI Database 23ai with full feature parity — [storage](https://hindsight.vectorize.io/developer/storage) |
-| **Configuration** | Hierarchical: global env vars → per-tenant → per-bank — [configuration](https://hindsight.vectorize.io/developer/configuration) |
-| **Monitoring** | Prometheus metrics and dashboards for LLM calls, tokens and latency — [monitoring](https://hindsight.vectorize.io/developer/monitoring) |
-| **Operations** | Admin CLI for migrations, bank repair and stuck operations — [admin CLI](https://hindsight.vectorize.io/developer/admin-cli) |
-| **Events** | Webhooks for retain, consolidation and refresh lifecycle events — [webhooks](https://hindsight.vectorize.io/developer/api/webhooks) |
-| **Extensibility** | Tenant, auth and storage extension points — [extensions](https://hindsight.vectorize.io/developer/extensions) |
-| **Managed** | Skip all of it with [Hindsight Cloud](https://vectorize.io/pricing) — managed, usage-based, 99.9% uptime SLA |
+| **Storage** | PostgreSQL + pgvector, or Oracle AI Database 23ai with full feature parity — [storage](https://hindsight.ai/oss/developer/storage) |
+| **Configuration** | Hierarchical: global env vars → per-tenant → per-bank — [configuration](https://hindsight.ai/oss/developer/configuration) |
+| **Monitoring** | Prometheus metrics and dashboards for LLM calls, tokens and latency — [monitoring](https://hindsight.ai/oss/developer/monitoring) |
+| **Operations** | Admin CLI for migrations, bank repair and stuck operations — [admin CLI](https://hindsight.ai/oss/developer/admin-cli) |
+| **Events** | Webhooks for retain, consolidation and refresh lifecycle events — [webhooks](https://hindsight.ai/oss/developer/api/webhooks) |
+| **Extensibility** | Tenant, auth and storage extension points — [extensions](https://hindsight.ai/oss/developer/extensions) |
+| **Managed** | Skip all of it with [Hindsight Cloud](https://hindsight.ai/pricing) — managed, usage-based, 99.9% uptime SLA |
 
 ---
 
 ## Resources
 
 **Documentation:**
-- [Docs](https://hindsight.vectorize.io) · [FAQ](https://hindsight.vectorize.io/faq) · [Best Practices](https://hindsight.vectorize.io/best-practices) · [Cookbook](https://hindsight.vectorize.io/cookbook) · [Blog](https://hindsight.vectorize.io/blog)
-- [Paper](https://arxiv.org/abs/2512.12818) · [Benchmarks](https://benchmarks.hindsight.vectorize.io/) · [RAG vs Memory](https://hindsight.vectorize.io/developer/rag-vs-hindsight)
+- [Docs](https://hindsight.ai/oss) · [FAQ](https://hindsight.ai/oss/faq) · [Best Practices](https://hindsight.ai/oss/best-practices) · [Cookbook](https://hindsight.ai/oss/cookbook) · [Blog](https://hindsight.ai/oss/blog)
+- [Paper](https://arxiv.org/abs/2512.12818) · [Benchmarks](https://benchmarks.hindsight.ai/) · [RAG vs Memory](https://hindsight.ai/oss/developer/rag-vs-hindsight)
 
 **Clients:**
-- [Python](https://hindsight.vectorize.io/sdks/python) · [Node.js](https://hindsight.vectorize.io/sdks/nodejs) · [Go](https://hindsight.vectorize.io/sdks/go) · [CLI](https://hindsight.vectorize.io/sdks/cli) · [REST API](https://hindsight.vectorize.io/api-reference)
+- [Python](https://hindsight.ai/oss/sdks/python) · [Node.js](https://hindsight.ai/oss/sdks/nodejs) · [Go](https://hindsight.ai/oss/sdks/go) · [CLI](https://hindsight.ai/oss/sdks/cli) · [REST API](https://hindsight.ai/oss/api-reference)
 
 **Community:**
-- [Slack](https://vectorize.io/slack)
-- [GitHub Issues](https://github.com/vectorize-io/hindsight/issues)
+- [Slack](https://hindsight.ai/slack)
+- [GitHub Issues](https://github.com/hindsightai/hindsight/issues)
 
 ---
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/chart?repos=vectorize-io/hindsight&type=date&legend=top-left)](https://www.star-history.com/?repos=vectorize-io%2Fhindsight&type=date&legend=top-left)
+[![Star History Chart](https://api.star-history.com/chart?repos=hindsightai/hindsight&type=date&legend=top-left)](https://www.star-history.com/?repos=hindsightai%2Fhindsight&type=date&legend=top-left)
 
 ---
 
@@ -458,6 +458,6 @@ MIT — see [LICENSE](./LICENSE)
 
 ---
 
-Built by [Vectorize.io](https://vectorize.io)
+Built by [Vectorize.io](https://hindsight.ai)
 
 <img src="https://umami-pixel.chris-latimer.workers.dev/?id=a8b043e6-6964-454d-80df-69b69d3f0d50&host=github.com&url=/vectorize-io/hindsight" width="1" height="1" alt="" />

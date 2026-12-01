@@ -132,8 +132,8 @@ Same dialog, different halves. Preview shows what would be sent, for free, for a
 
 ## Learn more
 
-- [What's new in Hindsight 0.10.0](https://hindsight.vectorize.io/blog/2026/09/14/version-0-10-0) covers the rest of the release
-- [How We Built Disposition-Aware Agents](https://hindsight.vectorize.io/blog/2026/03/13/disposition-aware-agents) explains the traits that show up near the bottom of a reflect prompt
-- [Inside retain()](https://hindsight.vectorize.io/blog/2026/07/13/inside-retain-agent-memory) is the write path these prompts drive
-- [What It Takes to Put a Screenshot in an Agent's Memory](https://hindsight.vectorize.io/blog/2026/09/16/screenshot-agent-memory) covers the attachment instructions the preview leaves out
-- [Stop Growing Your Always-On Context](https://hindsight.vectorize.io/blog/2026/09/16/stop-growing-your-system-prompt) on deciding what deserves to be sent every turn
+- [What's new in Hindsight 0.10.0](https://hindsight.ai/oss/blog/2026/09/14/version-0-10-0) covers the rest of the release
+- [How We Built Disposition-Aware Agents](https://hindsight.ai/oss/blog/2026/03/13/disposition-aware-agents) explains the traits that show up near the bottom of a reflect prompt
+- [Inside retain()](https://hindsight.ai/oss/blog/2026/07/13/inside-retain-agent-memory) is the write path these prompts drive
+- [What It Takes to Put a Screenshot in an Agent's Memory](https://hindsight.ai/oss/blog/2026/09/16/screenshot-agent-memory) covers the attachment instructions the preview leaves out
+- [Stop Growing Your Always-On Context](https://hindsight.ai/oss/blog/2026/09/16/stop-growing-your-system-prompt) on deciding what deserves to be sent every turn

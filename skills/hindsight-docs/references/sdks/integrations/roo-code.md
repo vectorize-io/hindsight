@@ -1,7 +1,7 @@
 
 # Roo Code
 
-Persistent long-term memory for [Roo Code](https://github.com/RooVetGit/Roo-Code) via [Hindsight](https://vectorize.io/hindsight). A one-command installer registers Hindsight's MCP server and injects custom rules that teach Roo to recall context before tasks and retain learnings after.
+Persistent long-term memory for [Roo Code](https://github.com/RooVetGit/Roo-Code) via [Hindsight](https://hindsight.ai). A one-command installer registers Hindsight's MCP server and injects custom rules that teach Roo to recall context before tasks and retain learnings after.
 
 [View Changelog →](../../changelog/integrations/roo-code.md)
 
@@ -9,7 +9,7 @@ Persistent long-term memory for [Roo Code](https://github.com/RooVetGit/Roo-Code
 
 > **💡 Hindsight Cloud (recommended)**
 >
-[Sign up free](https://ui.hindsight.vectorize.io) — get an API key instantly, no infrastructure to run.
+[Sign up free](https://ui.hindsight.ai) — get an API key instantly, no infrastructure to run.
 ```bash
 # Install the CLI
 pip install hindsight-roo-code
@@ -61,7 +61,7 @@ Writes to `.roo/` in the current directory — memory is scoped to this project:
 
 ```bash
 hindsight-roo-code install
-hindsight-roo-code install --api-url https://api.hindsight.vectorize.io  # default (Hindsight Cloud)
+hindsight-roo-code install --api-url https://api.hindsight.ai  # default (Hindsight Cloud)
 hindsight-roo-code install --api-url http://localhost:8888                 # self-hosted
 hindsight-roo-code install --project-dir /path/to/project
 ```
@@ -115,7 +115,7 @@ The rules file instructs Roo to call these automatically at task start and end. 
 
 A running Hindsight instance:
 
-**Hindsight Cloud (recommended):** [Sign up](https://ui.hindsight.vectorize.io) — no self-hosting required.
+**Hindsight Cloud (recommended):** [Sign up](https://ui.hindsight.ai) — no self-hosting required.
 
 **Self-hosted:**
 ```bash

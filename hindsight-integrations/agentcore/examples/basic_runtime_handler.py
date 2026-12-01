@@ -9,7 +9,7 @@ Requirements:
     pip install hindsight-agentcore
 
 Environment variables:
-    HINDSIGHT_API_URL    - Hindsight API URL (default: https://api.hindsight.vectorize.io)
+    HINDSIGHT_API_URL    - Hindsight API URL (default: https://api.hindsight.ai)
     HINDSIGHT_API_KEY    - Hindsight API key (required for Hindsight Cloud)
 
 Run:
@@ -26,7 +26,7 @@ from hindsight_agentcore import HindsightRuntimeAdapter, TurnContext, configure
 
 # 1. Configure Hindsight once at module import (or in your Runtime cold start).
 configure(
-    hindsight_api_url=os.environ.get("HINDSIGHT_API_URL", "https://api.hindsight.vectorize.io"),
+    hindsight_api_url=os.environ.get("HINDSIGHT_API_URL", "https://api.hindsight.ai"),
     api_key=os.environ.get("HINDSIGHT_API_KEY"),
 )
 

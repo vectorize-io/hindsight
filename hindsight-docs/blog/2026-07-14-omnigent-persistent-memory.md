@@ -41,7 +41,7 @@ The memory tools are an optional extra, so you only pull in what you need:
 pip install "omnigent[memory]"
 ```
 
-This adds `hindsight-client>=0.4.0` as the only dependency. You also need an API key from your [Hindsight Cloud](https://hindsight.vectorize.io) dashboard (or point at a self-hosted server):
+This adds `hindsight-client>=0.4.0` as the only dependency. You also need an API key from your [Hindsight Cloud](https://hindsight.ai) dashboard (or point at a self-hosted server):
 
 ```bash
 export HINDSIGHT_API_KEY=hsk_...
@@ -114,7 +114,7 @@ After a few conversations, try asking Remy something it learned in a previous se
 
 ## Cloud or self-hosted
 
-For **Hindsight Cloud**, the `api_key` in your spec plus your dashboard bank is all you need. The API URL defaults to `https://api.hindsight.vectorize.io`.
+For **Hindsight Cloud**, the `api_key` in your spec plus your dashboard bank is all you need. The API URL defaults to `https://api.hindsight.ai`.
 
 For a **self-hosted** server, override the URL in config:
 
@@ -171,7 +171,7 @@ Yes. The `recall_tags` and `recall_tags_match` config fields filter which memori
 
 ## Further reading
 
-- [What is agent memory?](https://vectorize.io/what-is-agent-memory): the concepts behind recall and retention.
+- [What is agent memory?](https://hindsight.ai/what-is-agent-memory): the concepts behind recall and retention.
 - [One memory for every AI tool](/blog/2026/04/07/one-memory-for-every-ai-tool): point multiple agents at the same bank.
 - [Inside retain()](/blog/2026/07/13/inside-retain-agent-memory): what happens under the hood when the agent calls `hindsight_retain`.
 - [Claude Code persistent memory](/blog/2026/05/06/claude-code-subagents-shared-memory): if you run Claude Code inside Omnigent.

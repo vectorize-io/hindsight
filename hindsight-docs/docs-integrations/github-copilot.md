@@ -6,7 +6,7 @@ description: "Add long-term memory to GitHub Copilot in VS Code with Hindsight v
 
 # GitHub Copilot
 
-Long-term memory for [GitHub Copilot](https://github.com/features/copilot) in VS Code, powered by [Hindsight](https://vectorize.io/hindsight). One command connects Copilot's agent mode to the Hindsight MCP server and adds a recall/retain rule — so Copilot recalls relevant memory at the start of a task and retains durable facts as it works.
+Long-term memory for [GitHub Copilot](https://github.com/features/copilot) in VS Code, powered by [Hindsight](https://hindsight.ai). One command connects Copilot's agent mode to the Hindsight MCP server and adds a recall/retain rule — so Copilot recalls relevant memory at the start of a task and retains durable facts as it works.
 
 [View Changelog →](/changelog/integrations/github-copilot)
 
@@ -21,7 +21,7 @@ VS Code Copilot supports two things this integration uses:
     "servers": {
       "hindsight": {
         "type": "http",
-        "url": "https://api.hindsight.vectorize.io/mcp/my-project/",
+        "url": "https://api.hindsight.ai/mcp/my-project/",
         "headers": { "Authorization": "Bearer hsk_..." }
       }
     }
@@ -40,7 +40,7 @@ hindsight-copilot init --api-token YOUR_HINDSIGHT_API_KEY --bank-id my-project
 
 `init` merges the `servers` entry into `./.vscode/mcp.json` and writes the rule into `./.github/copilot-instructions.md`. Reload VS Code, open Copilot Chat in **agent mode**, and start the `hindsight` MCP server from the chat's tools menu.
 
-Use a [Hindsight Cloud](https://hindsight.vectorize.io) key, or a self-hosted server with `--api-url http://localhost:8888` (no token needed for an open local server). If `mcp.json` has comments, `init` prints the snippet to paste instead — or run `hindsight-copilot init --print-only` anytime.
+Use a [Hindsight Cloud](https://hindsight.ai) key, or a self-hosted server with `--api-url http://localhost:8888` (no token needed for an open local server). If `mcp.json` has comments, `init` prints the snippet to paste instead — or run `hindsight-copilot init --print-only` anytime.
 
 ## Commands
 

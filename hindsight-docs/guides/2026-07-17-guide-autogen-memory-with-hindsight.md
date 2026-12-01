@@ -14,7 +14,7 @@ If you want **AutoGen memory with Hindsight**, the cleanest setup is the `hindsi
 
 This is a good fit for AutoGen because the framework is built around tools. Rather than a plugin or an external hook, memory becomes three tools the agent decides to call: `hindsight_retain`, `hindsight_recall`, and `hindsight_reflect`. The package is async-native, so it uses Hindsight's async client methods directly and works cleanly in AutoGen's async runtime.
 
-This guide walks through installing the package, creating a memory bank, wiring the tools into an `AssistantAgent`, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the package, creating a memory bank, wiring the tools into an `AssistantAgent`, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -32,7 +32,7 @@ Before you start, make sure you have:
 
 - Python 3.10 or newer
 - AutoGen installed (`autogen-agentchat` and `autogen-ext[openai]` for the OpenAI model client)
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 
 ## Step 1: Install the package
 
@@ -97,7 +97,7 @@ Wiring in the tools gives the agent three memory operations it can call on its o
 - **`hindsight_recall`** — Search long-term memory for relevant facts
 - **`hindsight_reflect`** — Synthesize a reasoned answer from memories
 
-Because these are ordinary AutoGen `FunctionTool` instances, the model decides when to call them, the same way it decides to call any other tool. For the lower-level behavior behind them, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+Because these are ordinary AutoGen `FunctionTool` instances, the model decides when to call them, the same way it decides to call any other tool. For the lower-level behavior behind them, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 If you only want some of them, include just the ones you need:
 
@@ -143,7 +143,7 @@ tools = create_hindsight_tools(
 )
 ```
 
-For multi-agent teams, give each agent its own bank or share one bank across a team — see the [integration docs](https://hindsight.vectorize.io/docs/integrations/autogen) for the full pattern list.
+For multi-agent teams, give each agent its own bank or share one bank across a team — see the [integration docs](https://hindsight.ai/oss/docs/integrations/autogen) for the full pattern list.
 
 ## Verify that memory is working
 
@@ -194,9 +194,9 @@ Point multiple agents at the same `bank_id`, or give each agent its own bank. Ta
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [AutoGen integration docs](https://hindsight.vectorize.io/docs/integrations/autogen)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [AutoGen integration docs](https://hindsight.ai/oss/docs/integrations/autogen)

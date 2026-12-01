@@ -15,7 +15,7 @@ from hindsight_openai_agents.config import (
 
 class TestDefaults:
     def test_default_api_url(self):
-        assert DEFAULT_HINDSIGHT_API_URL == "https://api.hindsight.vectorize.io"
+        assert DEFAULT_HINDSIGHT_API_URL == "https://api.hindsight.ai"
 
     def test_default_budget(self):
         assert DEFAULT_BUDGET == "mid"

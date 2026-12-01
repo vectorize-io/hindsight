@@ -8,7 +8,7 @@ It is optional. Without one, every operation works exactly as it always has; wit
 
 > **💡 Get one from Hindsight Inference**
 >
-[Hindsight Inference](https://inference.hindsight.vectorize.io) serves `hs-decide-1-flash`, a decision model trained for the judgments Hindsight makes, at $0.02 per million input tokens. It works with every operation, reflect and pages included. Sign in once and pick the `hindsight` provider:
+[Hindsight Inference](https://inference.hindsight.ai) serves `hs-decide-1-flash`, a decision model trained for the judgments Hindsight makes, at $0.02 per million input tokens. It works with every operation, reflect and pages included. Sign in once and pick the `hindsight` provider:
 
 ```bash
 hindsight-admin cloud login     # signs in to Hindsight Cloud and saves a key
@@ -166,7 +166,7 @@ Memories already stored need re-embedding after you switch embedding models. To 
 
 ## Next Steps
 
-- [**Hindsight Inference**](https://inference.hindsight.vectorize.io) — Get a key for `hs-decide-1-flash`
+- [**Hindsight Inference**](https://inference.hindsight.ai) — Get a key for `hs-decide-1-flash`
 - [**Hugging Face**](https://huggingface.co/hindsight-ai) — The open weights for all three models
 - [**Configuration › Decision model**](./configuration.md#decision-model) — Set it up, turn it off, tune it
 - [**Models › Decision Model**](./models.md#decision-model) — Providers and default models

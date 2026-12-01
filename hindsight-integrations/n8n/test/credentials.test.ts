@@ -18,7 +18,7 @@ describe("HindsightApi credentials", () => {
 
   it("defaults apiUrl to Hindsight Cloud", () => {
     const apiUrlProp = cred.properties.find((p) => p.name === "apiUrl");
-    expect(apiUrlProp?.default).toBe("https://api.hindsight.vectorize.io");
+    expect(apiUrlProp?.default).toBe("https://api.hindsight.ai");
   });
 
   it("marks apiKey as a password field", () => {

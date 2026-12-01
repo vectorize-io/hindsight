@@ -23,7 +23,7 @@ Hindsight now ships as an Agent Plugin. One portable bundle gives any supported 
 - Hindsight ships **one** plugin for the standard instead of N per-IDE configs. It carries the same `recall` / `retain` / `reflect` memory.
 - The bundle is three files: a manifest, an MCP server config, and a memory skill. It is **transport-only** — all memory logic stays server-side in Hindsight.
 - Set two env vars (`HINDSIGHT_API_KEY`, optional `HINDSIGHT_BANK_ID`) and the agent calls memory tools automatically, guided by the bundled skill.
-- Honest limitation: the standard covers Skills and MCP, not session hooks, so this is **explicit, tool-driven** memory. For fully automatic capture across coding agents, use the [Coding Agents integration](https://hindsight.vectorize.io/sdks/integrations/coding-agents) — it shares the same banks.
+- Honest limitation: the standard covers Skills and MCP, not session hooks, so this is **explicit, tool-driven** memory. For fully automatic capture across coding agents, use the [Coding Agents integration](https://hindsight.ai/oss/sdks/integrations/coding-agents) — it shares the same banks.
 
 ## What Agent Plugins actually is
 
@@ -51,7 +51,7 @@ agent-plugin/
 
 That is the whole thing. It is deliberately thin, because the memory engine already exists and is battle-tested — the plugin is just the standards-based front door to it.
 
-- **`mcp.json`** connects the client to Hindsight's built-in [MCP server](https://hindsight.vectorize.io/developer/mcp-server) over Streamable HTTP. It is transport-only: retrieval, consolidation, and reasoning all happen server-side.
+- **`mcp.json`** connects the client to Hindsight's built-in [MCP server](https://hindsight.ai/oss/developer/mcp-server) over Streamable HTTP. It is transport-only: retrieval, consolidation, and reasoning all happen server-side.
 - **`skills/hindsight-memory/SKILL.md`** is loaded into the agent's context so it knows *when* to reach for memory, not merely that the tools exist. This is the part most integrations skip, and it is the difference between an agent that has memory tools and an agent that actually uses them at the right moment.
 
 The entire plugin is MIT licensed and lives in the [Hindsight repo](https://github.com/vectorize-io/hindsight).
@@ -77,7 +77,7 @@ The plugin reads two environment variables, interpolated into `mcp.json`:
 | API key | `HINDSIGHT_API_KEY` | — | Your `hsk_...` key, sent as `Authorization: Bearer`. Required for Hindsight Cloud. |
 | Memory bank | `HINDSIGHT_BANK_ID` | `default` | The bank to read from and write to, sent as `X-Bank-Id`. Use one bank per user, project, or team. |
 
-Bank scope is worth a beat. The `mcp.json` endpoint is per-bank, so the agent never passes a `bank_id` argument — isolation is enforced by the connection, not by the model remembering to scope its calls. That is the same [per-user isolation model](https://hindsight.vectorize.io/blog/2026/08/04/per-user-multi-tenant-agent-memory) our multi-tenant users rely on, and the same reason [one bank per project or team](https://hindsight.vectorize.io/blog/2026/07/16/bank-strategy-agent-memory) keeps context relevant instead of bleeding across concerns.
+Bank scope is worth a beat. The `mcp.json` endpoint is per-bank, so the agent never passes a `bank_id` argument — isolation is enforced by the connection, not by the model remembering to scope its calls. That is the same [per-user isolation model](https://hindsight.ai/oss/blog/2026/08/04/per-user-multi-tenant-agent-memory) our multi-tenant users rely on, and the same reason [one bank per project or team](https://hindsight.ai/oss/blog/2026/07/16/bank-strategy-agent-memory) keeps context relevant instead of bleeding across concerns.
 
 One portability note: most clients substitute `${VAR}`, but some — VS Code and Cursor — expect `${env:VAR}`. If your client does not interpolate at all, paste the literal key and bank id into `mcp.json`.
 
@@ -85,15 +85,15 @@ One portability note: most clients substitute `${VAR}`, but some — VS Code and
 
 Here is the honest boundary. Agent Plugins `1.0.0` standardizes **Skills and MCP**, not session lifecycle hooks. So this plugin delivers **explicit, tool-driven** memory: the agent calls `recall` and `retain` when the skill tells it to, and that behavior is identical across every supported client.
 
-What it does not do is fire on its own before every prompt or automatically capture a session as it ends. That fully automatic experience needs deeper, tool-specific wiring. For coding work, that is exactly what the [Coding Agents integration](https://hindsight.vectorize.io/sdks/integrations/coding-agents) provides: one package that installs native memory across opencode, Cline, Kilo, Cursor CLI, Codex CLI, GitHub Copilot CLI, Claude Code, Grok Build, and more. It builds a per-repo memory bank automatically from git history and past sessions, then injects the relevant context as the agent works — no tools for the model to remember to call.
+What it does not do is fire on its own before every prompt or automatically capture a session as it ends. That fully automatic experience needs deeper, tool-specific wiring. For coding work, that is exactly what the [Coding Agents integration](https://hindsight.ai/oss/sdks/integrations/coding-agents) provides: one package that installs native memory across opencode, Cline, Kilo, Cursor CLI, Codex CLI, GitHub Copilot CLI, Claude Code, Grok Build, and more. It builds a per-repo memory bank automatically from git history and past sessions, then injects the relevant context as the agent works — no tools for the model to remember to call.
 
 The two approaches are not a fork. They read and write the **same Hindsight banks**, so context captured automatically by the Coding Agents integration is recalled by the portable plugin inside any Agent Plugins client, and vice versa. Pick portable-and-explicit or native-and-automatic per tool; the memory underneath is one store.
 
 ## Quick start
 
-The fast path is [Hindsight Cloud](https://ui.hindsight.vectorize.io): sign up free, grab an API key, nothing to self-host.
+The fast path is [Hindsight Cloud](https://ui.hindsight.ai): sign up free, grab an API key, nothing to self-host.
 
-1. Get your `hsk_...` key from [ui.hindsight.vectorize.io/connect](https://ui.hindsight.vectorize.io/connect).
+1. Get your `hsk_...` key from [ui.hindsight.ai/connect](https://ui.hindsight.ai/connect).
 2. Set the two environment variables the plugin reads:
 
    ```bash
@@ -105,17 +105,17 @@ The fast path is [Hindsight Cloud](https://ui.hindsight.vectorize.io): sign up f
 
 Once it is installed, ask the agent something that depends on past context, or tell it a durable preference. It calls `recall` and `retain` automatically, guided by the skill.
 
-**Self-hosting:** replace the host in `mcp.json` (`https://api.hindsight.vectorize.io`) with your own deployment's URL. A local server with the MCP endpoint open needs no API key.
+**Self-hosting:** replace the host in `mcp.json` (`https://api.hindsight.ai`) with your own deployment's URL. A local server with the MCP endpoint open needs no API key.
 
 ## Why this matters
 
 Standards are boring until they remove real work. A week ago, giving five different agents memory meant five integrations to build and maintain. Now it is one plugin that every compatible client loads the same way, and it stays in sync with the native integrations through shared banks.
 
-Memory is the layer that turns a capable-but-amnesiac agent into one that gets more useful the longer you work with it. Agent Plugins makes that layer portable. If you are running Codex, Cursor, Copilot, Kiro, or VS Code, you can give it long-term memory today — [start here](https://ui.hindsight.vectorize.io).
+Memory is the layer that turns a capable-but-amnesiac agent into one that gets more useful the longer you work with it. Agent Plugins makes that layer portable. If you are running Codex, Cursor, Copilot, Kiro, or VS Code, you can give it long-term memory today — [start here](https://ui.hindsight.ai).
 
 ---
 
 **Learn more:**
 - [Agent Plugins standard](https://agent-plugins.org) — the spec and guides
 - [Introducing Agent Plugins](https://vercel.com/blog/introducing-agent-plugins) — Vercel's announcement
-- [Hindsight MCP Server reference](https://hindsight.vectorize.io/developer/mcp-server) — every tool the plugin exposes
+- [Hindsight MCP Server reference](https://hindsight.ai/oss/developer/mcp-server) — every tool the plugin exposes

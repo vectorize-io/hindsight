@@ -387,7 +387,7 @@ def main() -> None:
         help="Path to the Cursor project (default: current directory)",
     )
     init_p.add_argument("--force", action="store_true", help="Overwrite existing installation")
-    init_p.add_argument("--api-url", default=None, help="Hindsight API URL (e.g. https://api.hindsight.vectorize.io)")
+    init_p.add_argument("--api-url", default=None, help="Hindsight API URL (e.g. https://api.hindsight.ai)")
     init_p.add_argument("--api-token", default=None, help="Hindsight API token")
     init_p.add_argument("--bank-id", default="cursor", help="Memory bank ID (default: cursor)")
     init_p.add_argument("--no-mcp", action="store_true", help="Skip MCP integration setup")

@@ -1,6 +1,6 @@
 # Hindsight for Zapier
 
-A [Zapier](https://zapier.com) app that brings [Hindsight](https://hindsight.vectorize.io) long-term memory into your Zaps — store content, search memories, get grounded answers, and start Zaps from memory events.
+A [Zapier](https://zapier.com) app that brings [Hindsight](https://hindsight.ai/oss) long-term memory into your Zaps — store content, search memories, get grounded answers, and start Zaps from memory events.
 
 Built with the [Zapier Platform CLI](https://platform.zapier.com/). The source lives in the Hindsight monorepo for versioning and CI; the app itself is published to Zapier's platform with `zapier-platform push` / `zapier-platform promote` (see [Publishing](#publishing)).
 
@@ -30,7 +30,7 @@ The **Bank** field on every action/trigger is a dynamic dropdown populated from 
 API-key auth. Provide:
 
 - **API Key** — your Hindsight key (starts with `hsk_`), sent as `Authorization: Bearer <key>`. Required for Hindsight Cloud; **optional** — leave it blank — for a self-hosted instance running without authentication.
-- **API URL** — defaults to Hindsight Cloud (`https://api.hindsight.vectorize.io`); set it to your own instance for self-hosted (e.g. `http://localhost:8888`).
+- **API URL** — defaults to Hindsight Cloud (`https://api.hindsight.ai`); set it to your own instance for self-hosted (e.g. `http://localhost:8888`).
 
 ### Self-hosted
 
@@ -52,7 +52,7 @@ Live checks against a real instance. `zapier invoke` reads credentials from a lo
 ```bash
 # `zapier invoke` reads auth fields from .env with an `authData_` prefix.
 # Hindsight Cloud:
-printf "authData_apiKey=hsk_your_key\nauthData_apiUrl=https://api.hindsight.vectorize.io\n" > .env
+printf "authData_apiKey=hsk_your_key\nauthData_apiUrl=https://api.hindsight.ai\n" > .env
 # …or self-hosted without auth:
 printf "authData_apiKey=\nauthData_apiUrl=http://localhost:8888\n" > .env
 

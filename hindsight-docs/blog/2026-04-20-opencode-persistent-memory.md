@@ -21,7 +21,7 @@ OpenCode gives you a fast, terminal-native AI coding agent. But every session st
 - Relevant memory is injected on the first prompt of a session, so the agent has context before it starts working
 - Your conversations and your repo's git history flow into memory in the background — no setup step, no explicit save
 - Each repository gets its own memory bank by default, shared by every coding agent you use on it
-- Works with [Hindsight Cloud](https://ui.hindsight.vectorize.io) (the default), a self-hosted server, or a local daemon
+- Works with [Hindsight Cloud](https://ui.hindsight.ai) (the default), a self-hosted server, or a local daemon
 
 ---
 
@@ -96,7 +96,7 @@ On a terminal, `install` asks once where memory should live. Scripted installs p
 
 **Option A: Hindsight Cloud** (the default)
 
-Sign up at [Hindsight Cloud](https://ui.hindsight.vectorize.io), generate an API token, and pass it to the installer:
+Sign up at [Hindsight Cloud](https://ui.hindsight.ai), generate an API token, and pass it to the installer:
 
 ```bash
 npx @vectorize-io/hindsight-coding-agents install opencode --server cloud --api-token <token>
@@ -166,7 +166,7 @@ OpenCode reads the file when it loads the plugin, so restart OpenCode after an e
 
 | Setting | Default | What it does |
 |---|---|---|
-| `apiUrl` | `https://api.hindsight.vectorize.io` | Hindsight API base URL (`http://localhost:8888` for a local server) |
+| `apiUrl` | `https://api.hindsight.ai` | Hindsight API base URL (`http://localhost:8888` for a local server) |
 | `apiToken` | — | Bearer token for Hindsight Cloud |
 | `bankId` | — | Explicit static bank; unset means one bank per repo |
 | `bankIdTemplate` | `"coding-agent::{gitProject}"` | Format of the per-repo bank ID |
@@ -241,7 +241,7 @@ The plugin is most valuable when you have ongoing project work where decisions, 
 
 ## Next Steps
 
-- **[Sign up for Hindsight Cloud](https://ui.hindsight.vectorize.io)** — zero-config hosting, ready in seconds
+- **[Sign up for Hindsight Cloud](https://ui.hindsight.ai)** — zero-config hosting, ready in seconds
 - Install the plugin: `npx @vectorize-io/hindsight-coding-agents install opencode`
 - Read the [Coding Agents integration reference](/sdks/integrations/coding-agents) for full configuration details
 - Try the [quickstart](/developer/api/quickstart) if you prefer self-hosting

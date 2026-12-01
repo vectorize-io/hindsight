@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
-DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.vectorize.io"
+DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.ai"
 HINDSIGHT_API_URL_ENV = "HINDSIGHT_API_URL"
 HINDSIGHT_API_KEY_ENV = "HINDSIGHT_API_KEY"
 HINDSIGHT_API_TOKEN_ENV = "HINDSIGHT_API_TOKEN"
@@ -65,7 +65,7 @@ def configure(
         from hindsight_agentcore import configure
 
         configure(
-            hindsight_api_url="https://api.hindsight.vectorize.io",
+            hindsight_api_url="https://api.hindsight.ai",
             api_key=os.environ["HINDSIGHT_API_KEY"],
         )
     """

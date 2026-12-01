@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.vectorize.io"
+DEFAULT_HINDSIGHT_API_URL = "https://api.hindsight.ai"
 # The user's cross-project memory bank. Also the historical single-bank default,
 # so an existing setup keeps working — it simply becomes the global bank.
 DEFAULT_GLOBAL_BANK = "devin-desktop"

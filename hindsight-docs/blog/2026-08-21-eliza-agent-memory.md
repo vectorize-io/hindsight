@@ -13,7 +13,7 @@ hide_table_of_contents: true
 
 [elizaOS](https://github.com/elizaOS/eliza) agents are built to run around the clock. You define a character, wire up a few plugins, and the agent lives in a Discord server or a Telegram group or on X, answering whoever talks to it, forever. Which surfaces a problem the coding-assistant crowd rarely hits at the same scale: an always-on agent talks to *everyone*, and without long-term memory it meets each of them as a stranger, every single time.
 
-Today the [`@vectorize-io/hindsight-eliza`](https://www.npmjs.com/package/@vectorize-io/hindsight-eliza) plugin gives an elizaOS agent persistent memory backed by [Hindsight](https://hindsight.vectorize.io), and it does it with the two seams elizaOS already exposes: a provider and an evaluator.
+Today the [`@vectorize-io/hindsight-eliza`](https://www.npmjs.com/package/@vectorize-io/hindsight-eliza) plugin gives an elizaOS agent persistent memory backed by [Hindsight](https://hindsight.ai/oss), and it does it with the two seams elizaOS already exposes: a provider and an evaluator.
 
 <!-- truncate -->
 
@@ -111,13 +111,13 @@ export const character = {
 };
 ```
 
-That is the whole thing: both the recall provider and the retain evaluator are on the moment the agent runs. Memory can live in [Hindsight Cloud](https://ui.hindsight.vectorize.io) or a server you host yourself, and because Hindsight is MIT licensed and self-hosts in one Docker command, a whole fleet of elizaOS agents can run with persistent memory entirely on your own hardware. For the full walkthrough and a verification flow, follow the [elizaOS memory guide](https://hindsight.vectorize.io/guides/2026/07/17/guide-eliza-memory-with-hindsight).
+That is the whole thing: both the recall provider and the retain evaluator are on the moment the agent runs. Memory can live in [Hindsight Cloud](https://ui.hindsight.ai) or a server you host yourself, and because Hindsight is MIT licensed and self-hosts in one Docker command, a whole fleet of elizaOS agents can run with persistent memory entirely on your own hardware. For the full walkthrough and a verification flow, follow the [elizaOS memory guide](https://hindsight.ai/oss/guides/2026/07/17/guide-eliza-memory-with-hindsight).
 
-Give your always-on agent a memory that survives its restarts and keeps every user separate. Start free on [Hindsight Cloud](https://ui.hindsight.vectorize.io).
+Give your always-on agent a memory that survives its restarts and keeps every user separate. Start free on [Hindsight Cloud](https://ui.hindsight.ai).
 
 ---
 
 **Learn more:**
-- [elizaOS integration docs](https://hindsight.vectorize.io/sdks/integrations/eliza) — the provider, the evaluator, and every option
-- [Guide: Add elizaOS Memory with Hindsight](https://hindsight.vectorize.io/guides/2026/07/17/guide-eliza-memory-with-hindsight) — step-by-step setup and verification
-- [One Bank or Many? Structuring Agent Memory](https://hindsight.vectorize.io/blog/2026/07/16/bank-strategy-agent-memory) — how to scope memory per user, per room, or shared
+- [elizaOS integration docs](https://hindsight.ai/oss/sdks/integrations/eliza) — the provider, the evaluator, and every option
+- [Guide: Add elizaOS Memory with Hindsight](https://hindsight.ai/oss/guides/2026/07/17/guide-eliza-memory-with-hindsight) — step-by-step setup and verification
+- [One Bank or Many? Structuring Agent Memory](https://hindsight.ai/oss/blog/2026/07/16/bank-strategy-agent-memory) — how to scope memory per user, per room, or shared

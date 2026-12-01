@@ -41,7 +41,7 @@ from ...banner import GRADIENT_END, GRADIENT_START, LOGO
 from .chatgpt_auth import _print_now, _state_matches, _write_private
 from .oauth_store_lock import oauth_store_lock
 
-CLOUD_URL = "https://ui.hindsight.vectorize.io"
+CLOUD_URL = "https://ui.hindsight.ai"
 HOME = Path("~/.hindsight/cloud").expanduser()
 CONNECT_PATH = "/connect/desktop"
 CALLBACK_PATH = "/callback"

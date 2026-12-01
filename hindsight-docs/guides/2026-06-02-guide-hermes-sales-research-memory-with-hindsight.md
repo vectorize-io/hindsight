@@ -151,6 +151,6 @@ No. It complements them by giving Hermes a working memory layer during research 
 
 ## Next Steps
 
-- Start with [the Hermes integration docs](https://hindsight.vectorize.io/sdks/integrations/hermes)
+- Start with [the Hermes integration docs](https://hindsight.ai/oss/sdks/integrations/hermes)
 - Read [single bank vs multi-bank with Hindsight](/guides/2026/04/16/comparison-single-bank-vs-multi-bank-hindsight)
-- Use [Hindsight Cloud](https://hindsight.vectorize.io) if you want account memory across devices and teammates
+- Use [Hindsight Cloud](https://hindsight.ai) if you want account memory across devices and teammates

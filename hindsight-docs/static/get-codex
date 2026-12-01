@@ -3,16 +3,16 @@
 # Install Hindsight Memory for OpenAI Codex CLI
 #
 # Usage:
-#   curl -fsSL https://hindsight.vectorize.io/get-codex | bash
+#   curl -fsSL https://hindsight.ai/oss/get-codex | bash
 #
 # Options:
 #   --uninstall    Remove Hindsight hooks
 #   --mode <mode>  Mode: local (default) or cloud
 #
 # Examples:
-#   curl -fsSL https://hindsight.vectorize.io/get-codex | bash
-#   curl -fsSL https://hindsight.vectorize.io/get-codex | bash -s -- --mode cloud
-#   curl -fsSL https://hindsight.vectorize.io/get-codex | bash -s -- --uninstall
+#   curl -fsSL https://hindsight.ai/oss/get-codex | bash
+#   curl -fsSL https://hindsight.ai/oss/get-codex | bash -s -- --mode cloud
+#   curl -fsSL https://hindsight.ai/oss/get-codex | bash -s -- --uninstall
 #
 
 set -e
@@ -106,7 +106,7 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         --help|-h)
-            echo "Usage: curl -fsSL https://hindsight.vectorize.io/get-codex | bash [-s -- OPTIONS]"
+            echo "Usage: curl -fsSL https://hindsight.ai/oss/get-codex | bash [-s -- OPTIONS]"
             echo ""
             echo "Options:"
             echo "  --mode <mode>    Mode: local (default) or cloud"
@@ -258,10 +258,10 @@ fi
 if [ "$MODE" = "cloud" ]; then
     print_step "Configuring Hindsight Cloud connection"
 
-    DEFAULT_CLOUD_URL="https://api.hindsight.vectorize.io"
+    DEFAULT_CLOUD_URL="https://api.hindsight.ai"
 
     echo -e "${DIM}Enter your Hindsight Cloud connection details.${NC}"
-    echo -e "${DIM}Get these from https://ui.hindsight.vectorize.io${NC}"
+    echo -e "${DIM}Get these from https://ui.hindsight.ai${NC}"
     echo ""
 
     if [ -t 0 ]; then
@@ -385,7 +385,7 @@ echo ""
 echo -e "  ${DIM}Start a new Codex session to activate.${NC}"
 echo ""
 echo -e "  ${DIM}Uninstall:${NC}"
-echo -e "    ${CYAN}curl -fsSL https://hindsight.vectorize.io/get-codex | bash -s -- --uninstall${NC}"
+echo -e "    ${CYAN}curl -fsSL https://hindsight.ai/oss/get-codex | bash -s -- --uninstall${NC}"
 echo ""
-echo -e "  ${DIM}Documentation:${NC} ${BLUE}https://hindsight.vectorize.io/sdks/integrations/codex${NC}"
+echo -e "  ${DIM}Documentation:${NC} ${BLUE}https://hindsight.ai/oss/sdks/integrations/codex${NC}"
 echo ""

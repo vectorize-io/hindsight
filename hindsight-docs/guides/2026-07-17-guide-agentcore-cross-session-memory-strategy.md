@@ -14,7 +14,7 @@ If you want **cross-session memory** for Amazon Bedrock AgentCore, the decision 
 
 This is a strategy guide, not an install walkthrough. The `hindsight-agentcore` adapter already gives you a clean recall → execute → retain loop around each turn. What it cannot decide for you is the scope of your memory: whether "this user" means one person, one tenant, one agent persona, or some combination. That choice is what makes memory persist across sessions or fragment into per-session islands.
 
-The rest of this guide covers the trade-offs: session (short-term) memory versus long-term memory, how to pick the stable identity that becomes your Hindsight bank, how to keep users isolated from each other, and how to handle multi-agent setups. Keep [the AgentCore integration docs](https://hindsight.vectorize.io/docs/integrations/agentcore) and [the docs home](https://hindsight.vectorize.io/docs) nearby while you decide.
+The rest of this guide covers the trade-offs: session (short-term) memory versus long-term memory, how to pick the stable identity that becomes your Hindsight bank, how to keep users isolated from each other, and how to handle multi-agent setups. Keep [the AgentCore integration docs](https://hindsight.ai/oss/docs/integrations/agentcore) and [the docs home](https://hindsight.ai/oss/docs) nearby while you decide.
 
 <!-- truncate -->
 
@@ -65,7 +65,7 @@ The critical rule: never use a client-supplied identifier you have not validated
 
 ## Connect AgentCore to Hindsight
 
-Installation and the concrete `configure(...)` / `HindsightRuntimeAdapter` wiring are already covered end to end in the setup guide. This guide is about strategy, so rather than repeat it, follow [Add AgentCore Runtime Memory with Hindsight](https://hindsight.vectorize.io/guides/2026/05/04/guide-agentcore-memory-with-hindsight) to install `hindsight-agentcore`, point it at Hindsight Cloud or a self-hosted endpoint, and wire the recall → execute → retain loop into your handler. Come back here for the bank-scoping decisions.
+Installation and the concrete `configure(...)` / `HindsightRuntimeAdapter` wiring are already covered end to end in the setup guide. This guide is about strategy, so rather than repeat it, follow [Add AgentCore Runtime Memory with Hindsight](https://hindsight.ai/oss/guides/2026/05/04/guide-agentcore-memory-with-hindsight) to install `hindsight-agentcore`, point it at Hindsight Cloud or a self-hosted endpoint, and wire the recall → execute → retain loop into your handler. Come back here for the bank-scoping decisions.
 
 ## Multi-agent and per-user isolation
 
@@ -130,10 +130,10 @@ The user ID is part of the bank ID, so different users resolve to different bank
 
 ## Next Steps
 
-- Follow the [AgentCore setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-agentcore-memory-with-hindsight) for installation and wiring
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted memory backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [AgentCore integration docs](https://hindsight.vectorize.io/docs/integrations/agentcore)
+- Follow the [AgentCore setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-agentcore-memory-with-hindsight) for installation and wiring
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted memory backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [AgentCore integration docs](https://hindsight.ai/oss/docs/integrations/agentcore)

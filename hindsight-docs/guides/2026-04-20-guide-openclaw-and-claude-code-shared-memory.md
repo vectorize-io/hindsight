@@ -12,7 +12,7 @@ If you want **OpenClaw and Claude Code shared memory**, the trick is not install
 
 This setup is useful when one workflow spans both tools. You might discuss product requirements with an OpenClaw assistant, switch to Claude Code to implement them, then return to OpenClaw for status updates. Without shared memory, each tool starts from zero. With a shared bank, they can reuse the same project facts, preferences, and working context.
 
-This guide shows the safest way to wire that up, when to use a fixed shared `bankId`, how to keep the bank narrow enough to stay useful, and how to test that context really moves from one tool to the other. Keep the [OpenClaw integration docs](https://hindsight.vectorize.io/docs/integrations/openclaw), the [Claude Code post](https://hindsight.vectorize.io/blog/claude-code-persistent-memory), and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) open while you configure it.
+This guide shows the safest way to wire that up, when to use a fixed shared `bankId`, how to keep the bank narrow enough to stay useful, and how to test that context really moves from one tool to the other. Keep the [OpenClaw integration docs](https://hindsight.ai/oss/docs/integrations/openclaw), the [Claude Code post](https://hindsight.ai/oss/blog/claude-code-persistent-memory), and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) open while you configure it.
 
 <!-- truncate -->
 
@@ -33,7 +33,7 @@ Before you share memory between tools, make sure:
 - Claude Code has the Hindsight plugin installed.
 - You understand which project or team should own the shared bank.
 
-If you still need the base setup, start with the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart), the [OpenClaw integration docs](https://hindsight.vectorize.io/docs/integrations/openclaw), the [docs home](https://hindsight.vectorize.io/docs), and the [Retain API reference](https://hindsight.vectorize.io/docs/api/retain).
+If you still need the base setup, start with the [quickstart guide](https://hindsight.ai/oss/docs/quickstart), the [OpenClaw integration docs](https://hindsight.ai/oss/docs/integrations/openclaw), the [docs home](https://hindsight.ai/oss/docs), and the [Retain API reference](https://hindsight.ai/oss/docs/api/retain).
 
 ## Step by step
 
@@ -81,7 +81,7 @@ In the Claude Code Hindsight plugin config, use the same `bankId` and the same b
 
 ```json
 {
-  "hindsightApiUrl": "https://api.hindsight.vectorize.io",
+  "hindsightApiUrl": "https://api.hindsight.ai",
   "hindsightApiToken": "YOUR_TOKEN",
   "bankId": "team-product-alpha",
   "retainMission": "Extract durable project decisions, coding conventions, important constraints, and user preferences that should help across chat and coding sessions."
@@ -106,7 +106,7 @@ They should avoid storing:
 - duplicate logs
 - one-off operational noise
 
-This is where the [team shared memory post](https://hindsight.vectorize.io/blog/team-shared-memory-ai-coding-agents) and [Adding memory to Codex with Hindsight](https://hindsight.vectorize.io/blog/adding-memory-to-codex-with-hindsight) are helpful, because they show what a useful shared bank looks like in practice.
+This is where the [team shared memory post](https://hindsight.ai/oss/blog/team-shared-memory-ai-coding-agents) and [Adding memory to Codex with Hindsight](https://hindsight.ai/oss/blog/adding-memory-to-codex-with-hindsight) are helpful, because they show what a useful shared bank looks like in practice.
 
 ### 5. Test both directions
 
@@ -177,8 +177,8 @@ Yes, when the workflow is active and ongoing. Manual notes still matter, but sha
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want one backend shared between chat and coding tools.
-- Keep the [OpenClaw integration docs](https://hindsight.vectorize.io/docs/integrations/openclaw) and the [Claude Code persistent memory post](https://hindsight.vectorize.io/blog/claude-code-persistent-memory) open while you configure both sides.
-- Use the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) if you still need a Hindsight server.
-- Review the [Recall API reference](https://hindsight.vectorize.io/docs/api/recall) and [Retain API reference](https://hindsight.vectorize.io/docs/api/retain) to tune how much context moves between tools.
-- Read [Team Shared Memory for AI Coding Agents](https://hindsight.vectorize.io/blog/team-shared-memory-ai-coding-agents) if you want to expand the pattern to a whole team.
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want one backend shared between chat and coding tools.
+- Keep the [OpenClaw integration docs](https://hindsight.ai/oss/docs/integrations/openclaw) and the [Claude Code persistent memory post](https://hindsight.ai/oss/blog/claude-code-persistent-memory) open while you configure both sides.
+- Use the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) if you still need a Hindsight server.
+- Review the [Recall API reference](https://hindsight.ai/oss/docs/api/recall) and [Retain API reference](https://hindsight.ai/oss/docs/api/retain) to tune how much context moves between tools.
+- Read [Team Shared Memory for AI Coding Agents](https://hindsight.ai/oss/blog/team-shared-memory-ai-coding-agents) if you want to expand the pattern to a whole team.

@@ -17,7 +17,7 @@ from hermes_cli.urllib_security import open_credentialed_url
 
 logger = logging.getLogger(__name__)
 
-# Same file that powers hindsight.vectorize.io/templates.
+# Same file that powers hindsight.ai/oss/templates.
 _DEFAULT_CATALOG_URL = (
     "https://raw.githubusercontent.com/vectorize-io/hindsight/main/hindsight-docs/src/data/templates.json"
 )
@@ -154,5 +154,5 @@ def run_template_step(*, api_url: str, bank_id: str, api_key: str | None, select
         log(f"  ✓ Applied '{entry.get('name', entry['id'])}' template to bank '{bank_id}'")
         return entry["id"]
     except Exception as e:
-        log(f"  ⚠ Could not apply template ({e}). You can apply one later from hindsight.vectorize.io/templates.")
+        log(f"  ⚠ Could not apply template ({e}). You can apply one later from hindsight.ai/oss/templates.")
         return None

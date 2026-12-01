@@ -82,8 +82,7 @@ class HindsightRecall_Tools implements INode {
   async init(nodeData: INodeData, _: string, options: ICommonObject): Promise<unknown> {
     const credentialData = await getCredentialData(nodeData.credential ?? "", options);
     const apiUrl =
-      getCredentialParam("apiUrl", credentialData, nodeData) ||
-      "https://api.hindsight.vectorize.io";
+      getCredentialParam("apiUrl", credentialData, nodeData) || "https://api.hindsight.ai";
     const apiKey = getCredentialParam("apiKey", credentialData, nodeData);
 
     const defaultBankId = (nodeData.inputs?.bankId as string) || "";

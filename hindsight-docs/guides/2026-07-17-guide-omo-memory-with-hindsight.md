@@ -14,7 +14,7 @@ If you want **OMO (oh-my-openagent) memory with Hindsight**, the cleanest setup 
 
 This is a good fit for OMO because OMO exposes lifecycle hook events — `SessionStart`, `UserPromptSubmit`, `Stop`, `SubagentStop`, and `SessionEnd`. The plugin uses all five: it queries Hindsight on every user prompt and injects results as `additionalContext`, then reads the session transcript on stop and POSTs it to Hindsight. Because OMO delegates to sub-agents, the `SubagentStop` hook also captures what those delegated sub-agents learned.
 
-This guide walks through installing the hooks, pointing OMO at your Hindsight backend, understanding per-project bank isolation, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the hooks, pointing OMO at your Hindsight backend, understanding per-project bank isolation, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the hooks, pointing OMO at your Hindsight ba
 Before you start, make sure you have:
 
 - OMO ([oh-my-openagent](https://github.com/code-yeongyu/oh-my-openagent)) installed and working
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - Python 3 available (the hooks are pure Python stdlib, no `pip install` required)
 
 ## Step 1: Install the hooks
@@ -116,7 +116,7 @@ On `Stop` and `SubagentStop`, the hook reads the session transcript, strips prev
 
 All hooks degrade gracefully: if Hindsight is unreachable, OMO keeps working normally without memory.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Per-project memory banks
 
@@ -185,9 +185,9 @@ Yes. OMO delegates to sub-agents (Claude Code, Codex, OpenCode), and the `Subage
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [OMO integration docs](https://hindsight.vectorize.io/docs/integrations/omo)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [OMO integration docs](https://hindsight.ai/oss/docs/integrations/omo)

@@ -11,7 +11,7 @@ hide_table_of_contents: true
 
 ![The patterns teams build with agent memory: coding, products, voice, chat, frameworks, automations](/img/blog/agent-memory-use-cases.png)
 
-"Agent memory" sounds abstract until you notice it is the same fix applied to a dozen different problems. Any time an agent should remember something past the current session, and today starts from a blank slate, that is a memory-shaped hole. [Hindsight](https://vectorize.io/hindsight) fills it with the same three operations everywhere: `retain` to write, `recall` to read, `reflect` to reason. What changes from one use case to the next is not the primitive, it is who the memory belongs to and where it surfaces.
+"Agent memory" sounds abstract until you notice it is the same fix applied to a dozen different problems. Any time an agent should remember something past the current session, and today starts from a blank slate, that is a memory-shaped hole. [Hindsight](https://hindsight.ai) fills it with the same three operations everywhere: `retain` to write, `recall` to read, `reflect` to reason. What changes from one use case to the next is not the primitive, it is who the memory belongs to and where it surfaces.
 
 Here are the agent memory use cases people actually build, each with a concrete example.
 

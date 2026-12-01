@@ -38,7 +38,7 @@ module.exports = {
       // there fails the connection test (401), as expected.
       required: false,
       helpText:
-        "Your Hindsight API key (starts with `hsk_`). Required for Hindsight Cloud; leave blank for a self-hosted instance running without authentication. Create one at https://ui.hindsight.vectorize.io.",
+        "Your Hindsight API key (starts with `hsk_`). Required for Hindsight Cloud; leave blank for a self-hosted instance running without authentication. Create one at https://ui.hindsight.ai.",
     },
     {
       key: "apiUrl",

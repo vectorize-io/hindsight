@@ -22,7 +22,7 @@ The `hindsight-devin-desktop` integration adds persistent long-term memory to De
 - Devin Desktop (formerly Windsurf) has no third-party lifecycle hooks, so memory is wired through MCP plus a rule, not hook scripts.
 - `hindsight-devin-desktop init` connects the Hindsight **remote MCP server** (Devin gets `recall` / `retain` / `reflect` tools) and writes one **always-on rule** to `.devin/rules/hindsight.md`.
 - The rule tells Devin to `recall` at the start of each task and `retain` durable facts as it works.
-- No local daemon, no plugin scripts, no per-turn hooks. The MCP endpoint connects straight to [Hindsight Cloud](https://hindsight.vectorize.io) or your self-hosted server.
+- No local daemon, no plugin scripts, no per-turn hooks. The MCP endpoint connects straight to [Hindsight Cloud](https://hindsight.ai) or your self-hosted server.
 - This is **model-driven memory**: the rule rides in every request, but the actual recall/retain calls are Devin's decision. That's the main tradeoff versus deterministic hook-based integrations.
 
 ## Why Devin Desktop Needs Persistent Memory
@@ -43,7 +43,7 @@ Devin Desktop gives third parties two integration points, and `hindsight-devin-d
 {
   "mcpServers": {
     "hindsight": {
-      "serverUrl": "https://api.hindsight.vectorize.io/mcp/my-project/",
+      "serverUrl": "https://api.hindsight.ai/mcp/my-project/",
       "headers": { "Authorization": "Bearer hsk_..." }
     }
   }
@@ -88,7 +88,7 @@ Three commands cover the lifecycle: `hindsight-devin-desktop init` adds the MCP 
 
 ## Cloud or Self-Hosted
 
-By default the integration points at Hindsight Cloud (`https://api.hindsight.vectorize.io`), which needs an API key from your dashboard. To run against your own server, pass `--api-url`. If it's an open local server, you can skip the token entirely:
+By default the integration points at Hindsight Cloud (`https://api.hindsight.ai`), which needs an API key from your dashboard. To run against your own server, pass `--api-url`. If it's an open local server, you can skip the token entirely:
 
 ```bash
 hindsight-devin-desktop init --api-url http://localhost:8888 --bank-id my-project
@@ -124,7 +124,7 @@ Yes. Pass `--api-url` (or set `HINDSIGHT_API_URL`) to point at your server. For 
 
 ## Further reading
 
-- [What is agent memory?](https://vectorize.io/what-is-agent-memory): the foundational concepts behind recall, retention, and memory banks.
-- [Best AI agent memory systems](https://vectorize.io/articles/best-ai-agent-memory-systems): how the major agent memory frameworks compare.
+- [What is agent memory?](https://hindsight.ai/what-is-agent-memory): the foundational concepts behind recall, retention, and memory banks.
+- [Best AI agent memory systems](https://hindsight.ai/articles/best-ai-agent-memory-systems): how the major agent memory frameworks compare.
 - [Cursor persistent memory](/blog/2026/06/12/cursor-persistent-memory): the hook-based sibling integration for the Cursor editor and CLI.
 - [One memory for every AI tool](/blog/2026/04/07/one-memory-for-every-ai-tool): point Devin and your other agents at the same bank.

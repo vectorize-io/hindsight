@@ -602,9 +602,9 @@ The point of `bankGranularity` is not to make sharing the default. It is to make
 
 If you are deciding how to structure this beyond Paperclip, these are the places to go next:
 
-- [One Bank or Many? A Field Guide to Structuring Agent Memory](https://hindsight.vectorize.io/blog/2026/07/16/bank-strategy-agent-memory) for the underlying question: when two things should share a Hindsight bank, and when a new bank is a real isolation boundary.
-- [One Bank, Two Audiences, Two Briefs](https://hindsight.vectorize.io/blog/2026/09/30/per-scope-consolidation-strategies) for how observation scopes let one bank serve different audiences with different consolidation rules.
-- [Give Every Hermes Bot Its Own Memory](https://hindsight.vectorize.io/blog/2026/08/18/hermes-bot-mode-memory) for the closest prior multi-agent example, where independent bots can use private banks or deliberately share a room's memory.
+- [One Bank or Many? A Field Guide to Structuring Agent Memory](https://hindsight.ai/oss/blog/2026/07/16/bank-strategy-agent-memory) for the underlying question: when two things should share a Hindsight bank, and when a new bank is a real isolation boundary.
+- [One Bank, Two Audiences, Two Briefs](https://hindsight.ai/oss/blog/2026/09/30/per-scope-consolidation-strategies) for how observation scopes let one bank serve different audiences with different consolidation rules.
+- [Give Every Hermes Bot Its Own Memory](https://hindsight.ai/oss/blog/2026/08/18/hermes-bot-mode-memory) for the closest prior multi-agent example, where independent bots can use private banks or deliberately share a room's memory.
 - [Paperclip](https://github.com/paperclipai/paperclip) for the project's organisation, delegation, permissions, and plugin model, which is the other half of the boundary.
 
 The useful mental model is simple.

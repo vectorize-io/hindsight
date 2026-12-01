@@ -1,12 +1,12 @@
 # Hindsight × OMO (oh-my-openagent)
 
-Long-term memory for [OMO](https://github.com/code-yeongyu/oh-my-openagent) agents via [Hindsight](https://hindsight.vectorize.io). Automatically recalls relevant context before each prompt and retains session learnings for future use.
+Long-term memory for [OMO](https://github.com/code-yeongyu/oh-my-openagent) agents via [Hindsight](https://hindsight.ai/oss). Automatically recalls relevant context before each prompt and retains session learnings for future use.
 
 ## Setup
 
 ### 1. Get an API key
 
-Sign up at [hindsight.vectorize.io](https://hindsight.vectorize.io) and create an API key (`hsk_...`).
+Sign up at [hindsight.ai/oss](https://hindsight.ai/oss) and create an API key (`hsk_...`).
 
 ### 2. Install the integration
 
@@ -100,7 +100,7 @@ Settings are loaded in order (later wins):
 
 | Setting | Env Var | Default | Description |
 |---|---|---|---|
-| `hindsightApiUrl` | `HINDSIGHT_API_URL` | `https://api.hindsight.vectorize.io` | API endpoint |
+| `hindsightApiUrl` | `HINDSIGHT_API_URL` | `https://api.hindsight.ai` | API endpoint |
 | `hindsightApiToken` | `HINDSIGHT_API_TOKEN` | — | API key (`hsk_...`), required for cloud |
 | `bankId` | `HINDSIGHT_BANK_ID` | `omo` | Memory bank name |
 | `autoRecall` | `HINDSIGHT_AUTO_RECALL` | `true` | Auto-recall before prompts |

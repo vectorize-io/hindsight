@@ -21,7 +21,7 @@ Hermes plus Hindsight is the exception. The model weights are open, the agent is
 
 - **The model:** any open-weights model you can serve locally with Ollama, vLLM, or llama.cpp. We recommend `gpt-oss-20b`, OpenAI's Apache-2.0 open model: 128K context, native tool calling, about 13 GB, and the top model on our own retain leaderboard.
 - **The agent:** [Hermes Agent](https://github.com/NousResearch/hermes-agent) is MIT-licensed and model-agnostic. It talks to any OpenAI-compatible endpoint, so it drives your local model with no code changes.
-- **The memory:** [Hindsight](https://vectorize.io/hindsight) is MIT-licensed. Self-host it with Docker or pip. Embeddings and reranking run locally by default, and the same local model can do its extraction, so a self-hosted server needs no external calls and no API key.
+- **The memory:** [Hindsight](https://hindsight.ai) is MIT-licensed. Self-host it with Docker or pip. Embeddings and reranking run locally by default, and the same local model can do its extraction, so a self-hosted server needs no external calls and no API key.
 - **It fits a laptop:** the whole stack runs on an M3 Max (36 GB). In my test, retain took about 8 seconds and recall under a second. Numbers below.
 - **The honest caveats:** the model needs at least 64K context (raise Ollama's default), automatic recall/retain needs a recent Hermes Agent build, and a self-hostable open model will not match a frontier API model on the hardest tasks. Details below.
 
@@ -101,7 +101,7 @@ So the memory layer is genuinely local: local database, local embeddings, local 
 
 The model matters here, and it does not have to be the same size a chatbot needs. Hindsight only calls the LLM for `retain` (extracting facts) and `reflect` (reasoning across them); `recall` is pure local search. Because extraction is a structured, well-scoped task, small models do very well and a frontier model is overkill.
 
-We publish a [model leaderboard](https://benchmarks.hindsight.vectorize.io/) that ranks LLMs specifically on retain and reflect, scored on quality, speed, and cost, so you can pick with data instead of vibes. `gpt-oss-20b` currently tops the retain ranking. That is convenient: the same model you are already serving for the agent is also the best-scoring extraction model, so **one 13 GB model powers the whole stack**.
+We publish a [model leaderboard](https://benchmarks.hindsight.ai/) that ranks LLMs specifically on retain and reflect, scored on quality, speed, and cost, so you can pick with data instead of vibes. `gpt-oss-20b` currently tops the retain ranking. That is convenient: the same model you are already serving for the agent is also the best-scoring extraction model, so **one 13 GB model powers the whole stack**.
 
 ## Wiring it together
 

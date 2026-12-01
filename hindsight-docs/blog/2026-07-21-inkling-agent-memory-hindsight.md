@@ -131,7 +131,7 @@ First, Inkling is **post-trained**, not a raw base checkpoint. Thinking Machines
 
 Second, the memory task plays to a big model's strengths. Extraction and temporal grounding reward broad world knowledge and careful reading, and reflection rewards synthesis. Inkling has all three.
 
-The caveat: Inkling is **not on our [model leaderboard](https://benchmarks.hindsight.vectorize.io) yet**, and one tidy anecdote is not a benchmark. Our current top pick for the retain step is the much smaller `gpt-oss-20b`, which is faster and cheaper for high-volume memory writes. Inkling's 8-to-11-second calls are the tax you pay for a 975B reasoning model. So the honest framing is: Inkling is a *remarkably* capable memory brain, and probably overkill for cranking through thousands of retains, but genuinely impressive for quality-sensitive work.
+The caveat: Inkling is **not on our [model leaderboard](https://benchmarks.hindsight.ai) yet**, and one tidy anecdote is not a benchmark. Our current top pick for the retain step is the much smaller `gpt-oss-20b`, which is faster and cheaper for high-volume memory writes. Inkling's 8-to-11-second calls are the tax you pay for a 975B reasoning model. So the honest framing is: Inkling is a *remarkably* capable memory brain, and probably overkill for cranking through thousands of retains, but genuinely impressive for quality-sensitive work.
 
 ## When you would actually reach for this
 
@@ -154,4 +154,4 @@ Thinking Machines built Inkling as a base for fine-tuning. It turns out it is al
 
 - [The fully open agent memory stack](/blog/2026/07/17/hermes-hindsight-open-stack): pairing an open model with open memory, end to end.
 - [Inside retain()](/blog/2026/07/13/inside-retain-agent-memory): what Hindsight does with each fact the model extracts.
-- [Hindsight model leaderboard](https://benchmarks.hindsight.vectorize.io): which LLMs score best on the memory task.
+- [Hindsight model leaderboard](https://benchmarks.hindsight.ai): which LLMs score best on the memory task.

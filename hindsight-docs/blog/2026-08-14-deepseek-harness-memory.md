@@ -19,11 +19,11 @@ It is also, like every coding agent, completely amnesiac between sessions. Close
 
 ## TL;DR
 
-- **DeepSeek Harness now has long-term memory**, via the [Hindsight Coding Agents integration](https://hindsight.vectorize.io/sdks/integrations/coding-agents).
+- **DeepSeek Harness now has long-term memory**, via the [Hindsight Coding Agents integration](https://hindsight.ai/oss/sdks/integrations/coding-agents).
 - One command: `npx @vectorize-io/hindsight-coding-agents install dsh`. It installs as a **native Cordis plugin**, so there is no MCP server to run.
 - It is **fully automatic**: a repo's git history and conversations flow into a memory bank in the background, and Harness recalls the relevant context when it starts a task.
 - It also builds and reads **Knowledge Pages**: a self-healing wiki of your architecture, conventions, and decisions that future sessions start from.
-- Memory lives in a Hindsight bank you control, [Cloud](https://ui.hindsight.vectorize.io) or self-hosted, and it is shared across your other tools.
+- Memory lives in a Hindsight bank you control, [Cloud](https://ui.hindsight.ai) or self-hosted, and it is shared across your other tools.
 
 ## Why a coding agent needs memory most
 
@@ -37,7 +37,7 @@ Harness treats everything as a plugin, so the integration is one too. Install th
 npx @vectorize-io/hindsight-coding-agents install dsh
 ```
 
-That registers a Cordis plugin row that every `dsh` profile composes, using native tools, no MCP needed. Point memory at [Hindsight Cloud](https://ui.hindsight.vectorize.io), a server you run, or a local daemon; you choose once. (Harness writes its session logs as Zstandard-framed JSONL, which needs Node 22.15+.)
+That registers a Cordis plugin row that every `dsh` profile composes, using native tools, no MCP needed. Point memory at [Hindsight Cloud](https://ui.hindsight.ai), a server you run, or a local daemon; you choose once. (Harness writes its session logs as Zstandard-framed JSONL, which needs Node 22.15+.)
 
 There is no capture command to remember. From the next session on, memory is automatic.
 
@@ -63,17 +63,17 @@ The package-management rule and the Conventional Commits requirement come back v
 
 ## Beyond recall: a self-healing wiki
 
-The integration does more than retain and recall individual facts. On a cold repo it runs a read-only survey and seeds **Knowledge Pages** for architecture, conventions, and in-flight initiatives, then keeps them current as you work. Harness reads those pages before it starts, and records new work as tracked pages, so the documentation writes and repairs itself. You can read more in [Knowledge Pages for coding agents](https://hindsight.vectorize.io/blog/2026/08/13/knowledge-pages-coding-agents).
+The integration does more than retain and recall individual facts. On a cold repo it runs a read-only survey and seeds **Knowledge Pages** for architecture, conventions, and in-flight initiatives, then keeps them current as you work. Harness reads those pages before it starts, and records new work as tracked pages, so the documentation writes and repairs itself. You can read more in [Knowledge Pages for coding agents](https://hindsight.ai/oss/blog/2026/08/13/knowledge-pages-coding-agents).
 
 ## The nice thing about a shared bank
 
-Because memory lives in a Hindsight bank and not inside Harness, it is portable. The same bank that Harness fills is recalled by Claude Code, Codex, Cursor, and the other [ten coding agents](https://hindsight.vectorize.io/sdks/integrations/coding-agents) the integration supports. Teach one, and the rest of your fleet knows it too.
+Because memory lives in a Hindsight bank and not inside Harness, it is portable. The same bank that Harness fills is recalled by Claude Code, Codex, Cursor, and the other [ten coding agents](https://hindsight.ai/oss/sdks/integrations/coding-agents) the integration supports. Teach one, and the rest of your fleet knows it too.
 
-DeepSeek shipped a plugin-first coding agent. We shipped the plugin that gives it a memory. Install it with one command, or read the [integration guide](https://hindsight.vectorize.io/sdks/integrations/coding-agents) first.
+DeepSeek shipped a plugin-first coding agent. We shipped the plugin that gives it a memory. Install it with one command, or read the [integration guide](https://hindsight.ai/oss/sdks/integrations/coding-agents) first.
 
 ---
 
 **Learn more:**
-- [Coding Agents integration](https://hindsight.vectorize.io/sdks/integrations/coding-agents) — one command, native memory for DeepSeek Harness and ten more
-- [Knowledge Pages for coding agents](https://hindsight.vectorize.io/blog/2026/08/13/knowledge-pages-coding-agents) — the self-healing wiki your agent builds and reads
+- [Coding Agents integration](https://hindsight.ai/oss/sdks/integrations/coding-agents) — one command, native memory for DeepSeek Harness and ten more
+- [Knowledge Pages for coding agents](https://hindsight.ai/oss/blog/2026/08/13/knowledge-pages-coding-agents) — the self-healing wiki your agent builds and reads
 - [Hindsight on GitHub](https://github.com/vectorize-io/hindsight) — the open-source memory engine underneath

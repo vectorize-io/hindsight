@@ -20,7 +20,7 @@ Hermes core tree, so new installs now run `hermes plugins install hindsight` bef
 
 Nous Research just shipped [Bot Mode](https://x.com/NousResearch/status/2089429432612147572) for Hermes. Your agent profiles become a roster of named **Bots**, and each one carries its own role, model, skills, and profile picture. Bots can use any model and even talk to each other in a shared room. Build a specialist once, and use it forever.
 
-The line in that announcement that matters most for us is a small one: **each Bot has its own memory.** That is exactly the seam where [Hindsight](https://vectorize.io/hindsight) fits, and where a roster of bots either becomes a genuine team or a set of goldfish with names.
+The line in that announcement that matters most for us is a small one: **each Bot has its own memory.** That is exactly the seam where [Hindsight](https://hindsight.ai) fits, and where a roster of bots either becomes a genuine team or a set of goldfish with names.
 
 <!-- truncate -->
 
@@ -56,7 +56,7 @@ In Hindsight, memory lives in a **bank**, and a bank is a hard recall boundary: 
 
 - **One bank per bot.** Give each named bot its own `bank_id`. The research bot accumulates research memory, the support bot accumulates support memory, and neither can see the other. Isolation is enforced by storage, not by prompting.
 - **One shared bank per room.** Point a collaborating room of bots at the same `bank_id`, and they remember *together*. What the research bot learns, the writing bot can recall on its next turn. The room becomes more than the sum of its bots because their context compounds.
-- **Hybrid.** Give each bot a private bank for its own working memory, plus a shared team bank for the conclusions the room agrees on. This is the pattern that scales, and it is the same [bank-strategy](https://hindsight.vectorize.io/blog/2026/07/16/bank-strategy-agent-memory) our multi-agent users already rely on.
+- **Hybrid.** Give each bot a private bank for its own working memory, plus a shared team bank for the conclusions the room agrees on. This is the pattern that scales, and it is the same [bank-strategy](https://hindsight.ai/oss/blog/2026/07/16/bank-strategy-agent-memory) our multi-agent users already rely on.
 
 ## Setup
 
@@ -73,7 +73,7 @@ In Hermes Desktop, this lives in **Settings → Memory & Context**, and it is sc
 
 Prefer the terminal? The same settings live at `~/.hermes/hindsight/config.json` (the `bank_id` field, default `hermes`, or set `HINDSIGHT_BANK_ID`). Either way, auto-recall runs on a `pre_llm_call` hook and auto-retain on `post_llm_call`, and the provider recalls fresh memory per message even in gateway mode, so a bot stays coherent across platforms and across turns.
 
-Memory can live in [Hindsight Cloud](https://ui.hindsight.vectorize.io) or a server you run. Because both Hermes and Hindsight are MIT licensed and Hindsight self-hosts in one Docker command, a whole roster of bots with persistent memory can run entirely on your own hardware.
+Memory can live in [Hindsight Cloud](https://ui.hindsight.ai) or a server you run. Because both Hermes and Hindsight are MIT licensed and Hindsight self-hosts in one Docker command, a whole roster of bots with persistent memory can run entirely on your own hardware.
 
 ## Two setups worth copying
 
@@ -85,11 +85,11 @@ Memory can live in [Hindsight Cloud](https://ui.hindsight.vectorize.io) or a ser
 
 Bot Mode gave every bot a slot for memory. Hindsight fills it with something durable and scoped: persistent across sessions, isolated or shared by a single bank id, self-hostable, and already wired into Hermes as a native provider. The bank model maps almost exactly onto how you would draw a team of specialists on a whiteboard, which is the sign of a good primitive.
 
-Spin up your roster, decide who shares a brain and who keeps their own, and let them get better every time they run. Start free on [Hindsight Cloud](https://ui.hindsight.vectorize.io), or read the [Hermes integration guide](https://hindsight.vectorize.io/sdks/integrations/hermes) first.
+Spin up your roster, decide who shares a brain and who keeps their own, and let them get better every time they run. Start free on [Hindsight Cloud](https://ui.hindsight.ai), or read the [Hermes integration guide](https://hindsight.ai/oss/sdks/integrations/hermes) first.
 
 ---
 
 **Learn more:**
-- [Hermes integration](https://hindsight.vectorize.io/sdks/integrations/hermes) — the native memory provider, setup, and config
-- [One Bank or Many? Structuring Agent Memory](https://hindsight.vectorize.io/blog/2026/07/16/bank-strategy-agent-memory) — how to scope memory per bot or per room
-- [Building multi-agent systems with shared memory](https://hindsight.vectorize.io/guides/2026/04/21/guide-building-multi-agent-systems-with-shared-memory) — isolation and sharing patterns that hold up
+- [Hermes integration](https://hindsight.ai/oss/sdks/integrations/hermes) — the native memory provider, setup, and config
+- [One Bank or Many? Structuring Agent Memory](https://hindsight.ai/oss/blog/2026/07/16/bank-strategy-agent-memory) — how to scope memory per bot or per room
+- [Building multi-agent systems with shared memory](https://hindsight.ai/oss/guides/2026/04/21/guide-building-multi-agent-systems-with-shared-memory) — isolation and sharing patterns that hold up

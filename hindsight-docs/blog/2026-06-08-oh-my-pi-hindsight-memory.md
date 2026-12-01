@@ -200,13 +200,13 @@ irm https://omp.sh/install.ps1 | iex
 Once installed, point it at Hindsight Cloud:
 
 ```bash
-export HINDSIGHT_API_URL="https://api.hindsight.vectorize.io"
+export HINDSIGHT_API_URL="https://api.hindsight.ai"
 export HINDSIGHT_API_TOKEN="hsk_your_token"
 ```
 
 Or use the in-app settings — `hindsight.apiUrl`, `hindsight.apiToken`, `hindsight.scoping`. The default `per-project-tagged` scoping kicks in automatically; mental-model seeding fires on the first session in each bank.
 
-You can [grab a Hindsight Cloud key for free](https://ui.hindsight.vectorize.io), or [self-host Hindsight](https://hindsight.vectorize.io/developer/installation) and point oh-my-pi at `http://localhost:8888`. Same API surface either way.
+You can [grab a Hindsight Cloud key for free](https://ui.hindsight.ai), or [self-host Hindsight](https://hindsight.ai/oss/developer/installation) and point oh-my-pi at `http://localhost:8888`. Same API surface either way.
 
 ---
 
@@ -214,6 +214,6 @@ You can [grab a Hindsight Cloud key for free](https://ui.hindsight.vectorize.io)
 
 - [oh-my-pi on GitHub](https://github.com/can1357/oh-my-pi) — the full source, including the [`packages/coding-agent/src/hindsight/`](https://github.com/can1357/oh-my-pi/tree/main/packages/coding-agent/src/hindsight) directory referenced throughout this post
 - [oh-my-pi README §11 — Hindsight](https://github.com/can1357/oh-my-pi#11--hindsight-memory-the-agent-curates) — the official feature description
-- [What Is Agent Memory?](https://vectorize.io/what-is-agent-memory/) — foundational concepts
+- [What Is Agent Memory?](https://hindsight.ai/what-is-agent-memory/) — foundational concepts
 - [Building a Hermes Coding Assistant That Remembers Your Codebase](/blog/2026/05/25/hermes-coding-assistant-codebase-memory) — the same pattern in a different agent
-- [Best AI Agent Memory Systems in 2026](https://vectorize.io/articles/best-ai-agent-memory-systems/) — full landscape comparison
+- [Best AI Agent Memory Systems in 2026](https://hindsight.ai/articles/best-ai-agent-memory-systems/) — full landscape comparison

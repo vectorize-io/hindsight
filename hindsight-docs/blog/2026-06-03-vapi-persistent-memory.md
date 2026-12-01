@@ -87,7 +87,7 @@ pip install hindsight-vapi
 
 ### 2. Pick a Hindsight Deployment
 
-**Hindsight Cloud** is the fastest path — [sign up free](https://ui.hindsight.vectorize.io), grab an API key, point your code at `https://api.hindsight.vectorize.io`. No daemon to run.
+**Hindsight Cloud** is the fastest path — [sign up free](https://ui.hindsight.ai), grab an API key, point your code at `https://api.hindsight.ai`. No daemon to run.
 
 **Self-hosted** is a single command:
 
@@ -107,7 +107,7 @@ app = FastAPI()
 
 memory = HindsightVapiWebhook(
     bank_id="vapi-support",
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_your_token_here",
 )
 
@@ -186,7 +186,7 @@ memory = HindsightVapiWebhook(
 from hindsight_vapi import configure
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
     recall_budget="mid",
 )
@@ -262,16 +262,16 @@ Two events. One endpoint. Memory that compounds across every call to your Vapi a
 
 ## Next Steps
 
-- **Try it on a free Hindsight Cloud account**: [sign up](https://ui.hindsight.vectorize.io), grab a key, point your FastAPI webhook at the Cloud URL
+- **Try it on a free Hindsight Cloud account**: [sign up](https://ui.hindsight.ai), grab a key, point your FastAPI webhook at the Cloud URL
 - **Run the local example**: `python examples/interactive_webhook.py --bank demo-user` in `hindsight-integrations/vapi/` simulates Vapi events end-to-end (with `:script`, `:end <transcript>`, `:call <number>`, `:memories` commands)
 - **Tune `recall_budget`**: start with `"mid"`, drop to `"low"` if you're optimizing first-response latency
 - **Pick a bank-scoping strategy** that matches your customer model — per-caller, per-assistant, or per-account
-- **Browse the [full integration list](https://hindsight.vectorize.io/integrations/)** — Hermes, OpenAI Agents, n8n, Paperclip, and 30+ others all have the same memory layer underneath
+- **Browse the [full integration list](https://hindsight.ai/oss/integrations/)** — Hermes, OpenAI Agents, n8n, Paperclip, and 30+ others all have the same memory layer underneath
 
 ---
 
 **Further reading:**
 
-- [What Is Agent Memory?](https://vectorize.io/what-is-agent-memory/) — foundational concepts
-- [Hindsight Vapi Integration docs](https://hindsight.vectorize.io/integrations/vapi) — full configuration reference
-- [Best AI Agent Memory Systems in 2026](https://vectorize.io/articles/best-ai-agent-memory-systems/) — full landscape comparison
+- [What Is Agent Memory?](https://hindsight.ai/what-is-agent-memory/) — foundational concepts
+- [Hindsight Vapi Integration docs](https://hindsight.ai/oss/integrations/vapi) — full configuration reference
+- [Best AI Agent Memory Systems in 2026](https://hindsight.ai/articles/best-ai-agent-memory-systems/) — full landscape comparison

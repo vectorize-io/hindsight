@@ -45,7 +45,7 @@ export default function HomeBenchmarks(): ReactNode {
     <section className={styles.section}>
       <div className={styles.head}>
         <h3 className={styles.title}>Retrieval accuracy</h3>
-        <Link className={styles.more} to="https://benchmarks.hindsight.vectorize.io/">
+        <Link className={styles.more} to="https://benchmarks.hindsight.ai/">
           All benchmarks
           <LuArrowUpRight size={14} />
         </Link>

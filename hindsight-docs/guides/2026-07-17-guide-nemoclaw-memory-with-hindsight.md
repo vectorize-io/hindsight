@@ -14,13 +14,13 @@ If you want **NemoClaw memory with Hindsight**, the cleanest setup is the `hinds
 
 This is a good fit for NemoClaw because the sandbox enforces strict network egress — every outbound endpoint must be explicitly permitted. The `hindsight-openclaw` plugin supports an external API mode, where it skips the local daemon and makes direct HTTPS calls to Hindsight Cloud. That turns the plugin into a thin HTTP client, so the only sandbox change needed is one egress rule for the Hindsight API.
 
-This guide walks through running the setup command, understanding how the plugin hooks into the OpenClaw gateway lifecycle, choosing a bank strategy, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through running the setup command, understanding how the plugin hooks into the OpenClaw gateway lifecycle, choosing a bank strategy, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
 > **Quick answer**
 >
-> 1. Sign up for [Hindsight Cloud](https://ui.hindsight.vectorize.io) and get an API key.
+> 1. Sign up for [Hindsight Cloud](https://ui.hindsight.ai) and get an API key.
 > 2. Run `npx @vectorize-io/hindsight-nemoclaw setup --sandbox <name> --api-token <key> --bank-prefix <prefix>`.
 > 3. The command installs the `hindsight-openclaw` plugin, applies the egress policy, and restarts the gateway.
 > 4. Memories go to a bank named `<prefix>-openclaw`.
@@ -31,7 +31,7 @@ This guide walks through running the setup command, understanding how the plugin
 Before you start, make sure you have:
 
 - A NemoClaw sandbox with `openshell` and `openclaw` installed and working
-- A Hindsight API token, from [Hindsight Cloud](https://ui.hindsight.vectorize.io) or a self-hosted server
+- A Hindsight API token, from [Hindsight Cloud](https://ui.hindsight.ai) or a self-hosted server
 - Ability to update the sandbox network policy (or use `--skip-policy` if you manage policies manually)
 
 ## Step 1: Run the setup command
@@ -105,7 +105,7 @@ Once set up, the `hindsight-openclaw` plugin hooks into the OpenClaw gateway lif
 - **Recall (`before_agent_start`):** it recalls relevant memories from past sessions and injects them into context.
 - **Retain (`agent_end`):** when the agent finishes, it retains the conversation to the Hindsight memory bank.
 
-The sandbox doesn't interfere with either step — it sees the Hindsight calls as normal HTTPS egress to a permitted endpoint. For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+The sandbox doesn't interfere with either step — it sees the Hindsight calls as normal HTTPS egress to a permitted endpoint. For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Verify that memory is working
 
@@ -119,7 +119,7 @@ On startup you should see:
 
 ```
 [Hindsight] Plugin loaded successfully
-[Hindsight] ✓ Using external API: https://api.hindsight.vectorize.io
+[Hindsight] ✓ Using external API: https://api.hindsight.ai
 [Hindsight] External API health: {"status":"healthy","database":"connected"}
 [Hindsight] Default bank: my-sandbox-openclaw
 [Hindsight] ✓ Ready (external API mode)
@@ -173,9 +173,9 @@ Pass `--skip-policy` to skip the network policy update, then add the Hindsight e
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [NemoClaw integration docs](https://hindsight.vectorize.io/docs/integrations/nemoclaw)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [NemoClaw integration docs](https://hindsight.ai/oss/docs/integrations/nemoclaw)

@@ -125,7 +125,7 @@ describe("ensurePluginConfig", () => {
           entries: {
             [PLUGIN_ID]: {
               enabled: true,
-              config: { hindsightApiUrl: "https://api.hindsight.vectorize.io" },
+              config: { hindsightApiUrl: "https://api.hindsight.ai" },
             },
           },
         },
@@ -133,7 +133,7 @@ describe("ensurePluginConfig", () => {
       ensurePluginConfig(cfg);
       expect(cfg.plugins?.entries?.[PLUGIN_ID]?.hooks?.allowConversationAccess).toBe(true);
       expect(cfg.plugins?.entries?.[PLUGIN_ID]?.config?.hindsightApiUrl).toBe(
-        "https://api.hindsight.vectorize.io"
+        "https://api.hindsight.ai"
       );
     });
 
@@ -393,7 +393,7 @@ describe("applyEmbeddedMode", () => {
 describe("summarize*", () => {
   it("produces human-readable mode summaries", () => {
     expect(summarizeCloud({ tokenEnvVar: "HINDSIGHT_CLOUD_TOKEN" })).toBe(
-      "Cloud → https://api.hindsight.vectorize.io (token from ${HINDSIGHT_CLOUD_TOKEN})"
+      "Cloud → https://api.hindsight.ai (token from ${HINDSIGHT_CLOUD_TOKEN})"
     );
     expect(summarizeApi({ apiUrl: "https://api.example.com", tokenEnvVar: "T" })).toBe(
       "External API → https://api.example.com (token from ${T})"

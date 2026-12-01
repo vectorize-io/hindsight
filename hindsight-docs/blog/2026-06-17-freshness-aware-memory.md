@@ -83,7 +83,7 @@ Without a staleness signal, a synthesized memory layer has no way to be honest a
 
 Staleness-aware retrieval turns "here's the closest synthesized match" into "here's the closest match, and here's whether you should double-check it." The agent reasons about currency, not just relevance.
 
-It complements how Hindsight handles contradictions during [consolidation](https://hindsight.vectorize.io/blog/2026/05/21/agent-memory-consolidation): when a new fact reverses an old one, the observation is rewritten to capture the change rather than overwritten. Staleness covers the gap *before* consolidation catches up: the moment when new memories exist but the synthesized layer hasn't folded them in yet.
+It complements how Hindsight handles contradictions during [consolidation](https://hindsight.ai/oss/blog/2026/05/21/agent-memory-consolidation): when a new fact reverses an old one, the observation is rewritten to capture the change rather than overwritten. Staleness covers the gap *before* consolidation catches up: the moment when new memories exist but the synthesized layer hasn't folded them in yet.
 
 ## Recap
 
@@ -100,5 +100,5 @@ It complements how Hindsight handles contradictions during [consolidation](https
 - **Observations:** [How consolidation works](/developer/observations)
 - **Reflect:** [The agentic retrieval loop](/developer/reflect)
 - **Recall:** [Retrieving raw facts](/developer/api/recall)
-- **Related reading:** [The Consolidation Problem in Agent Memory](https://hindsight.vectorize.io/blog/2026/05/21/agent-memory-consolidation)
-- **Try it:** [Hindsight Cloud](https://ui.hindsight.vectorize.io) or [self-host with one Docker command](https://hindsight.vectorize.io/developer/installation)
+- **Related reading:** [The Consolidation Problem in Agent Memory](https://hindsight.ai/oss/blog/2026/05/21/agent-memory-consolidation)
+- **Try it:** [Hindsight Cloud](https://ui.hindsight.ai) or [self-host with one Docker command](https://hindsight.ai/oss/developer/installation)

@@ -21,7 +21,7 @@ The `hindsight-hermes` pip plugin described in this post is deprecated. Hindsigh
 - Hermes Agent's built-in memory is local file-based — no structure, no retrieval intelligence, no cross-machine sync
 - `hindsight-hermes` is a pip-installable plugin that registers Hindsight retain/recall/reflect as native Hermes tools
 - One `pip install`, three environment variables, disable the built-in `memory` tool, and you're done
-- Works with [Hindsight Cloud](https://ui.hindsight.vectorize.io) (zero infra) or self-hosted
+- Works with [Hindsight Cloud](https://ui.hindsight.ai) (zero infra) or self-hosted
 
 ## The problem: good memory, but it could go further
 
@@ -58,9 +58,9 @@ You have two options: Hindsight Cloud (no setup) or self-hosted.
 
 **Option A: Hindsight Cloud**
 
-1. [Sign up at Hindsight Cloud](https://ui.hindsight.vectorize.io)
+1. [Sign up at Hindsight Cloud](https://ui.hindsight.ai)
 2. Create a memory bank in the dashboard and copy your API key
-3. Your base URL is `https://api.hindsight.vectorize.io`
+3. Your base URL is `https://api.hindsight.ai`
 
 **Option B: Self-hosted with Docker**
 
@@ -121,7 +121,7 @@ export HINDSIGHT_API_URL=http://localhost:8888
 # Required — the memory bank (an isolated "brain" for this agent)
 export HINDSIGHT_BANK_ID=my-agent
 
-# Optional — only needed for Hindsight Cloud (https://api.hindsight.vectorize.io)
+# Optional — only needed for Hindsight Cloud (https://api.hindsight.ai)
 export HINDSIGHT_API_KEY=hsk_your-key-here
 
 # Optional — recall budget: low (fast), mid (default), high (thorough)
@@ -254,4 +254,4 @@ The key practical detail: disable Hermes's built-in `memory` tool. Otherwise the
 - **Use per-user banks.** Set `HINDSIGHT_BANK_ID` per user for isolated memory per person.
 - **Explore the MCP alternative.** Hermes supports MCP servers natively. You can connect Hindsight's MCP server directly (`http://localhost:8888/mcp`) instead of the plugin — no `hindsight-hermes` package needed. The tradeoff is that the plugin registers tools with Hermes-native schemas, while MCP tools need discovery.
 - **Use manual registration for more control.** If you want to set tags, recall filters, or skip the plugin system, `hindsight-hermes` exposes `register_tools()` and `memory_instructions()` functions for direct use.
-- **Read the docs.** Full integration reference at [hindsight.vectorize.io/sdks/integrations/hermes](https://hindsight.vectorize.io/sdks/integrations/hermes).
+- **Read the docs.** Full integration reference at [hindsight.ai/oss/sdks/integrations/hermes](https://hindsight.ai/oss/sdks/integrations/hermes).

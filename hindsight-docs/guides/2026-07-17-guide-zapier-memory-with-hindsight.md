@@ -14,13 +14,13 @@ If you want **Zapier memory with Hindsight**, the setup is the Hindsight Zapier 
 
 This is a good fit for Zapier because Zapier already wires together Gmail, Slack, Sheets, HubSpot, Notion, forms, and thousands more. On their own those Zaps forget everything between runs. With Hindsight steps you can store what happens, search prior history before an AI step, get a grounded answer inside the Zap, and even kick off a new Zap the moment a memory operation completes.
 
-This guide walks through connecting your Hindsight account in Zapier, using the Retain, Recall, and Reflect actions, wiring up the memory-event triggers, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through connecting your Hindsight account in Zapier, using the Retain, Recall, and Reflect actions, wiring up the memory-event triggers, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
 > **Quick answer**
 >
-> 1. Sign up at [Hindsight Cloud](https://hindsight.vectorize.io) (or self-host) and get an API key (`hsk_...`).
+> 1. Sign up at [Hindsight Cloud](https://hindsight.ai) (or self-host) and get an API key (`hsk_...`).
 > 2. In Zapier, add a Hindsight step and connect your account with the API key.
 > 3. Use the **Retain** action to store content in a memory bank.
 > 4. Use the **Recall** or **Reflect** action to search that bank before an AI step.
@@ -31,12 +31,12 @@ This guide walks through connecting your Hindsight account in Zapier, using the 
 Before you start, make sure you have:
 
 - A Zapier account
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - A Hindsight API key (`hsk_...`) from the dashboard — optional only for a self-hosted instance running without auth
 
 ## Step 1: Get a Hindsight API key
 
-Sign up at [Hindsight Cloud](https://hindsight.vectorize.io) (free tier) or [self-host](https://hindsight.vectorize.io/docs) a server. Then grab an API key (`hsk_...`) from the Hindsight dashboard.
+Sign up at [Hindsight Cloud](https://hindsight.ai) (free tier) or [self-host](https://hindsight.ai/oss/docs) a server. Then grab an API key (`hsk_...`) from the Hindsight dashboard.
 
 If you self-host and run without authentication, you can skip the key — the connection can be made with a blank key.
 
@@ -45,7 +45,7 @@ If you self-host and run without authentication, you can skip the key — the co
 In Zapier, add a Hindsight step and connect your account. The connection asks for two fields:
 
 - **API Key** — your Hindsight key (starts with `hsk_`), sent as a bearer token. Required for Hindsight Cloud; leave it blank for a self-hosted instance running without auth.
-- **API URL** — defaults to Hindsight Cloud (`https://api.hindsight.vectorize.io`). Point it at your own instance for self-hosted (for example `http://localhost:8888`).
+- **API URL** — defaults to Hindsight Cloud (`https://api.hindsight.ai`). Point it at your own instance for self-hosted (for example `http://localhost:8888`).
 
 Once connected, every Hindsight step exposes a **Bank** field as a dynamic dropdown. You can pick an existing bank or type a new bank id — banks are created on first use.
 
@@ -84,7 +84,7 @@ To pull context back out, use one of two search actions.
 | Query  | Question to answer     |
 | Budget | `low` / `mid` / `high` |
 
-Place a **Recall** step before an AI step so the model sees prior history, or use **Reflect** when you want a ready-made grounded answer inside the Zap. For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+Place a **Recall** step before an AI step so the model sees prior history, or use **Reflect** when you want a ready-made grounded answer inside the Zap. For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Step 5: Trigger Zaps from memory events
 
@@ -159,9 +159,9 @@ Per memory bank. The **Bank** field on every action and trigger selects which ba
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Zapier integration docs](https://hindsight.vectorize.io/docs/integrations/zapier)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Zapier integration docs](https://hindsight.ai/oss/docs/integrations/zapier)

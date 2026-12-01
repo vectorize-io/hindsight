@@ -361,7 +361,7 @@ This is normal for the first query as Hindsight builds embeddings. Subsequent qu
 
 ## Resources
 
-- [Hindsight Documentation](https://hindsight.vectorize.io/)
+- [Hindsight Documentation](https://hindsight.ai/oss/)
 - [Hindsight GitHub](https://github.com/vectorize-io/hindsight)
 - [Sanity CMS Documentation](https://www.sanity.io/docs)
 - [Hindsight Cookbook](https://github.com/vectorize-io/hindsight-cookbook)

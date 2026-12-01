@@ -39,7 +39,7 @@ class TestLoadConfig:
     def test_defaults_include_cloud_url(self, tmp_path, monkeypatch):
         monkeypatch.setenv("PLUGIN_ROOT", str(tmp_path))
         cfg = load_config()
-        assert cfg["hindsightApiUrl"] == "https://api.hindsight.vectorize.io"
+        assert cfg["hindsightApiUrl"] == "https://api.hindsight.ai"
 
     def test_defaults_applied_when_no_settings_file(self, tmp_path, monkeypatch):
         monkeypatch.setenv("PLUGIN_ROOT", str(tmp_path))

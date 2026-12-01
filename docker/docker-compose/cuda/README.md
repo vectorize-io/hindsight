@@ -99,4 +99,4 @@ docker exec hindsight-cuda python -c "import torch; print(torch.cuda.is_availabl
 - `HINDSIGHT_API_RERANKER_LOCAL_BATCH_SIZE` — optimal batch size varies by GPU and
   model; worth tuning if reranking dominates your recall latency.
 
-See [Configuration](https://hindsight.vectorize.io/developer/configuration) for the full set of knobs.
+See [Configuration](https://hindsight.ai/oss/developer/configuration) for the full set of knobs.

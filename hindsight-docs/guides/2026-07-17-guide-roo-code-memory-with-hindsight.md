@@ -14,7 +14,7 @@ If you want **Roo Code memory with Hindsight**, the cleanest setup is the `hinds
 
 This is a good fit for Roo Code because Roo Code exposes two extensibility mechanisms that pair perfectly with memory: **MCP servers** for tools and **custom rules** for system-prompt injection. The installer uses both. It wires Hindsight's `/mcp` endpoint in as an MCP server, then drops a rules file that tells Roo when to call `recall` and `retain` so memory becomes part of the normal task loop.
 
-This guide walks through installing the CLI, running the installer against your Hindsight backend, understanding how the rules and MCP config work together, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the CLI, running the installer against your Hindsight backend, understanding how the rules and MCP config work together, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the CLI, running the installer against your 
 Before you start, make sure you have:
 
 - Roo Code installed and working
-- A reachable Hindsight backend, [Hindsight Cloud](https://ui.hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://ui.hindsight.ai) or a self-hosted server
 - Python and `pip` available to install the CLI
 
 For self-hosting, run Hindsight locally first:
@@ -103,7 +103,7 @@ Hindsight exposes exactly two tools through its `/mcp` endpoint:
 | `recall` | Search memory for context relevant to a query |
 | `retain` | Store content in memory immediately |
 
-Because both tools are listed under `alwaysAllow` in `.roo/mcp.json`, Roo can invoke them without a per-call approval prompt. For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+Because both tools are listed under `alwaysAllow` in `.roo/mcp.json`, Roo can invoke them without a per-call approval prompt. For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Verify that memory is working
 
@@ -160,9 +160,9 @@ Re-run `hindsight-roo-code install` with a new `--api-url`, or edit `.roo/mcp.js
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Roo Code integration docs](https://hindsight.vectorize.io/docs/integrations/roo-code)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Roo Code integration docs](https://hindsight.ai/oss/docs/integrations/roo-code)

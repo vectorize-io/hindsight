@@ -14,7 +14,7 @@ If you want **Windsurf memory with Hindsight**, the cleanest setup is the `hinds
 
 This is a good fit for Windsurf because Windsurf runs MCP servers and applies workspace rules to every Cascade request. The integration uses both: it registers the Hindsight MCP endpoint so Cascade gets `recall` / `retain` / `reflect` tools, and it writes a small `trigger: always_on` rule that tells the agent to recall first and retain what it learns. Recall runs at query time against your actual message, so from your seat it is automatic.
 
-This guide walks through installing the CLI, wiring it into Windsurf, understanding how the MCP-plus-rule approach works, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.vectorize.io/docs) and the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart) nearby while you work.
+This guide walks through installing the CLI, wiring it into Windsurf, understanding how the MCP-plus-rule approach works, and a quick verification flow so you can confirm memory is actually being used. Keep the [docs home](https://hindsight.ai/oss/docs) and the [quickstart guide](https://hindsight.ai/oss/docs/quickstart) nearby while you work.
 
 <!-- truncate -->
 
@@ -31,7 +31,7 @@ This guide walks through installing the CLI, wiring it into Windsurf, understand
 Before you start, make sure you have:
 
 - Windsurf (Codeium) installed and working, with the Cascade agent
-- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.vectorize.io) or a self-hosted server
+- A reachable Hindsight backend, [Hindsight Cloud](https://hindsight.ai) or a self-hosted server
 - Python with `pip`, so you can install the `hindsight-windsurf` CLI
 
 ## Step 1: Install the CLI
@@ -72,7 +72,7 @@ Windsurf supports two things this integration uses, and it wires up both:
 
 Recall runs at query time against your actual message, so it is precise with no lag. The tradeoff is that it relies on the agent following the "recall first" instruction rather than the editor enforcing it.
 
-For lower-level behavior, read [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall) and [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+For lower-level behavior, read [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall) and [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Checking and removing the setup
 
@@ -136,13 +136,13 @@ By the bank id you pass to `init` with `--bank-id` (the bank defaults to `windsu
 
 ### Is this similar to other coding-agent integrations?
 
-Yes in spirit. Windsurf uses an MCP server plus an always-on rule instead of a wrapper command, but the recall-before / retain-after pattern is the same. See the [full configuration options](https://hindsight.vectorize.io/docs/integrations/windsurf) in the integration docs.
+Yes in spirit. Windsurf uses an MCP server plus an always-on rule instead of a wrapper command, but the recall-before / retain-after pattern is the same. See the [full configuration options](https://hindsight.ai/oss/docs/integrations/windsurf) in the integration docs.
 
 ## Next Steps
 
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Windsurf integration docs](https://hindsight.vectorize.io/docs/integrations/windsurf)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Windsurf integration docs](https://hindsight.ai/oss/docs/integrations/windsurf)

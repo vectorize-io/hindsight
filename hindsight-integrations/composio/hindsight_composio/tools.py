@@ -13,7 +13,7 @@ Usage::
     composio = Composio()
     tools = register_hindsight_tools(
         composio,
-        hindsight_api_url="https://api.hindsight.vectorize.io",
+        hindsight_api_url="https://api.hindsight.ai",
         api_key="hsk_...",
     )
     session = composio.create(

@@ -15,7 +15,7 @@ Most agent memory systems reach for an embedding model or an LLM the moment they
 
 That choice sounds almost retro for 2026. It turns out to be the right one for memory, where a wrong merge is worse than a missed one, and where you want to be able to explain why the system thinks "Sarah" and "the new PM" are the same record.
 
-This post is a walkthrough of how [agent memory](https://vectorize.io/what-is-agent-memory) does entity resolution, using Hindsight's implementation as a concrete reference. If you've ever wondered how a memory layer keeps "Sarah," "Sarah Chen," and "she" from fragmenting into three disconnected histories, this is the mechanism.
+This post is a walkthrough of how [agent memory](https://hindsight.ai/what-is-agent-memory) does entity resolution, using Hindsight's implementation as a concrete reference. If you've ever wondered how a memory layer keeps "Sarah," "Sarah Chen," and "she" from fragmenting into three disconnected histories, this is the mechanism.
 
 <!-- truncate -->
 
@@ -38,7 +38,7 @@ Memory needs all three, but resolution is the hard one. Extraction is a well-und
 
 Get it wrong in one direction and you over-merge: two different people named Alex collapse into one contradictory record, and the agent confidently tells a customer about an internal sprint. Get it wrong in the other direction and you under-merge: "Sarah" and "Sarah Chen" stay separate, so a recall about Sarah misses half her history. The whole job is staying out of both ditches.
 
-If you're evaluating memory systems on more than retrieval scores, resolution behavior is worth probing directly. It's the part that decides whether your agent's memory of a person is coherent or fractured. (For the broader landscape, the [comparison of all major frameworks](https://vectorize.io/articles/best-ai-agent-memory-systems) is a good map.)
+If you're evaluating memory systems on more than retrieval scores, resolution behavior is worth probing directly. It's the part that decides whether your agent's memory of a person is coherent or fractured. (For the broader landscape, the [comparison of all major frameworks](https://hindsight.ai/articles/best-ai-agent-memory-systems) is a good map.)
 
 ## The Obvious Approach, and Why Hindsight Skips It
 
@@ -163,7 +163,7 @@ These are deliberate choices, not oversights. Retroactive merges and splits are 
 
 ## How to Look at It Yourself
 
-If you're running Hindsight, the entity tables are queryable directly: `mention_count` shows you which entities dominate a bank, and `entity_cooccurrences` shows you the neighborhoods. It's a good way to sanity-check what your agent actually thinks the world looks like. You can [self-host the whole thing](https://hindsight.vectorize.io) and inspect the graph, or start on the cloud free tier.
+If you're running Hindsight, the entity tables are queryable directly: `mention_count` shows you which entities dominate a bank, and `entity_cooccurrences` shows you the neighborhoods. It's a good way to sanity-check what your agent actually thinks the world looks like. You can [self-host the whole thing](https://hindsight.ai/oss) and inspect the graph, or start on the cloud free tier.
 
 ## Frequently Asked Questions
 
@@ -184,7 +184,7 @@ Not automatically. Co-occurrence links strengthen between them, which helps retr
 
 ## Further reading
 
-- [What is agent memory?](https://vectorize.io/what-is-agent-memory): the foundational concepts behind extraction, resolution, and recall.
-- [Best AI agent memory systems](https://vectorize.io/articles/best-ai-agent-memory-systems): how the major frameworks compare.
+- [What is agent memory?](https://hindsight.ai/what-is-agent-memory): the foundational concepts behind extraction, resolution, and recall.
+- [Best AI agent memory systems](https://hindsight.ai/articles/best-ai-agent-memory-systems): how the major frameworks compare.
 - [How we solved memory conflicts in Hindsight](/blog/2026/02/09/resolving-memory-conflicts): what happens when resolved facts disagree.
 - [Automatic entity tagging with entity labels](/blog/2026/06/02/entity-labels-automatic-memory-tagging): the controlled-vocabulary side of entities.

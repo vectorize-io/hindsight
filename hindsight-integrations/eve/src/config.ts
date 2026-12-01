@@ -6,7 +6,7 @@
 import { stripSentinelBlocks, type RecallBudget } from "./client.js";
 
 /** Hindsight Cloud REST base, used when no API URL is configured. */
-export const HINDSIGHT_CLOUD_API_URL = "https://api.hindsight.vectorize.io";
+export const HINDSIGHT_CLOUD_API_URL = "https://api.hindsight.ai";
 
 /** Default broad recall query — surfaces the user's ambient profile/context. */
 export const DEFAULT_RECALL_QUERY = "user preferences, identity, and working context";
@@ -63,12 +63,15 @@ function firstNonEmpty(...values: Array<string | null | undefined>): string | nu
 /**
  * Whether a URL points at Hindsight Cloud, matched on host (so a trailing slash
  * or regional subdomain still triggers the missing-key guard). The dot boundary
- * avoids matching look-alikes like `nothindsight.vectorize.io`.
+ * avoids matching look-alikes like `nothindsight.ai`. Cloud's old domain
+ * (hindsight.vectorize.io) is still served, so URLs on it count too.
  */
+const HINDSIGHT_CLOUD_DOMAINS = ["hindsight.ai", "hindsight.vectorize.io"];
+
 export function isHindsightCloudUrl(url: string): boolean {
   try {
     const host = new URL(url).hostname;
-    return host === "hindsight.vectorize.io" || host.endsWith(".hindsight.vectorize.io");
+    return HINDSIGHT_CLOUD_DOMAINS.some((domain) => host === domain || host.endsWith(`.${domain}`));
   } catch {
     return false;
   }

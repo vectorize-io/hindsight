@@ -48,7 +48,7 @@ hindsight configure --api-url http://localhost:8888 --api-key your-api-key
 # [docs:cli-profiles]
 # Create (or overwrite) a profile
 hindsight profile create prod \
-  --api-url https://api.hindsight.vectorize.io \
+  --api-url https://api.hindsight.ai \
   --api-key hsk_...
 
 # List and inspect profiles

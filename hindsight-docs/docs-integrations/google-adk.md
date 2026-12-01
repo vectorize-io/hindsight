@@ -12,7 +12,7 @@ Persistent long-term memory for [Google ADK](https://adk.dev/) agents via Hindsi
 - **`create_hindsight_tools(...)`** — Returns a list of ADK `FunctionTool`s (`hindsight_retain`, `hindsight_recall`, `hindsight_reflect`) the model can call directly inside a turn.
 
 :::tip Recommended: Hindsight Cloud
-[Sign up free](https://ui.hindsight.vectorize.io) for a Hindsight Cloud API key. The integration points at production by default — no local server to manage.
+[Sign up free](https://ui.hindsight.ai) for a Hindsight Cloud API key. The integration points at production by default — no local server to manage.
 :::
 
 [View Changelog →](/changelog/integrations/google-adk)
@@ -34,7 +34,7 @@ from google.adk.sessions import InMemorySessionService
 from hindsight_google_adk import HindsightMemoryService
 
 memory = HindsightMemoryService.from_url(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
 )
 
@@ -59,14 +59,14 @@ By default, each `(app_name, user_id)` pair gets its own bank: `"{app_name}::{us
 ```python
 # Per-user, shared across apps
 HindsightMemoryService.from_url(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
     bank_id_template="user::{user_id}",
 )
 
 # Static bank (shared across all users)
 HindsightMemoryService.from_url(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
     bank_id_template="my-shared-bank",
 )
@@ -82,7 +82,7 @@ from hindsight_google_adk import create_hindsight_tools
 
 tools = create_hindsight_tools(
     bank_id="user-123",
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
 )
 
@@ -107,7 +107,7 @@ For app-wide defaults, call `configure(...)` once at startup. Subsequent `Hindsi
 from hindsight_google_adk import configure
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key=None,           # falls back to HINDSIGHT_API_KEY env var
     budget="mid",
     max_tokens=4096,
@@ -119,7 +119,7 @@ configure(
 
 | Argument | Default | Description |
 |---|---|---|
-| `hindsight_api_url` | `https://api.hindsight.vectorize.io` | Hindsight API URL. Cloud by default. |
+| `hindsight_api_url` | `https://api.hindsight.ai` | Hindsight API URL. Cloud by default. |
 | `api_key` | `HINDSIGHT_API_KEY` env | Bearer token for Hindsight Cloud. |
 | `bank_id_template` | `"{app_name}::{user_id}"` | Format string used to derive the bank id from ADK's `app_name` / `user_id`. |
 | `budget` | `"mid"` | Recall budget level: `low`/`mid`/`high`. |
@@ -136,7 +136,7 @@ configure(
 
 ```python
 HindsightMemoryService.from_url(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",
     tags=["env:prod"],
     recall_tags=["env:prod"],

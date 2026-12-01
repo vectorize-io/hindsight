@@ -6,7 +6,7 @@ description: "Add long-term memory to Cursor with Hindsight. Automatically recal
 
 # Cursor
 
-Biomimetic long-term memory for [Cursor](https://cursor.com) using [Hindsight](https://vectorize.io/hindsight). Automatically recalls relevant project context at session start and retains conversation transcripts after each task — adapted to Cursor's hook-based plugin architecture with MCP for on-demand tools.
+Biomimetic long-term memory for [Cursor](https://cursor.com) using [Hindsight](https://hindsight.ai). Automatically recalls relevant project context at session start and retains conversation transcripts after each task — adapted to Cursor's hook-based plugin architecture with MCP for on-demand tools.
 
 [View Changelog →](/changelog/integrations/cursor)
 
@@ -32,7 +32,7 @@ pip install hindsight-cursor
 cd /path/to/your-project
 
 # 2a. Connect to Hindsight Cloud (fastest — no local server needed)
-hindsight-cursor init --api-url https://api.hindsight.vectorize.io --api-token YOUR_HINDSIGHT_API_TOKEN
+hindsight-cursor init --api-url https://api.hindsight.ai --api-token YOUR_HINDSIGHT_API_TOKEN
 
 # 2b. Or connect to a local Hindsight server
 hindsight-cursor init --api-url http://localhost:8888
@@ -40,7 +40,7 @@ hindsight-cursor init --api-url http://localhost:8888
 # 3. Fully quit and reopen Cursor — plugins load at startup
 ```
 
-Sign up at [Hindsight Cloud](https://ui.hindsight.vectorize.io) to get a token, or start Hindsight locally with Docker:
+Sign up at [Hindsight Cloud](https://ui.hindsight.ai) to get a token, or start Hindsight locally with Docker:
 
 ```bash
 export OPENAI_API_KEY=your-key

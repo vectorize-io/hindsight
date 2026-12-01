@@ -191,7 +191,7 @@ The [Hindsight repository](https://github.com/vectorize-io/hindsight/issues).
 
 ## Learn more
 
-- [Hermes Agent integration reference](https://hindsight.vectorize.io/sdks/integrations/hermes) for the full configuration surface
-- [Hermes Desktop](https://hindsight.vectorize.io/sdks/integrations/hermes-desktop) for the settings-only path
-- [Does Hindsight + Hermes = AGI?](https://hindsight.vectorize.io/blog/2026/09/25/hindsight-hermes-plugin-catalog) for the shorter, more opinionated version
-- [Give Every Hermes Bot Its Own Memory](https://hindsight.vectorize.io/blog/2026/08/18/hermes-bot-mode-memory) on per-bot bank isolation
+- [Hermes Agent integration reference](https://hindsight.ai/oss/sdks/integrations/hermes) for the full configuration surface
+- [Hermes Desktop](https://hindsight.ai/oss/sdks/integrations/hermes-desktop) for the settings-only path
+- [Does Hindsight + Hermes = AGI?](https://hindsight.ai/oss/blog/2026/09/25/hindsight-hermes-plugin-catalog) for the shorter, more opinionated version
+- [Give Every Hermes Bot Its Own Memory](https://hindsight.ai/oss/blog/2026/08/18/hermes-bot-mode-memory) on per-bot bank isolation

@@ -18,7 +18,7 @@ pip install hindsight-crewai
 
 ## Quick Start
 
-> ✨ **Recommended: [Hindsight Cloud](https://ui.hindsight.vectorize.io)** — free tier, no self-hosting required. Sign up and grab an API key in under a minute.
+> ✨ **Recommended: [Hindsight Cloud](https://ui.hindsight.ai)** — free tier, no self-hosting required. Sign up and grab an API key in under a minute.
 
 ```python
 from hindsight_crewai import configure, HindsightStorage
@@ -27,7 +27,7 @@ from crewai import Agent, Crew, Task
 
 # Step 1: Point CrewAI at Hindsight Cloud
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",
+    hindsight_api_url="https://api.hindsight.ai",
     api_key="hsk_...",  # or set HINDSIGHT_API_KEY env var
 )
 
@@ -62,7 +62,7 @@ If you're running Hindsight locally with `./scripts/dev/start-api.sh`, point at 
 configure(hindsight_api_url="http://localhost:8888")
 ```
 
-See the [Hindsight installation guide](https://hindsight.vectorize.io/developer/installation) for self-hosting setup.
+See the [Hindsight installation guide](https://hindsight.ai/oss/developer/installation) for self-hosting setup.
 
 ## Per-Agent Memory Banks
 
@@ -126,7 +126,7 @@ storage = HindsightStorage(
 from hindsight_crewai import configure
 
 configure(
-    hindsight_api_url="https://api.hindsight.vectorize.io",  # Hindsight Cloud (default)
+    hindsight_api_url="https://api.hindsight.ai",  # Hindsight Cloud (default)
     api_key="your-api-key",                     # Or set HINDSIGHT_API_KEY env var
     budget="mid",                               # Recall budget: low/mid/high
     max_tokens=4096,                            # Max tokens for recall results
@@ -158,7 +158,7 @@ See the [CrewAI memory example](https://github.com/vectorize-io/hindsight-cookbo
 
 | Parameter | Default | Description |
 |---|---|---|
-| `hindsight_api_url` | Hindsight Cloud (`https://api.hindsight.vectorize.io`) | Hindsight API URL |
+| `hindsight_api_url` | Hindsight Cloud (`https://api.hindsight.ai`) | Hindsight API URL |
 | `api_key` | `HINDSIGHT_API_KEY` env | API key for authentication |
 | `budget` | `"mid"` | Recall budget level (low/mid/high) |
 | `max_tokens` | `4096` | Maximum tokens for recall results |

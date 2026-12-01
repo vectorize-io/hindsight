@@ -43,7 +43,7 @@ Not everything from a run is worth keeping. The transcript is noisy; the value i
 - **Approaches that failed** — "calling the endpoint without pagination truncates at 100 rows," so the next run doesn't repeat it.
 - **Decisions and conventions** the agent or user settled on during the run.
 
-Let the agent call `hindsight_retain` when it reaches one of these moments, or retain a distilled summary at the end of a run. The point is to store the *lesson*, not the raw step-by-step trace. Hindsight extracts and consolidates facts on ingest, so short, specific statements retain best. For the lower-level behavior, see [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain).
+Let the agent call `hindsight_retain` when it reaches one of these moments, or retain a distilled summary at the end of a run. The point is to store the *lesson*, not the raw step-by-step trace. Hindsight extracts and consolidates facts on ingest, so short, specific statements retain best. For the lower-level behavior, see [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain).
 
 ## Recall prior runs at the start of a new one
 
@@ -71,7 +71,7 @@ A new run should begin already knowing what earlier runs learned. There are two 
 
 - **On-demand with `hindsight_recall`.** Because recall is also a tool, the agent can search memory mid-run when it hits a question the front-loaded context didn't cover. That keeps early context tight while still giving the agent access to the full store.
 
-Using the **same `bank_id` on every run** is what makes this work — the bank is the thread that ties runs together. For the lower-level behavior, see [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall).
+Using the **same `bank_id` on every run** is what makes this work — the bank is the thread that ties runs together. For the lower-level behavior, see [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall).
 
 ## Connect SmolAgents to Hindsight
 
@@ -81,7 +81,7 @@ Install and connect once — this is covered in full in the setup guide, so this
 pip install hindsight-smolagents
 ```
 
-Point it at Hindsight Cloud or a local server, then move on. See **[Guide: Add SmolAgents Persistent Memory with Hindsight](https://hindsight.vectorize.io/guides/2026/05/04/guide-smolagents-memory-with-hindsight)** for the complete install and connection walkthrough, including `configure()` and self-hosting.
+Point it at Hindsight Cloud or a local server, then move on. See **[Guide: Add SmolAgents Persistent Memory with Hindsight](https://hindsight.ai/oss/guides/2026/05/04/guide-smolagents-memory-with-hindsight)** for the complete install and connection walkthrough, including `configure()` and self-hosting.
 
 ## Drop-in memory tools your agent can call
 
@@ -110,7 +110,7 @@ tools = create_hindsight_tools(
 )
 ```
 
-If you'd rather instantiate tools individually, `HindsightRetainTool` and `HindsightRecallTool` take the same `bank_id`. The [integration docs](https://hindsight.vectorize.io/docs/integrations/smolagents) list every parameter, including tags for scoping and recall budget.
+If you'd rather instantiate tools individually, `HindsightRetainTool` and `HindsightRecallTool` take the same `bank_id`. The [integration docs](https://hindsight.ai/oss/docs/integrations/smolagents) list every parameter, including tags for scoping and recall budget.
 
 ## Verify memory persists across runs
 
@@ -161,10 +161,10 @@ No. The tools follow the SmolAgents tool model, so any agent that accepts tools 
 
 ## Next Steps
 
-- Start with the full [SmolAgents setup guide](https://hindsight.vectorize.io/guides/2026/05/04/guide-smolagents-memory-with-hindsight)
-- Try [Hindsight Cloud](https://hindsight.vectorize.io) for a hosted memory backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [SmolAgents integration docs](https://hindsight.vectorize.io/docs/integrations/smolagents)
+- Start with the full [SmolAgents setup guide](https://hindsight.ai/oss/guides/2026/05/04/guide-smolagents-memory-with-hindsight)
+- Try [Hindsight Cloud](https://hindsight.ai) for a hosted memory backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [SmolAgents integration docs](https://hindsight.ai/oss/docs/integrations/smolagents)

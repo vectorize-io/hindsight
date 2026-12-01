@@ -67,7 +67,7 @@ Worth knowing rather than working around. Only the writes racing a name's *first
 
 Swarms change the blast radius of a bad write, and that is an argument for turning on something you can skip for a solo agent.
 
-[Memory Defense](https://hindsight.vectorize.io/developer/api/memory-banks#memory_defense) is a per-bank policy, disabled by default. It runs detectors — `prompt_injection`, `sensitive_data`, `protected_key`, `immutable_key`, `size_anomaly` — and maps each to an action: `allow`, `redact`, `quarantine` or `block`, optionally gated on a minimum severity.
+[Memory Defense](https://hindsight.ai/oss/developer/api/memory-banks#memory_defense) is a per-bank policy, disabled by default. It runs detectors — `prompt_injection`, `sensitive_data`, `protected_key`, `immutable_key`, `size_anomaly` — and maps each to an action: `allow`, `redact`, `quarantine` or `block`, optionally gated on a minimum severity.
 
 Two fields earn their keep specifically in a swarm:
 
@@ -94,7 +94,7 @@ The last decision is whether the swarm shares an observation layer at all.
 
 Consolidation scopes an observation by the tag set of the memories under it, so tags decide whether twenty workers converge or stay separate. Tagging every worker's writes identically gives you one reconciled layer where agreement accumulates — the `proof_count` story above. Tagging per worker gives you twenty private layers and no corroboration, which is occasionally what you want: a swarm of adversarial reviewers should not have its disagreements consolidated away into one confident observation.
 
-[Per-scope consolidation strategies](https://hindsight.vectorize.io/blog/2026/09/30/per-scope-consolidation-strategies) covers how that scoping is chosen. The thing to decide up front is which behaviour you are paying for, because retagging later is expensive: a tag change invalidates the observations derived from those memories and requeues every co-source from other documents.
+[Per-scope consolidation strategies](https://hindsight.ai/oss/blog/2026/09/30/per-scope-consolidation-strategies) covers how that scoping is chosen. The thing to decide up front is which behaviour you are paying for, because retagging later is expensive: a tag change invalidates the observations derived from those memories and requeues every co-source from other documents.
 
 ## What I would actually do
 
@@ -109,7 +109,7 @@ A swarm is not one agent with more hands. It is the only setup where memory can 
 
 ## Learn more
 
-- [Your Claude Code Subagents Don't Share What They Learn](https://hindsight.vectorize.io/blog/2026/05/06/claude-code-subagents-shared-memory) on the smallest version of this problem
-- [The Consolidation Problem in Agent Memory](https://hindsight.vectorize.io/blog/2026/05/21/agent-memory-consolidation) on merge, decay and eviction as a framework
-- [Per-Scope Consolidation Strategies](https://hindsight.vectorize.io/blog/2026/09/30/per-scope-consolidation-strategies) on choosing how observations are scoped
-- [One Memory for Every AI Tool](https://hindsight.vectorize.io/blog/2026/07/10/shared-memory-across-ai-tools) on banks that outlive the agent that wrote them
+- [Your Claude Code Subagents Don't Share What They Learn](https://hindsight.ai/oss/blog/2026/05/06/claude-code-subagents-shared-memory) on the smallest version of this problem
+- [The Consolidation Problem in Agent Memory](https://hindsight.ai/oss/blog/2026/05/21/agent-memory-consolidation) on merge, decay and eviction as a framework
+- [Per-Scope Consolidation Strategies](https://hindsight.ai/oss/blog/2026/09/30/per-scope-consolidation-strategies) on choosing how observations are scoped
+- [One Memory for Every AI Tool](https://hindsight.ai/oss/blog/2026/07/10/shared-memory-across-ai-tools) on banks that outlive the agent that wrote them

@@ -86,7 +86,7 @@ Yes, when the agent is configured with a memory layer that supports shared memor
 
 In practice this is one configuration value in the OpenCode plugin. Same bank ID, same memory.
 
-The easiest way to stand up a shared memory bank is [Hindsight Cloud](https://ui.hindsight.vectorize.io). Sign up, generate an API token, and have every team member set `HINDSIGHT_API_URL`, `HINDSIGHT_API_TOKEN`, and `HINDSIGHT_BANK_ID` to the same values. No infrastructure to run; the bank is shared from the first session.
+The easiest way to stand up a shared memory bank is [Hindsight Cloud](https://ui.hindsight.ai). Sign up, generate an API token, and have every team member set `HINDSIGHT_API_URL`, `HINDSIGHT_API_TOKEN`, and `HINDSIGHT_BANK_ID` to the same values. No infrastructure to run; the bank is shared from the first session.
 
 ---
 
@@ -127,4 +127,4 @@ If you haven't set up the integration yet, [the OpenCode + Hindsight plugin tuto
 - [Your OpenCode Agent Forgets Everything Between Sessions](/blog/2026/04/20/opencode-persistent-memory) for the integration mechanics
 - [Your Claude Code Subagents Don't Share What They Learn](/blog/2026/05/06/claude-code-subagents-shared-memory) on the shared-memory pattern in a different harness
 - [The Missing Layer in Every Agent Harness](/blog/2026/05/04/agent-harness-needs-memory) on why this gap exists in the first place
-- [What Is Agent Memory?](https://vectorize.io/what-is-agent-memory) for the foundational concepts
+- [What Is Agent Memory?](https://hindsight.ai/what-is-agent-memory) for the foundational concepts

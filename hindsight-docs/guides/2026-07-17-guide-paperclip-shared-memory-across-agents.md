@@ -14,13 +14,13 @@ The reason to reach for **shared memory** in Paperclip is not that a single agen
 
 This guide is about that decision. Because the plugin operates at the event layer — `agent.run.started` triggers recall, run output and comments trigger retain — you get to choose the *shape* of memory with a single config value. Point every agent at one shared bank and a lesson your triage agent learns is instantly available to your review agent and your deploy agent. Or scope memory per company and per agent so each stays in its own lane. Same plugin, same install, different bank strategy.
 
-Below covers the "install once, all agents remember" model, when one shared bank beats per-agent banks, when isolation actually matters, and how automatic recall and retain behave once many agents share the same memory. For the plumbing — installing the plugin and wiring credentials — the [setup guide](https://hindsight.vectorize.io/guides/2026/04/16/guide-paperclip-memory-with-hindsight) already covers it, and this guide links there rather than repeating it.
+Below covers the "install once, all agents remember" model, when one shared bank beats per-agent banks, when isolation actually matters, and how automatic recall and retain behave once many agents share the same memory. For the plumbing — installing the plugin and wiring credentials — the [setup guide](https://hindsight.ai/oss/guides/2026/04/16/guide-paperclip-memory-with-hindsight) already covers it, and this guide links there rather than repeating it.
 
 <!-- truncate -->
 
 > **Quick answer**
 >
-> 1. Install the plugin once — see the [setup guide](https://hindsight.vectorize.io/guides/2026/04/16/guide-paperclip-memory-with-hindsight).
+> 1. Install the plugin once — see the [setup guide](https://hindsight.ai/oss/guides/2026/04/16/guide-paperclip-memory-with-hindsight).
 > 2. For shared memory, set `dynamicBankId` to `false` and give every agent the same `bankId`.
 > 3. For isolation, leave `dynamicBankId` at `true` and pick a `bankGranularity`.
 > 4. Recall-before and retain-after then run automatically for every agent, into whichever bank you chose.
@@ -39,7 +39,7 @@ You do not touch each agent's code. Add an agent to Paperclip tomorrow and it in
 
 ## One shared bank vs per-agent banks
 
-The plugin's bank behavior is driven by two fields (see the [integration reference](https://hindsight.vectorize.io/docs/integrations/paperclip) for the full table):
+The plugin's bank behavior is driven by two fields (see the [integration reference](https://hindsight.ai/oss/docs/integrations/paperclip) for the full table):
 
 - **`dynamicBankId`** (default `true`) — derives the bank ID from `bankGranularity`, so different agents/companies land in different banks.
 - **`bankId`** — a static bank used when `dynamicBankId` is `false`. Every agent sharing this value reads and writes the same memory bank.
@@ -83,7 +83,7 @@ The rule of thumb: share by default when agents collaborate on the same domain; 
 
 Installing the plugin, self-hosting or pointing at Hindsight Cloud, and wiring the API key are covered end to end in the existing setup guide. Follow it first, then come back here to choose your bank strategy:
 
-- [Guide: Add Paperclip Memory with Hindsight](https://hindsight.vectorize.io/guides/2026/04/16/guide-paperclip-memory-with-hindsight)
+- [Guide: Add Paperclip Memory with Hindsight](https://hindsight.ai/oss/guides/2026/04/16/guide-paperclip-memory-with-hindsight)
 
 Once the plugin is installed and configured, the only change needed for shared memory is the `dynamicBankId` / `bankId` setting in **Settings → Plugins → Hindsight Memory**.
 
@@ -147,10 +147,10 @@ Switch `dynamicBankId` to `false` and set a common `bankId`. Existing per-agent 
 
 ## Next Steps
 
-- Set up the plugin first with the [Paperclip setup guide](https://hindsight.vectorize.io/guides/2026/04/16/guide-paperclip-memory-with-hindsight)
-- Start with [Hindsight Cloud](https://hindsight.vectorize.io) if you want a hosted backend
-- Read the [full Hindsight docs](https://hindsight.vectorize.io/docs)
-- Follow the [quickstart guide](https://hindsight.vectorize.io/docs/quickstart)
-- Review [Hindsight's recall API](https://hindsight.vectorize.io/docs/api/recall)
-- Review [Hindsight's retain API](https://hindsight.vectorize.io/docs/api/retain)
-- Read the [Paperclip integration docs](https://hindsight.vectorize.io/docs/integrations/paperclip)
+- Set up the plugin first with the [Paperclip setup guide](https://hindsight.ai/oss/guides/2026/04/16/guide-paperclip-memory-with-hindsight)
+- Start with [Hindsight Cloud](https://hindsight.ai) if you want a hosted backend
+- Read the [full Hindsight docs](https://hindsight.ai/oss/docs)
+- Follow the [quickstart guide](https://hindsight.ai/oss/docs/quickstart)
+- Review [Hindsight's recall API](https://hindsight.ai/oss/docs/api/recall)
+- Review [Hindsight's retain API](https://hindsight.ai/oss/docs/api/retain)
+- Read the [Paperclip integration docs](https://hindsight.ai/oss/docs/integrations/paperclip)

@@ -83,7 +83,7 @@ Both `autoRecall` and `autoRetain` default to `true`, which means memory works o
 
 For deployment: if you work across machines or share memory with a team, use cloud. If you want everything local with no external dependencies, the embedded daemon runs a local PostgreSQL instance in the background. First startup takes about a minute; subsequent starts are fast. Startup logs land at `~/.hindsight/profiles/openclaw.log`.
 
-> **Migrating from 0.5.x?** The 0.6.0 plugin removes all process-environment reads. Configuration that previously came from shell env vars (`OPENAI_API_KEY`, `HINDSIGHT_API_LLM_PROVIDER`, etc.) must now go through `openclaw config set` with SecretRef for credentials. Run `openclaw config validate` after migrating. Full mapping in the [integration docs](https://hindsight.vectorize.io/integrations/openclaw).
+> **Migrating from 0.5.x?** The 0.6.0 plugin removes all process-environment reads. Configuration that previously came from shell env vars (`OPENAI_API_KEY`, `HINDSIGHT_API_LLM_PROVIDER`, etc.) must now go through `openclaw config set` with SecretRef for credentials. Run `openclaw config validate` after migrating. Full mapping in the [integration docs](https://hindsight.ai/oss/integrations/openclaw).
 
 ---
 
@@ -219,7 +219,7 @@ Remove `--dry-run` to execute. Use `--agent proj-run` to limit import to specifi
 
 The combination of ingested project docs, session-extracted facts, and backfilled history gives OpenClaw a complete picture from three angles: what was deliberately documented, what was discovered through use, and what happened before the plugin was installed.
 
-See the [Hindsight mental models docs](https://hindsight.vectorize.io/developer/api/mental-models) for the full API reference.
+See the [Hindsight mental models docs](https://hindsight.ai/oss/developer/api/mental-models) for the full API reference.
 
 ---
 
@@ -229,12 +229,12 @@ OpenClaw with Hindsight is one of the few coding workflows where context accumul
 
 The value compounds with use. Session one, OpenClaw knows nothing about your project. Session five, it knows the stack and conventions. Session 30, it knows the project's history, its fragile areas, the decisions that shaped its current shape. At that point you've stopped explaining those things — not because you skipped the context, but because you never needed to provide it again. And once that mental model is rich enough, you're not just talking to a coding assistant. You're working alongside an agent that knows the codebase as well as you do.
 
-Set it up with `openclaw plugins install @vectorize-io/hindsight-openclaw`, or start with the [Hindsight integration docs](https://hindsight.vectorize.io/integrations/openclaw).
+Set it up with `openclaw plugins install @vectorize-io/hindsight-openclaw`, or start with the [Hindsight integration docs](https://hindsight.ai/oss/integrations/openclaw).
 
 ---
 
 **Further reading:**
-- [What Is Agent Memory?](https://vectorize.io/what-is-agent-memory/), foundational concepts behind how AI agents retain context
+- [What Is Agent Memory?](https://hindsight.ai/what-is-agent-memory/), foundational concepts behind how AI agents retain context
 - [Building a Hermes Coding Assistant That Remembers Your Codebase](/blog/2026/05/25/hermes-coding-assistant-codebase-memory), the same pattern applied to terminal-first coding with Hermes
 - [Adding Memory to OpenClaw with Hindsight](/blog/2026/03/06/adding-memory-to-openclaw-with-hindsight), the original integration announcement
-- [Best AI Agent Memory Systems in 2026](https://vectorize.io/articles/best-ai-agent-memory-systems/), comparison of all major agent memory frameworks
+- [Best AI Agent Memory Systems in 2026](https://hindsight.ai/articles/best-ai-agent-memory-systems/), comparison of all major agent memory frameworks

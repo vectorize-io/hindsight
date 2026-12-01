@@ -3,7 +3,7 @@
 Long-term memory for [Gemini Spark](https://blog.google/products/gemini/gemini-spark/),
 Google's always-on agentic assistant, via MCP.
 
-> **Recommended:** Use [Hindsight Cloud](https://vectorize.io/hindsight/) for the
+> **Recommended:** Use [Hindsight Cloud](https://hindsight.ai) for the
 > fastest setup — no infrastructure to manage. The setup below works with both
 > Cloud and self-hosted Hindsight.
 
@@ -28,7 +28,7 @@ Gemini Spark (Google Cloud)
         |
         | HTTPS + MCP (Streamable HTTP)
         v
-Hindsight Cloud (api.hindsight.vectorize.io)
+Hindsight Cloud (api.hindsight.ai)
 ```
 
 ### With self-hosted Hindsight
@@ -51,7 +51,7 @@ Self-hosted Hindsight + hindsight-embed (MCP server)
 
 ### Option 1: Hindsight Cloud (recommended)
 
-1. Sign up at [vectorize.io/hindsight](https://vectorize.io/hindsight/) and
+1. Sign up at [vectorize.io/hindsight](https://hindsight.ai) and
    create a memory bank
 2. Copy your API key from the dashboard
 3. Register Hindsight in Spark's MCP config (see below)
@@ -59,7 +59,7 @@ Self-hosted Hindsight + hindsight-embed (MCP server)
 ### Option 2: Self-hosted
 
 1. Deploy a Hindsight instance — see the
-   [self-hosting quickstart](https://vectorize.io/hindsight/docs/quickstart/self-hosting)
+   [self-hosting quickstart](https://hindsight.ai/oss/docs/quickstart/self-hosting)
 2. Run the `hindsight-embed` MCP server pointed at your instance, exposed on
    a public HTTPS endpoint
 3. Deploy the [`cloudflare-oauth-proxy`](../cloudflare-oauth-proxy/) (Spark

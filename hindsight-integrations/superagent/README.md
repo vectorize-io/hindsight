@@ -154,7 +154,7 @@ safe = SafeHindsight(bank_id="user-123")
 | `bank_id` | *required* | Hindsight memory bank ID |
 | `hindsight_client` | `None` | Pre-configured Hindsight client |
 | `safety_client` | `None` | Pre-configured Superagent SafetyClient |
-| `hindsight_api_url` | `https://api.hindsight.vectorize.io` | Hindsight API URL |
+| `hindsight_api_url` | `https://api.hindsight.ai` | Hindsight API URL |
 | `api_key` | `None` | Hindsight API key (for Hindsight Cloud) |
 | `superagent_api_key` | env / config | Superagent API key (or `SUPERAGENT_API_KEY` env). Required at the first guard/redact call — `SafeHindsight()` itself constructs lazily, so callers who disable every `enable_*` flag don't need it. Get one at [superagent.sh](https://www.superagent.sh) |
 | `budget` | `"mid"` | Recall/reflect budget (low/mid/high) |
@@ -202,7 +202,7 @@ If you don't set `guard_model` and the default hosted model is unavailable, guar
 - Python >= 3.10
 - safety-agent >= 0.1.5, < 0.2.0
 - hindsight-client >= 0.4.0, < 1.0
-- A running Hindsight API server or [Hindsight Cloud](https://ui.hindsight.vectorize.io) account
+- A running Hindsight API server or [Hindsight Cloud](https://ui.hindsight.ai) account
 - A Superagent API key (`SUPERAGENT_API_KEY` env var)
 - An OpenAI API key (`OPENAI_API_KEY` env var) for guard and redact models — or another [supported LLM provider](https://docs.superagent.sh/sdk)
 

@@ -26,7 +26,7 @@ This post is a walkthrough of the new Hindsight integration for Gemini Spark. It
 - Gemini Spark has no persistent memory across sessions. Every conversation starts cold.
 - The Hindsight integration is **config-only**. There's nothing to `pip install` and no daemon that runs beside Spark. You register Hindsight as an MCP server and Spark calls its `recall` and `retain` tools.
 - **Memory is agent-initiated, not hook-driven.** Unlike the Cline or Claude Code integrations, Spark decides when to recall and when to retain, because third parties can't see Spark's prompt assembly or its transcripts.
-- **Hindsight Cloud is the simplest path:** point Spark at `https://api.hindsight.vectorize.io/mcp` with a Bearer token, done.
+- **Hindsight Cloud is the simplest path:** point Spark at `https://api.hindsight.ai/mcp` with a Bearer token, done.
 - **Self-hosting works too,** but Spark only speaks OAuth 2.1 to MCP servers, so you put the [`cloudflare-oauth-proxy`](https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/cloudflare-oauth-proxy) in front of your instance.
 - The bank Spark writes to is a normal Hindsight bank. The same memories are readable from Claude Code, Cline, the API, or any other integration.
 
@@ -55,7 +55,7 @@ Gemini Spark (Google Cloud)
         |
         | HTTPS + MCP (Streamable HTTP)
         v
-Hindsight Cloud (api.hindsight.vectorize.io)
+Hindsight Cloud (api.hindsight.ai)
 ```
 
 No proxy, no tunnel, no infrastructure. The Cloud endpoint is already an OAuth-capable MCP server, and a Bearer token is enough to authenticate.
@@ -84,7 +84,7 @@ For most people, Cloud removes all of this. The proxy exists for teams that need
 
 ### Option 1: Hindsight Cloud
 
-1. [Sign up free](https://ui.hindsight.vectorize.io) and create a memory bank.
+1. [Sign up free](https://ui.hindsight.ai) and create a memory bank.
 2. Copy your API key from the dashboard.
 3. Register Hindsight in Spark's MCP config (below).
 
@@ -104,7 +104,7 @@ Spark, via Antigravity 2.0, reads MCP servers from one of two places depending o
 {
   "mcpServers": {
     "hindsight": {
-      "serverUrl": "https://api.hindsight.vectorize.io/mcp",
+      "serverUrl": "https://api.hindsight.ai/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_HINDSIGHT_API_KEY"
       }
@@ -119,7 +119,7 @@ Spark, via Antigravity 2.0, reads MCP servers from one of two places depending o
 tools:
   mcp_servers:
     - name: hindsight
-      endpoint: https://api.hindsight.vectorize.io/mcp
+      endpoint: https://api.hindsight.ai/mcp
       auth: bearer
       description: >
         Long-term memory across sessions. Call recall whenever the user
@@ -172,8 +172,8 @@ Then start a fresh conversation and ask Spark what it knows about your TypeScrip
 
 ## Next Steps
 
-- **Hindsight Cloud:** [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io)
+- **Hindsight Cloud:** [ui.hindsight.ai](https://ui.hindsight.ai)
 - **Integration docs:** [Gemini Spark + Hindsight](/sdks/integrations/gemini-spark)
 - **Source:** [vectorize-io/hindsight/hindsight-integrations/gemini-spark](https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/gemini-spark)
 - **OAuth proxy:** [cloudflare-oauth-proxy](https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/cloudflare-oauth-proxy)
-- **Why MCP for memory:** [Native OAuth for MCP Clients](https://hindsight.vectorize.io/blog/2026/03/27/mcp-oauth-native)
+- **Why MCP for memory:** [Native OAuth for MCP Clients](https://hindsight.ai/oss/blog/2026/03/27/mcp-oauth-native)

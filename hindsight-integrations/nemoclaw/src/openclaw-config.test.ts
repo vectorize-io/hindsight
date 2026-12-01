@@ -3,7 +3,7 @@ import { mergePluginConfig } from "./openclaw-config.js";
 import type { OpenClawConfig, HindsightPluginConfig } from "./openclaw-config.js";
 
 const PLUGIN_CONFIG: HindsightPluginConfig = {
-  hindsightApiUrl: "https://api.hindsight.vectorize.io",
+  hindsightApiUrl: "https://api.hindsight.ai",
   hindsightApiToken: "hsk_test123",
   llmProvider: "claude-code",
   dynamicBankId: false,
@@ -38,7 +38,7 @@ describe("mergePluginConfig", () => {
   it("writes the full plugin config", () => {
     const result = mergePluginConfig(BASE_CONFIG, PLUGIN_CONFIG);
     const config = result.plugins?.entries?.["hindsight-openclaw"]?.config;
-    expect(config?.hindsightApiUrl).toBe("https://api.hindsight.vectorize.io");
+    expect(config?.hindsightApiUrl).toBe("https://api.hindsight.ai");
     expect(config?.hindsightApiToken).toBe("hsk_test123");
     expect(config?.llmProvider).toBe("claude-code");
     expect(config?.dynamicBankId).toBe(false);
@@ -73,7 +73,7 @@ describe("mergePluginConfig", () => {
     const result = mergePluginConfig(configWithExisting, PLUGIN_CONFIG);
     const config = result.plugins?.entries?.["hindsight-openclaw"]?.config;
     // New fields written
-    expect(config?.hindsightApiUrl).toBe("https://api.hindsight.vectorize.io");
+    expect(config?.hindsightApiUrl).toBe("https://api.hindsight.ai");
     // Existing custom field preserved
     expect(config?.embedPackagePath).toBe("/some/local/path");
   });

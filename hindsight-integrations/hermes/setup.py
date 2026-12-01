@@ -142,7 +142,7 @@ def run_setup(provider, hermes_home: str, config: dict) -> None:
     _check_mode_dependencies(mode)
 
     if mode == "cloud":
-        print("\n  Get your API key at https://ui.hindsight.vectorize.io\n")
+        print("\n  Get your API key at https://ui.hindsight.ai\n")
         existing_key = get_secret("HINDSIGHT_API_KEY", "") or ""
         masked = f"...{existing_key[-4:]}" if len(existing_key) > 4 else "set"
         api_key = _secret_prompt(f"  API key (current: {masked}, blank to keep): " if existing_key else "  API key: ")

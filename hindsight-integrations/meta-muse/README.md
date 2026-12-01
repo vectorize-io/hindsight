@@ -8,7 +8,7 @@ you tell Muse is available to them.
 Muse gets all of your banks, not one. It keeps its own `muse` bank for what you and it
 do together, and reads your other banks when a question reaches into them.
 
-> **Recommended:** Use [Hindsight Cloud](https://vectorize.io/hindsight/). It already
+> **Recommended:** Use [Hindsight Cloud](https://hindsight.ai). It already
 > supports the OAuth sign-in Muse uses, so there is nothing to run or configure.
 
 ## How it works
@@ -33,7 +33,7 @@ Muse agent (Meta cloud)
         |
         | HTTPS + MCP (Streamable HTTP), OAuth 2.1
         v
-Hindsight Cloud  api.hindsight.vectorize.io/mcp
+Hindsight Cloud  api.hindsight.ai/mcp
         |
         +-- muse         <- what Muse learns about you
         +-- work         <- written by Claude, ChatGPT
@@ -42,7 +42,7 @@ Hindsight Cloud  api.hindsight.vectorize.io/mcp
 
 ## Setup
 
-1. Sign up at [vectorize.io/hindsight](https://vectorize.io/hindsight/).
+1. Sign up at [vectorize.io/hindsight](https://hindsight.ai).
 2. Open Muse and paste the contents of [`connect-prompt.md`](./connect-prompt.md).
 3. Muse shows a **Connect** button for Hindsight. Click it and approve access on
    Hindsight's sign-in page.

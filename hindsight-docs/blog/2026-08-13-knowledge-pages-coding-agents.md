@@ -13,7 +13,7 @@ hide_table_of_contents: true
 
 Your coding agent is brilliant and amnesiac. It reasons about a task beautifully, then closes the session and forgets that this repo uses `pnpm`, that errors are typed Result values, and that you already ruled out a separate vector database last month. Every session relearns the codebase from scratch.
 
-[Knowledge Pages](https://hindsight.vectorize.io/developer/knowledge-pages), shipped in Hindsight 0.9.0, fix that. They are living documents a memory bank writes about itself, and they rewrite themselves as the bank learns. The part that makes them click for coding: with the [Coding Agents integration](https://hindsight.vectorize.io/sdks/integrations/coding-agents), your agent **builds, maintains, and reads** those pages itself. Claude Code does it for you.
+[Knowledge Pages](https://hindsight.ai/oss/developer/knowledge-pages), shipped in Hindsight 0.9.0, fix that. They are living documents a memory bank writes about itself, and they rewrite themselves as the bank learns. The part that makes them click for coding: with the [Coding Agents integration](https://hindsight.ai/oss/sdks/integrations/coding-agents), your agent **builds, maintains, and reads** those pages itself. Claude Code does it for you.
 
 <!-- truncate -->
 
@@ -68,7 +68,7 @@ This is the difference between memory tools an agent *has* and memory it actuall
 
 - `hindsight_search_knowledge_pages` — hybrid search to pull the right page for the task at hand.
 - `hindsight_read_knowledge_page` — read a specific page in full.
-- `hindsight_reflect` — [deeper reasoning](https://hindsight.vectorize.io/blog/2026/07/24/recall-vs-reflect) over the repo's full memory when a single page is too shallow.
+- `hindsight_reflect` — [deeper reasoning](https://hindsight.ai/oss/blog/2026/07/24/recall-vs-reflect) over the repo's full memory when a single page is too shallow.
 
 So a session does not start cold. Before the agent writes a line, it can pull the conventions page and the relevant decisions, grounded in what the repo already established. It is the closest thing to a new hire who read all the docs and never forgets them.
 
@@ -88,7 +88,7 @@ One command wires memory, the survey, and the page tools into Claude Code:
 npx @vectorize-io/hindsight-coding-agents install claude-code
 ```
 
-The same package supports the rest of the fleet — `install codex`, `cursor-cli`, `copilot-cli`, `opencode`, and more — or `install all` for every detected agent. Memory can live in [Hindsight Cloud](https://ui.hindsight.vectorize.io), a server you run, or a local daemon; you choose once.
+The same package supports the rest of the fleet — `install codex`, `cursor-cli`, `copilot-cli`, `opencode`, and more — or `install all` for every detected agent. Memory can live in [Hindsight Cloud](https://ui.hindsight.ai), a server you run, or a local daemon; you choose once.
 
 ## Why it is worth it
 
@@ -103,13 +103,13 @@ The same package supports the rest of the fleet — `install codex`, `cursor-cli
 1. Install: `npx @vectorize-io/hindsight-coding-agents install claude-code`, and pick where memory lives.
 2. Open Claude Code in a repo. The first session surveys it and seeds your pages.
 3. Keep working. The agent reads the pages before tasks, records new initiatives, and Hindsight keeps everything current.
-4. Browse or steer the pages anytime in the Control Plane, the [API](https://hindsight.vectorize.io/developer/api/knowledge-pages), or via `hindsight fs mount`.
+4. Browse or steer the pages anytime in the Control Plane, the [API](https://hindsight.ai/oss/developer/api/knowledge-pages), or via `hindsight fs mount`.
 
-Reasoning is not the hard part anymore. Continuity is. Read the [0.9.0 launch notes](https://hindsight.vectorize.io/blog/2026/08/06/hindsight-0-9-0), or install the integration and let your coding agent write its own documentation.
+Reasoning is not the hard part anymore. Continuity is. Read the [0.9.0 launch notes](https://hindsight.ai/oss/blog/2026/08/06/hindsight-0-9-0), or install the integration and let your coding agent write its own documentation.
 
 ---
 
 **Learn more:**
-- [Coding Agents integration](https://hindsight.vectorize.io/sdks/integrations/coding-agents) — one command, native memory for Claude Code and the rest
-- [Knowledge Pages developer guide](https://hindsight.vectorize.io/developer/knowledge-pages) — the concept and the model underneath
-- [Give any Agent Plugins client memory](https://hindsight.vectorize.io/blog/2026/08/12/agent-plugins-persistent-memory) — the explicit, portable counterpart to this automatic integration
+- [Coding Agents integration](https://hindsight.ai/oss/sdks/integrations/coding-agents) — one command, native memory for Claude Code and the rest
+- [Knowledge Pages developer guide](https://hindsight.ai/oss/developer/knowledge-pages) — the concept and the model underneath
+- [Give any Agent Plugins client memory](https://hindsight.ai/oss/blog/2026/08/12/agent-plugins-persistent-memory) — the explicit, portable counterpart to this automatic integration

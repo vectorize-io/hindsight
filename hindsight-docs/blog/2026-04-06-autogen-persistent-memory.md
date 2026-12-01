@@ -19,7 +19,7 @@ AutoGen is Microsoft's open-source framework for building multi-agent systems: c
 - AutoGen agents have no built-in cross-session memory; state resets every run
 - `hindsight-autogen` provides three `FunctionTool` instances for `AssistantAgent`: `hindsight_retain`, `hindsight_recall`, `hindsight_reflect`
 - One pip install, pass `tools=[...]` to your agent, done
-- Works with [Hindsight Cloud](https://ui.hindsight.vectorize.io) or self-hosted
+- Works with [Hindsight Cloud](https://ui.hindsight.ai) or self-hosted
 
 ## The problem
 
@@ -62,7 +62,7 @@ hindsight-api
 
 Runs locally at `http://localhost:8888` with embedded Postgres, embeddings, and reranking.
 
-Or use [Hindsight Cloud](https://ui.hindsight.vectorize.io) and skip self-hosting.
+Or use [Hindsight Cloud](https://ui.hindsight.ai) and skip self-hosting.
 
 ## Step 2: Install the integration
 
@@ -180,7 +180,7 @@ Be explicit: persistent memory isn't always the right tool.
 
 **vs. AutoGen chat history:** Chat history stores raw messages in-session. It doesn't extract facts, doesn't generalize, and disappears when the conversation ends. Hindsight extracts structured facts, deduplicates, and retrieves only what's relevant — it compresses knowledge rather than accumulating tokens.
 
-**vs. raw vector stores (Pinecone, Weaviate, Chroma):** A vector store gives you embedding similarity search. Hindsight runs four parallel retrieval strategies (semantic, BM25, graph traversal, temporal) with cross-encoder reranking, plus it extracts entities, resolves coreferences, and builds a knowledge graph. It's a memory engine, not a database. For independent benchmark results on what that architecture achieves at scale, see [Hindsight on BEAM](https://hindsight.vectorize.io/blog/2026/04/02/beam-sota).
+**vs. raw vector stores (Pinecone, Weaviate, Chroma):** A vector store gives you embedding similarity search. Hindsight runs four parallel retrieval strategies (semantic, BM25, graph traversal, temporal) with cross-encoder reranking, plus it extracts entities, resolves coreferences, and builds a knowledge graph. It's a memory engine, not a database. For independent benchmark results on what that architecture achieves at scale, see [Hindsight on BEAM](https://hindsight.ai/oss/blog/2026/04/02/beam-sota).
 
 **vs. other framework integrations:** If you're using LlamaIndex, LangGraph, CrewAI, or Pydantic AI instead of AutoGen, Hindsight has dedicated integrations for each: [LlamaIndex](/sdks/integrations/llamaindex), [LangGraph](/sdks/integrations/langgraph), [CrewAI](/sdks/integrations/crewai), [Pydantic AI](/sdks/integrations/pydantic-ai).
 
@@ -194,6 +194,6 @@ Be explicit: persistent memory isn't always the right tool.
 ## Next steps
 
 - **Try it locally:** `pip install hindsight-all hindsight-autogen autogen-agentchat "autogen-ext[openai]"` and run the example above
-- **Use Hindsight Cloud:** Skip self-hosting with a [free account](https://ui.hindsight.vectorize.io)
-- **Benchmark results:** [Why Hindsight leads on BEAM at 10M tokens](https://hindsight.vectorize.io/blog/2026/04/02/beam-sota)
+- **Use Hindsight Cloud:** Skip self-hosting with a [free account](https://ui.hindsight.ai)
+- **Benchmark results:** [Why Hindsight leads on BEAM at 10M tokens](https://hindsight.ai/oss/blog/2026/04/02/beam-sota)
 - **Explore other integrations:** [LlamaIndex](/sdks/integrations/llamaindex), [LangGraph](/sdks/integrations/langgraph), [Pydantic AI](/sdks/integrations/pydantic-ai), [CrewAI](/sdks/integrations/crewai)
