@@ -5277,6 +5277,15 @@ class MemoryEngine(MemoryEngineInterface):
                 logger.error(f"Failed to check operation status {operation_id}: {e}")
                 # Continue with processing if we can't check status
 
+        from .llm_trace import background_operation
+
+        with background_operation(operation_id):
+            await self._run_task(task_dict, task_type, operation_id, schema)
+
+    async def _run_task(
+        self, task_dict: dict[str, Any], task_type: str | None, operation_id: str | None, schema: str | None
+    ) -> None:
+        """Dispatch a task, inside its bank life when it is bound to one. See :meth:`execute_task`."""
         bank_id = task_dict.get("bank_id")
         if not bank_id or task_type not in _TASKS_BOUND_TO_BANK:
             await self._dispatch_task(task_dict, task_type, operation_id, schema)
@@ -14832,6 +14841,7 @@ class MemoryEngine(MemoryEngineInterface):
         trace_id: str | None = None,
         document_id: str | None = None,
         memory_id: str | None = None,
+        operation_id: str | None = None,
         start_date: datetime | None = None,
         end_date: datetime | None = None,
         group: bool = False,
@@ -14890,6 +14900,28 @@ class MemoryEngine(MemoryEngineInterface):
             # extraction path); a document accrues one trace per retain run.
             where_clauses.append(f"metadata->>'document_id' = ${idx}")
             params.append(document_id)
+            idx += 1
+        if operation_id is not None:
+            # Calls carry the id of the background operation whose task made them. A
+            # batch retain's calls are made by its sub-batches, so a parent also
+            # matches its children's calls. Calls traced before this existed have no id.
+            op_ids = [operation_id]
+            try:
+                op_uuid = uuid.UUID(operation_id)
+            except ValueError:
+                op_uuid = None
+            if op_uuid is not None:
+                backend = await self._get_backend()
+                async with acquire_with_retry(backend) as conn:
+                    rows = await conn.fetch(
+                        f"SELECT operation_id FROM {fq_table('async_operations')} "
+                        "WHERE bank_id = $1 AND result_metadata::jsonb @> $2::jsonb",
+                        bank_id,
+                        json.dumps({"parent_operation_id": str(op_uuid)}),
+                    )
+                op_ids += [str(r["operation_id"]) for r in rows]
+            where_clauses.append(f"metadata->>'operation_id' = ANY(${idx}::text[])")
+            params.append(op_ids)
             idx += 1
         if memory_id is not None:
             # Match the run(s) that produced this memory (metadata.memory_ids) or

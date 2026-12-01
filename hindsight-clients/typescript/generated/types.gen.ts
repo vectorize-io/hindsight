@@ -14702,6 +14702,12 @@ export type ListLlmRequestsData = {
      */
     memory_id?: string | null;
     /**
+     * Operation Id
+     *
+     * Filter to calls made by a background operation (and, for a batch, its sub-batches). Calls traced before operation stamping existed carry no operation id.
+     */
+    operation_id?: string | null;
+    /**
      * Group
      *
      * Paginate by operation run (trace) instead of by call; returns whole runs

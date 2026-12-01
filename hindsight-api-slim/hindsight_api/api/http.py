@@ -10530,6 +10530,11 @@ def _register_routes(app: FastAPI):
         memory_id: str | None = Query(
             None, description="Filter to the operation run(s) that produced or consumed a given memory_unit"
         ),
+        operation_id: str | None = Query(
+            None,
+            description="Filter to calls made by a background operation (and, for a batch, its sub-batches). "
+            "Calls traced before operation stamping existed carry no operation id.",
+        ),
         group: bool = Query(
             False, description="Paginate by operation run (trace) instead of by call; returns whole runs"
         ),
@@ -10554,6 +10559,7 @@ def _register_routes(app: FastAPI):
                 trace_id=trace_id,
                 document_id=document_id,
                 memory_id=memory_id,
+                operation_id=operation_id,
                 group=group,
                 start_date=_parse_iso_datetime(start_date, "start_date"),
                 end_date=_parse_iso_datetime(end_date, "end_date"),

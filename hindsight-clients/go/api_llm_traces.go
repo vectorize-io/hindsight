@@ -35,6 +35,7 @@ type ApiListLlmRequestsRequest struct {
 	traceId *string
 	documentId *string
 	memoryId *string
+	operationId *string
 	group *bool
 	startDate *string
 	endDate *string
@@ -88,6 +89,12 @@ func (r ApiListLlmRequestsRequest) DocumentId(documentId string) ApiListLlmReque
 // Filter to the operation run(s) that produced or consumed a given memory_unit
 func (r ApiListLlmRequestsRequest) MemoryId(memoryId string) ApiListLlmRequestsRequest {
 	r.memoryId = &memoryId
+	return r
+}
+
+// Filter to calls made by a background operation (and, for a batch, its sub-batches). Calls traced before operation stamping existed carry no operation id.
+func (r ApiListLlmRequestsRequest) OperationId(operationId string) ApiListLlmRequestsRequest {
+	r.operationId = &operationId
 	return r
 }
 
@@ -192,6 +199,9 @@ func (a *LLMTracesAPIService) ListLlmRequestsExecute(r ApiListLlmRequestsRequest
 	}
 	if r.memoryId != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "memory_id", r.memoryId, "form", "")
+	}
+	if r.operationId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "operation_id", r.operationId, "form", "")
 	}
 	if r.group != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "group", r.group, "form", "")

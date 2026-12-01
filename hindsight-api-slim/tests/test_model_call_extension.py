@@ -120,6 +120,21 @@ def test_a_tool_turn_made_through_a_response_schema_records_its_call(ext):
     assert [(tc.name, tc.arguments) for tc in call.tool_calls] == [("recall", {"query": "cats"})]
 
 
+def test_a_call_names_the_background_operation_running_it(ext):
+    """Same metadata as the request history: a call made by a queued task names its operation."""
+    from hindsight_api.engine.llm_trace import background_operation, reset_call_metadata, set_call_metadata
+
+    with background_operation("op-1"):
+        token = set_call_metadata({"document_id": "doc-1"})
+        try:
+            tracing.get_span_recorder().record_llm_call(provider="openai", model="m", scope="retain_extract_facts")
+        finally:
+            reset_call_metadata(token)
+
+    [call] = ext.calls
+    assert call.metadata == {"document_id": "doc-1", "operation_id": "op-1"}
+
+
 def test_a_failed_call(ext):
     tracing.get_span_recorder().record_llm_call(
         provider="openai",

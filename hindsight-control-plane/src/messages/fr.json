@@ -795,7 +795,8 @@
     },
     "progressEstimateNote": "Le total est estimé au démarrage de la consolidation et peut augmenter si de nouveaux souvenirs arrivent pendant son exécution — c'est normal.",
     "viewDocument": "Voir le document",
-    "retryAllDone": "{done} sur {total} relancées"
+    "retryAllDone": "{done} sur {total} relancées",
+    "modelCalls": "Appels au modèle"
   },
   "dataView": {
     "loadingMemories": "Chargement des souvenirs...",
@@ -950,7 +951,6 @@
     "labelEventDate": "Date de l'événement",
     "memoryCompositionTitle": "Composition de la mémoire",
     "retainTracesTitle": "Traces de rétention",
-    "retainTracesSummary": "{calls, plural, one {# appel} other {# appels}} · {tokens} jetons",
     "loadingChunks": "Chargement des fragments...",
     "noChunksFound": "Aucun fragment trouvé pour ce document",
     "clickChunksTabToLoad": "Cliquez sur l'onglet Fragments pour charger les fragments",
@@ -1647,7 +1647,9 @@
     "splitModel": "Par modèle",
     "splitOperation": "Par opération",
     "splitTokenType": "Par type de token",
-    "runningTotal": "Total cumulé"
+    "runningTotal": "Total cumulé",
+    "runSummary": "{calls, plural, one {# appel} other {# appels}} · {tokens} jetons · {duration}",
+    "backgroundOperation": "Opération en arrière-plan"
   },
   "observationHistory": {
     "unchanged": "inchangé",

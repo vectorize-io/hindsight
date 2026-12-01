@@ -795,7 +795,8 @@
     },
     "progressEstimateNote": "合計は統合の開始時点での推定値で、実行中に新しいメモリーが追加されると増えることがあります（正常な動作です）。",
     "viewDocument": "ドキュメントを表示",
-    "retryAllDone": "{total} 件中 {done} 件を再試行しました"
+    "retryAllDone": "{total} 件中 {done} 件を再試行しました",
+    "modelCalls": "モデル呼び出し"
   },
   "dataView": {
     "loadingMemories": "メモリを読み込み中...",
@@ -950,7 +951,6 @@
     "labelEventDate": "イベント日",
     "memoryCompositionTitle": "メモリ構成",
     "retainTracesTitle": "保持トレース",
-    "retainTracesSummary": "{calls, plural, other {# 回の呼び出し}} · {tokens} トークン",
     "loadingChunks": "チャンクを読み込み中...",
     "noChunksFound": "このドキュメントのチャンクは見つかりませんでした",
     "clickChunksTabToLoad": "チャンクタブをクリックしてチャンクを読み込みます",
@@ -1647,7 +1647,9 @@
     "splitModel": "モデル別",
     "splitOperation": "操作別",
     "splitTokenType": "トークン種別",
-    "runningTotal": "累計"
+    "runningTotal": "累計",
+    "runSummary": "{calls, plural, other {# 回の呼び出し}} · {tokens} トークン · {duration}",
+    "backgroundOperation": "バックグラウンド操作"
   },
   "observationHistory": {
     "unchanged": "変更なし",
