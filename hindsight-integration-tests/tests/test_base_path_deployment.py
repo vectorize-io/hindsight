@@ -153,7 +153,7 @@ class APIServer:
         self.stop()
         if exc_type is not None:
             # The server's log is otherwise lost with the runner; a failed test should show why.
-            with open(f"/tmp/hindsight-api-{self.port}.log") as f:
+            with open(self.log_file.name) as f:
                 print(f"API server log (port {self.port}), last 200 lines:\n" + "".join(f.readlines()[-200:]))
 
 
