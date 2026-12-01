@@ -27,12 +27,12 @@ from tests.test_decision_engine import _engine, _FakeSession
 def _encoder(
     ranking: dict[str, float],
     cut_level: float = 0.0,
-    max_question_tokens: int | None = None,
+    max_question_tokens: int | None = 26_000,
     prune_candidates: bool = False,
     **kwargs,
 ) -> tuple[ListwiseDecisionReranker, _FakeSession]:
-    """Built as the factory builds it: no configured window (the 26k question budget) and no
-    retry of its own, unless ``max_question_tokens`` names the window."""
+    """Built as the factory builds it: Jev's 26k question budget and no retry of its own,
+    unless ``max_question_tokens`` names another window (None: an endpoint that fits requests)."""
     session = _FakeSession(ranking, cut_level)
     engine = _engine(session, max_request_tokens=max_question_tokens, retry_policy=RetryPolicy(max_retries=0), **kwargs)
     return ListwiseDecisionReranker(engine, prune=prune_candidates), session

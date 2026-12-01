@@ -9,11 +9,12 @@ evals' job.
 """
 
 import asyncio
+import itertools
 from unittest.mock import AsyncMock
 
 import pytest
 
-from hindsight_api.engine.reflect.agent import _FRESH_PAGES_GUIDANCE, run_reflect_agent
+from hindsight_api.engine.reflect.agent import _FRESH_PAGES_GUIDANCE, _drop_shown_evidence, run_reflect_agent
 from hindsight_api.engine.response_models import LLMCallResult, LLMToolCall, LLMToolCallResult, TokenUsage
 from tests.reflect_script import closing_echo
 
@@ -52,11 +53,13 @@ def _done() -> LLMToolCallResult:
 
 
 def _functions() -> dict[str, AsyncMock]:
+    _ids = itertools.count(1)
     return {
         "search_mental_models_fn": AsyncMock(return_value={"mental_models": [{"id": "mm-1", "content": "page"}]}),
         "read_mental_models_fn": AsyncMock(return_value={"mental_models": []}),
         "search_observations_fn": AsyncMock(return_value={"observations": [{"id": "obs-1", "text": "o"}]}),
-        "recall_fn": AsyncMock(return_value={"memories": [{"id": "mem-1", "text": "m"}]}),
+        # Each round finds one new fact: a round that finds nothing new ends retrieval (#6555).
+        "recall_fn": AsyncMock(side_effect=lambda *_a, **_k: {"memories": [{"id": f"mem-{next(_ids)}", "text": "m"}]}),
         "expand_fn": AsyncMock(return_value={"memories": []}),
     }
 
@@ -107,6 +110,10 @@ async def test_insufficient_evidence_runs_another_parallel_round_with_the_llms_q
     functions = _functions()
     sufficient = AsyncMock(side_effect=[False, True])
     prune = AsyncMock(side_effect=lambda q, texts: [True] * len(texts))
+    obs_ids = itertools.count(1)
+    functions["search_observations_fn"] = AsyncMock(
+        side_effect=lambda *_a, **_k: {"observations": [{"id": f"obs-{next(obs_ids)}", "text": "o"}]}
+    )
 
     result = await run_reflect_agent(
         llm_config=provider,
@@ -546,3 +553,100 @@ async def test_trace_start_times_put_llm_and_tool_calls_in_the_order_they_ran():
     assert ordered[0] == "round_query"
     assert set(ordered[1:4]) == {"search_mental_models", "search_observations", "recall"}
     assert ordered[4:] == ["decision_sufficiency", "closing_done"]
+
+
+class _AlwaysSearches:
+    """An LLM that writes another search on every free turn, and answers only when told to."""
+
+    def __init__(self):
+        self.tool_choices: list[str] = []
+
+    async def call_with_tools(self, *, tool_choice, **_):
+        self.tool_choices.append(tool_choice.function_name or tool_choice.mode.value)
+        if tool_choice.function_name == "done":
+            return _done()
+        n = len(self.tool_choices)
+        return LLMToolCallResult(
+            tool_calls=[LLMToolCall(id=f"r{n}", name="recall", arguments={"query": f"follow-up {n}"})],
+            finish_reason="tool_calls",
+        )
+
+    async def call(self, *, messages, **_):
+        return LLMCallResult(content=messages[-1]["content"], usage=TokenUsage(input_tokens=1, output_tokens=1))
+
+
+async def _looping_reflect(functions: dict[str, AsyncMock], sufficient: AsyncMock):
+    return await run_reflect_agent(
+        llm_config=_AlwaysSearches(),
+        bank_id="b",
+        query="where does Alice live?",
+        bank_profile={"name": "T", "mission": "M"},
+        has_mental_models=True,
+        budget="mid",
+        max_iterations=8,
+        evidence_is_sufficient_fn=sufficient,
+        prune_evidence_fn=AsyncMock(side_effect=lambda q, texts: [True] * len(texts)),
+        **functions,
+    )
+
+
+@pytest.mark.asyncio
+async def test_the_sufficiency_check_sees_the_newest_round_when_the_evidence_overflows_its_window():
+    """#6555: the check keeps the head of the evidence, so a round appended at the tail never counted."""
+    functions = _functions()
+    functions["search_mental_models_fn"] = AsyncMock(
+        return_value={"mental_models": [{"id": "mm-1", "content": "page " * 2000}]}
+    )
+    functions["recall_fn"] = AsyncMock(
+        side_effect=[{"memories": [{"id": "mem-1", "text": "m"}]}]
+        + [{"memories": [{"id": f"mem-{i}", "text": "Alice lives in Rome"}]} for i in range(2, 20)]
+    )
+    window = 4000  # characters the stand-in decision model reads, from the head, like the real one
+    sufficient = AsyncMock(side_effect=lambda q, evidence, **_: "Rome" in evidence[:window])
+
+    result = await _looping_reflect(functions, sufficient)
+
+    assert sufficient.await_count == 2, "the round that found Rome ended retrieval"
+    assert result.iterations <= 3
+
+
+@pytest.mark.asyncio
+async def test_a_follow_up_round_that_finds_nothing_new_ends_retrieval():
+    """#6555: every round re-fetched the same pages and facts, and the loop ran to its cap."""
+    functions = _functions()
+    functions["recall_fn"] = AsyncMock(return_value={"memories": [{"id": "mem-1", "text": "m"}]})
+
+    await _looping_reflect(functions, AsyncMock(return_value=False))
+
+    assert functions["recall_fn"].await_count == 2, "one follow-up round, then nothing new: stop"
+
+
+def test_a_rounds_searches_carry_only_what_no_earlier_round_returned():
+    """#6555: every layer, chunks included; a deliberate re-read and an error pass through untouched."""
+    calls = [
+        LLMToolCall(id="1", name="search_mental_models", arguments={}),
+        LLMToolCall(id="2", name="recall", arguments={}),
+        LLMToolCall(id="3", name="read_mental_models", arguments={}),
+        LLMToolCall(id="4", name="search_observations", arguments={}),
+    ]
+    first = [
+        ({"mental_models": [{"id": "mm-1"}]}, 5),
+        ({"memories": [{"id": "mem-1"}], "chunks": {"ch-1": {"chunk_text": "c"}}}, 5),
+        ({"mental_models": [{"id": "mm-1"}]}, 5),
+        ({"error": "down"}, 5),
+    ]
+    shown: set[tuple[str, str]] = set()
+    assert _drop_shown_evidence(calls, first, shown) == first, "the first round is shown whole"
+
+    again = [
+        ({"mental_models": [{"id": "mm-1"}, {"id": "mm-2"}]}, 5),
+        ({"memories": [{"id": "mem-1"}], "chunks": {"ch-1": {"chunk_text": "c"}, "ch-2": {"chunk_text": "d"}}}, 5),
+        ({"mental_models": [{"id": "mm-1"}]}, 5),
+        ({"error": "down"}, 5),
+    ]
+    assert _drop_shown_evidence(calls, again, shown) == [
+        ({"mental_models": [{"id": "mm-2"}]}, 5),
+        ({"memories": [], "chunks": {"ch-2": {"chunk_text": "d"}}}, 5),
+        ({"mental_models": [{"id": "mm-1"}]}, 5),
+        ({"error": "down"}, 5),
+    ]

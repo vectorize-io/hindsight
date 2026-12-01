@@ -218,15 +218,25 @@ class DecisionRerank:
     """Builds one rerank's System One requests and turns the answers into scores.
 
     ``count(text)`` and ``truncate(text, max_tokens)`` are the tokenizer of the model the
-    requests go to; ``max_request_tokens`` is the most tokens one request may hold.
+    requests go to; ``max_request_tokens`` is the most tokens one request may hold, or None when
+    the endpoint fits each request to its model's window itself (Hindsight Inference): then
+    nothing is cut and requests are split only at ``MAX_QUESTIONS``.
     """
 
     count: Callable[[str], int]
     truncate: Callable[[str, int], str]
-    max_request_tokens: int = MAX_REQUEST_TOKENS
+    max_request_tokens: int | None = MAX_REQUEST_TOKENS
+
+    def _over(self, tokens: int) -> bool:
+        return self.max_request_tokens is not None and tokens > self.max_request_tokens
 
     def capped(self, text: str, ceiling: int) -> str:
-        """``text`` cut to ``ceiling`` tokens, and never past a quarter of a request."""
+        """``text`` cut to ``ceiling`` tokens, never past a quarter of a request.
+
+        Whole when the endpoint fits requests itself (no ``max_request_tokens``).
+        """
+        if self.max_request_tokens is None:
+            return text
         ceiling = min(ceiling, self.max_request_tokens // 4)
         return self.truncate(text, ceiling) if self.count(text) > ceiling else text
 
@@ -295,7 +305,7 @@ class DecisionRerank:
                 doc = {**doc, "text": self.capped(doc.get("text", ""), MAX_MEMORY_TOKENS)}
             text = json.dumps({key: doc}, ensure_ascii=False)
             tokens = self.count(text + json.dumps(compare_question(key))) + (extra_tokens(text) if extra_tokens else 0)
-            if current and (len(current) >= MAX_QUESTIONS or used + tokens > self.max_request_tokens):
+            if current and (len(current) >= MAX_QUESTIONS or self._over(used + tokens)):
                 runs.append(current)
                 current, used = [], envelope
             current.append((slot, key, doc))
@@ -328,7 +338,7 @@ class DecisionRerank:
         used = envelope
         for key, question in questions.items():
             tokens = self.count(json.dumps({key: question}))
-            if current and (len(current) >= MAX_QUESTIONS or used + tokens > self.max_request_tokens):
+            if current and (len(current) >= MAX_QUESTIONS or self._over(used + tokens)):
                 groups.append(current)
                 current, used = [], envelope
             current.append(key)

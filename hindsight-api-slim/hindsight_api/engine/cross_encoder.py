@@ -24,6 +24,7 @@ from pydantic import BaseModel
 from .._cross_loop import CrossLoopSemaphore
 from .._thread_limits import bound_onnx_session, onnx_intra_op_threads
 from ..config import (
+    DEFAULT_DECISION_MODEL_MAX_REQUEST_TOKENS,
     DEFAULT_LITELLM_API_BASE,
     DEFAULT_RERANKER_ALIBABA_MODEL,
     DEFAULT_RERANKER_COHERE_MAX_CONCURRENT,
@@ -2530,9 +2531,9 @@ def _create_cross_encoder_backend(member: RerankerMemberConfig) -> CrossEncoderM
             base_url=member.typesafe_base_url or DEFAULT_RERANKER_TYPESAFE_BASE_URL,
             timeout=member.typesafe_timeout,
             max_concurrent=member.typesafe_max_concurrent or DEFAULT_RERANKER_TYPESAFE_MAX_CONCURRENT,
-            # Keeps the provider's own budget (DecisionModel.MAX_QUESTION_TOKENS, counted with
-            # HINDSIGHT_API_TOKENIZER_ENCODING).
-            max_request_tokens=None,
+            # Jev's own window, less a margin (counted with HINDSIGHT_API_TOKENIZER_ENCODING). Named, not
+            # None: None means an endpoint that fits requests itself, and then nothing is cut (#6555).
+            max_request_tokens=DEFAULT_DECISION_MODEL_MAX_REQUEST_TOKENS,
             tokenizer=None,
             # predict() retries the whole call with the reranker's policy, as for every remote member.
             retry_policy=RetryPolicy(max_retries=0),

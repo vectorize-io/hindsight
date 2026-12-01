@@ -1212,6 +1212,14 @@ async def _run_reflect_agent_inner(
     # just landed was a parallel round (all layers at once, pruned) that the decision model judges.
     pages_answered = False
     round_landed = False
+    # Every page, observation, fact and chunk a parallel round has already returned, so a later
+    # round carries only what is new; and whether the round that just landed brought nothing new.
+    # Follow-up rounds re-ran every layer and got the same pages back (~55k characters a round),
+    # and nothing stopped a run whose searches kept finding what it already had (#6555).
+    shown_evidence: set[tuple[str, str]] = set()
+    round_found_nothing_new = False
+    # Where the newest round's messages start, so the sufficiency check reads them first.
+    round_message_start = 0
     decision_model_failed = False
     # After the first "not enough" verdict the next turn must search (see the tool choice below);
     # set by the verdict, spent by that turn.
@@ -1295,7 +1303,18 @@ async def _run_reflect_agent_inner(
             return await _finish(iteration)
         if round_landed and evidence_is_sufficient_fn is not None and not decision_model_failed:
             round_landed = False
-            evidence = "\n\n".join(m["content"] for m in messages if m.get("role") == "tool")
+            if round_found_nothing_new:
+                # Judging the same evidence again gives the same verdict: only the cap would end it.
+                logger.info(f"[REFLECT {reflect_id}] Decision-orchestrated: the follow-up round found nothing new.")
+                return await _finish(iteration)
+            # The newest round first: the check reads the head of what it is given when the evidence
+            # outgrows its window, and with the rounds in order a follow-up round sat past the cut, so
+            # it never changed the verdict and the loop ran to its cap (#6555).
+            evidence = "\n\n".join(
+                m["content"]
+                for m in messages[round_message_start:] + messages[:round_message_start]
+                if m.get("role") == "tool"
+            )
             if await _decision_says_sufficient(evidence, "decision_sufficiency", knowledge_pictures):
                 logger.info(f"[REFLECT {reflect_id}] Decision-orchestrated: the first retrieval answers the question.")
                 return await _finish(iteration)
@@ -1702,6 +1721,7 @@ async def _run_reflect_agent_inner(
             # Wire ids are deduped once, up front, and reused for the tool_result
             # messages below so the two stay one-to-one -- see _unique_tool_call_ids.
             wire_tool_call_ids = _unique_tool_call_ids(other_tools, emitted_wire_ids)
+            round_message_start = len(messages)
             messages.append(
                 {
                     "role": "assistant",
@@ -1771,6 +1791,13 @@ async def _run_reflect_agent_inner(
             # Out before the pruning, the presenter and the trace read the outputs: none of them
             # can use an image, and the trace would store every one of them as base64.
             round_pictures = _pop_knowledge_pictures(tool_results)
+            if parallel_round:
+                # Recorded before the pruning: an item the decision model pruned as irrelevant is not
+                # shown again when a later search finds it, since it would be judged the same way and
+                # only cost another prune.
+                already_shown = len(shown_evidence)
+                tool_results = _drop_shown_evidence(other_tools, tool_results, shown_evidence)
+                round_found_nothing_new = iteration > 0 and len(shown_evidence) == already_shown
 
             if (
                 decision_orchestrated
@@ -2009,6 +2036,39 @@ def _fresh_usable_pages(tool_calls: list["LLMToolCall"], tool_results: list[Any]
     if isinstance(pages, dict) and pages.get("mental_models") and _all_mental_models_are_usable_and_fresh(pages):
         return {**pages, "mental_models": [m for m in pages["mental_models"] if "content" in m]}
     return None
+
+
+_EVIDENCE_LISTS = ("mental_models", "observations", "memories")
+_ROUND_TOOLS = ("search_mental_models", "search_observations", "recall")
+
+
+def _drop_shown_evidence(
+    tool_calls: list["LLMToolCall"], tool_results: list[Any], shown: set[tuple[str, str]]
+) -> list[Any]:
+    """The round's search results without the items an earlier round returned; adds the rest to ``shown``.
+
+    Only the round's own searches: a ``read_mental_models`` or ``expand`` the LLM asked for in the
+    same turn is a deliberate re-read and passes untouched.
+    """
+    out: list[Any] = []
+    for tc, result in zip(tool_calls, tool_results):
+        if _normalize_tool_name(tc.name) not in _ROUND_TOOLS or not isinstance(result, tuple):
+            out.append(result)
+            continue
+        data = dict(result[0]) if isinstance(result[0], dict) else result[0]
+        if not isinstance(data, dict) or "error" in data:
+            out.append(result)
+            continue
+        for key in _EVIDENCE_LISTS:
+            if isinstance(data.get(key), list):
+                fresh = [i for i in data[key] if not (isinstance(i, dict) and (key, str(i.get("id"))) in shown)]
+                shown.update((key, str(i["id"])) for i in fresh if isinstance(i, dict) and "id" in i)
+                data[key] = fresh
+        if isinstance(data.get("chunks"), dict):
+            data["chunks"] = {cid: c for cid, c in data["chunks"].items() if ("chunks", str(cid)) not in shown}
+            shown.update(("chunks", str(cid)) for cid in data["chunks"])
+        out.append((data, *result[1:]))
+    return out
 
 
 def _hide_lower_layers(tool_calls: list["LLMToolCall"], tool_results: list[Any]) -> list[Any]:

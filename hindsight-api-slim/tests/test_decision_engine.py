@@ -177,6 +177,26 @@ class TestSufficiency:
         assert await _engine(session).evidence_is_sufficient("q", "evidence words " * 20_000) is True
         assert len(session.refused) == 1 and len(session.posted) == 1
 
+    @pytest.mark.asyncio
+    async def test_an_endpoint_that_fits_requests_reads_the_whole_evidence(self):
+        """#6555: Hindsight Inference fits requests itself, yet the evidence was cut to Jev's 26k, so a
+        reflect's later rounds never reached the verdict and the loop ran to its iteration cap."""
+        session = _SufficiencySession(2.0, None)
+        evidence = "evidence words " * 20_000 + "the newest round"
+
+        assert await _engine(session, max_request_tokens=None).evidence_is_sufficient("q", evidence) is True
+        assert "the newest round" in session.posted[0]["state"], "nothing was cut"
+
+    @pytest.mark.asyncio
+    async def test_an_endpoint_that_fits_requests_and_still_refuses_is_cut_to_the_default_budget(self):
+        session = _SufficiencySession(2.0, None)
+        session.window = 64_000
+
+        engine = _engine(session, max_request_tokens=None)
+        assert await engine.evidence_is_sufficient("q", "evidence words " * 20_000) is True
+        assert len(session.refused) == 1, "the whole evidence first, then the 26k budget"
+        assert count_tokens(session.posted[0]["state"]) <= DecisionModel.MAX_QUESTION_TOKENS
+
 
 def _picture(label: str, size: tuple[int, int], fmt: str = "PNG", progressive: bool = False):
     import io
