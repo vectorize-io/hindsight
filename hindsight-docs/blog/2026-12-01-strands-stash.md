@@ -59,7 +59,7 @@ write.trajectory = {}
 stash create project --config stash.toml --attach
 ```
 
-You need a [Hindsight Cloud](https://ui.hindsight.ai/signup) API key or a self-hosted server. The [plugin README](https://github.com/vectorize-io/hindsight-stash) has a 10-minute trial that fills a bank with facts about an example project, mounts it, and asks Claude Code a question only the bank can answer.
+You need a [Hindsight Cloud](https://ui.hindsight.ai/signup) API key or a self-hosted server. The [plugin README](https://github.com/hindsightai/hindsight-stash) has a 10-minute trial that fills a bank with facts about an example project, mounts it, and asks Claude Code a question only the bank can answer.
 
 ## Already using the Hindsight coding-agents plugin?
 
@@ -69,5 +69,5 @@ Point the source at the same bank, `coding-agent::<repo>`, and the agent reads w
 
 - [Strands Stash launch post](https://strandsagents.com/blog/introducing-strands-stash/)
 - [Strands Stash on GitHub](https://github.com/strands-agents/stash)
-- [hindsight-stash on GitHub](https://github.com/vectorize-io/hindsight-stash)
+- [hindsight-stash on GitHub](https://github.com/hindsightai/hindsight-stash)
 - [hindsight-stash on PyPI](https://pypi.org/project/hindsight-stash/)
