@@ -148,7 +148,7 @@ export async function readPastSession(
 
 interface DshToolContext {
   tools: {
-    /** `options.when` is dsh 0.2.2's per-step activation condition; a host without it ignores it. */
+    /** `options.when`: dsh 0.2.2's per-step activation condition; a host without it ignores it. */
     register(
       definition: unknown,
       options?: { when?: (context: { agent?: DshAgent }) => boolean }
@@ -497,8 +497,10 @@ function registerTools(toolCtx: DshToolContext, fallbackRoot: string): void {
       // Registered on the host plane, so without a condition every session saw the suite, including
       // one whose workspace `optInOnly` leaves off: 8 schemas it pays for and can only get "memory
       // is disabled" from (#7032). dsh evaluates this per model step with the preparing agent, so a
-      // session sees the tools only where its own workspace has memory. A throw here would fail the
-      // whole step (TOOL_ACTIVATION_FAILED), so a lookup that throws hides the tools instead.
+      // session sees the tools only where its own workspace has memory. A subagent sees none, as
+      // `workspaceForAgent` gives it no workspace and its calls already answered "disabled". A
+      // throw here would fail the whole step (TOOL_ACTIVATION_FAILED), so a lookup that throws
+      // hides the tools instead.
       // dsh 0.2.3 alphas take no options and ignore it: there the tools stay visible, as before.
       { when: ({ agent }) => hasMemory(agent) }
     );
