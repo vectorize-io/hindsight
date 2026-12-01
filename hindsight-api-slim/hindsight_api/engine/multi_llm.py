@@ -252,10 +252,10 @@ class MultiLLMProvider:
         # its error wins. When every member is rate-limited until a known time, raise the
         # earliest reset: the caller parks the operation until then, and one member is
         # usable again at that point. Try order must not decide how long we wait.
-        transient = [e for e in failures if not isinstance(e, ProviderRateLimitResetError)]
-        if transient:
-            raise transient[-1]
-        raise min(failures, key=lambda e: e.retry_at)  # type: ignore[attr-defined]
+        resets = [e for e in failures if isinstance(e, ProviderRateLimitResetError)]
+        if len(resets) < len(failures):
+            raise next(e for e in reversed(failures) if not isinstance(e, ProviderRateLimitResetError))
+        raise min(resets, key=lambda e: e.retry_at)
 
     async def call(
         self, messages: list[dict[str, Any]], accept_reply: Callable[[Any], bool] | None = None, **kwargs: Any
