@@ -2,7 +2,27 @@
 Helper functions for hybrid search (semantic + BM25 + graph).
 """
 
+from dataclasses import fields, replace
+
 from .types import ArmScores, MergedCandidate, RetrievalResult
+
+
+def _merge_retrieval(kept: RetrievalResult, other: RetrievalResult) -> RetrievalResult:
+    """Fill the fields ``kept`` lacks from another arm's copy of the same doc.
+
+    Every arm hydrates the same row, but each sets only its own score field
+    (similarity, bm25_score, activation, temporal_score/temporal_proximity). Keeping
+    just the first arm's copy lost the rest: a fact semantic also found lost the
+    temporal arm's proximity, so the reranker's temporal boost read a neutral 0.5
+    (#6991). First non-None per field wins; returns a new object (never mutates the
+    arm's own result, which the trace still reports per arm).
+    """
+    missing = {
+        f.name: getattr(other, f.name)
+        for f in fields(kept)
+        if getattr(kept, f.name) is None and getattr(other, f.name) is not None
+    }
+    return replace(kept, **missing) if missing else kept
 
 
 def cap_per_source(results: list[RetrievalResult], cap: int) -> list[RetrievalResult]:
@@ -50,7 +70,7 @@ def reciprocal_rank_fusion(result_lists: list[list[RetrievalResult]], k: int = 6
     # Track scores from each list
     rrf_scores = {}
     source_ranks = {}  # Track rank from each source for each doc_id
-    all_retrievals = {}  # Store the actual RetrievalResult (use first occurrence)
+    all_retrievals: dict[str, RetrievalResult] = {}  # one merged copy per doc
     arm_scores: dict[str, ArmScores] = {}  # doc_id -> raw per-strategy scores across arms
 
     source_names = ["semantic", "bm25", "graph", "temporal"]
@@ -72,9 +92,9 @@ def reciprocal_rank_fusion(result_lists: list[list[RetrievalResult]], k: int = 6
                 )
             doc_id = retrieval.id
 
-            # Store retrieval result (use first occurrence)
-            if doc_id not in all_retrievals:
-                all_retrievals[doc_id] = retrieval
+            # Keep one copy per doc, carrying every arm's signal onto it.
+            kept = all_retrievals.get(doc_id)
+            all_retrievals[doc_id] = retrieval if kept is None else _merge_retrieval(kept, retrieval)
 
             # Calculate RRF score contribution
             if doc_id not in rrf_scores:
@@ -85,8 +105,8 @@ def reciprocal_rank_fusion(result_lists: list[list[RetrievalResult]], k: int = 6
             rrf_scores[doc_id] += 1.0 / (k + rank)
             source_ranks[doc_id][f"{source_name}_rank"] = rank
 
-            # Capture this arm's raw score for the doc (the merged RetrievalResult
-            # below keeps only the first arm's score, so record each arm here).
+            # Capture this arm's raw score for the doc (reported per strategy in the
+            # recall response and filtered on by min_scores).
             if source_name == "semantic" and retrieval.similarity is not None:
                 arm_scores[doc_id].semantic = retrieval.similarity
             elif source_name == "bm25" and retrieval.bm25_score is not None:
@@ -141,7 +161,8 @@ def interleave_fusion(result_lists: list[list[RetrievalResult]]) -> list[MergedC
                     f"Expected RetrievalResult but got {type(retrieval).__name__} in {source_name} results at rank {rank}"
                 )
             doc_id = retrieval.id
-            all_retrievals.setdefault(doc_id, retrieval)
+            kept = all_retrievals.get(doc_id)
+            all_retrievals[doc_id] = retrieval if kept is None else _merge_retrieval(kept, retrieval)
             source_ranks.setdefault(doc_id, {})[f"{source_name}_rank"] = rank
             arm = arm_scores.setdefault(doc_id, ArmScores())
             if source_name == "semantic" and retrieval.similarity is not None:

@@ -135,9 +135,8 @@ class RetrievalResult:
 class ArmScores:
     """Raw per-strategy retrieval scores for a single doc, aggregated across arms.
 
-    Fusion keeps only the first-seen RetrievalResult per doc, so its per-arm score
-    fields reflect just one arm. This captures each arm's raw score for the same doc
-    so the recall response can report them (and ``min_scores`` can filter on them).
+    Captures each arm's raw score for the same doc so the recall response can
+    report them (and ``min_scores`` can filter on them).
     ``None`` means the doc was not surfaced by that arm.
     """
 

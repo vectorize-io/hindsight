@@ -56,7 +56,6 @@ async def test_a_date_in_the_query_becomes_the_recall_window(client, llm, bank_i
 
     # Both facts match the query's words equally; only the temporal arm can tell them
     # apart, and it must put the October hike ahead of the 2023 one.
-    # The reranker does not see that score yet: fusion drops it (#6991).
     temporal_arm = next(
         a for a in response.trace["retrieval_results"] if (a["method_name"], a["fact_type"]) == ("temporal", "world")
     )
@@ -65,6 +64,14 @@ async def test_a_date_in_the_query_becomes_the_recall_window(client, llm, bank_i
         "Alice hiked the Pyrenees | Involving: Alice",
     ]
     assert temporal_arm["results"][0]["score"] > temporal_arm["results"][1]["score"]
+
+    # The other arms found both facts too; fusion must still carry the temporal arm's
+    # proximity to the reranker instead of a neutral 0.5 (#6991).
+    temporal = {r["text"]: r["score_components"]["temporal"] for r in response.trace["reranked"]}
+    october = temporal["Alice hiked the Dolomites | Involving: Alice"]
+    earlier = temporal["Alice hiked the Pyrenees | Involving: Alice"]
+    assert october > earlier
+    assert october != 0.5
     assert [r.text for r in response.results] == [
         "Alice hiked the Dolomites | Involving: Alice",
         "Alice hiked the Pyrenees | Involving: Alice",
