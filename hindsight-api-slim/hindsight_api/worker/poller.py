@@ -449,6 +449,9 @@ class WorkerPoller:
             consolidation_bank_priority if consolidation_bank_priority else None
         )
         self._max_retries = max(0, max_retries)  # Never negative
+        # Set when the worker shuts itself down because a task's terminal write never
+        # landed: that shutdown's release spends a retry, as crash recovery would.
+        self._self_exit = False
         # Cache of which optional PG routines are installed on the server
         # (probed once, memoised for the life of the poller).
         from ..engine.db.optional_routines import OptionalRoutines
@@ -1575,9 +1578,12 @@ class WorkerPoller:
 
     def _exit_process(self) -> None:
         """Ask the process to shut down, through the same path as `kill`."""
+        self._self_exit = True
         os.kill(os.getpid(), signal.SIGTERM)
 
-    async def _reclaim_own_processing_tasks(self, schema: str | None, *, claimed_before: datetime | None = None) -> int:
+    async def _reclaim_own_processing_tasks(
+        self, schema: str | None, *, claimed_before: datetime | None = None, spend_retry: bool = True
+    ) -> int:
         """Reconcile rows still claimed by this worker in one schema.
 
         Rows under the retry budget go back to 'pending'; rows at/over it are
@@ -1595,11 +1601,29 @@ class WorkerPoller:
         stable across restarts (StatefulSet pod names), so without it recovery
         would hand back rows this run just took and they would execute twice.
 
+        `spend_retry=False` (release after a signalled stop) hands every row
+        back without touching `retry_count` and fails nothing: the worker is
+        stopping on a signal, not dying under the task, so the crash-loop guard
+        does not apply. Charging it let ordinary restarts use up the budget that
+        task-error retries share, and fail work that never failed (#7060).
+
         Returns:
             Number of rows reset to pending (not including those failed).
         """
         table = fq_table("async_operations", schema)
         max_retries = self._max_retries
+        if not spend_retry:
+            async with self._backend.acquire() as conn:
+                result = await conn.execute(
+                    f"""
+                    UPDATE {table}
+                    SET status = 'pending', worker_id = NULL, claimed_at = NULL, updated_at = now()
+                    WHERE status = 'processing' AND worker_id = $1
+                      AND result_metadata->>'batch_id' IS NULL
+                    """,
+                    self._worker_id,
+                )
+            return _updated_row_count(result)
         # Two separate UPDATEs so their row counts are meaningful:
         #   1. Rows under the limit → increment retry_count, reset to pending
         #   2. Rows at/over the limit → move to failed with a clear reason
@@ -1725,7 +1749,9 @@ class WorkerPoller:
         past the drain timeout stays 'processing' under a worker id that is never
         coming back (the default id is derived from the hostname, so in a
         container it never recurs) and no client polling that operation ever sees
-        it finish. See issue #3228.
+        it finish. See issue #3228. A signalled stop spends no retry, since it is
+        not a crash the task caused (#7060); a self-exit over a terminal write
+        that never landed (`_exit_process`) still spends one, like crash recovery.
 
         Deliberately skips the batch-operation and orphaned-parent passes:
         those are not scoped to this worker's rows, so they stay with startup
@@ -1748,7 +1774,7 @@ class WorkerPoller:
         total_count = 0
         for schema in list(self._claimed_schemas):
             try:
-                total_count += await self._reclaim_own_processing_tasks(schema)
+                total_count += await self._reclaim_own_processing_tasks(schema, spend_retry=self._self_exit)
             except Exception as e:
                 schema_display = f'"{schema}"' if schema else str(schema)
                 logger.warning(f"Worker {self._worker_id} failed to release tasks for schema {schema_display}: {e}")
