@@ -11,3 +11,7 @@ dev-dependencies = []
 # no cp314 wheels. This forks onnxruntime per platform. Drop it once markitdown
 # allows magika 1.x.
 constraint-dependencies = ["onnxruntime>=1.24.1; sys_platform != 'win32'"]
+# filelock<=4.2.0 is flagged; the resolver would otherwise keep a 3.x filelock
+# (it only upgrades on request), so pin the patched 4.x line. litellm>=1.109.0
+# allows filelock<5, so this no longer conflicts with litellm metadata.
+override-dependencies = ["filelock>=4.2.1"]
