@@ -2,6 +2,7 @@
 consolidation decided, before either is written."""
 
 import uuid
+from dataclasses import dataclass
 from unittest.mock import patch
 
 import pytest
@@ -182,9 +183,22 @@ _HIKING = "Bob enjoys hiking in the hills on weekends with friends."
 _CYCLING = "Bob enjoys cycling by the river on weekends with friends."
 
 
-async def _units(memory: MemoryEngine, bank_id: str, request_context) -> dict[str, tuple[str, list[str]]]:
+@dataclass
+class _Unit:
+    text: str
+    tags: list[str]
+
+
+@dataclass
+class _PayBank:
+    bank_id: str
+    #: The memories about pay, which the hook gave their own tags.
+    pay_ids: set[str]
+
+
+async def _units(memory: MemoryEngine, bank_id: str, request_context) -> dict[str, _Unit]:
     units = (await memory.list_memory_units(bank_id, document_id="doc-pay", request_context=request_context))["items"]
-    return {u["id"]: (u["text"], sorted(u["tags"] or [])) for u in units if u["fact_type"] != "observation"}
+    return {u["id"]: _Unit(u["text"], sorted(u["tags"] or [])) for u in units if u["fact_type"] != "observation"}
 
 
 async def _retain_pay(
@@ -197,9 +211,7 @@ async def _retain_pay(
     )
 
 
-async def _pay_bank(
-    memory: MemoryEngine, request_context, monkeypatch, review_tags: list[str], first: str
-) -> tuple[str, set[str]]:
+async def _pay_bank(memory: MemoryEngine, request_context, monkeypatch, review_tags: list[str], first: str) -> _PayBank:
     """A bank whose first retain of ``doc-pay`` gave its pay memories ``review_tags``."""
     monkeypatch.setattr(memory, "_operation_validator", _Restricting(review_tags))
     bank_id = f"test-review-reretain-{uuid.uuid4().hex[:8]}"
@@ -207,9 +219,9 @@ async def _pay_bank(
     await memory._config_resolver.update_bank_config(bank_id, {"retain_chunk_size": 60})
     await _retain_pay(memory, bank_id, request_context, first)
     units = await _units(memory, bank_id, request_context)
-    pay = {uid for uid, (text, _) in units.items() if "salary" in text}
-    assert pay and all(units[uid][1] == sorted(review_tags) for uid in pay), units
-    return bank_id, pay
+    pay = {uid for uid, u in units.items() if "salary" in u.text}
+    assert pay and all(units[uid].tags == sorted(review_tags) for uid in pay), units
+    return _PayBank(bank_id, pay)
 
 
 @pytest.mark.asyncio
@@ -229,7 +241,8 @@ async def test_retaining_the_document_again_keeps_the_tags_the_extension_gave(
     """#6452: the memories of a re-retain's unchanged chunks are not shown to the hook again, so the
     re-retain must not undo what the hook decided for them — a retag, or clearing every tag."""
     first = _PAY if item else _PAY + "\n\n" + _HIKING
-    bank_id, pay = await _pay_bank(memory, request_context, monkeypatch, review_tags, first)
+    bank = await _pay_bank(memory, request_context, monkeypatch, review_tags, first)
+    bank_id, pay = bank.bank_id, bank.pay_ids
     try:
         await _retain_pay(memory, bank_id, request_context, again, **item)
 
@@ -237,8 +250,8 @@ async def test_retaining_the_document_again_keeps_the_tags_the_extension_gave(
         # The same units (their chunk was not extracted again), still with the hook's tags, and
         # every other memory on the document's tags.
         assert pay <= set(after), after
-        assert all(after[uid][1] == sorted(review_tags) for uid in pay), after
-        assert all(tags == ["public"] for uid, (_, tags) in after.items() if uid not in pay), after
+        assert all(after[uid].tags == sorted(review_tags) for uid in pay), after
+        assert all(u.tags == ["public"] for uid, u in after.items() if uid not in pay), after
     finally:
         await memory.delete_bank(bank_id, request_context=request_context)
 
@@ -249,19 +262,20 @@ async def test_changing_the_document_tags_applies_only_the_change_to_the_extensi
 ):
     """A document tag change reaches a reviewed memory as a change: the dropped tag leaves, the
     added one joins, and the hook's own tags stay — through a re-retain and a tags PATCH alike."""
-    bank_id, pay = await _pay_bank(memory, request_context, monkeypatch, ["hr"], _PAY + "\n\n" + _HIKING)
+    bank = await _pay_bank(memory, request_context, monkeypatch, ["hr"], _PAY + "\n\n" + _HIKING)
+    bank_id, pay = bank.bank_id, bank.pay_ids
     try:
         # The same content again, with `public` swapped for `team`.
         await _retain_pay(memory, bank_id, request_context, _PAY + "\n\n" + _HIKING, tags=("team",))
         after = await _units(memory, bank_id, request_context)
         assert pay <= set(after), after
-        assert all(after[uid][1] == ["hr", "team"] for uid in pay), after
-        assert all(tags == ["team"] for uid, (_, tags) in after.items() if uid not in pay), after
+        assert all(after[uid].tags == ["hr", "team"] for uid in pay), after
+        assert all(u.tags == ["team"] for uid, u in after.items() if uid not in pay), after
 
         # The tags PATCH follows the same rule.
         assert await memory.update_document("doc-pay", bank_id, tags=["ops"], request_context=request_context)
         after = await _units(memory, bank_id, request_context)
-        assert all(after[uid][1] == ["hr", "ops"] for uid in pay), after
-        assert all(tags == ["ops"] for uid, (_, tags) in after.items() if uid not in pay), after
+        assert all(after[uid].tags == ["hr", "ops"] for uid in pay), after
+        assert all(u.tags == ["ops"] for uid, u in after.items() if uid not in pay), after
     finally:
         await memory.delete_bank(bank_id, request_context=request_context)
