@@ -480,7 +480,8 @@ Two optional hooks let a validator see what is about to be written and drop it
 or change its tags. Each returns one `MemoryReview(keep=True, tags=None)` per
 item, in order, or `None` to keep everything as is. `tags=None` leaves the
 item's tags as they are; a list replaces them, and `tags=[]` stores the item
-with no tags at all (an untagged read then sees it). Text can't be changed.
+with no tags at all — note an untagged memory matches the non-strict tag filters
+(`any`, `all`), so clearing can widen who sees it. Text can't be changed.
 
 - `filter_retain_facts(ctx: RetainFactsContext)` runs after a retain extracts
   its memories and before they are embedded and stored. `ctx.facts` holds each

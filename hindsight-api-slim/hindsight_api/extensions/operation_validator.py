@@ -405,7 +405,8 @@ class MemoryReview:
     #: For a retained memory these tags are its own from then on. A later retain of the same
     #: document that does not extract the memory again (its chunk did not change) keeps them,
     #: and a change to the document's tags only removes the tags the document dropped and
-    #: adds the ones it gained. Note a memory with no tags is visible to any untagged read.
+    #: adds the ones it gained. Clearing can widen who sees a memory: an untagged memory matches
+    #: the non-strict tag filters (``any``, ``all``) whatever tags they ask for.
     tags: list[str] | None = None
 
 
