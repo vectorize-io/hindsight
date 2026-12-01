@@ -231,6 +231,7 @@ async def test_memories_timeseries_reflects_retained_memories(api_client, test_b
 
 
 @pytest.mark.asyncio
+@pytest.mark.memory_backend_incompatible
 async def test_memories_timeseries_counts_every_row_in_the_window(api_client, memory, test_bank_id):
     """The created_at chart also filters ``updated_at >= since`` to use the
     ``(bank_id, updated_at DESC)`` index (#6950). That drops no row only while every
@@ -246,14 +247,8 @@ async def test_memories_timeseries_counts_every_row_in_the_window(api_client, me
             },
         )
         assert response.status_code == 200
-        async with memory._pool.acquire() as conn:
-            fact_ids = [
-                str(r["id"])
-                for r in await conn.fetch(
-                    "SELECT id FROM memory_units WHERE bank_id = $1 AND fact_type IN ('world', 'experience')",
-                    test_bank_id,
-                )
-            ]
+        listing = await memory.list_memory_units(test_bank_id, fact_type=["world", "experience"], request_context=ctx)
+        fact_ids = [unit["id"] for unit in listing["items"]]
         assert len(fact_ids) >= 2
         await memory.update_memory_unit(
             test_bank_id, fact_ids[0], text="Alice is a staff engineer.", request_context=ctx
@@ -263,6 +258,8 @@ async def test_memories_timeseries_counts_every_row_in_the_window(api_client, me
         await memory.run_consolidation(test_bank_id, request_context=ctx)
 
         since = datetime.now(timezone.utc) - timedelta(days=30)
+        # Raw SQL on purpose: no engine API exposes `updated_at` against `created_at`, can
+        # backdate `created_at`, or counts by `created_at` without the predicate under test.
         async with memory._pool.acquire() as conn:
             # An old memory refreshed today, and one outside the window: neither may leak in.
             for age_days in (40, 400):
