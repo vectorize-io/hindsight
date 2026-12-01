@@ -105,7 +105,7 @@ from ..metrics import get_metrics_collector
 from ..schema_context import _current_bank_id, _current_schema, get_current_schema
 from ..tracing import create_operation_span, extract_task_trace_context, inject_task_trace_context
 from ..utils import mask_network_location
-from ..worker.backpressure import RATE_LIMIT_DEFERRED_TASKS, is_store_backpressure, is_upstream_rate_limit
+from ..worker.backpressure import is_store_backpressure
 from ..worker.exceptions import DeferOperation, RetryTaskAt, format_task_error
 from ..worker.stage import set_stage
 from .audit import AuditLogger, audit_context
@@ -5394,11 +5394,6 @@ class MemoryEngine(MemoryEngineInterface):
                     # failure of the task, and it clears once a server on the new model runs it.
                     logger.warning(f"Task deferred: {task_type} needs a server on the new embedding model ({e})")
                     raise DeferOperation(exec_date=datetime.now(UTC) + timedelta(seconds=60), reason=str(e)) from e
-                if task_type in RATE_LIMIT_DEFERRED_TASKS and is_upstream_rate_limit(e):
-                    # The embedder still rate-limiting after its own retries: not a failure, and not a
-                    # retry to count. Passed up as is for the poller to defer, with its own backoff and
-                    # count (worker/poller.py, worker/backpressure.RATE_LIMIT_DEFERRED_TASKS).
-                    raise
                 if is_store_backpressure(e):
                     # A store shedding the write is "not now", whatever the task. Re-raised as is so
                     # the poller defers it with its own backoff and cap; turned into a RetryTaskAt

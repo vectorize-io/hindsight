@@ -2439,9 +2439,13 @@ async def _run_as_worker(memory, poller, child: dict, retry_count: int) -> dict:
 
 
 @pytest.mark.xdist_group("worker_tests")
-async def test_a_rate_limited_embedder_defers_the_batch_instead_of_failing_it(
+async def test_a_rate_limited_embedder_spends_retries_then_fails_the_batch(
     api_client, memory, kb, fake_embedder, counted, monkeypatch
 ):
+    """A 429 the embedder's own retries did not clear is retried like a retain's, within
+    HINDSIGHT_API_WORKER_MAX_RETRIES, then fails. It used to be deferred with no cap, so a quota that
+    never clears (a monthly spend cap) re-embedded the batch every few minutes forever (#7043)."""
+    from hindsight_api.config import get_config
     from hindsight_api.engine.aiohttp_session import UpstreamHTTPError
     from hindsight_api.worker import WorkerPoller
 
@@ -2451,9 +2455,10 @@ async def test_a_rate_limited_embedder_defers_the_batch_instead_of_failing_it(
     assert r.status_code == 202, r.text
     child = payloads[0]
     service = get_knowledge_service(memory)
+    ids = [i["document_id"] for i in items]
     # Run the child again as the worker would, its documents back to pending, against an embedder that
     # keeps answering 429 after its own retries.
-    await service.store.set_statuses(kb, [StatusUpdate(i["document_id"], "pending") for i in items])
+    await service.store.set_statuses(kb, [StatusUpdate(i, "pending") for i in ids])
 
     async def busy(_items):
         raise UpstreamHTTPError(429, "Too Many Requests", {}, "http://gateway/v1/embeddings")
@@ -2464,22 +2469,15 @@ async def test_a_rate_limited_embedder_defers_the_batch_instead_of_failing_it(
     async def attempt(retry_count: int) -> dict:
         return await _run_as_worker(memory, poller, child, retry_count)
 
-    # On its last retry, too: a rate limit is "not now", not a failure, so nothing is used up or lost.
-    row = await attempt(retry_count=3)
-    assert row["status"] == "pending" and (row["retry_count"] or 0) == 0, row
-    assert row["result_metadata"]["rate_limit_defers"] == 1
-    assert {d.status for d in (await service.store.get_documents(kb, [i["document_id"] for i in items])).values()} == {
-        "pending"
-    }
-    assert (await attempt(retry_count=0))["result_metadata"]["rate_limit_defers"] == 2  # counted, and backing off
-
-    # Anything else still uses up a retry, as before.
-    async def broken(_items):
-        raise UpstreamHTTPError(500, "Internal Server Error", {}, "http://gateway/v1/embeddings")
-
-    monkeypatch.setattr(fake_embedder, "embed_documents", broken)
+    # With retries left it is retried, and its documents stay on their way.
     row = await attempt(retry_count=0)
     assert row["status"] == "pending" and row["retry_count"] == 1, row
+    assert {d.status for d in (await service.store.get_documents(kb, ids)).values()} == {"pending"}
+
+    # On its last retry it fails, and so do its documents: nothing is left pending for good.
+    row = await attempt(retry_count=get_config().worker_max_retries)
+    assert row["status"] == "failed", row
+    assert {d.status for d in (await service.store.get_documents(kb, ids)).values()} == {"failed"}
 
 
 async def test_a_store_shedding_an_upload_answers_503_with_retry_after(api_client, memory, kb, monkeypatch):
