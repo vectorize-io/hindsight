@@ -113,6 +113,8 @@ def test_should_monitor_recall_reflect_and_retain():
     # The graph read behind the control plane's Memories tabs, abandoned on every
     # tab switch.
     assert _should_monitor(_scope("/v1/default/banks/b/graph", method="GET")) is True
+    # The observation tree behind the Observations tab: every observation of the bank (#7029).
+    assert _should_monitor(_scope("/v1/default/banks/b/observations/tree", method="GET")) is True
     # Knowledge-bank search, but not a memory bank path that happens to end the same way.
     assert _should_monitor(_scope("/v1/default/knowledge-banks/b/search")) is True
     assert _should_monitor(_scope("/v1/default/banks/b/search")) is False

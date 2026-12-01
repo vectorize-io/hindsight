@@ -1013,10 +1013,10 @@ export class ControlPlaneClient {
   }
 
   /** The bank's observations as a tree of topic folders (experimental, no LLM). */
-  async getObservationTree(bankId: string, filter?: TagFilter) {
+  async getObservationTree(bankId: string, filter?: TagFilter, signal?: AbortSignal) {
     const params = new URLSearchParams({ bank_id: bankId });
     if (filter) appendTagFilter(params, filter);
-    return this.fetchApi<ObservationTreeFolder>(`/api/observations/tree?${params}`);
+    return this.fetchApi<ObservationTreeFolder>(`/api/observations/tree?${params}`, { signal });
   }
 
   /**

@@ -6312,6 +6312,7 @@ def _register_routes(app: FastAPI):
         responses=_BANK_NOT_FOUND_RESPONSES,
     )
     async def api_get_observation_tree(
+        http_request: Request,
         bank_id: str,
         tags: list[str] | None = Query(
             default=None,
@@ -6323,13 +6324,23 @@ def _register_routes(app: FastAPI):
     ):
         """Return the observation tree for a bank, optionally for one tag scope."""
         try:
-            tree = await app.state.memory.get_observation_tree(
-                bank_id,
-                tags=tags,
-                tags_match=tags_match,
-                tag_groups=_parse_tag_groups_query(tag_groups, tags),
-                request_context=request_context,
+            # Abandoned when the user leaves the tab: stop reading the bank for a reader that left.
+            tree = await run_task_cancellable_on_disconnect(
+                http_request,
+                app.state.memory.get_observation_tree(
+                    bank_id,
+                    tags=tags,
+                    tags_match=tags_match,
+                    tag_groups=_parse_tag_groups_query(tag_groups, tags),
+                    request_context=request_context,
+                ),
+                operation="observation_tree",
+                bank_id=bank_id,
             )
+            # Built, but the client left while it was: skip serializing it.
+            token = get_scope_cancellation_token(http_request.scope)
+            if token is not None and token.cancelled:
+                raise HTTPException(status_code=_CLIENT_CLOSED_REQUEST_STATUS_CODE, detail=token.reason)
             # Validated and encoded off the event loop, like the build: for a large bank this is
             # seconds of CPU that would otherwise hold every other request on this worker. Returned
             # as a ready body so FastAPI does not validate and encode it a second time on the loop.

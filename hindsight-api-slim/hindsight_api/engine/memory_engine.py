@@ -27,7 +27,7 @@ import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterable, Iterator, Mapping, Sequence
 from contextlib import AsyncExitStack, asynccontextmanager, contextmanager, nullcontext
 from dataclasses import dataclass, field, replace
-from datetime import UTC, date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta, timezone, tzinfo
 from types import SimpleNamespace
 from typing import IO, TYPE_CHECKING, Any, Literal, NoReturn, ParamSpec, TypeVar, cast
 
@@ -1735,6 +1735,46 @@ def _entity_map_from_results(
         if rows:
             out[unit_id] = rows
     return out
+
+
+def _slot_supports_vision(
+    override: bool | None, llm: "LLMConfig | MultiLLMProvider | ConfiguredLLMProvider"
+) -> bool | None:
+    """Whether images may go to the LLM of one slot: its own setting (HINDSIGHT_API_VLM_VISION,
+    HINDSIGHT_API_REFLECT_LLM_VISION) if set, else the LLM's answer, which applies the global
+    HINDSIGHT_API_LLM_VISION. Per slot, because the global one turned images on for a vision
+    model behind a gateway and so also sent them to a text-only reflect model (#7069)."""
+    return override if override is not None else llm.supports_vision()
+
+
+# Observations whose entities the observation tree resolves per query.
+_OBSERVATION_TREE_ENTITY_PAGE = 5000
+
+
+def _build_observation_tree_from_units(
+    units: "list[StoredMemory]",
+    entity_map: dict[str, list[dict[str, str]]],
+    bank_id: str,
+    tz: tzinfo,
+) -> "TreeFolder":
+    """The observation tree of ``units``. CPU only, so callers run it off the event loop."""
+    from .observation_tree import TreeObservation, build_observation_tree
+
+    observations = [
+        TreeObservation(
+            id=u.unit_id,
+            text=u.text,
+            proof_count=u.proof_count or 1,
+            entities=[e["canonical_name"] for e in entity_map.get(u.unit_id, [])],
+            occurred_start=u.occurred_start,
+            occurred_end=u.occurred_end,
+            mentioned_at=u.mentioned_at,
+            updated_at=u.updated_at,
+            tags=list(u.tags or []),
+        )
+        for u in units
+    ]
+    return build_observation_tree(observations, bank_id, tz)
 
 
 def _is_foreign_key_violation(e: Exception) -> bool:
@@ -9392,7 +9432,7 @@ class MemoryEngine(MemoryEngineInterface):
                 "images, or send the content as text only."
             )
 
-        supported = self._vlm_config.supports_vision()
+        supported = _slot_supports_vision(get_config().vlm_vision, self._vlm_config)
         if supported:
             return
 
@@ -9407,7 +9447,7 @@ class MemoryEngine(MemoryEngineInterface):
         raise VisionNotSupportedError(
             f"Hindsight cannot tell whether the model configured to read attachments ({model}) "
             f"can read images, and this retain carries inline image content. If that model is "
-            f"vision-capable, set HINDSIGHT_API_LLM_VISION=true; otherwise point "
+            f"vision-capable, set HINDSIGHT_API_VLM_VISION=true; otherwise point "
             f"HINDSIGHT_API_VLM_MODEL at one that is, or send the content as text only."
         )
 
@@ -16799,7 +16839,9 @@ class MemoryEngine(MemoryEngineInterface):
         # settings, not per bank: what the model is shown costs the operator.
         kb_images = (
             config.reflect_kb_search_max_images
-            if not is_refresh and config.reflect_kb_search_images and reflect_llm.supports_vision() is True
+            if not is_refresh
+            and config.reflect_kb_search_images
+            and _slot_supports_vision(get_config().reflect_llm_vision, reflect_llm) is True
             else 0
         )
 
@@ -17169,11 +17211,10 @@ class MemoryEngine(MemoryEngineInterface):
         matching observations are grouped, so a scope gets its own topics, not a filtered copy of
         the whole bank's.
 
-        # ponytail: scans every observation and rebuilds on each call (~0.06s for 2.5k observations).
-        # Cache by the bank's last write once banks are large.
+        # ponytail: scans every observation and rebuilds on each call (~11s for 237k observations,
+        # off the event loop). Cache by the bank's last write if that gets too slow.
         """
         from .memories import get_memories
-        from .observation_tree import TreeObservation, build_observation_tree
 
         await self._authenticate_tenant(request_context)
         tag_scope = await self._authorize_bank_read(bank_id, BankReadOperation.LIST_MEMORY_UNITS, request_context)
@@ -17210,27 +17251,24 @@ class MemoryEngine(MemoryEngineInterface):
                 entity_map = _entity_map_from_results(ids_by_unit, names)
             else:
                 # SQL stores leave `entity_ids` empty on a scanned row, and an observation
-                # inherits its source memories' entities, which this resolves.
-                entity_map = await store.entity_map_for_units(
-                    conn=conn, fq_table=fq_table, bank_id=bank_id, unit_ids=[u.unit_id for u in units]
-                )
-        observations = [
-            TreeObservation(
-                id=u.unit_id,
-                text=u.text,
-                proof_count=u.proof_count or 1,
-                entities=[e["canonical_name"] for e in entity_map.get(u.unit_id, [])],
-                occurred_start=u.occurred_start,
-                occurred_end=u.occurred_end,
-                mentioned_at=u.mentioned_at,
-                updated_at=u.updated_at,
-                tags=list(u.tags or []),
-            )
-            for u in units
-        ]
-        # CPU-bound (~0.1s per few thousand observations): off the event loop, like the entity graph.
+                # inherits its source memories' entities, which this resolves. In pages: one
+                # query for every observation returned millions of rows and held the event loop
+                # while they became Python objects (#7029); a page at a time keeps each step short.
+                unit_ids = [u.unit_id for u in units]
+                entity_map = {}
+                for start in range(0, len(unit_ids), _OBSERVATION_TREE_ENTITY_PAGE):
+                    entity_map.update(
+                        await store.entity_map_for_units(
+                            conn=conn,
+                            fq_table=fq_table,
+                            bank_id=bank_id,
+                            unit_ids=unit_ids[start : start + _OBSERVATION_TREE_ENTITY_PAGE],
+                        )
+                    )
         tz = bank_timezone(await self._config_resolver.resolve_full_config(bank_id, request_context))
-        return await asyncio.to_thread(build_observation_tree, observations, bank_id, tz)
+        # Off the event loop, like the entity graph: building the observations and the tree is
+        # seconds of CPU on a large bank, and health checks and every other request wait meanwhile.
+        return await asyncio.to_thread(_build_observation_tree_from_units, units, entity_map, bank_id, tz)
 
     async def get_entity_graph(
         self,
@@ -24113,10 +24151,14 @@ class MemoryEngine(MemoryEngineInterface):
                         if dedupe_by_bank_includes_processing
                         else "status = 'pending'"
                     )
+                    # Only rows a worker can claim (the claim query requires a payload): a
+                    # payload-less row is never run, so letting it stand for "already queued"
+                    # stopped the bank consolidating, silently and for good (#7017).
                     pending = await conn.fetch(
                         f"""
                         SELECT operation_id, task_payload, status FROM {fq_table("async_operations")}
                         WHERE bank_id = $1 AND operation_type = $2 AND {status_filter}
+                          AND task_payload IS NOT NULL
                         """,
                         bank_id,
                         operation_type,

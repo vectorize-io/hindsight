@@ -131,7 +131,43 @@ async def test_an_llm_of_unknown_vision_capability_is_also_refused(api_client, m
     response = await _retain(api_client, bank_id, [_image_block()], document_id="d")
 
     assert response.status_code == 422
-    assert "HINDSIGHT_API_LLM_VISION=true" in response.json()["detail"]
+    assert "HINDSIGHT_API_VLM_VISION=true" in response.json()["detail"]
+
+
+@pytest.mark.asyncio
+async def test_vlm_vision_lets_a_gateway_vision_model_read_images(api_client, memory, monkeypatch):
+    """HINDSIGHT_API_VLM_VISION opts the attachment model in without the global flag (#7069)."""
+    from hindsight_api.config import get_config
+
+    bank_id = f"vis-{uuid.uuid4().hex[:8]}"
+    monkeypatch.setattr(type(memory._retain_llm_config), "supports_vision", lambda self: None)
+    monkeypatch.setattr(get_config()._config, "vlm_vision", True)
+
+    response = await _retain(api_client, bank_id, [_text_block("see:"), _image_block()], document_id="d")
+
+    assert response.status_code == 200, response.text
+
+
+def test_each_slot_decides_vision_for_itself_before_the_global_flag(monkeypatch):
+    """The #7069 setup: images on for a gateway vision model must not send them to a text-only
+    reflect model, and reflect can still be turned on (or off) on its own."""
+    from hindsight_api.config import get_config
+    from hindsight_api.engine.memory_engine import _slot_supports_vision
+
+    class GatewayLLM:
+        """A gateway model: whether it reads images is unknown, apart from the global flag."""
+
+        def supports_vision(self) -> bool | None:
+            return get_config().llm_vision
+
+    monkeypatch.setattr(get_config()._config, "llm_vision", None)
+    assert _slot_supports_vision(True, GatewayLLM()) is True  # HINDSIGHT_API_VLM_VISION=true
+    assert _slot_supports_vision(None, GatewayLLM()) is None  # reflect: not shown images
+    assert _slot_supports_vision(True, GatewayLLM()) is True  # HINDSIGHT_API_REFLECT_LLM_VISION=true
+    # The global flag still applies to a slot without its own setting, and a slot's own wins.
+    monkeypatch.setattr(get_config()._config, "llm_vision", True)
+    assert _slot_supports_vision(None, GatewayLLM()) is True
+    assert _slot_supports_vision(False, GatewayLLM()) is False
 
 
 @pytest.mark.asyncio

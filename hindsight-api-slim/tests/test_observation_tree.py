@@ -5,6 +5,7 @@ import json
 import posixpath
 import random
 import re
+import time
 from datetime import datetime, timezone
 
 from hindsight_api.api.http import ObservationTreeFolder, _observation_tree_json
@@ -362,3 +363,35 @@ def test_the_response_body_matches_the_tree():
     tree = build_observation_tree(_bank())
     expected = ObservationTreeFolder.model_validate(dataclasses.asdict(tree)).model_dump(mode="json")
     assert json.loads(_observation_tree_json(tree)) == expected
+
+
+def test_a_large_bank_with_many_small_subjects_builds_in_seconds():
+    """#7029: the build was quadratic in places (seed overlap, naming, a feature slice per
+    child, a dense entity-sized centroid per node): 10k observations took ~4 minutes and a
+    237k-observation bank never finished. It is ~1s at this size now; the bound only catches
+    a return to quadratic."""
+    rnd = random.Random(7)
+    n = 20_000
+    subjects = [[f"s{t}-e{j}" for j in range(rnd.randint(3, 25))] for t in range(n // 60)]
+    shared = [f"shared-{j}" for j in range(n // 20)]
+    obs = []
+    for i in range(n):
+        ents = rnd.sample(subject := rnd.choice(subjects), min(len(subject), rnd.randint(1, 4)))
+        if rnd.random() < 0.4:
+            ents.append(rnd.choice(shared))
+        obs.append(
+            TreeObservation(
+                id=f"{i:06d}",
+                text=f"fact {i}",
+                proof_count=1,
+                entities=ents,
+                mentioned_at=datetime(2026, 1 + i % 12, 1 + i % 28, tzinfo=timezone.utc),
+            )
+        )
+
+    started = time.perf_counter()
+    tree = build_observation_tree(obs)
+    elapsed = time.perf_counter() - started
+
+    assert sum(len(f.observations) for f in iter_files(tree) if f.kind == "topic") == n
+    assert elapsed < 30, f"{elapsed:.1f}s"
