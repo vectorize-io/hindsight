@@ -795,7 +795,8 @@
     },
     "progressEstimateNote": "总数是整合开始时的估算值，运行期间若有新记忆加入可能会增加，属于正常现象。",
     "viewDocument": "查看文档",
-    "retryAllDone": "已重试 {done}/{total}"
+    "retryAllDone": "已重试 {done}/{total}",
+    "modelCalls": "模型调用"
   },
   "dataView": {
     "loadingMemories": "正在加载记忆...",
@@ -950,7 +951,6 @@
     "labelEventDate": "事件日期",
     "memoryCompositionTitle": "记忆组成",
     "retainTracesTitle": "保留追踪",
-    "retainTracesSummary": "{calls, plural, other {# 次调用}} · {tokens} 个 token",
     "loadingChunks": "正在加载分块...",
     "noChunksFound": "未找到该文档的分块",
     "clickChunksTabToLoad": "点击分块标签以加载分块",
@@ -1647,7 +1647,9 @@
     "splitModel": "按模型",
     "splitOperation": "按操作",
     "splitTokenType": "按令牌类型",
-    "runningTotal": "累计"
+    "runningTotal": "累计",
+    "runSummary": "{calls, plural, other {# 次调用}} · {tokens} 个 token · {duration}",
+    "backgroundOperation": "后台操作"
   },
   "observationHistory": {
     "unchanged": "未更改",

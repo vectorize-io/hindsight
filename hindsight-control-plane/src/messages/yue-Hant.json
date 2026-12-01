@@ -795,7 +795,8 @@
     },
     "progressEstimateNote": "總數係整合開始時嘅估算值，執行期間如果有新記憶加入可能會增加，屬正常現象。",
     "viewDocument": "查看文件",
-    "retryAllDone": "已重試 {done}/{total}"
+    "retryAllDone": "已重試 {done}/{total}",
+    "modelCalls": "模型呼叫"
   },
   "dataView": {
     "loadingMemories": "載入中記憶...",
@@ -950,7 +951,6 @@
     "labelEventDate": "事件日期",
     "memoryCompositionTitle": "記憶組成",
     "retainTracesTitle": "保留追蹤",
-    "retainTracesSummary": "{calls, plural, other {# 次呼叫}} · {tokens} 個 token",
     "loadingChunks": "載入片段中...",
     "noChunksFound": "找不到此文件的片段",
     "clickChunksTabToLoad": "選取「片段」分頁以載入片段",
@@ -1647,7 +1647,9 @@
     "splitModel": "按模型",
     "splitOperation": "按操作",
     "splitTokenType": "按權杖類型",
-    "runningTotal": "累計"
+    "runningTotal": "累計",
+    "runSummary": "{calls, plural, other {# 次呼叫}} · {tokens} 個 token · {duration}",
+    "backgroundOperation": "背景操作"
   },
   "observationHistory": {
     "unchanged": "未更改",

@@ -795,7 +795,8 @@
     },
     "progressEstimateNote": "The total is estimated when consolidation starts and can grow if new memories arrive while it runs — that's expected.",
     "viewDocument": "View Document",
-    "retryAllDone": "Retried {done} of {total}"
+    "retryAllDone": "Retried {done} of {total}",
+    "modelCalls": "Model calls"
   },
   "dataView": {
     "loadingMemories": "Loading memories...",
@@ -950,7 +951,6 @@
     "labelEventDate": "Event Date",
     "memoryCompositionTitle": "Memory Composition",
     "retainTracesTitle": "Retain traces",
-    "retainTracesSummary": "{calls, plural, one {# call} other {# calls}} · {tokens} tokens",
     "loadingChunks": "Loading chunks...",
     "noChunksFound": "No chunks found for this document",
     "clickChunksTabToLoad": "Click the Chunks tab to load chunks",
@@ -1647,7 +1647,9 @@
     "splitModel": "Per model",
     "splitOperation": "Per operation",
     "splitTokenType": "Per token type",
-    "runningTotal": "Running total"
+    "runningTotal": "Running total",
+    "runSummary": "{calls, plural, one {# call} other {# calls}} · {tokens} tokens · {duration}",
+    "backgroundOperation": "Background operation"
   },
   "observationHistory": {
     "unchanged": "unchanged",

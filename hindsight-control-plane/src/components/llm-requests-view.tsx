@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { bankRoute } from "@/lib/bank-url";
 import { resolveDateRangePreset } from "@/lib/date-range-preset";
 import { useBank } from "@/lib/bank-context";
 import {
@@ -186,6 +188,11 @@ function metadataIdList(
 
 // Trace-level mapping of the memory_units an operation produced/consumed,
 // rendered as truncated mono chips with the full id on hover.
+function metadataOperationId(metadata: Record<string, unknown> | null | undefined): string | null {
+  const id = metadata?.operation_id;
+  return typeof id === "string" && id ? id : null;
+}
+
 function MemoryIdList({ label, ids }: { label: string; ids: string[] }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -490,7 +497,7 @@ function SpanDetails({ entry, t }: { entry: LLMRequestEntry; t: TranslateFn }) {
 
 // Full trace view: fetches every call sharing the entry's trace_id and shows the
 // operation run as parent (header) → child LLM calls (waterfall) → details.
-export function TraceDialog({
+function TraceDialog({
   bankId,
   entry,
   open,
@@ -502,6 +509,7 @@ export function TraceDialog({
   onOpenChange: (o: boolean) => void;
 }) {
   const t = useTranslations("llmRequestsView");
+  const router = useRouter();
   const [spans, setSpans] = useState<LLMRequestEntry[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -568,6 +576,11 @@ export function TraceDialog({
     )?.metadata ?? entry?.metadata;
   const createdMemoryIds = metadataIdList(traceMeta, "memory_ids");
   const sourceMemoryIds = metadataIdList(traceMeta, "source_memory_ids");
+  // The background operation whose task made these calls. Calls traced before
+  // operations were stamped have none.
+  const operationId = metadataOperationId(
+    spans.find((s) => metadataOperationId(s.metadata))?.metadata ?? entry?.metadata
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -602,6 +615,26 @@ export function TraceDialog({
               <span className="font-mono text-foreground">{formatDurationMs(traceSpan)}</span>
             </span>
             {entry?.trace_id && <code className="font-mono">{entry.trace_id.slice(0, 8)}</code>}
+            {operationId && (
+              <span>
+                {t("backgroundOperation")}{" "}
+                <button
+                  type="button"
+                  className="font-mono text-primary hover:underline"
+                  onClick={() => {
+                    onOpenChange(false);
+                    router.push(
+                      bankRoute(
+                        bankId,
+                        `?view=profile&bankConfigTab=general&operation=${encodeURIComponent(operationId)}`
+                      )
+                    );
+                  }}
+                >
+                  {operationId.slice(0, 8)}
+                </button>
+              </span>
+            )}
           </div>
         </DialogHeader>
         {(createdMemoryIds.length > 0 || sourceMemoryIds.length > 0) && (
@@ -647,6 +680,121 @@ export function TraceDialog({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+interface TraceRun {
+  traceId: string;
+  entry: LLMRequestEntry;
+  calls: number;
+  tokens: number;
+  durationMs: number;
+  status: string;
+  start: string | null;
+}
+
+/**
+ * The operation runs (traces) matching a filter, each opening the trace dialog.
+ * Renders nothing when there are none, so `wrap` (a card around the list) only
+ * shows when there is data. `keep` drops rows client-side: a server that does not
+ * know a filter ignores it and returns every request.
+ */
+export function TraceRuns({
+  bankId,
+  filter,
+  keep,
+  wrap,
+}: {
+  bankId: string;
+  filter: { document_id?: string; operation_id?: string };
+  keep?: (entry: LLMRequestEntry) => boolean;
+  wrap: (list: ReactNode) => ReactNode;
+}) {
+  const t = useTranslations("llmRequestsView");
+  const [runs, setRuns] = useState<TraceRun[]>([]);
+  const [dialogEntry, setDialogEntry] = useState<LLMRequestEntry | null>(null);
+  const filterKey = JSON.stringify(filter);
+
+  useEffect(() => {
+    let cancelled = false;
+    client
+      .listLLMRequests(bankId, { ...JSON.parse(filterKey), group: true, limit: 50 })
+      .then((data) => {
+        if (cancelled) return;
+        const byTrace = new Map<string, LLMRequestEntry[]>();
+        for (const it of (data.items || []).filter(keep ?? (() => true))) {
+          const key = it.trace_id || it.id;
+          if (!byTrace.has(key)) byTrace.set(key, []);
+          byTrace.get(key)!.push(it);
+        }
+        const list = [...byTrace.entries()].map(([traceId, rows]): TraceRun => {
+          const starts = rows.map((r) => r.started_at).filter((v): v is string => !!v);
+          const ends = rows.map((r) => r.ended_at).filter((v): v is string => !!v);
+          const start = starts.sort()[0] ?? null;
+          const end = ends.sort().at(-1) ?? null;
+          return {
+            traceId,
+            entry: rows[0],
+            calls: rows.length,
+            tokens: rows.reduce((s, r) => s + (r.total_tokens ?? 0), 0),
+            durationMs: start && end ? new Date(end).getTime() - new Date(start).getTime() : 0,
+            status: rows.some((r) => r.status === "error") ? "error" : "success",
+            start,
+          };
+        });
+        list.sort((a, b) => (b.start || "").localeCompare(a.start || ""));
+        setRuns(list);
+      })
+      .catch(() => {
+        // Tracing may be disabled or the endpoint unavailable: stay hidden.
+      });
+    return () => {
+      cancelled = true;
+    };
+    // `keep` is a filter over the same rows; re-fetching when its identity changes is not needed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bankId, filterKey]);
+
+  if (runs.length === 0) return null;
+
+  return (
+    <>
+      {wrap(
+        <div className="space-y-1">
+          {runs.map((run) => (
+            <button
+              key={run.traceId}
+              type="button"
+              onClick={() => setDialogEntry(run.entry)}
+              className="w-full flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm text-left hover:bg-muted/50"
+            >
+              <span className="inline-flex items-center gap-2 min-w-0">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${run.status === "error" ? "bg-red-500" : "bg-green-500"}`}
+                />
+                <span className="font-mono text-xs">{run.entry.operation || "—"}</span>
+                <span className="text-muted-foreground text-xs truncate">
+                  {run.start ? new Date(run.start).toLocaleString() : ""}
+                </span>
+              </span>
+              <span className="text-muted-foreground text-xs font-mono shrink-0">
+                {t("runSummary", {
+                  calls: run.calls,
+                  tokens: run.tokens.toLocaleString(),
+                  duration: formatDurationMs(run.durationMs),
+                })}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      <TraceDialog
+        bankId={bankId}
+        entry={dialogEntry}
+        open={!!dialogEntry}
+        onOpenChange={(o) => !o && setDialogEntry(null)}
+      />
+    </>
   );
 }
 

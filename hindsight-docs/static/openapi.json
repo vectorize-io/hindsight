@@ -10855,6 +10855,24 @@
             "description": "Filter to the operation run(s) that produced or consumed a given memory_unit"
           },
           {
+            "name": "operation_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter to calls made by a background operation (and, for a batch, its sub-batches). Calls traced before operation stamping existed carry no operation id.",
+              "title": "Operation Id"
+            },
+            "description": "Filter to calls made by a background operation (and, for a batch, its sub-batches). Calls traced before operation stamping existed carry no operation id."
+          },
+          {
             "name": "group",
             "in": "query",
             "required": false,

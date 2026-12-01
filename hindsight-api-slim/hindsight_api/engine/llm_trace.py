@@ -324,6 +324,21 @@ def current_call_metadata() -> dict[str, Any] | None:
     return _call_metadata_ctx.get()
 
 
+# The background operation (async_operations row) whose task is running. Kept apart
+# from the per-call metadata so a nested ``set_call_metadata`` does not drop it.
+_background_operation_ctx: ContextVar[str | None] = ContextVar("hindsight_background_operation_id", default=None)
+
+
+@contextmanager
+def background_operation(operation_id: str | None) -> Iterator[None]:
+    """Stamp every traced call made inside with ``metadata.operation_id``."""
+    token = _background_operation_ctx.set(operation_id)
+    try:
+        yield
+    finally:
+        _background_operation_ctx.reset(token)
+
+
 @dataclass(frozen=True)
 class SchemaToolTurn:
     """The tool turn an in-flight ``call`` makes through a response schema.
@@ -804,6 +819,9 @@ class LLMTraceRecorder:
         call_metadata = current_call_metadata()
         if call_metadata:
             metadata.update(call_metadata)
+        background_operation_id = _background_operation_ctx.get()
+        if background_operation_id:
+            metadata["operation_id"] = background_operation_id
 
         llm_info: dict[str, Any] = {}
         request_params = current_request_context()

@@ -795,7 +795,8 @@
     },
     "progressEstimateNote": "총계는 통합 시작 시점의 추정치이며, 실행 중 새 메모리가 추가되면 늘어날 수 있습니다 — 정상입니다.",
     "viewDocument": "문서 보기",
-    "retryAllDone": "{total}개 중 {done}개 재시도함"
+    "retryAllDone": "{total}개 중 {done}개 재시도함",
+    "modelCalls": "모델 호출"
   },
   "dataView": {
     "loadingMemories": "메모리 불러오는 중...",
@@ -950,7 +951,6 @@
     "labelEventDate": "이벤트 날짜",
     "memoryCompositionTitle": "메모리 구성",
     "retainTracesTitle": "보존 트레이스",
-    "retainTracesSummary": "{calls, plural, other {#회 호출}} · {tokens} 토큰",
     "loadingChunks": "청크를 불러오는 중...",
     "noChunksFound": "이 문서에 대한 청크를 찾을 수 없습니다",
     "clickChunksTabToLoad": "청크 탭을 클릭하여 청크를 불러옵니다",
@@ -1647,7 +1647,9 @@
     "splitModel": "모델별",
     "splitOperation": "작업별",
     "splitTokenType": "토큰 유형별",
-    "runningTotal": "누적 합계"
+    "runningTotal": "누적 합계",
+    "runSummary": "{calls, plural, other {#회 호출}} · {tokens} 토큰 · {duration}",
+    "backgroundOperation": "백그라운드 작업"
   },
   "observationHistory": {
     "unchanged": "변경 없음",

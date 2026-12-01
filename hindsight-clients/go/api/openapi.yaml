@@ -7571,6 +7571,17 @@ paths:
           nullable: true
           type: string
         style: form
+      - description: "Filter to calls made by a background operation (and, for a batch,\
+          \ its sub-batches). Calls traced before operation stamping existed carry\
+          \ no operation id."
+        explode: true
+        in: query
+        name: operation_id
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
       - description: Paginate by operation run (trace) instead of by call; returns
           whole runs
         explode: true
