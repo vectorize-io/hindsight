@@ -62,10 +62,13 @@ class BatchRetainChildMetadata:
 class KnowledgeIngestParentMetadata:
     """Metadata for the parent operation of an async knowledge ingest (always a parent, even for one child).
 
-    Same keys the raw dict it replaced carried, so operations written before still read the same."""
+    ``is_parent`` is the marker the operations list (``exclude_parents``) and get-operation (child list,
+    self-healing status) read; parents written before it carried the key are backfilled by migration
+    b7e4c1a9d2f6."""
 
     document_ids: list[str]
     num_sub_batches: int
+    is_parent: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dict for JSON serialization."""
