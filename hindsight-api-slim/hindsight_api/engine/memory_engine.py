@@ -22245,7 +22245,8 @@ class MemoryEngine(MemoryEngineInterface):
             async with acquire_with_retry(backend) as conn:
                 # Someone else is already going to notice. Consolidation is pending, and
                 # its completion hook re-checks staleness — which now asks about retracted
-                # grounding too — so scheduling here would only queue a refresh that
+                # grounding too, for every page that refreshes after consolidation, not only
+                # the ones whose tags that run touched (#6895) — so scheduling here would only queue a refresh that
                 # defers on those same pending facts and has to be repaid afterwards.
                 # (A bank with auto-consolidation off never reaches that hook; its
                 # cron-refreshed pages are still covered by the scheduled loop, and its

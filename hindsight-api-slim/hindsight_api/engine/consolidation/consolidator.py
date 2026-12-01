@@ -2627,7 +2627,9 @@ async def _trigger_mental_model_refreshes(
 
     SECURITY: Only triggers refresh for mental models whose refresh scope can contain
     what this consolidation touched, preventing unnecessary refreshes across security
-    boundaries.
+    boundaries. The one exception is a model whose grounding cites a memory that no
+    longer exists, whatever its tags (#6895): a delete during pending consolidation
+    leaves that check to this hook, and the refresh still reads only the model's own scope.
 
     Args:
         memory_engine: MemoryEngine instance
@@ -2680,6 +2682,21 @@ async def _trigger_mental_model_refreshes(
         for candidate in candidates:
             if await memory_engine.compute_mental_model_is_stale(conn, bank_id, candidate):
                 rows.append(candidate)
+
+        # A delete that lands while consolidation is pending leaves its retraction check to
+        # this hook, whatever tags this run consolidated — so the pages the tag prefilter
+        # skipped are asked too, but only whether their grounding cites a memory that is
+        # gone (#6895). SQL only: no refresh, and so no LLM call, for a page that is intact.
+        checked = {c["id"] for c in candidates}
+        for page in await conn.fetch(
+            f"""
+            SELECT id, name FROM {fq_table("mental_models")}
+            WHERE bank_id = $1 AND (trigger->>'refresh_after_consolidation')::boolean = true
+            """,
+            bank_id,
+        ):
+            if page["id"] not in checked and await memory_engine._has_retracted_grounding(conn, bank_id, page["id"]):
+                rows.append(page)
 
     if not rows:
         return 0
