@@ -39,6 +39,7 @@ from .profile_manager import (
     lock_file,
     set_cli_profile_override,
     unlock_file,
+    write_private_file,
 )
 
 CONFIG_DIR = Path.home() / ".hindsight"
@@ -250,8 +251,7 @@ def _do_configure_from_env():
 
     from .env_template import render_config
 
-    CONFIG_FILE.write_text(render_config(config_values), encoding="utf-8")
-    CONFIG_FILE.chmod(0o600)
+    write_private_file(CONFIG_FILE, render_config(config_values))
 
     print()
     print("\033[32m  ✓ Configuration saved!\033[0m")
@@ -437,8 +437,7 @@ def _do_configure_interactive(profile_name: str | None = None, port: int | None 
         # Save to default profile
         from .env_template import render_config
 
-        CONFIG_FILE.write_text(render_config(config_dict), encoding="utf-8")
-        CONFIG_FILE.chmod(0o600)
+        write_private_file(CONFIG_FILE, render_config(config_dict))
 
     # Stop existing daemon if running (it needs to pick up new config)
     from . import daemon_client

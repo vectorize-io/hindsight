@@ -5,6 +5,9 @@ and the HTTP server (token enforcement, routing) with the daemon lifecycle
 mocked so no real daemon is spawned.
 """
 
+import os
+import stat
+import sys
 import threading
 from http.server import ThreadingHTTPServer
 
@@ -13,6 +16,7 @@ import pytest
 
 from hindsight_embed.control_center import lifecycle, providers, service
 from hindsight_embed.control_center.server import ControlCenterHandler
+from hindsight_embed.profile_manager import ProfileManager
 
 
 @pytest.fixture
@@ -291,6 +295,37 @@ class TestLifecycle:
         assert lifecycle.resolve_control_port() == 9191
         monkeypatch.setenv(lifecycle.ENV_CONTROL_PORT, "not-a-port")
         assert lifecycle.resolve_control_port() == lifecycle.CONTROL_PORT_DEFAULT
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX file modes")
+class TestSecretFilesOwnerOnly:
+    """The .env and the token hold secrets: they must be 0600 from creation (#7053).
+
+    A write-then-chmod leaves the file world-readable for a moment, so turn chmod
+    into a no-op: only a file created 0600 still ends up 0600.
+    """
+
+    @pytest.fixture(autouse=True)
+    def _no_chmod(self, monkeypatch):
+        old_umask = os.umask(0o022)
+        monkeypatch.setattr(os, "chmod", lambda *a, **k: None)
+        yield
+        os.umask(old_umask)
+
+    def _mode(self, path) -> int:
+        return stat.S_IMODE(path.stat().st_mode)
+
+    def test_token_file(self, temp_hindsight_dir):
+        lifecycle.get_or_create_token()
+        assert self._mode(lifecycle.token_file()) == 0o600
+
+    def test_raw_env_edit(self, temp_hindsight_dir):
+        service.write_env_file("", "HINDSIGHT_API_LLM_API_KEY=sk-x\n")
+        assert self._mode(ProfileManager().resolve_profile_paths("").config) == 0o600
+
+    def test_structured_save(self, temp_hindsight_dir):
+        service._write_raw_env("", {"HINDSIGHT_API_LLM_API_KEY": "sk-x"})
+        assert self._mode(ProfileManager().resolve_profile_paths("").config) == 0o600
 
 
 # --------------------------------------------------------------------------

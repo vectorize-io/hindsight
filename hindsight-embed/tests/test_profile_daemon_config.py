@@ -5,6 +5,9 @@ before daemon startup, causing environment variables to be ignored.
 """
 
 import json
+import os
+import stat
+import sys
 from pathlib import Path
 
 import pytest
@@ -676,6 +679,30 @@ def test_configure_from_env_accepts_github_copilot_without_api_key(temp_home, mo
     assert "HINDSIGHT_API_LLM_MODEL=gpt-5.6-terra" in contents
     active_lines = [line for line in contents.splitlines() if line and not line.startswith("#")]
     assert not any(line.startswith("HINDSIGHT_API_LLM_API_KEY=") for line in active_lines)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX file modes")
+def test_configure_from_env_writes_config_owner_only(temp_home, monkeypatch):
+    """The default config holds the API key: it must be 0600 from creation (#7053).
+
+    chmod is a no-op here, so only a file created 0600 (not chmodded after the
+    key was written) passes.
+    """
+    from hindsight_embed import cli
+
+    config_dir = temp_home / ".hindsight"
+    monkeypatch.setattr(cli, "CONFIG_DIR", config_dir)
+    monkeypatch.setattr(cli, "CONFIG_FILE", config_dir / "embed")
+    monkeypatch.setenv("HINDSIGHT_API_LLM_PROVIDER", "openai")
+    monkeypatch.setenv("HINDSIGHT_API_LLM_API_KEY", "sk-test")
+    monkeypatch.setattr(os, "chmod", lambda *a, **k: None)
+    old_umask = os.umask(0o022)
+    try:
+        assert cli._do_configure_from_env() == 0
+    finally:
+        os.umask(old_umask)
+
+    assert stat.S_IMODE((config_dir / "embed").stat().st_mode) == 0o600
 
 
 def _windows_scripts_dir(tmp_path: Path, *, with_pythonw: bool) -> Path:

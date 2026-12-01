@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .._http_probe import probe_get
+from ..profile_manager import write_private_file
 
 ENV_CONTROL_PORT = "HINDSIGHT_EMBED_CONTROL_PORT"
 CONTROL_PORT_DEFAULT = 7878
@@ -69,8 +70,7 @@ def get_or_create_token() -> str:
     token = secrets.token_urlsafe(32)
     path = token_file()
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(token)
-    path.chmod(0o600)
+    write_private_file(path, token)
     return token
 
 

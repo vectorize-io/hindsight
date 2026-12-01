@@ -19,6 +19,7 @@ from hindsight_embed.profile_manager import (
     resolve_active_profile,
     set_cli_profile_override,
     validate_profile_exists,
+    write_private_file,
 )
 
 
@@ -70,6 +71,16 @@ class TestProfileManager:
             assert stat.S_IMODE(config_path.stat().st_mode) == 0o600
         finally:
             os.umask(old_umask)
+
+    @pytest.mark.skipif(sys.platform == "win32", reason="POSIX file modes")
+    def test_write_private_file_tightens_existing_file(self, tmp_path):
+        """An existing world-readable file is narrowed to 0600 before the secret lands (#7053)."""
+        path = tmp_path / "embed"
+        path.write_text("old")
+        path.chmod(0o644)
+        write_private_file(path, "HINDSIGHT_API_LLM_API_KEY=sk-test\n")
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+        assert path.read_text() == "HINDSIGHT_API_LLM_API_KEY=sk-test\n"
 
     def test_create_profile_success(self, profile_manager, temp_hindsight_dir):
         """Test creating a new profile."""
