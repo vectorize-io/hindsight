@@ -405,6 +405,23 @@ jobs:
         .venv-smoke/bin/python -m compileall -q hindsight_api
         .venv-smoke/bin/python -c "import hindsight_api, hindsight_api.main, hindsight_api.config; from hindsight_api.engine import memory_engine, llm_wrapper; print('import OK')"
 
+    # uv.lock pins openai 2.x for the test suite, but `openai>=1.66` lets users
+    # install 3.x, which runs on httpx2 and rejected the httpx.Timeout we handed it,
+    # so the server failed at startup (#7065). Build both OpenAI clients on 3.x here.
+    - name: Build the OpenAI clients with openai 3.x on Python ${{ matrix.python-version }}
+      working-directory: ./hindsight-api-slim
+      run: |
+        VIRTUAL_ENV=.venv-smoke uv pip install 'openai>=3'
+        .venv-smoke/bin/python - <<'EOF'
+        import openai
+        from hindsight_api.engine.providers.openai_compatible_llm import OpenAICompatibleLLM
+        from hindsight_api.engine.providers.openai_responses_llm import OpenAIResponsesLLM
+
+        OpenAICompatibleLLM(provider="openai", api_key="k", base_url="", model="m", timeout=150.0)
+        OpenAIResponsesLLM(provider="openai-responses", api_key="k", base_url="", model="m", timeout=150.0)
+        print(f"openai {openai.__version__}: clients built OK")
+        EOF
+
     # Each interpreter resolves its own PyAV major (3.11 gets 18; 19 needs 3.12),
     # and 19 broke every audio/video ingest while the test suite, on 3.11, stayed
     # green (#6921). Open a WAV with the PyAV this interpreter installs.

@@ -1,7 +1,7 @@
 """Transport-level concerns shared by the SDK-backed LLM providers.
 
-The OpenAI and Anthropic SDKs both sit on ``httpx`` (anthropic 1.x on its fork,
-``httpx2``), and both hide the same two things from an operator staring at a
+The OpenAI and Anthropic SDKs both sit on ``httpx`` (anthropic 1.x and openai 3.x
+on its fork, ``httpx2``), and both hide the same two things from an operator staring at a
 stalled call:
 
 * **Which phase stalled.** A bare float timeout means "all four httpx phases", and
@@ -26,10 +26,6 @@ from typing import TypeVar
 
 import aiohttp
 
-# Only to configure the third-party SDKs built on httpx (openai, and anthropic before
-# 1.x); our own HTTP calls go through aiohttp.
-import httpx  # noqa: TID251
-
 from ..config import (
     DEFAULT_LLM_HTTP_LOG_LEVEL,
     ENV_LLM_HTTP_LOG_LEVEL,
@@ -49,7 +45,7 @@ _NO_CAUSE = "<no cause>"
 _TimeoutT = TypeVar("_TimeoutT")
 
 
-def build_sdk_timeout(total: float, timeout_cls: type[_TimeoutT] = httpx.Timeout) -> _TimeoutT:
+def build_sdk_timeout(total: float, timeout_cls: type[_TimeoutT]) -> _TimeoutT:
     """Per-phase timeout for an SDK client, with the connect phase capped.
 
     ``total`` is the resolved per-request LLM timeout and stays in force for the
@@ -58,9 +54,11 @@ def build_sdk_timeout(total: float, timeout_cls: type[_TimeoutT] = httpx.Timeout
     rather than consuming the whole request budget. Setting that variable to 0
     restores the old behaviour of one value across all four phases.
 
-    ``timeout_cls`` is the ``Timeout`` class the SDK itself exports. anthropic 1.x
-    is built on ``httpx2`` rather than ``httpx`` and does not accept an
-    ``httpx.Timeout`` (#4683), so that client passes ``anthropic.Timeout``.
+    ``timeout_cls`` is the ``Timeout`` class the SDK itself exports, and is required
+    on purpose: anthropic 1.x and openai 3.x are built on ``httpx2`` rather than
+    ``httpx`` and reject an ``httpx.Timeout`` (#4683, #7065), while their older
+    majors re-export ``httpx.Timeout``. Passing ``anthropic.Timeout`` /
+    ``openai.Timeout`` is right on both sides of that split.
     """
     connect_cap = get_config().llm_connect_timeout
     if connect_cap <= 0:
