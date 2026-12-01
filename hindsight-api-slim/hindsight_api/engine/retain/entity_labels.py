@@ -375,21 +375,30 @@ def split_label_tags(tags: "list[str] | None", keys: "set[str] | None") -> list[
     return [t for t in tags if ":" in t and t.split(":", 1)[0].lower() in keys]
 
 
-def carried_label_tags(
-    existing: "list[str] | None", keys: "set[str] | None", document_tags: "list[str] | None"
+def relabelled_unit_tags(
+    existing: "list[str] | None",
+    new_document_tags: "list[str] | None",
+    previous_document_tags: "list[str] | None",
+    keys: "set[str] | None",
 ) -> list[str]:
-    """The label tags a unit keeps when its document's tags are rewritten without re-extracting it.
+    """A unit's tags after its document's tags change, when the unit itself is not re-extracted.
 
-    A unit's tags are its document's tags plus its own label projection. A ``key:value`` tag the
-    document itself does not carry can only have come from that projection, so it is kept even
-    when its group has since left the bank's ``entity_labels`` config (issue #6336): dropping a
-    group stops new extraction from assigning it, it does not rewrite facts extracted while it
-    existed. The current config's keys are still honoured, for a label tag that happens to equal
-    a document tag. ``document_tags`` is the document's tags BEFORE the rewrite; ``None`` (not
-    readable) falls back to the config keys alone.
+    The change is applied as a change: the tags the document dropped leave the unit, the tags it
+    gained join it, and every other tag the unit carries stays. Those other tags are the unit's
+    own, given at extraction and never shown to anyone again — the ``entity_labels`` projection
+    (issues #4068, #6336) and whatever an extension's ``filter_retain_facts`` set (issue #6452),
+    including a tag the extension took away from the document's set. A document whose tags did
+    not change therefore leaves its units exactly as they are.
+
+    A label tag the current config claims is kept even when it equals a tag the document dropped.
+    ``previous_document_tags`` ``None`` (not readable) falls back to the document's new tags plus
+    the config-claimed label tags: without the old set nothing can tell the unit's own tags apart.
     """
-    if not existing:
-        return []
+    new = list(dict.fromkeys(new_document_tags or []))
     by_config = set(split_label_tags(existing, keys))
-    doc = set(document_tags) if document_tags is not None else None
-    return [t for t in existing if t in by_config or (doc is not None and ":" in t and t not in doc)]
+    if previous_document_tags is None:
+        return new + [t for t in dict.fromkeys(existing or []) if t in by_config and t not in new]
+    previous = set(previous_document_tags)
+    dropped = previous - set(new)
+    kept = [t for t in dict.fromkeys(existing or []) if t not in dropped or t in by_config]
+    return kept + [t for t in new if t not in previous and t not in kept]

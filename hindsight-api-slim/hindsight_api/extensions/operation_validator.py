@@ -399,7 +399,14 @@ class MemoryReview:
 
     #: False drops the item: the memory is not stored, the observation is not written.
     keep: bool = True
-    #: The item's new tag set, replacing the one shown. None leaves the tags as they are.
+    #: The item's new tag set, replacing the one shown. ``None`` leaves the tags as they are;
+    #: ``[]`` stores the item with no tags at all.
+    #:
+    #: For a retained memory these tags are its own from then on. A later retain of the same
+    #: document that does not extract the memory again (its chunk did not change) keeps them,
+    #: and a change to the document's tags only removes the tags the document dropped and
+    #: adds the ones it gained. Clearing can widen who sees a memory: an untagged memory matches
+    #: the non-strict tag filters (``any``, ``all``) whatever tags they ask for.
     tags: list[str] | None = None
 
 

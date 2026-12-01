@@ -493,23 +493,14 @@ async def update_memory_units_metadata_and_tags(
     current document tags, metadata and observation scoping so its optimized
     result matches a full replace.
 
-    ``tags`` is the DOCUMENT's tag set and replaces what a survivor carries of it
-    outright — the caller owns those, so a re-retain that drops one drops it here too.
-    But the column also holds *label tags*: the projection of the ``entity_labels``
-    groups flagged ``tag: true``, mirrored out of each unit's own entities at extraction
-    (``_inject_label_tags``). Those are derived per fact, not per document, and a unit
-    only acquires them by being extracted — so a survivor, which by definition was not
-    re-extracted, keeps the ones it has. ``label_tag_keys`` names the group keys that
-    projection claims; a ``key:value`` tag under one of them is carried forward rather
-    than overwritten (issue #4068). So is any ``key:value`` tag the document did not carry
-    before this retain (``previous_document_tags``): it can only be the projection, even when
-    its group has since been removed from the config (issue #6336).
-
-    Without that carry-forward the same document ended a delta retain holding units
-    labelled ``category:durable`` beside units that were not, differing only in whether
-    their chunk happened to change — and a tags filter returned an arbitrary slice of it.
-    Passing no ``label_tag_keys`` (or a bank with no such group) keeps the plain
-    overwrite, which is what a document with no label projection wants.
+    ``tags`` is the DOCUMENT's new tag set, ``previous_document_tags`` the one it had
+    before this retain. A survivor gets the difference: the tags the document dropped
+    leave it, the tags it gained join it, and the rest of what it carries stays — the
+    ``entity_labels`` projection (issues #4068, #6336) and the tags an extension's
+    ``filter_retain_facts`` gave it (issue #6452). Both are given per fact at extraction,
+    and a survivor is by definition not re-extracted, so overwriting them would lose them
+    for good. A re-retain that keeps the document's tags leaves every survivor's tags as
+    they are. See ``relabelled_unit_tags``.
 
     ``metadata`` arrives as the raw retain_params bag (the document row keeps
     the caller's input verbatim), so null-valued keys are dropped here — the
@@ -534,17 +525,10 @@ async def update_memory_units_metadata_and_tags(
         Number of memory units updated.
     """
     from ..memories import get_memories
-    from .entity_labels import carried_label_tags
+    from .entity_labels import relabelled_unit_tags
 
     def _tags_for(existing: list[str] | None) -> list[str]:
-        """The document tags, plus the label projection this unit already carries."""
-        merged = list(tags or [])
-        seen = set(merged)
-        for t in carried_label_tags(existing, label_tag_keys, previous_document_tags):
-            if t not in seen:
-                seen.add(t)
-                merged.append(t)
-        return merged
+        return relabelled_unit_tags(existing, tags, previous_document_tags, label_tag_keys)
 
     store = get_memories()
     # The survivors' tags, metadata and scoping, written by whichever store holds them. It
