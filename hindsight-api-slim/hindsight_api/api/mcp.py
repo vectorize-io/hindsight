@@ -490,7 +490,8 @@ class MCPMiddleware:
             # Legacy authentication mode - validate against static token.
             # A 401 must carry a Bearer challenge (RFC 6750 §3), or MCP clients abort
             # instead of falling back to discovery (#6497). No resource_metadata: this
-            # mode serves no /.well-known/oauth-protected-resource to point at.
+            # mode serves no /.well-known/oauth-protected-resource to point at. The header
+            # name is lowercase because ASGI requires it and _send_error passes names as given.
             if not auth_token:
                 await self._send_error(
                     send, 401, "Authorization header required", extra_headers={"www-authenticate": "Bearer"}
