@@ -345,7 +345,7 @@ async def test_session_cleanup_timeout_invalidates_runtime(monkeypatch):
 
     class _SlowCleanupSession(_FakeSession):
         async def disconnect(self) -> None:
-            await asyncio.sleep(1)
+            await asyncio.sleep(30)
 
     async def create_session(**kwargs):
         client.create_count += 1
@@ -372,7 +372,8 @@ async def test_session_cleanup_timeout_invalidates_runtime(monkeypatch):
         )
     ).content == "ok"
 
-    assert time.monotonic() - started < 0.2
+    # Far below the 30 s hang, far above the 0.05 s timeout: a busy xdist runner stays green.
+    assert time.monotonic() - started < 5
     assert runtime.invalidations == ["transient session cleanup timed out or failed"]
 
 
