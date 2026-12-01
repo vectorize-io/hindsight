@@ -329,3 +329,18 @@ async def test_delete_document_and_consolidation_do_not_deadlock(pg0_db_url, req
         results = await asyncio.gather(task_d, task_c, return_exceptions=True)
         assert [r for r in results if isinstance(r, BaseException)] == []
         assert results[0] == {"document_deleted": 1, "memory_units_deleted": 3}
+
+
+async def test_liveness_preflight_takes_no_row_locks(pg0_db_url):
+    # The preflight before embedding runs outside the write transaction and the #5433 lock order.
+    # A multi-row FOR SHARE there took its row locks one at a time and deadlocked against a
+    # retain relabelling the same document (#7018). It must read past a writer's row lock.
+    async with _race(pg0_db_url) as race:
+        async with race.writer_pool.acquire() as conn, conn.transaction():
+            # A retain relabelling the document, left open so it holds the facts' row locks.
+            await update_memory_units_metadata_and_tags(
+                conn, race.bank, _DOC, ["session:2"], {"turns": 2}, ops=race.writer_pool.ops
+            )
+            async with asyncio.timeout(5):
+                live = await C._live_source_ids(race.consolidation_pool, race.bank, [race.pending, race.other])
+        assert live == {str(race.pending), str(race.other)}

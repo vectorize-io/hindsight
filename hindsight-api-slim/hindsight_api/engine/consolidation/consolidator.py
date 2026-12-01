@@ -756,15 +756,15 @@ async def _live_source_ids(pool: DatabaseBackend, bank_id: str, unit_ids: list[A
 
     One read for a whole set, so a response's actions are checked together rather than one read
     each. It only decides whether the (slow) embed is worth spending: the authoritative,
-    FOR SHARE liveness check still runs inside the write transaction. Outside a transaction the
-    share lock this reads with ends with the statement, so nothing is held.
+    FOR SHARE liveness check still runs inside the write transaction, after the write set is
+    locked in order. So this reads without row locks: a multi-row ``FOR SHARE`` takes them one
+    at a time, outside the #5433 lock order, and deadlocked against a retain relabelling the
+    same document (#7018).
     """
     if not unit_ids:
         return set()
     async with acquire_with_retry(pool) as conn:
-        live = await get_memories().lock_live_memory_ids(
-            conn=conn, fq_table=fq_table, bank_id=bank_id, unit_ids=unit_ids
-        )
+        live = await get_memories().live_memory_ids(conn=conn, fq_table=fq_table, bank_id=bank_id, unit_ids=unit_ids)
     return {str(u) for u in live}
 
 
