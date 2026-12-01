@@ -209,13 +209,16 @@ async def _create_page(
     *,
     based_on: dict[str, list[dict[str, Any]]],
     content: str = _PAGE_CONTENT,
+    name: str = "Conventions",
+    tags: list[str] | None = None,
 ) -> str:
     """A delta-mode page with a stored grounding, as a real refresh would leave it."""
     model = await memory.create_mental_model(
         bank_id=bank_id,
-        name="Conventions",
+        name=name,
         source_query="What are the project's conventions?",
         content=content,
+        tags=tags,
         request_context=request_context,
         trigger={"mode": "delta", "refresh_after_consolidation": True},
     )
@@ -557,16 +560,25 @@ async def test_consolidation_hook_refreshes_a_tagged_page_whose_grounding_is_gon
         gone = await _insert_memory(memory, conn, bank_id, "Ananya's phone is +91 90000 11111.")
         kept = await _insert_memory(memory, conn, bank_id, "Ananya lives in Pune.")
         retracted_page = await _create_page(
-            memory, conn, bank_id, request_context, based_on={"world": [_fact(str(gone), "phone")]}
+            memory,
+            conn,
+            bank_id,
+            request_context,
+            based_on={"world": [_fact(str(gone), "phone")]},
+            name="Ananya's phone",
+            tags=["person:ananya"],
         )
         intact_page = await _create_page(
-            memory, conn, bank_id, request_context, based_on={"world": [_fact(str(kept), "city")]}
-        )
-        await conn.execute(
-            f"UPDATE {fq_store_table('mental_models')} SET tags = $2 WHERE bank_id = $1",
+            memory,
+            conn,
             bank_id,
-            ["person:ananya"],
+            request_context,
+            based_on={"world": [_fact(str(kept), "city")]},
+            name="Ananya's city",
+            tags=["person:ananya"],
         )
+        # Raw delete, not the delete API: that API runs its own sweep, and this test asks
+        # what the consolidation hook alone schedules.
         await conn.execute(
             f"DELETE FROM {fq_store_table('memory_units')} WHERE bank_id = $1 AND id = $2", bank_id, gone
         )

@@ -2624,7 +2624,9 @@ async def _trigger_mental_model_refreshes(
 
     SECURITY: Only triggers refresh for mental models whose refresh scope can contain
     what this consolidation touched, preventing unnecessary refreshes across security
-    boundaries.
+    boundaries. The one exception is a model whose grounding cites a memory that no
+    longer exists, whatever its tags (#6895): a delete during pending consolidation
+    leaves that check to this hook, and the refresh still reads only the model's own scope.
 
     Args:
         memory_engine: MemoryEngine instance
