@@ -731,8 +731,11 @@ def _related(feats: _Features, leaves: list[_Node]) -> dict[str, list[_Node]]:
         candidates = np.flatnonzero((sims > 0) & (folder_of != folder_of[i]))
         if len(candidates) > RELATED_TOP:
             # The top few only: sorting every leaf sharing a common entity, per leaf, was quadratic.
-            candidates = candidates[np.argpartition(-sims[candidates], RELATED_TOP - 1)[:RELATED_TOP]]
-        ranked = candidates[np.lexsort((candidates, -sims[candidates]))]
+            # Everything tied with the last one kept stays in, so ties go to the lower leaf below
+            # rather than to whichever argpartition happened to keep: the tree is deterministic.
+            cut = np.partition(sims[candidates], len(candidates) - RELATED_TOP)[len(candidates) - RELATED_TOP]
+            candidates = candidates[sims[candidates] >= cut]
+        ranked = candidates[np.lexsort((candidates, -sims[candidates]))][:RELATED_TOP]
         related[leaf.path] = [leaves[j] for j in ranked]
     return related
 

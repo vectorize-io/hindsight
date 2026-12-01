@@ -17211,7 +17211,7 @@ class MemoryEngine(MemoryEngineInterface):
         matching observations are grouped, so a scope gets its own topics, not a filtered copy of
         the whole bank's.
 
-        # ponytail: scans every observation and rebuilds on each call (~11s for 237k observations,
+        # ponytail: scans every observation and rebuilds on each call (~8s for 237k observations,
         # off the event loop). Cache by the bank's last write if that gets too slow.
         """
         from .memories import get_memories

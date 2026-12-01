@@ -408,6 +408,8 @@ export function ObservationTreeView() {
         controller.signal
       )
       .then((t) => {
+        // Answered after the scope changed or the view closed: that tree is not the one wanted.
+        if (controller.signal.aborted) return;
         remembered = { bankId, tags: scopeTags, match: scopeMatch, tree: t };
         setTree(t);
       })
