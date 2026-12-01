@@ -23,6 +23,10 @@ from .graph import _ops_for
 # Ids per DELETE in the bulk delete, so one statement's parameter array stays bounded.
 _DELETE_CHUNK_SIZE = 10_000
 
+# Ids per UPDATE when requeueing failed consolidation, so each statement ends well inside the
+# query timeout even while consolidation holds rows of the same bank (#6020).
+REQUEUE_BATCH_SIZE = 1_000
+
 
 async def locate_memory(*, conn, fq_table: Callable[[str], str], unit_id: str) -> MemoryLocation | None:
     """The bank and fact_type of one memory, found by its (globally unique) id."""
@@ -195,27 +199,40 @@ async def clear_observations_and_requeue(*, conn, fq_table: Callable[[str], str]
 
 
 async def requeue_failed_consolidation(*, conn, fq_table: Callable[[str], str], bank_id: str) -> int:
-    """Clear the failure (and consolidated) marker on a bank's failed sources; how many."""
-    count = await conn.fetchval(
+    """Clear the failure (and consolidated) marker on a bank's failed sources; how many.
+
+    One lock-free read finds the ids, then short updates clear them a slice at a time. A single
+    bank-wide UPDATE outlived the query timeout on big or busy banks (it waits on every row an
+    in-flight consolidation holds) and answered 500 after it had committed (#6020). Each slice
+    commits on its own, so a timeout part-way leaves the cleared rows cleared and a retry
+    finishes the rest."""
+    rows = await conn.fetch(
         f"""
-        SELECT COUNT(*) FROM {fq_table("memory_units")}
+        SELECT id FROM {fq_table("memory_units")}
         WHERE bank_id = $1
           AND consolidation_failed_at IS NOT NULL
           AND fact_type IN ('experience', 'world')
+        ORDER BY id
         """,
         bank_id,
     )
-    # Bookkeeping only: `updated_at` stays put (see META_UPDATED_AT).
-    await conn.execute(
-        f"""
-        UPDATE {fq_table("memory_units")}
-        SET consolidation_failed_at = NULL, consolidated_at = NULL
-        WHERE bank_id = $1
-          AND consolidation_failed_at IS NOT NULL
-          AND fact_type IN ('experience', 'world')
-        """,
-        bank_id,
-    )
+    ids = [r["id"] for r in rows]
+    count = 0
+    for start in range(0, len(ids), REQUEUE_BATCH_SIZE):
+        # Bookkeeping only: `updated_at` stays put (see META_UPDATED_AT). The re-check of
+        # `consolidation_failed_at` skips a row a concurrent run cleared since the read.
+        status = await conn.execute(
+            f"""
+            UPDATE {fq_table("memory_units")}
+            SET consolidation_failed_at = NULL, consolidated_at = NULL
+            WHERE bank_id = $1
+              AND id = ANY($2::uuid[])
+              AND consolidation_failed_at IS NOT NULL
+            """,
+            bank_id,
+            ids[start : start + REQUEUE_BATCH_SIZE],
+        )
+        count += int(status.split()[-1])
     return count
 
 
