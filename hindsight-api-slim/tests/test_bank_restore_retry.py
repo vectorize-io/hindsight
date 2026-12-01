@@ -13,6 +13,7 @@ The two follow-ups #6408 left open:
 
 import json
 import uuid
+from dataclasses import dataclass
 from typing import Any
 
 import pytest
@@ -33,11 +34,19 @@ async def _documents(memory, bank_id: str, request_context) -> list[str]:
     return sorted(d["id"] for d in docs["items"])
 
 
+@dataclass
+class _CrashedRestore:
+    """A restore that crashed mid-import: its archive, and the task the worker would retry."""
+
+    archive: bytes
+    task: dict[str, Any]
+
+
 async def _crash_a_restore(
     memory, monkeypatch, request_context, src: str, dst: str, *, bank_config: bool = True
-) -> tuple[bytes, dict[str, Any]]:
+) -> _CrashedRestore:
     """Run a restore of ``src`` into ``dst`` through the task layer and crash it after the
-    first document batch committed. Returns the archive and the task the worker would retry."""
+    first document batch committed."""
     await memory.retain_async(
         bank_id=src, content="Alice works at Google.", document_id="doc-1", request_context=request_context
     )
@@ -76,7 +85,7 @@ async def _crash_a_restore(
     [task] = submitted
     # The crash left a partial bank behind, marked as this operation's own.
     assert await _documents(memory, dst, request_context) == ["doc-1"]
-    return archive, task
+    return _CrashedRestore(archive=archive, task=task)
 
 
 @pytest.mark.asyncio
@@ -88,7 +97,7 @@ async def test_a_retry_leaves_alone_a_bank_that_took_the_id_after_the_crash(
     src = _bank("retry-src")
     dst = _bank("retry-dst")
     try:
-        _archive, task = await _crash_a_restore(memory, monkeypatch, request_context, src, dst, bank_config=bank_config)
+        task = (await _crash_a_restore(memory, monkeypatch, request_context, src, dst, bank_config=bank_config)).task
 
         # Before the retry runs, someone deletes the leftovers and the id is taken again.
         await memory.delete_bank(dst, request_context=request_context)
@@ -118,7 +127,10 @@ async def test_a_marker_without_the_internal_id_still_starts_over(memory, reques
     src = _bank("retry-src")
     dst = _bank("retry-dst")
     try:
-        archive, task = await _crash_a_restore(memory, monkeypatch, request_context, src, dst)
+        crashed = await _crash_a_restore(memory, monkeypatch, request_context, src, dst)
+        archive, task = crashed.archive, crashed.task
+        # Forge the marker an operation from before this change left behind: the API has no
+        # way to write one, so it is set on the operation row directly.
         async with acquire_with_retry(await memory._get_backend()) as conn:
             await conn.execute(
                 f"UPDATE {fq_table('async_operations')} SET result_metadata = $1::jsonb WHERE operation_id = $2",
