@@ -219,9 +219,9 @@ async def _keyword_hits(store: PostgresKnowledgeStore, bank_id: str, query: str)
 
 @pytest.mark.skipif(not DSN, reason="KB_BACKEND_TEST_DSN not set")
 async def test_knowledge_search_on_the_configured_backends(monkeypatch):
-    """What a deployment goes through: knowledge passages written on the default backends, then the
-    configured ones switched on. The startup reconcile converts the existing passages in place, and
-    keyword and vector search find both those and new ones."""
+    """A deployment on the configured backends: the startup reconcile shapes the empty knowledge tables
+    for them, and keyword and vector search find the passages written there. A switch over existing
+    passages refuses to start instead (test_text_search_reconciliation, test_kb_vector_backend_switch)."""
     assert DSN is not None
     text_search, vector = get_config().text_search_extension, get_config().vector_extension
     tokenizer = get_config().text_search_extension_pg_search_tokenizer
@@ -229,10 +229,12 @@ async def test_knowledge_search_on_the_configured_backends(monkeypatch):
     pool = await asyncpg.create_pool(DSN, min_size=1, max_size=4)
     token = _current_schema.set(schema)
     try:
-        # 1. As before #7057: native keywords, pgvector HNSW.
-        _use(monkeypatch, "native", "pgvector")
+        _use(monkeypatch, text_search, vector)
         run_migrations(DSN, schema=schema)
-        ensure_text_search_extension(DSN, text_search_extension="native", schema=schema)
+        ensure_vector_extension(DSN, vector_extension=vector, schema=schema)
+        ensure_text_search_extension(
+            DSN, text_search_extension=text_search, schema=schema, pg_search_tokenizer=tokenizer
+        )
 
         async def provider():
             return pool
@@ -245,22 +247,12 @@ async def test_knowledge_search_on_the_configured_backends(monkeypatch):
                 bank_id,
                 uuid.uuid4(),
             )
-        before = PostgresKnowledgeStore(provider)
-        await before.ensure_ready(DIM)
-        await before.bank_created(bank_id)
-        await _ingest(before, bank_id, "old", ["The zanzibar protocol manual", "知识库检索的说明"], axis=0)
-
-        # 2. The configured backends, as a restart with them set would do.
-        _use(monkeypatch, text_search, vector)
-        ensure_vector_extension(DSN, vector_extension=vector, schema=schema)
-        ensure_text_search_extension(
-            DSN, text_search_extension=text_search, schema=schema, pg_search_tokenizer=tokenizer
-        )
         store = PostgresKnowledgeStore(provider)
         await store.ensure_ready(DIM)
+        await store.bank_created(bank_id)
+        await _ingest(store, bank_id, "old", ["The zanzibar protocol manual", "知识库检索的说明"], axis=0)
         await _ingest(store, bank_id, "new", ["A zanzibar walkthrough for beginners"], axis=1)
 
-        # Keyword search: the converted passages and the new one.
         assert await _keyword_hits(store, bank_id, "zanzibar") == {"old", "new"}
         assert await _keyword_hits(store, bank_id, "nothing-matches-this") == set()
         if text_search == "pgroonga" or (text_search == "pg_search" and tokenizer):

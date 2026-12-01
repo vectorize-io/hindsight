@@ -515,7 +515,8 @@ class PostgresKnowledgeStore(KnowledgeStore):
         under ``_pin_dimension``'s table lock. Every backend but ScaNN gets one index per bank (HNSW,
         DiskANN, vchordrq); ScaNN gets one for the table, as memory_units does, and only past the rows
         AlloyDB needs to build it (until then search scans exactly). An index of another type — the
-        backend changed — is dropped and the banks' are built again. On an unchanged backend this is one
+        backend changed — is dropped and the banks' are built again; only on empty tables, as startup
+        (``migrations.ensure_vector_extension``) refuses the switch over stored passages. On an unchanged backend this is one
         catalog read."""
         ext = get_config().vector_extension
         per_bank = uses_per_bank_vector_indexes(ext)

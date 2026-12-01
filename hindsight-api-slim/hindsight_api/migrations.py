@@ -19,6 +19,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -839,6 +840,48 @@ def ensure_embedding_dimension(
         # and a model switch can't trip a dimension mismatch there (#2209).
 
 
+#: Appended to a refused backend switch when knowledge-bank passages are among the populated tables.
+_KB_CLEAR_HINT = (
+    "\n  Knowledge banks hold passages too: delete the knowledge banks and ingest their documents again "
+    "after the switch, or keep the current extension."
+)
+
+
+def _kb_vector_tables_on_other_index(conn: Connection, schema_name: str, target_index_type: str) -> list[tuple]:
+    """Knowledge-bank tables with passages whose vector indexes are not ``target_index_type``.
+
+    The knowledge store builds and rebuilds these indexes itself on first use (knowledge/store.py,
+    ``_reconcile_vector_indexes``), so only populated tables are checked here, at startup: they refuse
+    the switch exactly as the memory tables do. Rows are ``(table, row_count, current_index_type)``.
+    """
+    rows = conn.execute(
+        text("""
+            SELECT t.relname, pg_get_indexdef(i.oid)
+            FROM pg_class t
+            JOIN pg_namespace n ON n.oid = t.relnamespace
+            JOIN pg_index x ON x.indrelid = t.oid
+            JOIN pg_class i ON i.oid = x.indexrelid
+            WHERE n.nspname = :schema
+              AND t.relname IN ('kb_passages', 'kb_passage_vectors')
+              AND i.relname LIKE 'idx\\_kb%emb%'
+        """),
+        {"schema": schema_name},
+    ).fetchall()
+    stale: dict[str, str] = {}
+    for table_name, indexdef in rows:
+        if f" USING {target_index_type} " not in indexdef:
+            match = re.search(r" USING (\w+) ", indexdef)
+            stale.setdefault(table_name, match.group(1) if match else "unknown")
+    found = []
+    for table_name, current_type in stale.items():
+        count = conn.execute(
+            text(f"SELECT COUNT(*) FROM {schema_name}.{table_name} WHERE embedding IS NOT NULL")
+        ).scalar()
+        if count:
+            found.append((table_name, count, current_type))
+    return found
+
+
 def ensure_vector_extension(
     database_url: str,
     vector_extension: str = "pgvector",
@@ -999,8 +1042,11 @@ def ensure_vector_extension(
                     _drop_per_bank_vector_indexes(conn, schema_name)
                     conn.commit()
 
+        if target_ext != "scann":
+            tables_with_data.extend(_kb_vector_tables_on_other_index(conn, schema_name, target_index_type))
+
         # If no mismatches, we're done
-        if not mismatched_tables:
+        if not mismatched_tables and not tables_with_data:
             logger.debug(f"All vector indexes match configured extension: {target_ext}")
             return
 
@@ -1023,6 +1069,8 @@ def ensure_vector_extension(
                 f"  1. Re-embed all data: DELETE FROM {schema_name}.memory_units; "
                 f"DELETE FROM {schema_name}.learnings; DELETE FROM {schema_name}.pinned_reflections; then restart\n"
                 f"  2. Use the current vector extension (set HINDSIGHT_API_VECTOR_EXTENSION='{current_ext_name}')"
+                + _KB_CLEAR_HINT
+                * any(table.startswith("kb_") for table, _, _ in tables_with_data)
             )
 
         logger.info(f"Reconciling vector indexes for {target_ext}")
@@ -1099,15 +1147,9 @@ def _reconcile_needs_no_backfill(
     check the pre-rename ``reflections`` table name and therefore never converted
     mental models (issue #3307). Every other transition (anything writing
     ``memory_units``, or a target column that stores a per-row tsvector/bm25vector)
-    needs values only the write path can produce, so it stays fail-closed.
-
-    Nor does ``kb_passages``, on any backend: every shape is derived from the row's own ``text``, so the
-    reconcile rebuilds it in place (``_add_kb_passages_search_column`` fills a native or vchord column).
-    Fail-closed there would stop every deployment holding knowledge-bank passages from booting the first
-    time it ran a non-native backend: the table was always native before the reconcile covered it.
+    needs values only the write path can produce, so it stays fail-closed —
+    ``kb_passages`` included, as for the memory tables.
     """
-    if table_name == "kb_passages":
-        return True
     return (
         text_search_extension == "pgroonga"
         and table_name == "mental_models"
@@ -1240,27 +1282,17 @@ def _create_text_search_index(
 
 
 def _add_kb_passages_search_column(conn: Connection, schema_name: str, text_search_extension: str) -> None:
-    """``kb_passages.search_vector`` for the backend, filled from each row's ``text``.
-
-    Unlike the memory tables, a populated ``kb_passages`` is converted in place (see
-    ``_reconcile_needs_no_backfill``): native and vchord columns are filled here with the same
-    expressions the store writes (knowledge/store.py, ``_search_vector_sql``) — a one-time pass over
-    the table when the backend changes. pg_search's column is generated: the row key the BM25 index
-    needs (``kb_passages_search_key``). pg_textsearch and pgroonga index ``text`` itself and keep a
+    """``kb_passages.search_vector`` for the backend, on an empty table (a populated one refuses the
+    switch, as the memory tables do). Native and vchord columns are filled by the store's writes
+    (knowledge/store.py, ``_search_vector_sql``). pg_search's column is generated: the row key the BM25
+    index needs (``kb_passages_search_key``). pg_textsearch and pgroonga index ``text`` itself and keep a
     dummy column, as on the memory tables.
     """
     table = f"{schema_name}.kb_passages"
     if text_search_extension == "native":
         conn.execute(text(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS search_vector tsvector"))
-        conn.execute(text(f"UPDATE {table} SET search_vector = to_tsvector('simple', coalesce(text, ''))"))
     elif text_search_extension == "vchord":
         conn.execute(text(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS search_vector bm25_catalog.bm25vector"))
-        conn.execute(
-            text(
-                f"UPDATE {table} SET search_vector = "
-                "tokenize(COALESCE(text, ''), 'llmlingua2')::bm25_catalog.bm25vector"
-            )
-        )
     elif text_search_extension == "pg_search":
         conn.execute(
             text(
@@ -1290,9 +1322,7 @@ def ensure_text_search_extension(
     - If they differ and tables are empty: drop old column/index, recreate with new type
     - If they differ and tables have data: raise error with migration guidance,
       except for the mental-model native-to-pgroonga transition, which needs no
-      backfill (pgroonga indexes the base columns) and so is safe while populated,
-      and for the knowledge-bank passages (``kb_passages``), which are always
-      converted in place (see ``_add_kb_passages_search_column``)
+      backfill (pgroonga indexes the base columns) and so is safe while populated
 
     Args:
         database_url: SQLAlchemy database URL
@@ -1493,10 +1523,12 @@ def ensure_text_search_extension(
                 f"  1. Clear all data: DELETE FROM {schema_name}.memory_units; "
                 f"DELETE FROM {schema_name}.mental_models; then restart\n"
                 f"  2. Use the current text search extension (set HINDSIGHT_API_TEXT_SEARCH_EXTENSION='{current_ext}')"
+                + _KB_CLEAR_HINT
+                * any(table == "kb_passages" for table, _ in tables_with_data)
             )
 
         # Tables are empty, except for the backfill-free mental-model
-        # native-to-pgroonga transition and kb_passages admitted above.
+        # native-to-pgroonga transition admitted above.
         #
         # Every statement below is written to be safely re-executable: replicas
         # boot concurrently during a rolling restart and each runs this
