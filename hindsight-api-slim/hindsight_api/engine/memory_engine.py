@@ -12157,7 +12157,7 @@ class MemoryEngine(MemoryEngineInterface):
         # nothing, so it has no business rewriting them: each unit keeps the ones it carries
         # (issue #4068). Resolved before the row lock below: on a cache miss it takes a second
         # pool connection, which must not be awaited while holding the lock.
-        from .retain.entity_labels import carried_label_tags, label_tag_keys
+        from .retain.entity_labels import label_tag_keys, relabelled_unit_tags
 
         _label_keys: set[str] = set()
         if tags is not None or partial:
@@ -12221,13 +12221,7 @@ class MemoryEngine(MemoryEngineInterface):
                         if retag is None:
                             # A scope change alone: every unit keeps the tags it has.
                             return list(existing or [])
-                        merged = list(retag)
-                        seen = set(merged)
-                        for t in carried_label_tags(existing, _label_keys, current_tags):
-                            if t not in seen:
-                                seen.add(t)
-                                merged.append(t)
-                        return merged
+                        return relabelled_unit_tags(existing, retag, current_tags, _label_keys)
 
                     def _rescoped(scopes: Any) -> str | None:
                         # The unit's scopes after the PATCH, as JSON — or None when they do not change.

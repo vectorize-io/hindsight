@@ -299,20 +299,26 @@ async def test_label_tag_also_supplied_as_a_document_tag_is_not_duplicated(memor
         await memory.delete_bank(bank_id, request_context=request_context)
 
 
-def test_carried_label_tags_rule():
-    """#6336: a ``key:value`` tag the document did not carry is the projection, config or not."""
-    from hindsight_api.engine.retain.entity_labels import carried_label_tags
+def test_relabelled_unit_tags_rule():
+    """A document tag change reaches a unit as a change; the unit's own tags stay (#6336, #6452)."""
+    from hindsight_api.engine.retain.entity_labels import relabelled_unit_tags
 
     unit = ["scope:first", "category:durable", "plain"]
-    # The group left the config: still kept, because the document never carried it.
-    assert carried_label_tags(unit, set(), ["scope:first", "plain"]) == ["category:durable"]
-    # A caller tag the document carried is the caller's, even with a colon.
-    assert "scope:first" not in carried_label_tags(unit, set(), ["scope:first", "plain"])
-    # A label tag that equals a document tag is still claimed by the live config.
-    assert carried_label_tags(unit, {"category"}, ["category:durable", "scope:first"]) == ["category:durable"]
-    # Document tags unreadable: the config keys alone, as before.
-    assert carried_label_tags(unit, {"category"}, None) == ["category:durable"]
-    assert carried_label_tags(unit, set(), None) == []
+    # The group left the config: still kept, because the document never carried it. A caller tag
+    # the document dropped leaves, even with a colon.
+    assert relabelled_unit_tags(unit, ["plain"], ["scope:first", "plain"], set()) == ["category:durable", "plain"]
+    # A label tag that equals a dropped document tag is still claimed by the live config.
+    prev = ["category:durable", "scope:first", "plain"]
+    assert relabelled_unit_tags(unit, ["plain"], prev, {"category"}) == ["category:durable", "plain"]
+    # Unchanged document tags: the unit keeps exactly what it has, a hook's retag or clear included.
+    assert relabelled_unit_tags(["hr"], ["public"], ["public"], set()) == ["hr"]
+    assert relabelled_unit_tags([], ["public"], ["public"], set()) == []
+    # Added document tags join, dropped ones leave.
+    assert relabelled_unit_tags(["hr"], ["team"], ["public"], set()) == ["hr", "team"]
+    assert relabelled_unit_tags(["public", "hr"], ["team"], ["public"], set()) == ["hr", "team"]
+    # Document tags unreadable: the new document tags plus the config-claimed labels, as before.
+    assert relabelled_unit_tags(unit, ["t2"], None, {"category"}) == ["t2", "category:durable"]
+    assert relabelled_unit_tags(unit, ["t2"], None, set()) == ["t2"]
 
 
 @pytest.mark.asyncio
