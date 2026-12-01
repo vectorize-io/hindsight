@@ -6,7 +6,7 @@
   "private": true,
   "repository": {
     "type": "git",
-    "url": "https://github.com/vectorize-io/hindsight.git",
+    "url": "https://github.com/hindsightai/hindsight.git",
     "directory": "hindsight-integrations/zapier"
   },
   "homepage": "https://hindsight.vectorize.io",

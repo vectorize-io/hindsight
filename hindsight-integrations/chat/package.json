@@ -27,7 +27,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/vectorize-io/hindsight.git",
+    "url": "https://github.com/hindsightai/hindsight.git",
     "directory": "hindsight-integrations/chat"
   },
   "files": [
