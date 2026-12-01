@@ -91,7 +91,7 @@ User bank + shared docs bank. Client orchestrates queries to both banks and merg
 
 ### Docker (recommended)
 ```bash
-docker run -p 8888:8888 -e HINDSIGHT_API_LLM_PROVIDER=openai -e HINDSIGHT_API_LLM_API_KEY=$OPENAI_API_KEY ghcr.io/vectorize-io/hindsight
+docker run -p 8888:8888 -e HINDSIGHT_API_LLM_PROVIDER=openai -e HINDSIGHT_API_LLM_API_KEY=$OPENAI_API_KEY images.hindsight.ai/hindsight
 ```
 
 ### Python (embedded)

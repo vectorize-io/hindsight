@@ -9,7 +9,7 @@
 #   ./docker/test-image.sh <image> [target]
 #
 # Arguments:
-#   image   - Docker image to test (e.g., hindsight-api:test, ghcr.io/vectorize-io/hindsight:latest)
+#   image   - Docker image to test (e.g., hindsight-api:test, images.hindsight.ai/hindsight:latest)
 #   target  - Optional: 'cp-only' for control plane, otherwise assumes API image (default: api)
 #
 # Environment variables:
@@ -28,7 +28,7 @@
 #   ./docker/test-image.sh hindsight-api:test
 #
 #   # Test a released image
-#   ./docker/test-image.sh ghcr.io/vectorize-io/hindsight:latest
+#   ./docker/test-image.sh images.hindsight.ai/hindsight:latest
 #
 #   # Test control plane image
 #   ./docker/test-image.sh hindsight-control-plane:test cp-only
@@ -74,7 +74,7 @@ if [ -z "$IMAGE" ]; then
     echo ""
     echo "Examples:"
     echo "  $0 hindsight-api:test"
-    echo "  $0 ghcr.io/vectorize-io/hindsight:latest"
+    echo "  $0 images.hindsight.ai/hindsight:latest"
     echo "  $0 hindsight-control-plane:test cp-only"
     exit 2
 fi

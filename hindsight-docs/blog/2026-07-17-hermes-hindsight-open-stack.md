@@ -74,7 +74,7 @@ Start a server with Docker:
 docker run -it --pull always --name hindsight --restart unless-stopped \
   -p 8888:8888 -p 9999:9999 \
   -v hindsight-data:/home/hindsight/.pg0 \
-  ghcr.io/vectorize-io/hindsight:latest
+  images.hindsight.ai/hindsight:latest
 ```
 
 Or with pip, pointed at the same local model you are already running for the agent:

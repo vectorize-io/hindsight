@@ -67,7 +67,7 @@ hindsight-cursor init --api-url https://api.hindsight.vectorize.io --api-token Y
 
 Then **fully quit and reopen Cursor**: plugins load at startup.
 
-For self-hosting, drop the `--api-url` / `--api-token` flags and run Hindsight locally (`docker run ghcr.io/vectorize-io/hindsight:latest`). The plugin can also auto-manage a local `hindsight-embed` daemon via `uvx` if you'd rather not run a server yourself.
+For self-hosting, drop the `--api-url` / `--api-token` flags and run Hindsight locally (`docker run images.hindsight.ai/hindsight:latest`). The plugin can also auto-manage a local `hindsight-embed` daemon via `uvx` if you'd rather not run a server yourself.
 
 ## `hindsight-cursor-cli`: The CLI Integration
 

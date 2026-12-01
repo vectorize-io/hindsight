@@ -5,6 +5,15 @@ on:
     tags:
       - 'v*'
 
+# Images and the Helm chart are published to ghcr.io/vectorize-io and served to
+# users as images.hindsight.ai/<name>. The namespace is fixed rather than taken
+# from the repository owner, so the published paths do not change if the
+# repository moves. Pushing to a namespace owned by another account needs a
+# classic token with write:packages in GHCR_PUBLISH_TOKEN; when that secret is
+# unset, GITHUB_TOKEN is used.
+env:
+  IMAGE_REGISTRY: ghcr.io/vectorize-io
+
 jobs:
   release-python-packages:
     runs-on: ubuntu-latest
@@ -445,7 +454,7 @@ jobs:
       with:
         registry: ghcr.io
         username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
+        password: ${{ secrets.GHCR_PUBLISH_TOKEN || secrets.GITHUB_TOKEN }}
 
     - name: Extract version from tag
       id: get_version
@@ -455,7 +464,7 @@ jobs:
       id: meta
       uses: docker/metadata-action@v6
       with:
-        images: ghcr.io/${{ github.repository_owner }}/${{ matrix.image_name }}
+        images: ${{ env.IMAGE_REGISTRY }}/${{ matrix.image_name }}
         # No latest=auto: it adds a bare `latest` to every variant, so the slim job
         # could overwrite the full image's `latest` (#6719). The raw tag below makes
         # `latest` for the full image and `latest-slim` for slim.
@@ -521,7 +530,7 @@ jobs:
 
     - name: Verify signature on primary tag
       env:
-        IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.image_name }}
+        IMAGE: ${{ env.IMAGE_REGISTRY }}/${{ matrix.image_name }}
         DIGEST: ${{ steps.build.outputs.digest }}
       run: |
         cosign verify "${IMAGE}@${DIGEST}" \
@@ -543,7 +552,7 @@ jobs:
         version: 'latest'
 
     - name: Log in to GHCR
-      run: echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u ${{ github.actor }} --password-stdin
+      run: echo "${{ secrets.GHCR_PUBLISH_TOKEN || secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u ${{ github.actor }} --password-stdin
 
     - name: Lint Helm chart
       run: helm lint helm/hindsight
@@ -552,7 +561,7 @@ jobs:
       run: helm package helm/hindsight --destination ./helm-packages
 
     - name: Push to GHCR OCI
-      run: helm push helm-packages/*.tgz oci://ghcr.io/${{ github.repository_owner }}/charts
+      run: helm push helm-packages/*.tgz oci://${{ env.IMAGE_REGISTRY }}/charts
 
     - name: Upload artifacts
       uses: actions/upload-artifact@v7

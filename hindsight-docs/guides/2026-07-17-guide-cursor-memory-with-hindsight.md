@@ -67,7 +67,7 @@ docker run --rm -it --pull always -p 8888:8888 \
   -e HINDSIGHT_API_LLM_API_KEY=$OPENAI_API_KEY \
   -e HINDSIGHT_API_LLM_MODEL=gpt-4o-mini \
   -v $HOME/.hindsight-docker:/home/hindsight/.pg0 \
-  ghcr.io/vectorize-io/hindsight:latest
+  images.hindsight.ai/hindsight:latest
 ```
 
 `init` sets up both mechanisms at once. Use `--no-mcp` to skip the MCP configuration if you only want the hooks, and `--force` to overwrite an existing installation.

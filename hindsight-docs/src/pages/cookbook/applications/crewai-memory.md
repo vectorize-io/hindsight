@@ -51,7 +51,7 @@ Run 2: "Compare Rust with Go"
      -e HINDSIGHT_API_LLM_API_KEY=$OPENAI_API_KEY \
      -e HINDSIGHT_API_LLM_MODEL=o3-mini \
      -v $HOME/.hindsight-docker:/home/hindsight/.pg0 \
-     ghcr.io/vectorize-io/hindsight:latest
+     images.hindsight.ai/hindsight:latest
    ```
 
 2. **OpenAI API key** (for CrewAI's LLM)

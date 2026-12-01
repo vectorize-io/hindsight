@@ -7,7 +7,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        BASE_IMAGE: ${BASE_IMAGE:-ghcr.io/vectorize-io/hindsight:latest-slim}
+        BASE_IMAGE: ${BASE_IMAGE:-images.hindsight.ai/hindsight:latest-slim}
         ONNXRUNTIME_GPU_VERSION: ${ONNXRUNTIME_GPU_VERSION:-1.26.0}
     container_name: hindsight-cuda-onnx
     ports:
