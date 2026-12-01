@@ -24,6 +24,7 @@ import subprocess
 import sys
 import threading
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -847,12 +848,22 @@ _KB_CLEAR_HINT = (
 )
 
 
-def _kb_vector_tables_on_other_index(conn: Connection, schema_name: str, target_index_type: str) -> list[tuple]:
+@dataclass(frozen=True)
+class _PopulatedKbVectorTable:
+    table_name: str
+    row_count: int
+    current_index_type: str
+
+
+def _kb_vector_tables_on_other_index(
+    conn: Connection, schema_name: str, target_index_type: str
+) -> list[_PopulatedKbVectorTable]:
     """Knowledge-bank tables with passages whose vector indexes are not ``target_index_type``.
 
     The knowledge store builds and rebuilds these indexes itself on first use (knowledge/store.py,
     ``_reconcile_vector_indexes``), so only populated tables are checked here, at startup: they refuse
-    the switch exactly as the memory tables do. Rows are ``(table, row_count, current_index_type)``.
+    the switch exactly as the memory tables do. #7108 first let the store rebuild them over stored
+    passages too; that diverged from memory banks, which never convert a populated table.
     """
     rows = conn.execute(
         text("""
@@ -878,7 +889,7 @@ def _kb_vector_tables_on_other_index(conn: Connection, schema_name: str, target_
             text(f"SELECT COUNT(*) FROM {schema_name}.{table_name} WHERE embedding IS NOT NULL")
         ).scalar()
         if count:
-            found.append((table_name, count, current_type))
+            found.append(_PopulatedKbVectorTable(table_name, count, current_type))
     return found
 
 
@@ -1043,7 +1054,10 @@ def ensure_vector_extension(
                     conn.commit()
 
         if target_ext != "scann":
-            tables_with_data.extend(_kb_vector_tables_on_other_index(conn, schema_name, target_index_type))
+            tables_with_data.extend(
+                (kb.table_name, kb.row_count, kb.current_index_type)
+                for kb in _kb_vector_tables_on_other_index(conn, schema_name, target_index_type)
+            )
 
         # If no mismatches, we're done
         if not mismatched_tables and not tables_with_data:
@@ -1147,8 +1161,10 @@ def _reconcile_needs_no_backfill(
     check the pre-rename ``reflections`` table name and therefore never converted
     mental models (issue #3307). Every other transition (anything writing
     ``memory_units``, or a target column that stores a per-row tsvector/bm25vector)
-    needs values only the write path can produce, so it stays fail-closed —
-    ``kb_passages`` included, as for the memory tables.
+    needs values only the write path can produce, so it stays fail-closed.
+
+    ``kb_passages`` included: #7108 first converted it in place (its shapes all derive from ``text``),
+    but knowledge banks must refuse a switch exactly as memory banks do, so it no longer qualifies.
     """
     return (
         text_search_extension == "pgroonga"
