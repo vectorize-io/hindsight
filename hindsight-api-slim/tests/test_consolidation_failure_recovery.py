@@ -406,6 +406,7 @@ class TestRecoverConsolidation:
         async with memory_no_llm_verify._pool.acquire() as conn:
             failed = await _insert_memories(conn, bank_id, [f"Grace ran race number {i}." for i in range(5)])
             healthy = await _insert_memories(conn, bank_id, ["Grace likes tea."])
+            # Direct SQL forges the failed/consolidated markers: no public API sets them.
             await conn.execute(
                 "UPDATE memory_units SET consolidation_failed_at = NOW() WHERE id = ANY($1::uuid[])", failed
             )
@@ -414,14 +415,15 @@ class TestRecoverConsolidation:
         result = await memory_no_llm_verify.retry_failed_consolidation(bank_id, request_context=request_context)
         assert result["retried_count"] == 5
 
-        async with memory_no_llm_verify._pool.acquire() as conn:
-            rows = await conn.fetch(
-                "SELECT id, consolidation_failed_at, consolidated_at FROM memory_units WHERE bank_id = $1", bank_id
+        rows = (
+            await memory_no_llm_verify.list_memory_units(
+                bank_id, fact_type="experience", limit=1000, request_context=request_context
             )
+        )["items"]
         by_id = {r["id"]: r for r in rows}
-        assert all(by_id[i]["consolidation_failed_at"] is None for i in failed)
-        assert all(by_id[i]["consolidated_at"] is None for i in failed)
-        assert by_id[healthy[0]]["consolidated_at"] is not None, "a healthy row must not be requeued"
+        assert all(by_id[str(i)]["consolidation_failed_at"] is None for i in failed)
+        assert all(by_id[str(i)]["consolidated_at"] is None for i in failed)
+        assert by_id[str(healthy[0])]["consolidated_at"] is not None, "a healthy row must not be requeued"
 
         await memory_no_llm_verify.delete_bank(bank_id, request_context=request_context)
 
