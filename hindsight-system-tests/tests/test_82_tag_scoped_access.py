@@ -161,7 +161,7 @@ async def test_dan_cannot_open_kates_private_memory_by_id(clients, shared_bank):
 
     with pytest.raises(NotFoundException):
         await dan.memory.get_memory(shared_bank, private.id)
-    assert (await dan.memory.get_memory(shared_bank, rule.id))["text"] == RULE
+    assert (await dan.memory.get_memory(shared_bank, rule.id)).text == RULE
 
 
 async def test_dan_can_read_the_rule_but_cannot_change_it(clients, shared_bank):
