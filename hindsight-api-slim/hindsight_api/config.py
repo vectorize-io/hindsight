@@ -1276,6 +1276,7 @@ ENV_RECALL_BUDGET_MAX = "HINDSIGHT_API_RECALL_BUDGET_MAX"
 ENV_BM25_MIN_SCORE = "HINDSIGHT_API_BM25_MIN_SCORE"
 ENV_BM25_MAX_QUERY_TERMS = "HINDSIGHT_API_BM25_MAX_QUERY_TERMS"
 ENV_BM25_SELECTIVE_TERMS = "HINDSIGHT_API_BM25_SELECTIVE_TERMS"
+ENV_BM25_MAX_TERM_DOC_FREQ = "HINDSIGHT_API_BM25_MAX_TERM_DOC_FREQ"
 ENV_RECALL_MAX_CANDIDATES_PER_SOURCE = "HINDSIGHT_API_RECALL_MAX_CANDIDATES_PER_SOURCE"
 # Per-strategy recall boost. Prioritises specific retrieval arms (semantic,
 # bm25, graph, temporal) on recall via a human priority level — e.g.
@@ -1583,6 +1584,13 @@ DEFAULT_BM25_MAX_QUERY_TERMS = 16
 # better for recall at no extra cost when stats exist; set False to opt out of
 # the catalog read and cap by position instead. Ignored when the cap is 0.
 DEFAULT_BM25_SELECTIVE_TERMS = True
+# Drop native BM25 query terms whose tenant-wide document frequency (share of
+# rows containing the term, from pg_stats) is above this ceiling, whatever the
+# query length — the cap above only prunes queries longer than the cap, so a
+# short query of common words still matches (and ts_rank_cd-ranks) a large share
+# of the bank and can push PostgreSQL off the GIN index (#6953). The rarest term
+# is always kept so the query never goes empty. 1.0 keeps every term (off).
+DEFAULT_BM25_MAX_TERM_DOC_FREQ = 1.0
 # Per-source candidate cap applied to each retrieval arm (semantic, BM25, graph,
 # temporal) before RRF, so a single over-expanding backend cannot fill the
 # reranker's global candidate budget on its own. 0 disables the cap.
@@ -4411,6 +4419,7 @@ class HindsightConfig:
     reranker_members: list[RerankerMemberConfig] = field(default_factory=list)
     bm25_max_query_terms: int = DEFAULT_BM25_MAX_QUERY_TERMS
     bm25_selective_terms: bool = DEFAULT_BM25_SELECTIVE_TERMS
+    bm25_max_term_doc_freq: float = DEFAULT_BM25_MAX_TERM_DOC_FREQ
 
     # Webhook SSRF hardening (static, server-level only — deliberately NOT
     # per-bank configurable: a tenant must not be able to re-open the private
@@ -4962,6 +4971,7 @@ class HindsightConfig:
             "graph_seed_min_similarity",
             "temporal_semantic_min_similarity",
             "semantic_link_min_similarity",
+            "bm25_max_term_doc_freq",
         ):
             value = getattr(self, field_name)
             if not 0.0 <= value <= 1.0:
@@ -5662,6 +5672,11 @@ class HindsightConfig:
                 DEFAULT_BM25_MAX_QUERY_TERMS,
             ),
             bm25_selective_terms=_parse_boolean_env(ENV_BM25_SELECTIVE_TERMS, DEFAULT_BM25_SELECTIVE_TERMS),
+            bm25_max_term_doc_freq=_parse_non_negative_float(
+                ENV_BM25_MAX_TERM_DOC_FREQ,
+                os.getenv(ENV_BM25_MAX_TERM_DOC_FREQ),
+                DEFAULT_BM25_MAX_TERM_DOC_FREQ,
+            ),
             recall_max_candidates_per_source=int(
                 os.getenv(ENV_RECALL_MAX_CANDIDATES_PER_SOURCE, str(DEFAULT_RECALL_MAX_CANDIDATES_PER_SOURCE))
             ),
