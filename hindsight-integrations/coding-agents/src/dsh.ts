@@ -148,7 +148,11 @@ export async function readPastSession(
 
 interface DshToolContext {
   tools: {
-    register(definition: unknown): void;
+    /** `options.when`: dsh 0.2.2's per-step activation condition; a host without it ignores it. */
+    register(
+      definition: unknown,
+      options?: { when?: (context: { agent?: DshAgent }) => boolean }
+    ): void;
     /** Registry introspection; used only to log what the host ended up exposing. */
     schemas?(): { name: string }[];
   };
@@ -472,23 +476,34 @@ function registerTools(toolCtx: DshToolContext, fallbackRoot: string): void {
     return;
   }
   for (const spec of specsOf(template)) {
-    toolCtx.tools.register({
-      name: spec.name,
-      description: spec.description,
-      parameters: toDshParameters(spec),
-      output: {
-        schema: { type: "string" },
-        render: (_args: unknown, value: string) => [{ type: "text", text: value }],
+    toolCtx.tools.register(
+      {
+        name: spec.name,
+        description: spec.description,
+        parameters: toDshParameters(spec),
+        output: {
+          schema: { type: "string" },
+          render: (_args: unknown, value: string) => [{ type: "text", text: value }],
+        },
+        async execute(args: Record<string, unknown>, exec: DshToolRunContext): Promise<string> {
+          // Bind to the caller's repository, not to whichever workspace happened to load first.
+          const workspace = exec?.agent ? workspaceForAgent(exec.agent) : template;
+          if (!workspace) return "Hindsight memory is disabled for this workspace.";
+          const bound = specsOf(workspace).find((candidate) => candidate.name === spec.name);
+          if (!bound) return `Hindsight tool ${spec.name} is unavailable.`;
+          return runSpec(bound, args);
+        },
       },
-      async execute(args: Record<string, unknown>, exec: DshToolRunContext): Promise<string> {
-        // Bind to the caller's repository, not to whichever workspace happened to load first.
-        const workspace = exec?.agent ? workspaceForAgent(exec.agent) : template;
-        if (!workspace) return "Hindsight memory is disabled for this workspace.";
-        const bound = specsOf(workspace).find((candidate) => candidate.name === spec.name);
-        if (!bound) return `Hindsight tool ${spec.name} is unavailable.`;
-        return runSpec(bound, args);
-      },
-    });
+      // Registered on the host plane, so without a condition every session saw the suite, including
+      // one whose workspace `optInOnly` leaves off: 8 schemas it pays for and can only get "memory
+      // is disabled" from (#7032). dsh evaluates this per model step with the preparing agent, so a
+      // session sees the tools only where its own workspace has memory. A subagent sees none, as
+      // `workspaceForAgent` gives it no workspace and its calls already answered "disabled". A
+      // throw here would fail the whole step (TOOL_ACTIVATION_FAILED), so a lookup that throws
+      // hides the tools instead.
+      // dsh 0.2.3 alphas take no options and ignore it: there the tools stay visible, as before.
+      { when: ({ agent }) => hasMemory(agent) }
+    );
   }
   // Log what the HOST sees, not just what we handed it: a tool that registers cleanly but never
   // reaches a model is the failure mode worth catching, and this is the one line that shows it.
@@ -498,6 +513,16 @@ function registerTools(toolCtx: DshToolContext, fallbackRoot: string): void {
     hostCatalog: exposed.length,
     hindsight: exposed.filter((schema) => schema.name?.startsWith("hindsight_")).length,
   });
+}
+
+/** Whether the calling agent's workspace has memory on: the tools' visibility for that agent. */
+export function hasMemory(agent: DshAgent | undefined): boolean {
+  if (!agent) return false;
+  try {
+    return Boolean(workspaceForAgent(agent));
+  } catch {
+    return false;
+  }
 }
 
 /** The tool specs for one workspace, built once (each closes over that bank's client and root). */

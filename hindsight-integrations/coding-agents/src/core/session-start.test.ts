@@ -14,6 +14,7 @@ import { startCodebaseSurvey, SURVEY_MAX_ATTEMPTS } from "./survey";
 import { releaseLease, SURVEY_SPEC_ENV } from "./survey-lease";
 import { resolveConfig } from "./config";
 import { repoNameOf } from "./git";
+import { bankProjectName } from "./bank";
 import { HOOK_HARNESSES } from "../harness/hook-lifecycle";
 import type { RawConfig } from "./config";
 import { readSessionCache, sessionCacheFile, writeSessionCache } from "./session-cache";
@@ -646,6 +647,57 @@ describe("runSessionStartHook client", () => {
       rmSync(dir, { recursive: true, force: true });
     }
     expect(makeClient).toHaveBeenCalledWith(expect.objectContaining({ pageScope: "" }));
+  });
+
+  // Session start seeds the pages when deepen does not run, deepen when it does. Both write each
+  // page's scope sentence from `project`; when session start passed none, the two rewrote every
+  // page back and forth, and each rewrite re-queued a refresh of every page (#7051).
+  describe("scopes the pages to the same project deepen does (#7051)", () => {
+    let root: string;
+    beforeEach(() => {
+      root = mkdtempSync(join(tmpdir(), "hs-ss-project-"));
+    });
+    afterEach(() => {
+      rawConfig = undefined;
+      rmSync(root, { recursive: true, force: true });
+    });
+    const projectFor = async (cwd: string, cfg: RawConfig = {}) => {
+      rawConfig = { autoSeed: false, autoUpdate: false, ...cfg };
+      stdin = JSON.stringify({ cwd, session_id: `sess-${Date.now()}-${Math.random()}` });
+      const makeClient = vi.fn((_o: { project?: string }) => ({ listPages: listPagesOk }) as never);
+      const write = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+      try {
+        await runSessionStartHook(HOOK_HARNESSES["claude-code"].sessionStart, makeClient);
+      } finally {
+        write.mockRestore();
+      }
+      expect(makeClient).toHaveBeenCalledOnce();
+      return makeClient.mock.calls[0][0].project;
+    };
+
+    it("a git repository: the repository's name, as deepen.ts computes it", async () => {
+      const repo = join(root, "my-repo");
+      execFileSync("git", ["init", "-q", repo]);
+      expect(await projectFor(repo)).toBe("my-repo");
+      expect(await projectFor(repo)).toBe(bankProjectName(resolveConfig({}), repo));
+    });
+
+    it("a folder with no git history: its own name, as deepen.ts computes it", async () => {
+      const dir = join(root, "plain-folder");
+      execFileSync("mkdir", ["-p", dir]);
+      expect(await projectFor(dir)).toBe("plain-folder");
+      expect(await projectFor(dir)).toBe(bankProjectName(resolveConfig({}), dir));
+    });
+
+    // Several repositories may share these banks, so none of them may claim to name it (#4490).
+    it("a bank reached through mapPathToBank or a banks.<id>.bank rename: no project", async () => {
+      const repo = join(root, "mapped");
+      execFileSync("git", ["init", "-q", repo]);
+      expect(await projectFor(repo, { mapPathToBank: { [repo]: "team" } })).toBeUndefined();
+      expect(
+        await projectFor(repo, { banks: { "coding-agent::mapped": { bank: "team" } } })
+      ).toBeUndefined();
+    });
   });
 });
 

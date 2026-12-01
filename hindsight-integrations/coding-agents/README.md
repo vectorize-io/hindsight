@@ -391,8 +391,10 @@ npx @vectorize-io/hindsight-coding-agents install dsh
 A Cordis plugin row in `$DSH_HOME/cordis.patch.yml` (`~/.dsh` by default), which every dsh profile
 composes — native tools, no MCP needed. Two dsh-specific notes: one dsh process serves **several
 repositories** (its Web UI opens each session in whatever directory you pick), so the bank is
-resolved per session workspace rather than once per process; and dsh has no plugin-facing notice
-channel, so the seed line goes to the plugin log rather than the UI. A **forked** session saves only
+resolved per session workspace rather than once per process, and a session (not a subagent) sees
+the `hindsight_*` tools only when its own workspace has memory on (dsh 0.2.2; the 0.2.3 alphas list
+them in every session, where a call outside an opted-in workspace answers that memory is off); and
+dsh has no plugin-facing notice channel, so the seed line goes to the plugin log rather than the UI. A **forked** session saves only
 the turns it adds after the fork — the part it inherited is already in the parent's conversation.
 Everything model-facing —
 recalled memory, the pages preamble, the `hindsight_*` tools — is unaffected. If you prefer the
