@@ -5127,10 +5127,10 @@ jobs:
       run: uv run pytest tests/ -v
 
     # Smoke test's retain/recall commands delegate to the Rust hindsight CLI.
-    # On POSIX, hindsight-embed auto-installs the CLI via curl|bash; on
-    # Windows that installer isn't available (and `bash` on windows-latest
-    # routes to WSL which isn't provisioned). Build the CLI from source and
-    # drop it into ~/.local/bin where find_cli_binary() looks first.
+    # hindsight-embed would download the released .exe (the pytest step above
+    # checks that path for real, #6532), but the smoke test must run the CLI
+    # built from this commit. Build it and drop it into ~/.local/bin where
+    # find_cli_binary() looks first.
     - name: Install Rust
       uses: dtolnay/rust-toolchain@stable
 
