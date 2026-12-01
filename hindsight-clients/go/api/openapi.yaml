@@ -7582,6 +7582,18 @@ paths:
           nullable: true
           type: string
         style: form
+      - description: "Filter to calls made inside a distributed (OpenTelemetry) trace,\
+          \ by its 32-character hex trace id, e.g. the trace id of a W3C traceparent\
+          \ the request carried. Recorded on calls made while a valid trace context\
+          \ was active, sampled or not."
+        explode: true
+        in: query
+        name: otel_trace_id
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
       - description: Paginate by operation run (trace) instead of by call; returns
           whole runs
         explode: true

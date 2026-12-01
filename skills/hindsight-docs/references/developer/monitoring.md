@@ -413,4 +413,10 @@ Standalone worker processes honour the same `HINDSIGHT_API_OTEL_*` variables as 
 
 Give the worker its own `HINDSIGHT_API_OTEL_SERVICE_NAME` to separate it from the API in your tracing backend. When left unset, workers report themselves as `hindsight-worker`.
 
-Worker spans are currently their own traces: a background operation is not linked to the request that queued it, because it runs long after that request has returned.
+A background operation queued by a request carries that request's trace context, so the worker's spans continue the caller's trace. Work the server schedules on its own (such as consolidation) starts a trace of its own.
+
+### Joining Model-Call History to a Trace
+
+When [LLM request tracing](./configuration.md#llm-request-tracing) is on, every recorded model call also stores the distributed trace it ran in as `metadata.otel_trace_id` (32 lowercase hex characters). It is written for any valid trace context, sampled or not, including the one a worker resumed for queued work, so it does not depend on your sampling rate. Filter the history by it with `GET /v1/default/banks/{bank_id}/llm-requests?otel_trace_id=<trace id>`.
+
+The row's own `trace_id` is unchanged: it groups the calls of one operation run, and several runs can share one distributed trace.

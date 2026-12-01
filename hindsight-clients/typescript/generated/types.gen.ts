@@ -14726,6 +14726,12 @@ export type ListLlmRequestsData = {
      */
     operation_id?: string | null;
     /**
+     * Otel Trace Id
+     *
+     * Filter to calls made inside a distributed (OpenTelemetry) trace, by its 32-character hex trace id, e.g. the trace id of a W3C traceparent the request carried. Recorded on calls made while a valid trace context was active, sampled or not.
+     */
+    otel_trace_id?: string | null;
+    /**
      * Group
      *
      * Paginate by operation run (trace) instead of by call; returns whole runs

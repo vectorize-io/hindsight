@@ -1644,3 +1644,95 @@ async def test_operation_id_filter_includes_sub_batch_calls(trace_api_client, me
     assert await ids_for(parent) == sorted([parent, child])
     assert await ids_for(child) == [child]
     assert await ids_for("not-a-uuid") == []
+
+
+def _remote_span(trace_id: int, sampled: bool):
+    """A span as an incoming W3C traceparent leaves it: remote, sampled or not."""
+    from opentelemetry import trace as otel_trace
+    from opentelemetry.trace import SpanContext, TraceFlags
+
+    return otel_trace.NonRecordingSpan(
+        SpanContext(
+            trace_id=trace_id,
+            span_id=0x00F067AA0BA902B7,
+            is_remote=True,
+            trace_flags=TraceFlags(TraceFlags.SAMPLED if sampled else TraceFlags.DEFAULT),
+        )
+    )
+
+
+@pytest.mark.parametrize("sampled", [True, False])
+def test_call_records_the_active_otel_trace_id_sampled_or_not(sampled):
+    """#6543: a call carries the distributed trace it ran in, sampled or not, and keeps its run's trace_id."""
+    from opentelemetry import trace as otel_trace
+    from opentelemetry.sdk.trace import TracerProvider
+
+    tracer = TracerProvider().get_tracer(__name__)
+    parent = otel_trace.set_span_in_context(_remote_span(0x4BF92F3577B34DA6A3CE929D0E0E4736, sampled))
+    rec = _CapturingRecorder()
+    with tracer.start_as_current_span("POST /reflect", context=parent):
+        token = set_trace_context(LLMTraceContext(bank_id="b", operation="reflect", trace_id="run-1"))
+        try:
+            rec.record_llm_call(provider="mock", model="m", scope="reflect", messages=[], duration=0.1)
+        finally:
+            llm_trace.reset_trace_context(token)
+    assert rec.records[0].metadata["otel_trace_id"] == "4bf92f3577b34da6a3ce929d0e0e4736"
+    assert rec.records[0].trace_id == "run-1"
+
+
+def test_call_outside_any_otel_trace_records_no_otel_trace_id():
+    rec = _CapturingRecorder()
+    rec.record_llm_call(provider="mock", model="m", scope="reflect", messages=[], duration=0.1)
+    assert "otel_trace_id" not in rec.records[0].metadata
+
+
+@pytest.mark.asyncio
+async def test_worker_call_records_the_trace_its_task_resumed(monkeypatch):
+    """A queued task resumes the enqueueing request's trace; the calls the worker makes carry it."""
+    import types
+
+    from opentelemetry.sdk.trace import TracerProvider
+
+    import hindsight_api.tracing as tracing
+    from hindsight_api.engine.memory_engine import MemoryEngine
+
+    tracer = TracerProvider().get_tracer(__name__)
+    monkeypatch.setattr(tracing, "_tracing_enabled", True)
+    monkeypatch.setattr(tracing, "_tracer", tracer)
+    payload: dict = {"type": "batch_retain", "bank_id": "b"}
+    with tracer.start_as_current_span("POST /memories") as span:
+        enqueue_trace_id = format(span.get_span_context().trace_id, "032x")
+        tracing.inject_task_trace_context(payload)
+
+    rec = _CapturingRecorder()
+
+    async def _fake_execute(task_dict):
+        rec.record_llm_call(provider="mock", model="m", scope="retain_extract_facts", messages=[], duration=0.1)
+
+    await MemoryEngine.execute_task(types.SimpleNamespace(_execute_task=_fake_execute), payload)
+    assert rec.records[0].metadata["otel_trace_id"] == enqueue_trace_id
+
+
+@pytest.mark.asyncio
+async def test_otel_trace_id_filter(trace_api_client, memory, bank_id):
+    """The llm-requests list filters by the distributed trace a call ran in, ignoring hex case."""
+    from opentelemetry import trace as otel_trace
+
+    await trace_api_client.put(f"/v1/default/banks/{bank_id}", json={"name": "Trace Bank"})
+    for trace_int in (0xAAAA, 0xBBBB):
+        with otel_trace.use_span(_remote_span(trace_int, sampled=False)):
+            token = set_trace_context(LLMTraceContext(bank_id=bank_id, operation="reflect"))
+            try:
+                memory._llm_recorder.record_llm_call(
+                    provider="mock", model="m", scope="reflect", messages=[], duration=0.1
+                )
+            finally:
+                llm_trace.reset_trace_context(token)
+    await memory._llm_recorder.flush()
+
+    wanted = format(0xAAAA, "032x")
+    resp = await trace_api_client.get(
+        f"/v1/default/banks/{bank_id}/llm-requests", params={"otel_trace_id": wanted.upper()}
+    )
+    assert resp.status_code == 200
+    assert [it["metadata"]["otel_trace_id"] for it in resp.json()["items"]] == [wanted]

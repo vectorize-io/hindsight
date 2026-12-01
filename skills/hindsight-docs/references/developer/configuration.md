@@ -2970,6 +2970,8 @@ The same table also records the other model calls Hindsight pays for, told apart
 
 Filter on a kind with `?call_type=embedding|rerank|decision|llm` on both `/llm-requests` and `/llm-requests/stats`. Every call joins the run of the operation it belongs to (`retain`, `recall`, `reflect`, `consolidation`, `refresh_mental_model`), so a reflect's searches show inside that reflect. A page created or edited directly, outside a refresh, is embedded under its own `mental_model_write` run.
 
+A call made inside an OpenTelemetry trace (for example a request that sent a W3C `traceparent`) also stores that trace's id as `metadata.otel_trace_id`, sampled or not; filter on it with `?otel_trace_id=<32 hex chars>`. See [Joining Model-Call History to a Trace](./monitoring.md#joining-model-call-history-to-a-trace).
+
 Rows are buffered in memory and written in batches (at most every 0.5s, or once 500 are waiting), so tracing a recall costs no extra database round trip on the request path. Rows still in the buffer when the process is killed are lost; a normal shutdown writes them first.
 
 **LLM request tracing is enabled by default**, with traced rows retained for 1 day. To disable it entirely set `HINDSIGHT_API_LLM_TRACE_ENABLED=false` and restart the API — the `llm_requests` table then stays empty and `/llm-requests` returns `{"total": 0, "items": []}` regardless of activity.

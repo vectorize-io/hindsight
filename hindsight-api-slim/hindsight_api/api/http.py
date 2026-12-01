@@ -10569,6 +10569,12 @@ def _register_routes(app: FastAPI):
             description="Filter to calls made by a background operation (and, for a batch, its sub-batches). "
             "Calls traced before operation stamping existed carry no operation id.",
         ),
+        otel_trace_id: str | None = Query(
+            None,
+            description="Filter to calls made inside a distributed (OpenTelemetry) trace, by its 32-character "
+            "hex trace id, e.g. the trace id of a W3C traceparent the request carried. Recorded on calls "
+            "made while a valid trace context was active, sampled or not.",
+        ),
         group: bool = Query(
             False, description="Paginate by operation run (trace) instead of by call; returns whole runs"
         ),
@@ -10594,6 +10600,7 @@ def _register_routes(app: FastAPI):
                 document_id=document_id,
                 memory_id=memory_id,
                 operation_id=operation_id,
+                otel_trace_id=otel_trace_id,
                 group=group,
                 start_date=_parse_iso_datetime(start_date, "start_date"),
                 end_date=_parse_iso_datetime(end_date, "end_date"),

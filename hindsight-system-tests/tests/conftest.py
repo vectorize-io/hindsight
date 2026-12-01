@@ -397,6 +397,50 @@ async def scoped_bank(scoped_server) -> AsyncIterator[str]:
 PUBLISHING_SCHEMA = "systest_publishing"
 
 
+#: Its own schema, so the default server's worker never claims (and stamps) this server's tasks.
+OTEL_SCHEMA = "systest_otel"
+
+
+@pytest.fixture(scope="session")
+def otel_server(stub_server, tmp_path_factory: pytest.TempPathFactory) -> Iterator[object]:
+    """A server with OpenTelemetry tracing on, so a caller's ``traceparent`` is honoured.
+
+    Tracing only reads incoming trace context when an OTLP endpoint is set. Nothing listens on
+    the one given here: exporting fails quietly in the background, and the stories only read the
+    trace ids the server records, never the exported spans.
+    """
+    from hindsight_system_tests.server import free_port
+
+    log_path: Path = tmp_path_factory.mktemp("otel-server") / "server.log"
+    server = start_hindsight_server(
+        stub_url=stub_server.url,
+        log_path=log_path,
+        extra_env={
+            "HINDSIGHT_API_DATABASE_SCHEMA": OTEL_SCHEMA,
+            "HINDSIGHT_API_OTEL_TRACES_ENABLED": "true",
+            "HINDSIGHT_API_OTEL_EXPORTER_OTLP_ENDPOINT": f"http://127.0.0.1:{free_port()}",
+        },
+    )
+    yield server
+    server.stop()
+
+
+@pytest.fixture
+async def otel_client(otel_server) -> AsyncIterator[Hindsight]:
+    client = Hindsight(base_url=otel_server.url)
+    yield client
+    await client.aclose()
+
+
+@pytest.fixture
+async def otel_bank(otel_client: Hindsight) -> AsyncIterator[str]:
+    """A bank of this test's own on ``otel_server``, deleted when the test ends."""
+    name = f"{BANK_PREFIX}{uuid.uuid4().hex[:12]}"
+    yield name
+    with contextlib.suppress(Exception):
+        await otel_client.banks.delete_bank(name)
+
+
 @pytest.fixture(scope="session")
 def publishing_server(stub_server, tmp_path_factory: pytest.TempPathFactory) -> Iterator[object]:
     """A server whose operation validator refuses mental-model pages that break a rule.
