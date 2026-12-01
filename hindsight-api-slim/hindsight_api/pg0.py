@@ -132,12 +132,18 @@ class EmbeddedPostgres:
 
     async def stop(self) -> None:
         """Stop the PostgreSQL server."""
+        await asyncio.to_thread(self.stop_sync)
+
+    def stop_sync(self) -> None:
+        """Stop the PostgreSQL server without an event loop or executor.
+
+        For atexit, where concurrent.futures already refuses new work.
+        """
         pg0 = self._get_pg0()
         logger.info(f"Stopping embedded PostgreSQL (name: {self.name})...")
 
         try:
-            loop = asyncio.get_event_loop()
-            await loop.run_in_executor(None, pg0.stop)
+            pg0.stop()
             logger.info("Embedded PostgreSQL stopped")
         except Exception as e:
             if "not running" in str(e).lower():
