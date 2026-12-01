@@ -586,6 +586,33 @@ export const listKnowledgeDocuments = <ThrowOnError extends boolean = false>(
   >({ url: "/v1/default/knowledge-banks/{bank_id}/documents", ...options });
 
 /**
+ * Download a document's original file
+ */
+export const getKnowledgeDocumentFile = <ThrowOnError extends boolean = false>(
+  options: Options<GetKnowledgeDocumentFileData, ThrowOnError>
+) =>
+  (options.client ?? client).get<
+    GetKnowledgeDocumentFileResponses,
+    GetKnowledgeDocumentFileErrors,
+    ThrowOnError
+  >({ url: "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/file", ...options });
+
+/**
+ * Stream a passage's media (page image, image, audio or video window)
+ */
+export const getKnowledgePassageMedia = <ThrowOnError extends boolean = false>(
+  options: Options<GetKnowledgePassageMediaData, ThrowOnError>
+) =>
+  (options.client ?? client).get<
+    GetKnowledgePassageMediaResponses,
+    GetKnowledgePassageMediaErrors,
+    ThrowOnError
+  >({
+    url: "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/passages/{index}/media",
+    ...options,
+  });
+
+/**
  * Delete a document
  */
 export const deleteKnowledgeDocument = <ThrowOnError extends boolean = false>(
@@ -680,33 +707,6 @@ export const listKnowledgeBankTags = <ThrowOnError extends boolean = false>(
     ListKnowledgeBankTagsErrors,
     ThrowOnError
   >({ url: "/v1/default/knowledge-banks/{bank_id}/tags", ...options });
-
-/**
- * Download a document's original file
- */
-export const getKnowledgeDocumentFile = <ThrowOnError extends boolean = false>(
-  options: Options<GetKnowledgeDocumentFileData, ThrowOnError>
-) =>
-  (options.client ?? client).get<
-    GetKnowledgeDocumentFileResponses,
-    GetKnowledgeDocumentFileErrors,
-    ThrowOnError
-  >({ url: "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/file", ...options });
-
-/**
- * Stream a passage's media (page image, image, audio or video window)
- */
-export const getKnowledgePassageMedia = <ThrowOnError extends boolean = false>(
-  options: Options<GetKnowledgePassageMediaData, ThrowOnError>
-) =>
-  (options.client ?? client).get<
-    GetKnowledgePassageMediaResponses,
-    GetKnowledgePassageMediaErrors,
-    ThrowOnError
-  >({
-    url: "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/passages/{index}/media",
-    ...options,
-  });
 
 /**
  * Search passages by meaning: a text, image or video query, alone or combined
