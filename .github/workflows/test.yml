@@ -3469,6 +3469,7 @@ jobs:
 
     - name: Run Go client tests
       working-directory: ./hindsight-clients/go
+      # go test's default 10m cap is shorter than a busy shared LLM's retries can run (#7114).
       run: go test -v -tags=integration -timeout 25m
 
     - name: Show API server logs
