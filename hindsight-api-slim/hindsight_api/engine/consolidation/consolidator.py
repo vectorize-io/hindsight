@@ -1492,7 +1492,11 @@ _EARLIER_STATE_START = re.compile(r"\s+(?=\(\d{4}-\d{2}-\d{2} \d{2}:\d{2}: )")
 def _with_earlier_states(text: str, new_notes: list[str]) -> str:
     """``text`` with ``new_notes`` added to the notes it already has: newest first, duplicates and
     all but the newest :data:`_MAX_EARLIER_STATES` dropped. Each note starts with its date, so a
-    plain sort orders them; the dropped facts stay cited by the observation."""
+    plain sort orders them; the dropped facts stay cited by the observation.
+
+    ponytail: notes are dated in the bank's zone (#6978; UTC before), so the string sort is off
+    when notes written before #6978 (UTC) mix with local ones, or across a DST fall-back hour.
+    Parse the dates and compare real times if that ordering ever matters."""
     head, *old = _EARLIER_STATE_START.split(text.strip())
     kept = sorted({*old, *new_notes}, reverse=True)[:_MAX_EARLIER_STATES]
     return " ".join([_end_sentence(head), *kept])
