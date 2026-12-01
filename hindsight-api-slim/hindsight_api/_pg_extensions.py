@@ -135,13 +135,32 @@ def stranded_extension_schemas(conn: _Executable, exclude: tuple[str, ...]) -> l
     these to ``search_path`` so ``VECTOR(...)`` and friends still resolve (#6662).
     """
     rows = conn.execute(
-        text(
-            "SELECT DISTINCT n.nspname FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace "
-            "WHERE e.extname = ANY(:names) AND n.nspname <> ALL(:exclude) ORDER BY 1"
-        ),
+        text(STRANDED_EXTENSION_SCHEMAS_SQL.format(names=":names", exclude=":exclude")),
         {"names": list(MANAGED_EXTENSIONS), "exclude": list(exclude)},
     ).fetchall()
     return [row[0] for row in rows]
+
+
+#: Shared by the sync (migrations) and asyncpg (runtime pool) lookups; only the
+#: bind-parameter style differs.
+STRANDED_EXTENSION_SCHEMAS_SQL = (
+    "SELECT DISTINCT n.nspname FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace "
+    "WHERE e.extname = ANY({names}) AND n.nspname <> ALL({exclude}) ORDER BY 1"
+)
+
+#: Where VectorChord BM25 registers its objects (vchord_bm25 -> bm25_catalog,
+#: pg_tokenizer -> tokenizer_catalog).
+VCHORD_SEARCH_SCHEMAS: tuple[str, ...] = ("public", "bm25_catalog", "tokenizer_catalog")
+
+
+def vchord_search_path(stranded: list[str]) -> str:
+    """The runtime ``search_path`` for the vchord text-search backend.
+
+    It replaces the role's own path, so schemas still holding a managed extension
+    (e.g. pgvector in an admin-owned ``extensions`` schema) are appended, or
+    ``vector`` casts fail with ``type "vector" does not exist`` (#6826).
+    """
+    return ", ".join(['"$user"', *('"' + s.replace('"', '""') + '"' for s in (*VCHORD_SEARCH_SCHEMAS, *stranded))])
 
 
 def relocate_extension_to_public(conn: _Transactional, name: str) -> bool:
