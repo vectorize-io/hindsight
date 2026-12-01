@@ -83,7 +83,7 @@ def mock_router_response() -> MagicMock:
     choice.finish_reason = "stop"
     response.choices = [choice]
     response.usage = _usage(12, 3)
-    response._hidden_params = {"model": "openai/gpt-4o-mini"}
+    response._hidden_params = {"litellm_model_name": "openai/gpt-4o-mini"}
     return response
 
 
@@ -218,6 +218,21 @@ def _make_router_provider(config: dict[str, Any], mock_router: Any) -> LiteLLMRo
         provider._router = mock_router
         provider._router_output_cap = None  # tests that exercise the cap override this directly
         return provider
+
+
+@pytest.mark.parametrize(
+    "hidden, expected",
+    [
+        ({"provider_response_model": "glm-5.3-flash", "litellm_model_name": "openai/glm-5.3-flash"}, "glm-5.3-flash"),
+        ({"litellm_model_name": "anthropic/qwen3.5-27b", "model_id": "abc"}, "anthropic/qwen3.5-27b"),
+        ({}, "default"),
+        (None, "default"),
+    ],
+)
+def test_completion_model_names_the_deployment_that_answered(two_step_config, hidden, expected):
+    # #6690: Router responses have no "model" hidden param, so every row used to say "default".
+    provider = _make_router_provider(two_step_config, MagicMock())
+    assert provider._resolve_completion_model(SimpleNamespace(_hidden_params=hidden)) == expected
 
 
 class TestRouterCall:
