@@ -108,6 +108,68 @@ def test_kb_vector_index_follows_the_vector_extension(monkeypatch, extension, di
     assert store._distance("$1") == distance
 
 
+class _IndexConn:
+    """Answers the reconcile's catalog read with ``indexes`` and records every other statement."""
+
+    def __init__(self, indexes: dict[str, str], rows: int = 0) -> None:
+        self.indexes, self.rows, self.statements = indexes, rows, []
+
+    async def fetch(self, sql, *args):
+        if "pg_indexes" in sql:
+            return [{"indexname": n, "indexdef": d} for n, d in self.indexes.items()]
+        return [{"bank_id": "b1"}]
+
+    async def fetchval(self, sql, *args):
+        return self.rows
+
+    async def execute(self, sql, *args):
+        self.statements.append(" ".join(sql.split()))
+
+
+@pytest.fixture
+def no_queue_index(monkeypatch):
+    """create_index_without_queueing needs a real connection's savepoints; record its DDL instead."""
+    from hindsight_api.knowledge import store as store_mod
+
+    async def create(conn, ddl):
+        await conn.execute(ddl)
+
+    monkeypatch.setattr(store_mod, "create_index_without_queueing", create)
+
+
+async def _reconcile(monkeypatch, extension: str, conn: _IndexConn) -> list[str]:
+    monkeypatch.setenv("HINDSIGHT_API_VECTOR_EXTENSION", extension)
+    clear_config_cache()
+    store = PostgresKnowledgeStore(None)
+    store._dimension = 768
+    await store._reconcile_vector_indexes(conn, "public", "kb_passages")
+    return conn.statements
+
+
+_HNSW = "CREATE INDEX idx_kbp_emb_x ON public.kb_passages USING hnsw (embedding vector_cosine_ops) WHERE ..."
+
+
+async def test_vector_reconcile_leaves_matching_indexes_alone(monkeypatch, no_queue_index):
+    assert await _reconcile(monkeypatch, "pgvector", _IndexConn({"idx_kbp_emb_x": _HNSW})) == []
+
+
+async def test_vector_reconcile_rebuilds_the_banks_indexes_on_a_new_backend(monkeypatch, no_queue_index):
+    statements = await _reconcile(monkeypatch, "vchord", _IndexConn({"idx_kbp_emb_x": _HNSW}))
+    assert statements[0] == "DROP INDEX IF EXISTS public.idx_kbp_emb_x"
+    assert "USING vchordrq (embedding vector_cosine_ops) WHERE bank_id = 'b1'" in statements[1]
+
+
+async def test_vector_reconcile_moves_scann_to_one_table_index_past_its_row_minimum(monkeypatch, no_queue_index):
+    few = await _reconcile(monkeypatch, "scann", _IndexConn({"idx_kbp_emb_x": _HNSW}, rows=10))
+    assert few == ["DROP INDEX IF EXISTS public.idx_kbp_emb_x"]  # exact scan until AlloyDB can build it
+
+    enough = await _reconcile(monkeypatch, "scann", _IndexConn({}, rows=20_000))
+    assert enough == [
+        "CREATE INDEX IF NOT EXISTS idx_kb_passages_embedding ON public.kb_passages "
+        "USING scann (embedding cosine) WITH (mode = 'AUTO')"
+    ]
+
+
 # --- live: a real database with the backend's extension -------------------------------------------
 
 DSN = os.getenv("KB_BACKEND_TEST_DSN")

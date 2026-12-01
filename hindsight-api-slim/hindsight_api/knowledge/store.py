@@ -1090,7 +1090,8 @@ class PostgresKnowledgeStore(KnowledgeStore):
         keywords = bool(query_text) and keyword_weight > 0
         config = get_config()
         # Another text-search backend (HINDSIGHT_API_TEXT_SEARCH_EXTENSION) finds the keyword candidates
-        # with its own BM25 index instead (``backend_arm`` below); native keeps the IDF-weighted words.
+        # with its own BM25 index instead (the arm added after the native one below); native keeps the
+        # IDF-weighted words.
         backend_keywords = keywords and config.text_search_extension != "native"
         keywords = keywords and not backend_keywords
         if keywords:

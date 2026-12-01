@@ -1290,7 +1290,9 @@ def ensure_text_search_extension(
     - If they differ and tables are empty: drop old column/index, recreate with new type
     - If they differ and tables have data: raise error with migration guidance,
       except for the mental-model native-to-pgroonga transition, which needs no
-      backfill (pgroonga indexes the base columns) and so is safe while populated
+      backfill (pgroonga indexes the base columns) and so is safe while populated,
+      and for the knowledge-bank passages (``kb_passages``), which are always
+      converted in place (see ``_add_kb_passages_search_column``)
 
     Args:
         database_url: SQLAlchemy database URL
@@ -1301,9 +1303,10 @@ def ensure_text_search_extension(
             BM25 text fields when indexes are created. Empty keeps the
             ParadeDB default.
         store_owned_memories: A custom memories store owns the memory rows and the page
-            search, so neither table is reconciled and the mental_models BM25 index is dropped:
-            nothing reads it, yet on the native backend Postgres maintains it on every page write
-            (``search_vector`` is a generated column there)
+            search, so neither memory table is reconciled and the mental_models BM25 index is
+            dropped: nothing reads it, yet on the native backend Postgres maintains it on every page
+            write (``search_vector`` is a generated column there). ``kb_passages`` is still
+            reconciled: the knowledge banks are not the memories store's
 
     Raises:
         RuntimeError: If extension mismatch with existing data
