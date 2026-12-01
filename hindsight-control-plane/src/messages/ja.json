@@ -1572,6 +1572,8 @@
   "llmRequestsView": {
     "metricCalls": "呼び出し数",
     "metricTokens": "トークン",
+    "metricTime": "時間",
+    "metricFailures": "失敗",
     "tokensInput": "入力",
     "tokensOutput": "出力",
     "tokensThoughts": "推論",
@@ -1642,6 +1644,9 @@
     "memoriesSource": "ソースメモリ ({count}):",
     "summaryCalls": "呼び出し",
     "summaryTokens": "トークン",
+    "summaryTime": "呼び出し時間",
+    "summaryFailures": "失敗した呼び出し",
+    "timeNote": "各呼び出しの所要時間の合計です。呼び出しは並行して実行されるため、経過時間より長くなることがあります。",
     "periodLabel": "期間",
     "showLabel": "表示",
     "linesLabel": "線",

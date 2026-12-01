@@ -12809,17 +12809,25 @@ components:
       - total
       title: LLMRequestListResponse
     LLMRequestSeriesSums:
-      description: Calls and tokens (total + reasoning) of one model or operation
-        within a time bucket.
+      description: "Calls, tokens (total + reasoning), failed calls and time in calls\
+        \ of one model or operation within a time bucket."
       example:
-        calls: 9
-        tokens: 3
+        duration_ms: 7
+        calls: 3
+        tokens: 2
+        errors: 4
       properties:
         calls:
           title: Calls
           type: integer
         tokens:
           title: Tokens
+          type: integer
+        errors:
+          nullable: true
+          type: integer
+        duration_ms:
+          nullable: true
           type: integer
       required:
       - calls
@@ -12828,11 +12836,14 @@ components:
     LLMRequestStatsBucket:
       description: A single time bucket in LLM request stats.
       example:
+        duration_ms: 9
         total: 6
         series:
           key:
-            calls: 9
-            tokens: 3
+            duration_ms: 7
+            calls: 3
+            tokens: 2
+            errors: 4
         statuses:
           key: 0
         tokens:
@@ -12855,6 +12866,9 @@ components:
           type: integer
         tokens:
           $ref: '#/components/schemas/LLMRequestTokenSums'
+        duration_ms:
+          nullable: true
+          type: integer
         series:
           additionalProperties:
             $ref: '#/components/schemas/LLMRequestSeriesSums'
@@ -12870,14 +12884,17 @@ components:
       example:
         period: period
         trunc: trunc
-        retention_days: 2
+        retention_days: 1
         bank_id: bank_id
         buckets:
-        - total: 6
+        - duration_ms: 9
+          total: 6
           series:
             key:
-              calls: 9
-              tokens: 3
+              duration_ms: 7
+              calls: 3
+              tokens: 2
+              errors: 4
           statuses:
             key: 0
           tokens:
@@ -12887,11 +12904,14 @@ components:
             total: 7
             cached: 5
           time: time
-        - total: 6
+        - duration_ms: 9
+          total: 6
           series:
             key:
-              calls: 9
-              tokens: 3
+              duration_ms: 7
+              calls: 3
+              tokens: 2
+              errors: 4
           statuses:
             key: 0
           tokens:

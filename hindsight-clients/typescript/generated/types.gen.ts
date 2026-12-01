@@ -4280,7 +4280,7 @@ export type LlmRequestListResponse = {
 /**
  * LLMRequestSeriesSums
  *
- * Calls and tokens (total + reasoning) of one model or operation within a time bucket.
+ * Calls, tokens (total + reasoning), failed calls and time in calls of one model or operation within a time bucket.
  */
 export type LlmRequestSeriesSums = {
   /**
@@ -4291,6 +4291,14 @@ export type LlmRequestSeriesSums = {
    * Tokens
    */
   tokens: number;
+  /**
+   * Errors
+   */
+  errors?: number | null;
+  /**
+   * Duration Ms
+   */
+  duration_ms?: number | null;
 };
 
 /**
@@ -4314,6 +4322,10 @@ export type LlmRequestStatsBucket = {
    */
   total: number;
   tokens: LlmRequestTokenSums;
+  /**
+   * Duration Ms
+   */
+  duration_ms?: number | null;
   /**
    * Series
    */

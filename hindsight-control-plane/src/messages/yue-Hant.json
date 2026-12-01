@@ -1572,6 +1572,8 @@
   "llmRequestsView": {
     "metricCalls": "呼叫",
     "metricTokens": "Token",
+    "metricTime": "時間",
+    "metricFailures": "失敗",
     "tokensInput": "輸入",
     "tokensOutput": "輸出",
     "tokensThoughts": "推理",
@@ -1642,6 +1644,9 @@
     "memoriesSource": "來源記憶 ({count}):",
     "summaryCalls": "次呼叫",
     "summaryTokens": "個權杖",
+    "summaryTime": "呼叫時間",
+    "summaryFailures": "失敗嘅呼叫",
+    "timeNote": "每個呼叫時長嘅總和。呼叫係並行執行，所以可能長過實際經過嘅時間。",
     "periodLabel": "時段",
     "showLabel": "顯示",
     "linesLabel": "線",
