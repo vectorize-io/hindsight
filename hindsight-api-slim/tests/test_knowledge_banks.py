@@ -762,6 +762,30 @@ async def test_rewriting_a_document_is_a_noop_when_unchanged_and_a_replace_other
     assert await _search(api_client, kb, query="blue") == []
 
 
+async def test_a_document_id_with_slashes_is_reachable_on_every_document_route(api_client, kb):
+    # Path-like ids are natural when syncing a docs tree (#6910); the routes must take them
+    # raw or as %2F, like the memory-bank document routes (#92).
+    doc_id = "guides/setup/page"
+    r = await _upload(api_client, kb, [("page.png", _png((255, 0, 0)), "image/png")], [{"document_id": doc_id}])
+    assert r.status_code == 202, r.text
+
+    for path in (doc_id, "guides%2Fsetup%2Fpage"):
+        detail = await api_client.get(f"{KB}/{kb}/documents/{path}")
+        assert detail.status_code == 200, detail.text
+        assert detail.json()["document_id"] == doc_id
+    detail = detail.json()
+    # The URLs the API hands out work too, and the suffixed routes are not swallowed into the id.
+    original = await api_client.get(detail["document_url"])
+    assert original.status_code == 200 and original.headers["content-type"] == "image/png"
+    media = await api_client.get(detail["passages"][0]["passage_url"])
+    assert media.status_code == 200 and media.headers["content-type"] == "image/png"
+    assert (await api_client.get(f"{KB}/{kb}/documents/{doc_id}/file")).status_code == 200
+    assert (await api_client.get(f"{KB}/{kb}/documents/{doc_id}/passages/0/media")).status_code == 200
+
+    assert (await api_client.delete(f"{KB}/{kb}/documents/{doc_id}")).status_code == 200
+    assert (await api_client.get(f"{KB}/{kb}/documents/{doc_id}")).status_code == 404
+
+
 async def test_bad_writes_are_refused_or_reported_never_silently_dropped(api_client, kb, fake_embedder):
     r = await _upload(api_client, kb, [("x.zip", b"PK..", "application/zip")])
     assert r.status_code == 415

@@ -9236,6 +9236,88 @@ export type ListKnowledgeDocumentsResponses = {
 export type ListKnowledgeDocumentsResponse =
   ListKnowledgeDocumentsResponses[keyof ListKnowledgeDocumentsResponses];
 
+export type GetKnowledgeDocumentFileData = {
+  body?: never;
+  headers?: {
+    /**
+     * Authorization
+     */
+    authorization?: string | null;
+  };
+  path: {
+    /**
+     * Bank Id
+     */
+    bank_id: string;
+    /**
+     * Document Id
+     */
+    document_id: string;
+  };
+  query?: never;
+  url: "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/file";
+};
+
+export type GetKnowledgeDocumentFileErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type GetKnowledgeDocumentFileError =
+  GetKnowledgeDocumentFileErrors[keyof GetKnowledgeDocumentFileErrors];
+
+export type GetKnowledgeDocumentFileResponses = {
+  /**
+   * Successful Response
+   */
+  200: unknown;
+};
+
+export type GetKnowledgePassageMediaData = {
+  body?: never;
+  headers?: {
+    /**
+     * Authorization
+     */
+    authorization?: string | null;
+  };
+  path: {
+    /**
+     * Bank Id
+     */
+    bank_id: string;
+    /**
+     * Document Id
+     */
+    document_id: string;
+    /**
+     * Index
+     */
+    index: number;
+  };
+  query?: never;
+  url: "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/passages/{index}/media";
+};
+
+export type GetKnowledgePassageMediaErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type GetKnowledgePassageMediaError =
+  GetKnowledgePassageMediaErrors[keyof GetKnowledgePassageMediaErrors];
+
+export type GetKnowledgePassageMediaResponses = {
+  /**
+   * Successful Response
+   */
+  200: unknown;
+};
+
 export type DeleteKnowledgeDocumentData = {
   body?: never;
   headers?: {
@@ -9616,88 +9698,6 @@ export type ListKnowledgeBankTagsResponses = {
 
 export type ListKnowledgeBankTagsResponse =
   ListKnowledgeBankTagsResponses[keyof ListKnowledgeBankTagsResponses];
-
-export type GetKnowledgeDocumentFileData = {
-  body?: never;
-  headers?: {
-    /**
-     * Authorization
-     */
-    authorization?: string | null;
-  };
-  path: {
-    /**
-     * Bank Id
-     */
-    bank_id: string;
-    /**
-     * Document Id
-     */
-    document_id: string;
-  };
-  query?: never;
-  url: "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/file";
-};
-
-export type GetKnowledgeDocumentFileErrors = {
-  /**
-   * Validation Error
-   */
-  422: HttpValidationError;
-};
-
-export type GetKnowledgeDocumentFileError =
-  GetKnowledgeDocumentFileErrors[keyof GetKnowledgeDocumentFileErrors];
-
-export type GetKnowledgeDocumentFileResponses = {
-  /**
-   * Successful Response
-   */
-  200: unknown;
-};
-
-export type GetKnowledgePassageMediaData = {
-  body?: never;
-  headers?: {
-    /**
-     * Authorization
-     */
-    authorization?: string | null;
-  };
-  path: {
-    /**
-     * Bank Id
-     */
-    bank_id: string;
-    /**
-     * Document Id
-     */
-    document_id: string;
-    /**
-     * Index
-     */
-    index: number;
-  };
-  query?: never;
-  url: "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/passages/{index}/media";
-};
-
-export type GetKnowledgePassageMediaErrors = {
-  /**
-   * Validation Error
-   */
-  422: HttpValidationError;
-};
-
-export type GetKnowledgePassageMediaError =
-  GetKnowledgePassageMediaErrors[keyof GetKnowledgePassageMediaErrors];
-
-export type GetKnowledgePassageMediaResponses = {
-  /**
-   * Successful Response
-   */
-  200: unknown;
-};
 
 export type SearchKnowledgeBankData = {
   body: KnowledgeSearchRequest;
