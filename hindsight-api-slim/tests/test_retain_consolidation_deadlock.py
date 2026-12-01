@@ -337,9 +337,10 @@ async def test_liveness_preflight_takes_no_row_locks(pg0_db_url):
     # retain relabelling the same document (#7018). It must read past a writer's row lock.
     async with _race(pg0_db_url) as race:
         async with race.writer_pool.acquire() as conn, conn.transaction():
-            # Raw UPDATE in an open transaction: holds the row lock a retain relabel holds, which
-            # no public call can keep open while the preflight runs.
-            await conn.execute("UPDATE memory_units SET updated_at = NOW() WHERE id = $1", race.pending)
+            # A retain relabelling the document, left open so it holds the facts' row locks.
+            await update_memory_units_metadata_and_tags(
+                conn, race.bank, _DOC, ["session:2"], {"turns": 2}, ops=race.writer_pool.ops
+            )
             async with asyncio.timeout(5):
                 live = await C._live_source_ids(race.consolidation_pool, race.bank, [race.pending, race.other])
         assert live == {str(race.pending), str(race.other)}
