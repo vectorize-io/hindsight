@@ -262,7 +262,17 @@ class MultiLLMProvider:
         tools: list[dict[str, Any]],
         **kwargs: Any,
     ) -> "LLMToolCallResult":
-        return await self._dispatch("call_with_tools", messages=messages, tools=tools, **kwargs)
+        # A 200 with neither a tool call nor text gives the caller nothing to act on
+        # (Gemini sometimes does this, #6936): try the next member, as for any
+        # unusable reply. Text alone is kept: the caller may answer from it, or read a
+        # call the model wrote out as text (#6520).
+        return await self._dispatch(
+            "call_with_tools",
+            accept_reply=lambda result: bool(result.tool_calls or (result.content or "").strip()),
+            messages=messages,
+            tools=tools,
+            **kwargs,
+        )
 
     # ── lifecycle ────────────────────────────────────────────────────────────────
 
