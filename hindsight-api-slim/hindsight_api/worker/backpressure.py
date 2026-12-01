@@ -5,6 +5,11 @@ Two shapes of that answer live here: a store shedding under its own indexing bac
 (`is_append_conflict`). Neither says anything about the payload, and both clear on their own, so
 both are deferred instead of counting against the operation's retries.
 
+An upstream answering 429 is not one of them. A knowledge ingest's embedder 429 used to be deferred
+here with no cap; a quota that never clears (a monthly spend cap answers 429 too) then re-embedded
+the batch every few minutes for ever. It now spends a retry like a retain's 429, within
+`HINDSIGHT_API_WORKER_MAX_RETRIES`, and fails after (#7043).
+
 A store under sustained ingest can refuse a write because its own indexing has fallen behind —
 not because the request is bad, not because anything is broken, and not in a way that says
 anything about the payload. It is `UNAVAILABLE` in the gRPC sense: retryable, and self-clearing as
