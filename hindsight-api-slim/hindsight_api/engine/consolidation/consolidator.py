@@ -4112,7 +4112,7 @@ async def _consolidate_batch_with_llm(
             response = answer.with_real_ids(real_id).to_actions(
                 {str(o.id): o.text for o in union_observations},
                 {
-                    str(m["id"]): f"{t:%Y-%m-%d %H:%M}: {fact_sentence(m)}"
+                    str(m["id"]): f"{t.astimezone(tz):%Y-%m-%d %H:%M}: {fact_sentence(m)}"
                     if (t := fact_time[str(m["id"])])
                     else fact_sentence(m)
                     for m in ordered

@@ -428,6 +428,57 @@ async def test_the_prompt_uses_short_ids_oldest_first_and_marks_later_observatio
     assert 'Write no `new` sentences (set `adds` to "no")' in user
 
 
+async def test_an_earlier_state_note_is_dated_in_the_bank_zone() -> None:
+    """#6978: the note's date is read again in the next prompt, under "local time in <zone>".
+    23:30 UTC on 9 Nov is 00:30 on 10 Nov in Berlin, which is what the prompt shows."""
+    pool = [
+        SimpleNamespace(
+            id="o-deploy",
+            text="The team deploys on Thursdays.",
+            occurred_start=None,
+            occurred_end=None,
+            mentioned_at=datetime(2026, 11, 20, 9, 0, tzinfo=timezone.utc),
+            source_fact_ids=[],
+        )
+    ]
+    sent: dict[str, Any] = {}
+
+    class _LLM:
+        async def call(self, **kwargs: Any) -> Any:
+            sent.update(kwargs)
+            answer = {
+                "facts": [
+                    {
+                        "fact_id": "F1",
+                        "kind": "lasting",
+                        "existing": [{"observation_id": "O1", "effect": "changes", "text": ""}],
+                        "adds": "no",
+                    }
+                ]
+            }
+            return LLMCallResult(content=kwargs["response_format"].model_validate(answer))
+
+    config = SimpleNamespace(
+        llm_output_language=None,
+        observations_mission=None,
+        consolidation_max_attempts=1,
+        consolidation_llm_max_retries=None,
+        llm_temperature_consolidation=0.0,
+        llm_strict_schema_consolidation=False,
+        consolidation_max_completion_tokens=None,
+        default_timezone="Europe/Berlin",
+    )
+    stated = datetime(2026, 11, 9, 23, 30, tzinfo=timezone.utc)
+    memories = [{"id": "f-old", "text": "The team deploys on Tuesdays.", "mentioned_at": stated}]
+    result = await _consolidate_batch_with_llm(_LLM(), memories, pool, {}, config, closest={"f-old": ["o-deploy"]})
+
+    user = sent["messages"][-1]["content"]
+    assert "[F1] The team deploys on Tuesdays. (mentioned_at=2026-11-10T00:30+01:00)" in user
+    assert [u.text for u in result.updates] == [
+        "The team deploys on Thursdays. (2026-11-10 00:30: The team deploys on Tuesdays.)"
+    ]
+
+
 async def test_a_reply_in_the_wrong_shape_is_asked_again_with_its_errors() -> None:
     """Two JSON values back to back parse as a list (#5572): the model is told so, once, and the
     second answer is used. The first request stays the prefix of the second."""
