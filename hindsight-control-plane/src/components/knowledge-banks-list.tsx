@@ -266,6 +266,7 @@ export function KnowledgeBanksList() {
   const [failed, setFailed] = React.useState(false);
   const [creating, setCreating] = React.useState(false);
   const [deleting, setDeleting] = React.useState<KnowledgeBank | null>(null);
+  const [refreshing, setRefreshing] = React.useState(false);
 
   const load = React.useCallback(async () => {
     try {
@@ -280,6 +281,13 @@ export function KnowledgeBanksList() {
   React.useEffect(() => {
     load();
   }, [load]);
+
+  // Only the button spins: the 5s background poll below stays silent.
+  const refresh = async () => {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  };
 
   // Ingestion runs in the background: while any bank has documents in flight, keep
   // its counts moving instead of freezing them at the moment the page opened.
@@ -302,8 +310,15 @@ export function KnowledgeBanksList() {
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
         <div className="flex shrink-0 gap-2">
-          <Button variant="ghost" size="sm" onClick={load} title={t("refresh")}>
-            <RefreshCw className="h-4 w-4" />
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={refresh}
+            disabled={refreshing}
+            title={t("refresh")}
+            aria-label={t("refresh")}
+          >
+            <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
           </Button>
           <Button size="sm" onClick={() => setCreating(true)}>
             <Plus className="mr-1.5 h-4 w-4" />
