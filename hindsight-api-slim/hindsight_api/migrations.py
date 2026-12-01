@@ -40,7 +40,7 @@ from ._pg_extensions import (
     relocate_extension_to_public,
 )
 from ._pg_search import normalize_pg_search_tokenizer, pg_search_bm25_columns
-from ._text_search import mental_models_text_document
+from ._text_search import kb_passages_search_key, mental_models_text_document, text_search_index_name
 from ._vector_index import (
     bootstrap_extension,
     configured_vector_extension,
@@ -1100,7 +1100,14 @@ def _reconcile_needs_no_backfill(
     mental models (issue #3307). Every other transition (anything writing
     ``memory_units``, or a target column that stores a per-row tsvector/bm25vector)
     needs values only the write path can produce, so it stays fail-closed.
+
+    Nor does ``kb_passages``, on any backend: every shape is derived from the row's own ``text``, so the
+    reconcile rebuilds it in place (``_add_kb_passages_search_column`` fills a native or vchord column).
+    Fail-closed there would stop every deployment holding knowledge-bank passages from booting the first
+    time it ran a non-native backend: the table was always native before the reconcile covered it.
     """
+    if table_name == "kb_passages":
+        return True
     return (
         text_search_extension == "pgroonga"
         and table_name == "mental_models"
@@ -1126,12 +1133,40 @@ def _create_text_search_index(
     text_search_extension: str,
     pg_search_tokenizer: str | None,
 ) -> None:
-    """Build ``idx_<table>_text_search`` for the configured backend over an existing column.
+    """Build the table's text-search index (``text_search_index_name``) for the configured backend
+    over an existing column.
 
     Re-executable (``IF NOT EXISTS``): replicas boot concurrently and each runs the reconcile.
+
+    ``kb_passages`` indexes its one text column, ``text``, with no language: its native index has
+    always been ``to_tsvector('simple', ...)`` (migration 300fe58170e9), so pg_textsearch gets
+    ``simple`` too.
     """
-    index_name = f"idx_{table_name.replace('.', '_')}_text_search"
-    if text_search_extension == "vchord":
+    index_name = text_search_index_name(table_name)
+    if table_name == "kb_passages" and text_search_extension == "pg_textsearch":
+        conn.execute(
+            text(
+                f"CREATE INDEX IF NOT EXISTS {index_name} ON {schema_name}.{table_name} "
+                "USING bm25(text) WITH (text_config='simple')"
+            )
+        )
+    elif table_name == "kb_passages" and text_search_extension == "pgroonga":
+        conn.execute(
+            text(
+                f"CREATE INDEX IF NOT EXISTS {index_name} ON {schema_name}.{table_name} "
+                "USING pgroonga (text) WITH (tokenizer='TokenBigram', normalizer='NormalizerNFKC150')"
+            )
+        )
+    elif table_name == "kb_passages" and text_search_extension == "pg_search":
+        # The key is the generated search_vector (kb_passages_search_key): no one column is unique here.
+        bm25_cols = pg_search_bm25_columns("search_vector", ("text",), pg_search_tokenizer)
+        conn.execute(
+            text(
+                f"CREATE INDEX IF NOT EXISTS {index_name} ON {schema_name}.{table_name} "
+                f"USING bm25 ({bm25_cols}) WITH (key_field='search_vector')"
+            )
+        )
+    elif text_search_extension == "vchord":
         logger.info(f"Creating BM25 index on {table_name}")
         conn.execute(
             text(f"""
@@ -1204,6 +1239,41 @@ def _create_text_search_index(
         )
 
 
+def _add_kb_passages_search_column(conn: Connection, schema_name: str, text_search_extension: str) -> None:
+    """``kb_passages.search_vector`` for the backend, filled from each row's ``text``.
+
+    Unlike the memory tables, a populated ``kb_passages`` is converted in place (see
+    ``_reconcile_needs_no_backfill``): native and vchord columns are filled here with the same
+    expressions the store writes (knowledge/store.py, ``_search_vector_sql``) — a one-time pass over
+    the table when the backend changes. pg_search's column is generated: the row key the BM25 index
+    needs (``kb_passages_search_key``). pg_textsearch and pgroonga index ``text`` itself and keep a
+    dummy column, as on the memory tables.
+    """
+    table = f"{schema_name}.kb_passages"
+    if text_search_extension == "native":
+        conn.execute(text(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS search_vector tsvector"))
+        conn.execute(text(f"UPDATE {table} SET search_vector = to_tsvector('simple', coalesce(text, ''))"))
+    elif text_search_extension == "vchord":
+        conn.execute(text(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS search_vector bm25_catalog.bm25vector"))
+        conn.execute(
+            text(
+                f"UPDATE {table} SET search_vector = "
+                "tokenize(COALESCE(text, ''), 'llmlingua2')::bm25_catalog.bm25vector"
+            )
+        )
+    elif text_search_extension == "pg_search":
+        conn.execute(
+            text(
+                f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS search_vector TEXT "
+                f"GENERATED ALWAYS AS ({kb_passages_search_key()}) STORED"
+            )
+        )
+    else:  # pg_textsearch, pgroonga
+        if text_search_extension == "pgroonga":
+            _ensure_pgroonga_extension(conn)
+        conn.execute(text(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS search_vector TEXT"))
+
+
 def ensure_text_search_extension(
     database_url: str,
     text_search_extension: str = "native",
@@ -1243,13 +1313,13 @@ def ensure_text_search_extension(
 
     engine = create_engine(to_libpq_url(database_url), poolclass=NullPool)
     with engine.connect() as conn:
+        # Tables with search_vector columns to check. The knowledge-bank passages always live here,
+        # whoever owns the memories.
+        tables_to_check = ["memory_units", "mental_models", "kb_passages"]
         if store_owned_memories:
             conn.execute(text(f"DROP INDEX IF EXISTS {schema_name}.idx_mental_models_text_search"))
             conn.commit()
-            return
-
-        # Tables with search_vector columns to check
-        tables_to_check = ["memory_units", "mental_models"]
+            tables_to_check = ["kb_passages"]
 
         # Determine target column type and index type
         if text_search_extension == "vchord":
@@ -1335,7 +1405,7 @@ def ensure_text_search_extension(
                 {
                     "schema": schema_name,
                     "table_name": table_name,
-                    "index_name": f"idx_{table_name.replace('.', '_')}_text_search",
+                    "index_name": text_search_index_name(table_name),
                 },
             ).fetchone()
 
@@ -1423,7 +1493,7 @@ def ensure_text_search_extension(
             )
 
         # Tables are empty, except for the backfill-free mental-model
-        # native-to-pgroonga transition admitted above.
+        # native-to-pgroonga transition and kb_passages admitted above.
         #
         # Every statement below is written to be safely re-executable: replicas
         # boot concurrently during a rolling restart and each runs this
@@ -1435,11 +1505,7 @@ def ensure_text_search_extension(
             # Drop existing index if it exists
             if current_idx_type:
                 logger.info(f"Dropping {current_idx_type} index on {table_name}")
-                conn.execute(
-                    text(f"""
-                        DROP INDEX IF EXISTS {schema_name}.idx_{table_name.replace(".", "_")}_text_search
-                    """)
-                )
+                conn.execute(text(f"DROP INDEX IF EXISTS {schema_name}.{text_search_index_name(table_name)}"))
 
             # Drop existing column if it exists
             if current_col_type:
@@ -1447,7 +1513,9 @@ def ensure_text_search_extension(
                 conn.execute(text(f"ALTER TABLE {schema_name}.{table_name} DROP COLUMN IF EXISTS search_vector"))
 
             # Create new column with appropriate type
-            if text_search_extension == "vchord":
+            if table_name == "kb_passages":
+                _add_kb_passages_search_column(conn, schema_name, text_search_extension)
+            elif text_search_extension == "vchord":
                 logger.info(f"Creating bm25vector column on {table_name}")
                 # Note: vchord_bm25 extension creates types in bm25_catalog schema
                 conn.execute(
