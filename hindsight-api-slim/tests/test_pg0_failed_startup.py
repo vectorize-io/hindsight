@@ -10,7 +10,7 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-pytest.importorskip("pg0", reason="needs the embedded-db extra")
+pg0 = pytest.importorskip("pg0", reason="needs the embedded-db extra")
 
 from hindsight_api import MemoryEngine
 from hindsight_api.engine.task_backend import SyncTaskBackend
@@ -53,7 +53,7 @@ async def pg0_instance() -> AsyncIterator[EmbeddedPostgres]:
     pg = EmbeddedPostgres(name=f"hs-test-7031-{uuid.uuid4().hex[:8]}")
     yield pg
     await pg.stop()
-    await asyncio.to_thread(pg._get_pg0().drop)
+    await asyncio.to_thread(pg0.Pg0(name=pg.name).drop)
 
 
 async def _failed_startup(pg: EmbeddedPostgres, wait_for_pg0: bool = True) -> None:
