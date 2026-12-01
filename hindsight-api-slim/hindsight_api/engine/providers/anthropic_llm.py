@@ -390,7 +390,7 @@ class AnthropicLLM(LLMInterface):
                 schema = _for_native_output(strict_json_schema(response_format))
             else:
                 schema = provider_json_schema(response_format)
-                schema_msg = f"You must respond with valid JSON matching this schema:\n{json.dumps(schema, indent=2, ensure_ascii=False)}"
+                schema_msg = f"You must respond with valid JSON matching this schema:\n{json.dumps(schema, separators=(',', ':'), ensure_ascii=False)}"
 
         # Prepare parameters
         call_params: dict[str, Any] = {
@@ -653,7 +653,7 @@ class AnthropicLLM(LLMInterface):
                 params["output_config"] = {"format": {"type": "json_schema", "schema": _for_native_output(schema)}}
             else:
                 schema_msg = "You must respond with valid JSON matching this schema:\n" + json.dumps(
-                    schema, indent=2, ensure_ascii=False
+                    schema, separators=(",", ":"), ensure_ascii=False
                 )
 
         if system_prompt or schema_msg:

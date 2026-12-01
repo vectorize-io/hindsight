@@ -722,7 +722,7 @@ class XaiOAuthLLM(LLMInterface):
             else:
                 schema_msg = (
                     "\n\nYou must respond with valid JSON matching this schema:\n"
-                    f"{json.dumps(schema, indent=2, ensure_ascii=False)}"
+                    f"{json.dumps(schema, separators=(',', ':'), ensure_ascii=False)}"
                 )
                 first = body["messages"][0] if body["messages"] else None
                 if isinstance(first, dict) and isinstance(first.get("content"), str):
