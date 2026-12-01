@@ -231,6 +231,18 @@ async def test_selects_rare_term_from_real_pg_stats(pg0_db_url):
         assert "zzrareterm" in kept  # rarest term is kept
         assert "ubiquitous" not in kept  # most common term is dropped
         assert len(kept) == 2
+
+        # Short query under the cap: only the document-frequency ceiling (#6953) prunes it.
+        short = await select_selective_bm25_tokens(
+            conn,
+            ["ubiquitous", "zzrareterm"],
+            schema="public",
+            table=table,
+            language="english",
+            max_terms=16,
+            max_doc_freq=0.5,
+        )
+        assert short == ["zzrareterm"]
     finally:
         await conn.execute(f'DROP TABLE IF EXISTS public."{table}"')
         await conn.close()
