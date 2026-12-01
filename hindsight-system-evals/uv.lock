@@ -715,7 +715,7 @@ wheels = [
 
 [[package]]
 name = "hindsight-client"
-version = "1.2.3"
+version = "1.3.0"
 source = { editable = "../hindsight-clients/python" }
 dependencies = [
     { name = "aiohttp" },
@@ -771,7 +771,7 @@ requires-dist = [
     { name = "google-genai", specifier = ">=1.0.0" },
     { name = "hindsight-client", editable = "../hindsight-clients/python" },
     { name = "httpx", specifier = ">=0.27.0" },
-    { name = "pg0-embedded", specifier = ">=0.17.0" },
+    { name = "pg0-embedded", specifier = ">=0.18.1" },
     { name = "psutil", specifier = ">=5.9" },
     { name = "pydantic", specifier = ">=2" },
     { name = "pytest", specifier = ">=7.0.0" },
@@ -1156,15 +1156,15 @@ wheels = [
 
 [[package]]
 name = "pg0-embedded"
-version = "0.17.0"
+version = "0.18.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/09/72/6dedd75f77a4fcf505ca0b168db89980d1aee0ff8b2c6395ecbb0046ef49/pg0_embedded-0.17.0.tar.gz", hash = "sha256:b1405fd3caff84f8e03d61ed062e956217de1b67a12a095a5a16b94b81a70ee8", size = 22164, upload-time = "2026-11-17T10:28:33.864Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f0/d4/9589bcf60494723df62d33ab1ec50ae950decb7543a83d743820ee75831d/pg0_embedded-0.18.1.tar.gz", hash = "sha256:109b75220f4b76cacef33bb1cc2bc5ead1a7fe48551ddcdbc166fd0e4b4f66e9", size = 22165, upload-time = "2026-11-26T13:12:47.337Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/df/9f/edd81db64dfdc218f2a4de9ce8a5ede443edc7e25501cbc4f73673cba359/pg0_embedded-0.17.0-py3-none-macosx_14_0_arm64.whl", hash = "sha256:76a09237210ed09e78e9a1234ec04ac9ae0441c2c6779d63b958cff8d698e675", size = 16138805, upload-time = "2026-11-17T10:28:19.621Z" },
-    { url = "https://files.pythonhosted.org/packages/e7/20/7c35cd4ed9d1bf6071c510a8b2bc39805ef1e904c61c6ec0e7952ce0512d/pg0_embedded-0.17.0-py3-none-macosx_15_0_x86_64.whl", hash = "sha256:66f923c2e6ca38051fcf5195d0aa4d08598f560a74a2113da26d829c732b4399", size = 16744819, upload-time = "2026-11-17T10:28:22.513Z" },
-    { url = "https://files.pythonhosted.org/packages/c7/92/b87ad746f314c808d0ae96b5a3855cae5b414529086975971aff7f34b42d/pg0_embedded-0.17.0-py3-none-manylinux_2_35_aarch64.whl", hash = "sha256:2229c79004c8c9232104e4677c91de3dfa226a72a28c0347324f00a062b696dc", size = 30144508, upload-time = "2026-11-17T10:28:25.137Z" },
-    { url = "https://files.pythonhosted.org/packages/e1/9f/0cabf1653cdb6dc0f904c3fe021ea8d7348780f2d85d77863d9005ad3b81/pg0_embedded-0.17.0-py3-none-manylinux_2_35_x86_64.whl", hash = "sha256:1aa031fe4700d3f1f36c8b04bd0e6bbc3f20709ccbd059b2b15ba651bbacbd10", size = 30757553, upload-time = "2026-11-17T10:28:27.761Z" },
-    { url = "https://files.pythonhosted.org/packages/6a/27/f199df57a0e5fbe9163cada199d1cc9e22cf829af411c2a9014ffe15ee48/pg0_embedded-0.17.0-py3-none-win_amd64.whl", hash = "sha256:6ab68646b59c74b2e32024865bf097e571b1a77bab9d2ee5705df2af52e59886", size = 55508925, upload-time = "2026-11-17T10:28:31.233Z" },
+    { url = "https://files.pythonhosted.org/packages/fc/c9/6127464c483d4a476d2948be82d600653677c5d9a792153e98b654aeea0b/pg0_embedded-0.18.1-py3-none-macosx_14_0_arm64.whl", hash = "sha256:d9a72fe77ea201fd2f25f47ee49bf9743ac28bd6c5c2632fb005fc9f08fc756b", size = 33368894, upload-time = "2026-11-26T13:12:30.073Z" },
+    { url = "https://files.pythonhosted.org/packages/59/a6/de6ea15b7ad17946d9a6125a645dae1404235974568d9e76a70fbe3eec96/pg0_embedded-0.18.1-py3-none-macosx_15_0_x86_64.whl", hash = "sha256:66b89dfe49bad5a4e757d45081be9e3e0ff1311b0eed91fd3d27ecd811858de5", size = 33996629, upload-time = "2026-11-26T13:12:33.113Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/15/33bd816d89d186291b68a4097b8351a7d9c3ca23a2090254fa0a961d2f06/pg0_embedded-0.18.1-py3-none-manylinux_2_35_aarch64.whl", hash = "sha256:7ea8e70e868d79d52a5f0f8fac5149ec1ef95a334b5ad5d2c70d3260f4506d3e", size = 37064023, upload-time = "2026-11-26T13:12:36.931Z" },
+    { url = "https://files.pythonhosted.org/packages/18/c0/81c5e3dd0ba1c7fb29f47182cbe8b24edb4473efe58da6eaad9e7819194d/pg0_embedded-0.18.1-py3-none-manylinux_2_35_x86_64.whl", hash = "sha256:027fd841e47fccba2544c524a1acb3b1a204d50aa58986aec9154f1ad143e1d7", size = 37921974, upload-time = "2026-11-26T13:12:40.644Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/65/b60adba106261c26130e0b099b3556a7753a04968783ab36bedb12ba785c/pg0_embedded-0.18.1-py3-none-win_amd64.whl", hash = "sha256:6904c02794313bfd7b82d6a4a0fecec3047b5df3c97e6417bcb10e2297720699", size = 52335002, upload-time = "2026-11-26T13:12:44.783Z" },
 ]
 
 [[package]]

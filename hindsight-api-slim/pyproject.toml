@@ -166,7 +166,7 @@ local-onnx = [
     "numpy>=1.26.0",
 ]
 embedded-db = [
-    "pg0-embedded>=0.17.0",
+    "pg0-embedded>=0.18.1",
 ]
 oracle = [
     "oracledb>=2.5.0",
