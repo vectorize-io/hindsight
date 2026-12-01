@@ -3938,7 +3938,7 @@ async def _call_with_one_reask(
     llm_config: Any,
     call_kwargs: dict[str, Any],
     response_model: type[_FactBatchResponse],
-    incomplete: Callable[[_FactBatchResponse], list[str]] = lambda _answer: [],
+    incomplete: Callable[[_FactBatchResponse], list[str]],
 ) -> _FactBatchResponse:
     """The batch's answer, asking once more with the errors when the reply misses the schema
     or is ``incomplete``.
