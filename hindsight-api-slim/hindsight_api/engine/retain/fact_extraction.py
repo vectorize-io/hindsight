@@ -895,8 +895,9 @@ def chunk_text(
 
 
 # How much of each piece of a split entry may be the repeated envelope (the fields kept
-# on every piece). Above this, repeating it costs more than it is worth (it multiplies the
-# pieces sent to extraction), so the entry is split as plain text instead.
+# on every piece). An earlier attempt (#4488) copied the envelope into every piece with no
+# bound; it was rejected because the envelope could take half of each chunk and double the
+# chunks sent to extraction. Above this share the entry is split as plain text instead.
 _MAX_ENVELOPE_SHARE = 0.25
 
 # Where a long string may be cut, most- to least-preferred. A cut only counts if it keeps
@@ -978,9 +979,9 @@ def _split_json_value(value: object, budget: int, floor: float) -> list | None:
     if isinstance(value, dict) and value:
         key = max(value, key=lambda k: len(_dumps(value[k])))
         inner = value[key]
-        empty: object = "" if isinstance(inner, str) else [] if isinstance(inner, list) else {}
         if not isinstance(inner, str | list | dict):
-            return None
+            return None  # a huge number or bool cannot be split
+        empty: object = "" if isinstance(inner, str) else [] if isinstance(inner, list) else {}
         envelope = len(_dumps({**value, key: empty})) - len(_dumps(empty))
         parts = _split_json_value(inner, budget - envelope, floor)
         if parts is None:
