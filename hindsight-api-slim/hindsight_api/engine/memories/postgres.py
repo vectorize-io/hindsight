@@ -459,6 +459,11 @@ class PostgresMemories(MemoriesExtension):
             conn=conn, fq_table=fq_store_table, bank_id=bank_id, unit_ids=unit_ids, when=when, failed=failed
         )
 
+    async def record_consolidation_outage(self, *, conn, fq_table, bank_id: str, unit_id: str) -> int:
+        return await reads.record_consolidation_outage(
+            conn=conn, fq_table=fq_store_table, bank_id=bank_id, unit_id=unit_id
+        )
+
     async def any_memory_updated_since(
         self,
         *,

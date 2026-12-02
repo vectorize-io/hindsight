@@ -1,0 +1,55 @@
+"""Count, per memory, the consolidation runs a provider outage stopped on it
+
+A single memory whose consolidation call keeps failing with an outage-shaped error (5xx,
+timeout, connection error, 402) retries the whole operation later instead of being marked
+failed (#7025). Without a count, a memory that fails that way every time holds its bank's
+consolidation back forever. The count lets it give up after
+``HINDSIGHT_API_CONSOLIDATION_MAX_OUTAGE_RETRIES`` runs. NULL reads as 0, so no backfill.
+
+Revision ID: d4f8b2e6a1c9
+Revises: c0a5f7e2d913
+Create Date: 2026-12-02
+"""
+
+from collections.abc import Sequence
+
+from alembic import context, op
+
+from hindsight_api.alembic._dialect import run_for_dialect
+
+revision: str = "d4f8b2e6a1c9"
+down_revision: str | Sequence[str] | None = "c0a5f7e2d913"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
+
+
+def _pg_schema_prefix() -> str:
+    """Schema-qualifier for raw SQL on PG (multi-tenant search_path)."""
+    schema = context.config.get_main_option("target_schema")
+    return f'"{schema}".' if schema else ""
+
+
+def _pg_upgrade() -> None:
+    schema = _pg_schema_prefix()
+    op.execute(f"ALTER TABLE {schema}memory_units ADD COLUMN IF NOT EXISTS consolidation_outage_failures INTEGER")
+
+
+def _pg_downgrade() -> None:
+    schema = _pg_schema_prefix()
+    op.execute(f"ALTER TABLE {schema}memory_units DROP COLUMN IF EXISTS consolidation_outage_failures")
+
+
+def _oracle_upgrade() -> None:
+    op.execute("ALTER TABLE memory_units ADD (consolidation_outage_failures NUMBER(10))")
+
+
+def _oracle_downgrade() -> None:
+    op.execute("ALTER TABLE memory_units DROP COLUMN consolidation_outage_failures")
+
+
+def upgrade() -> None:
+    run_for_dialect(pg=_pg_upgrade, oracle=_oracle_upgrade)
+
+
+def downgrade() -> None:
+    run_for_dialect(pg=_pg_downgrade, oracle=_oracle_downgrade)

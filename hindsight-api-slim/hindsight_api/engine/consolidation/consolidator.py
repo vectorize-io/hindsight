@@ -1151,6 +1151,9 @@ class _BatchLLMResult:
     #: attempt succeeded, so the run summary can report calls that were retried out
     #: of existence — `failed` alone hides them (#4151).
     failed_attempts: int = 0
+    #: Set when a single fact failed on a provider outage (5xx, timeout, 429 without a reset
+    #: hint, 402): the caller retries the operation later instead of marking the fact failed.
+    outage: Exception | None = None
 
 
 @dataclass
@@ -2916,6 +2919,27 @@ async def _process_memory_batch(
         perf.record_timing("llm", time.perf_counter() - t0)
         perf.record_llm_call(llm_result.obs_count, llm_result.prompt_chars)
         perf.record_llm_batch_failures(llm_result.failed_attempts)
+    if llm_result.outage is not None:
+        # The operation is retried later and the fact stays pending (#7025), but only so many
+        # times: a fact the provider errors on every time would otherwise hold its bank's
+        # consolidation back forever. Past the bound it is marked failed like any other.
+        fact_id = str(llm_memories[0]["id"])
+        async with acquire_with_retry(pool) as conn:
+            outages = await get_memories().record_consolidation_outage(
+                conn=conn, fq_table=fq_table, bank_id=bank_id, unit_id=fact_id
+            )
+        if outages < config.consolidation_max_outage_retries:
+            logger.error(
+                f"[CONSOLIDATION] bank={bank_id} fact {fact_id} failed on a provider outage "
+                f"({outages}/{config.consolidation_max_outage_retries}); retrying the operation later "
+                f"instead of marking it failed. Last error: {llm_result.outage}"
+            )
+            raise llm_result.outage
+        logger.error(
+            f"[CONSOLIDATION] bank={bank_id} fact {fact_id} failed on a provider outage in "
+            f"{outages} runs; marking it failed so the rest of the bank can move on. "
+            f"Last error: {llm_result.outage}"
+        )
     honored_skips = _settle_skips(llm_result)
     # A failed call writes nothing — the caller bisects and re-runs these facts, triage included —
     # so the triage verdicts must not land on their own, unstamped, ahead of that re-run (#6239).
@@ -4282,19 +4306,17 @@ async def _consolidate_batch_with_llm(
         and last_exc is not None
         and (is_transient_remote_error(last_exc) or status_code_of(last_exc) == 402)
     ):
-        # One fact still failing on an outage (5xx, timeout, a 429 with no reset hint, 402) is
-        # not that fact's fault: stamping it `consolidation_failed_at` dead-lettered whole
-        # backlogs during a provider outage, and only a manual recover brought them back (#7025).
-        # Raise instead: the worker retries the operation with its capped backoff and the fact
-        # stays pending. Bigger batches still bisect first, since a timeout can be size-shaped.
-        # ponytail: a fact whose content makes the provider 5xx every time holds the bank's
-        # consolidation back; counting transport failures per fact would let it fail alone.
-        logger.error(
-            f"[CONSOLIDATION] LLM batch call failed after {attempts_made}/{max_attempts} attempt(s) for "
-            f"{batch_label} on a provider outage; retrying the operation later instead of marking the "
-            f"fact failed. Last error: {last_exc}"
+        # One fact still failing on an outage is not, on its own, that fact's fault: stamping
+        # it `consolidation_failed_at` dead-lettered whole backlogs during a provider outage
+        # (#7025). The caller counts it against the fact and retries the operation later.
+        # Bigger batches still bisect first, since a timeout can be size-shaped.
+        return _BatchLLMResult(
+            obs_count=len(union_observations),
+            prompt_chars=len(system_prompt) + len(user_content),
+            failed=True,
+            failed_attempts=failed_attempts,
+            outage=last_exc,
         )
-        raise last_exc
     logger.error(
         f"[CONSOLIDATION] LLM batch call failed after {attempts_made}/{max_attempts} attempt(s) for "
         f"{batch_label}, skipping batch (the caller will bisect it). Last error: {last_exc}"

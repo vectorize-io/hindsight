@@ -2217,6 +2217,17 @@ class MemoriesExtension(Extension, ABC):
         ``updated_at`` alone (see :data:`META_UPDATED_AT`).
         """
 
+    async def record_consolidation_outage(self, *, conn, fq_table, bank_id: str, unit_id: str) -> int:
+        """Count one more consolidation run a provider outage stopped on ``unit_id``; return the total.
+
+        Consolidation marks the memory failed once this reaches
+        ``consolidation_max_outage_retries``, so one memory the provider always errors on
+        cannot hold its bank's consolidation back forever. Bookkeeping: ``updated_at`` stays
+        put. A store that does not track it returns 1, so its memories never give up on an
+        outage (the behaviour before the count existed).
+        """
+        return 1
+
     @abstractmethod
     async def entity_memory_counts(
         self,

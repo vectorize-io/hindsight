@@ -502,6 +502,24 @@ async def mark_consolidated(
     )
 
 
+async def record_consolidation_outage(*, conn, fq_table: Callable[[str], str], bank_id: str, unit_id: str) -> int:
+    """Count one more consolidation run a provider outage stopped on this memory; return the total.
+
+    Bookkeeping like ``mark_consolidated``: ``updated_at`` stays put.
+    """
+    count = await conn.fetchval(
+        f"""
+        UPDATE {fq_table("memory_units")}
+        SET consolidation_outage_failures = COALESCE(consolidation_outage_failures, 0) + 1
+        WHERE bank_id = $1 AND id = $2
+        RETURNING consolidation_outage_failures
+        """,
+        bank_id,
+        _as_uuids([unit_id])[0],
+    )
+    return int(count or 0)
+
+
 async def any_memory_updated_since(
     *,
     conn,
