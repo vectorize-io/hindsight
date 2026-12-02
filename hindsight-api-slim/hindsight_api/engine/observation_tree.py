@@ -19,6 +19,7 @@ import json
 import math
 import posixpath
 import re
+import threading
 import unicodedata
 from collections import Counter
 from collections.abc import Iterator
@@ -314,16 +315,29 @@ def _assign(feats: _Features, seeds: list[int]) -> np.ndarray:
     return labels
 
 
+class BuildStopped(Exception):
+    """The caller set the build's stop flag: nobody is waiting for this tree any more."""
+
+
+def _check_stop(stop: threading.Event | None) -> None:
+    # A build runs in a thread, which task cancellation cannot interrupt: an abandoned request
+    # would otherwise keep a core and its memory busy until the tree is done (#7029).
+    if stop is not None and stop.is_set():
+        raise BuildStopped
+
+
 def _split(
     sub: _Features,
     members: np.ndarray,
     depth: int,
     ancestors: frozenset[int] = frozenset(),
     leftovers: bool = False,
+    stop: threading.Event | None = None,
 ) -> _Node:
     """Split ``members`` (observation indices), whose features are ``sub`` (one row per member, in
     order). Each child gets its slice of ``sub``: slicing the whole bank's features at every node
     cost a scan of the bank per node."""
+    _check_stop(stop)
     node = _Node(members=members, clustered=True)
     # ``leftovers``: this is a folder's rest. It is split even when it fits one file, and around a
     # single subject: misc is for what has no name, so a subject in it is worth a file of its own.
@@ -363,7 +377,7 @@ def _split(
         own = frozenset([seeds[c]]) if c < rest else frozenset()
         # The rest is re-split with the small-topic minimum; a topic, even one found among
         # leftovers, is split like any other.
-        child = _split(parts[c], members[labels == c], depth + 1, ancestors | own, leftovers=c == rest)
+        child = _split(parts[c], members[labels == c], depth + 1, ancestors | own, leftovers=c == rest, stop=stop)
         child.seed = local.vocab[seeds[c]] if c < rest else ""
         child.rest = c == rest
         if child.rest and child.children:
@@ -658,7 +672,10 @@ def _split_misc(node: _Node, observations: list[TreeObservation], obs_cols: list
 
 
 def build_observation_tree(
-    observations: list[TreeObservation], bank_title: str = "Memories", tz: tzinfo = UTC
+    observations: list[TreeObservation],
+    bank_title: str = "Memories",
+    tz: tzinfo = UTC,
+    stop: threading.Event | None = None,
 ) -> TreeFolder:
     """Lay ``observations`` out as a tree. Deterministic: the same input gives the same tree.
 
@@ -668,6 +685,8 @@ def build_observation_tree(
     Rebuilt on every call (a stored tree would need one per tag scope), so stability comes from
     the build itself: no randomness, groups seeded from entity counts, paths named after the
     seed entity. A small change to the bank leaves most observations in their file.
+
+    Raises ``BuildStopped`` once ``stop`` is set.
     """
     # One canonical order, so the tree depends on which observations there are, not on the
     # order the store returned them in.
@@ -678,7 +697,7 @@ def build_observation_tree(
     without = [i for i, cs in enumerate(obs_cols) if not cs]
     root = _Node(members=np.arange(len(observations)), clustered=False)
     if len(with_features):
-        clustered = _split(feats.subset(with_features), with_features, 0)
+        clustered = _split(feats.subset(with_features), with_features, 0, stop=stop)
         root.children = clustered.children or [clustered]
     _name_children(root, obs_cols, feats.vocab)
     if without:
@@ -692,10 +711,10 @@ def build_observation_tree(
 
     _split_misc(root, observations, obs_cols, feats.vocab)
     leaves = [leaf for leaf in _leaves(root) if leaf.clustered and leaf is not root]
-    return _render(root, observations, _related(feats, leaves), bank_title, str(tz))
+    return _render(root, observations, _related(feats, leaves, stop), bank_title, str(tz))
 
 
-def _related(feats: _Features, leaves: list[_Node]) -> dict[str, list[_Node]]:
+def _related(feats: _Features, leaves: list[_Node], stop: threading.Event | None = None) -> dict[str, list[_Node]]:
     """Each topic's most similar topics in other folders, by the cosine of their centroids.
 
     Sparse: each topic is compared only with the topics sharing one of its entities. (The dense
@@ -723,6 +742,7 @@ def _related(feats: _Features, leaves: list[_Node]) -> dict[str, list[_Node]]:
     folders = [posixpath.dirname(leaf.path) for leaf in leaves]
     folder_of = np.unique(folders, return_inverse=True)[1]
     for i, leaf in enumerate(leaves):
+        _check_stop(stop)
         cols, vals = col[own[i] : own[i + 1]], weight[own[i] : own[i + 1]]
         lo = np.searchsorted(col_sorted, cols, side="left")
         fan = np.searchsorted(col_sorted, cols, side="right") - lo

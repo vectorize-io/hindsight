@@ -5,15 +5,19 @@ import json
 import posixpath
 import random
 import re
+import threading
 import time
 from datetime import datetime, timezone
+
+import pytest
 
 from hindsight_api.api.http import ObservationTreeFolder, _observation_tree_json
 from hindsight_api.engine.observation_tree import (
     LEAF_MAX,
     LEAF_MIN,
-    SMALL_TOPIC_MIN,
     OKF_VERSION,
+    SMALL_TOPIC_MIN,
+    BuildStopped,
     TreeObservation,
     build_observation_tree,
     iter_files,
@@ -395,3 +399,12 @@ def test_a_large_bank_with_many_small_subjects_builds_in_seconds():
 
     assert sum(len(f.observations) for f in iter_files(tree) if f.kind == "topic") == n
     assert elapsed < 30, f"{elapsed:.1f}s"
+
+
+def test_a_stopped_build_raises_instead_of_finishing():
+    """The build runs in a worker thread, which cancelling its task cannot interrupt: the stop
+    event is how an abandoned request ends it (#7029)."""
+    stop = threading.Event()
+    stop.set()
+    with pytest.raises(BuildStopped):
+        build_observation_tree(_bank(), stop=stop)
