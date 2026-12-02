@@ -24,11 +24,15 @@ Hindsight 1.3.1 brings **Hindsight Wrapped 2026**, our own date parser for recal
 
 The control plane now has **Hindsight Wrapped 2026**: a summary of your year across all your banks. Each card can be shared straight to X or LinkedIn. Read the full story in [Hindsight Wrapped 2026](TODO-wrapped-post-link).
 
+![Hindsight Wrapped 2026: your banks made 24 memories](/img/blog/v1-3-1/wrapped.png)
+
 ## Dates in recall queries
 
 When you ask "what did I do last Tuesday?", recall has to turn "last Tuesday" into a date range. It now does that with [**text2date**](https://github.com/hindsightai/text2date), a library we built for exactly this job: a small model that reads dates in 16 languages in about a millisecond, with no extra service to run. It is the default from 1.3.1. To go back to the old parser, set `HINDSIGHT_API_QUERY_ANALYZER=dateparser`.
 
 A related fix: the date found in the query now carries through to reranking, so date questions rank the right memories higher. We'll take a closer look at text2date in an upcoming post.
+
+![text2date turns the date words in a recall query into a date range](/img/blog/v1-3-1/text2date.svg)
 
 ## See your LLM calls and operations
 
@@ -60,9 +64,29 @@ Background operations for memory and knowledge banks now show **how long each on
 
 An observation can come from a single fact or be merged from dozens. Recall now says which: each observation in the results carries how many facts back it. An agent can use that to tell a one-off remark from something confirmed again and again, and the coding-agents integration already shows it next to every observation it puts in context.
 
+Here is the top result for "When is Ana visiting?", from the raw response on the control plane's recall page. Three facts back it: the plan for March, the move to April, and the flight booking.
+
+```js {11}
+{
+  "id": "9a0e3dd3-ec45-4dde-8174-815aad26b142",
+  "text": "Ana is visiting the user in April 2027; earlier she planned to visit in March 2027. (2027-04-19 00:00: Ana booked flights to arrive on April 12, 2027, and will stay for one week.)",
+  "type": "observation",
+  "entities": ["Ana", "user", "flights"],
+  "occurred_start": "2027-03-01T00:00:00+00:00",
+  "occurred_end": "2027-04-30T00:00:00+00:00",
+  "mentioned_at": "2026-12-02T13:33:33.622093+00:00",
+  "tags": [],
+  "source_fact_ids": null,
+  "proof_count": 3, // ← three facts back this observation
+  "scores": { "final": 1.111, "reranker": 0.999, "semantic": 0.837, "keyword": 0.4 }
+}
+```
+
 ## Context across chunk boundaries
 
 Retain splits long content into chunks and extracts facts from each one. A chunk that starts with a short reply ("except 5 and 7", "the cheaper one") used to be read without the message it answers, so the fact came out without its meaning. Set `HINDSIGHT_API_RETAIN_CHUNK_CONTEXT_TOKENS` and retain shows the model that many tokens from the end of the previous chunk and the start of the next one. It still only takes facts from the chunk itself. It is off by default; in our tests 300 tokens fixed four out of five split conversations.
+
+![Retain reads a chunk with the end of the previous one as context](/img/blog/v1-3-1/chunk-context.svg)
 
 ## Other changes
 
