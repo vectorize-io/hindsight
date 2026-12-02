@@ -1,8 +1,10 @@
 """The CLI installer is fetched from its current address, falling back to the previous one."""
 
+import http.server
 import shutil
 import subprocess
 import sys
+import threading
 
 import pytest
 
@@ -51,9 +53,6 @@ def test_fails_when_no_address_answers(tmp_path):
 
 @needs_bash
 def test_retries_a_transient_server_error():
-    import http.server
-    import threading
-
     hits = []
 
     class Handler(http.server.BaseHTTPRequestHandler):

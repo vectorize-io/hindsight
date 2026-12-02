@@ -29,6 +29,7 @@ import socket
 import sys
 import webbrowser
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -177,21 +178,21 @@ async def _write(path: Path, credential: CloudCredential) -> None:
         _write_private(path, credential.model_dump_json(indent=2) + "\n")
 
 
-def _free_port() -> int:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-        sock.bind(("127.0.0.1", 0))
-        return sock.getsockname()[1]
-
-
 def connect_url(cloud_url: str, *, port: int, state: str, host: str) -> str:
     query = urlencode({"port": port, "state": state, "source": SOURCE, "host": host})
     return f"{cloud_url}{CONNECT_PATH}?{query}"
 
 
-async def _start_callback_listener(
-    port: int, expected_state: str, timeout: float
-) -> Callable[[], Awaitable[_Callback]]:
-    """Listen on 127.0.0.1; return a waiter for the first callback carrying ``expected_state``."""
+@dataclass(frozen=True)
+class _CallbackListener:
+    # The bound port: with ``port=0`` the OS picks a free one atomically. Probing a free
+    # port and binding it again later raced with any other process taking it meanwhile.
+    port: int
+    wait: Callable[[], Awaitable[_Callback]]
+
+
+async def _start_callback_listener(port: int, expected_state: str, timeout: float) -> _CallbackListener:
+    """Listen on 127.0.0.1; return its port and a waiter for the first callback carrying ``expected_state``."""
     received: asyncio.Future[_Callback] = asyncio.get_running_loop().create_future()
 
     async def handle(request: web.Request) -> web.Response:
@@ -232,7 +233,7 @@ async def _start_callback_listener(
         finally:
             await runner.cleanup()
 
-    return wait
+    return _CallbackListener(port=runner.addresses[0][1], wait=wait)
 
 
 async def login(
@@ -245,10 +246,9 @@ async def login(
     timeout: float = _LOGIN_TIMEOUT_SECONDS,
 ) -> CloudCredential:
     """Run the browser sign-in and save the key. ``open_browser=None`` prints the link instead."""
-    port = port or _free_port()
     state = secrets.token_urlsafe(32)
-    wait = await _start_callback_listener(port, state, timeout)
-    url = connect_url(cloud_url, port=port, state=state, host=socket.gethostname())
+    listener = await _start_callback_listener(port, state, timeout)
+    url = connect_url(cloud_url, port=listener.port, state=state, host=socket.gethostname())
     if open_browser is None or not open_browser(url):
         out(f"Open this link in a browser on this machine to sign in:\n\n{url}\n")
     else:
@@ -256,7 +256,7 @@ async def login(
         out(_paint("  Browser didn't open? Use this link:", _GRAY) + f"\n\n  {url}\n")
     spinner = asyncio.create_task(_spin("Waiting for you to approve in the browser…")) if _color_on() else None
     try:
-        callback = await wait()
+        callback = await listener.wait()
     except TimeoutError:
         raise CloudAuthError("Timed out waiting for the browser sign-in.") from None
     finally:
