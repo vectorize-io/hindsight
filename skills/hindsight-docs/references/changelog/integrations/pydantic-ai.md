@@ -8,6 +8,14 @@ import PageHero from '@site/src/components/PageHero';
 
 [← Pydantic AI integration](../../sdks/integrations/pydantic-ai.md)
 
+## [0.5.0](https://github.com/vectorize-io/hindsight/tree/integrations/pydantic-ai/v0.5.0)
+
+[Commits in this release →](https://github.com/vectorize-io/hindsight/commits/integrations/pydantic-ai/v0.5.0)
+
+**Features**
+
+- Added the `HindsightMemory` capability: memory tools and auto-recalled memories for a Pydantic AI agent in one object. Pydantic AI 2.x is now supported and tested; the minimum is `pydantic-ai-slim` 1.71.0 (was 1.0.0).<span style={{color: "var(--ifm-color-emphasis-500)", margin: "0 0.3em"}}>·</span><a href="https://github.com/nicoloboschi" target="_blank" rel="noopener noreferrer" style={{color: "var(--ifm-color-primary)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "4px", verticalAlign: "middle"}}>@nicoloboschi</a><span style={{color: "var(--ifm-color-emphasis-500)", margin: "0 0.3em"}}>·</span><a href="https://github.com/vectorize-io/hindsight/commit/b2034e033" target="_blank" rel="noopener noreferrer" style={{fontFamily: "var(--ifm-font-family-monospace, monospace)", fontSize: "0.85em", color: "var(--ifm-color-emphasis-600)"}}>b2034e033</a>
+
 ## [0.4.20](https://github.com/vectorize-io/hindsight/tree/integrations/pydantic-ai/v0.4.20)
 
 **Features**
