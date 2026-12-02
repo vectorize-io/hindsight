@@ -1,0 +1,124 @@
+---
+title: "What's new in Hindsight 1.3.1"
+description: Hindsight Wrapped 2026, our own date parser for recall, a clearer view of LLM calls and operations, observations that say how much backs them, and a long round of consolidation, retain and restore fixes
+authors: [nicoloboschi]
+date: 2026-12-02
+hide_table_of_contents: true
+tags: [release]
+---
+
+import ImageCarousel from "@site/src/components/ImageCarousel";
+
+Hindsight 1.3.1 brings **Hindsight Wrapped 2026**, our own date parser for recall, a clearer view of what your LLM calls and background operations are doing, and a long round of reliability fixes. Consolidation no longer stalls or gives up on provider outages, retain keeps tags, roles and timestamps it used to lose, and restore and import are safer. **Everyone on 1.3.0 should upgrade** — see the [changelog](/changelog) for the full list.
+
+<!-- truncate -->
+
+- [**Hindsight Wrapped 2026**](#hindsight-wrapped-2026): Your year across every bank, shareable to X and LinkedIn.
+- [**Dates in recall queries**](#dates-in-recall-queries): text2date, our own date parser, is now the default.
+- [**See your LLM calls and operations**](#see-your-llm-calls-and-operations): Time and failure charts, trace links, and how long each operation ran.
+- [**How much backs an observation**](#how-much-backs-an-observation): Recall says how many facts an observation was built from.
+- [**Context across chunk boundaries**](#context-across-chunk-boundaries): Retain can show the model the chunks around the one it reads.
+- [**Other changes**](#other-changes): API additions, better answers, and reliability fixes.
+
+## Hindsight Wrapped 2026
+
+The control plane now has **Hindsight Wrapped 2026**: a summary of your year across all your banks. Each card can be shared straight to X or LinkedIn. Read the full story in [Hindsight Wrapped 2026](/blog/2026/12/02/hindsight-wrapped-2026).
+
+![Hindsight Wrapped 2026: your banks made 24 memories](/img/blog/v1-3-1/wrapped.png)
+
+## Dates in recall queries
+
+When you ask "what did I do last Tuesday?", recall has to turn "last Tuesday" into a date range. It now does that with [**text2date**](https://github.com/hindsightai/text2date), a library we built for exactly this job: a small model that reads dates in 16 languages in about a millisecond, with no extra service to run. It is the default from 1.3.1. To go back to the old parser, set `HINDSIGHT_API_QUERY_ANALYZER=dateparser`.
+
+A related fix: the date found in the query now carries through to reranking, so date questions rank the right memories higher. We'll take a closer look at text2date in an upcoming post.
+
+![text2date turns the date words in a recall query into a date range](/img/blog/v1-3-1/text2date.svg)
+
+## See your LLM calls and operations
+
+<ImageCarousel
+  images={[
+    {
+      src: "/img/blog/v1-3-1/llm-request-trace.png",
+      alt: "A reflect call and every model call it made, on one timeline",
+      caption: "One reflect, every model call it made: LLM, embedding and rerank, on one timeline.",
+    },
+    {
+      src: "/img/blog/v1-3-1/operations-table.png",
+      alt: "Background operations with their duration",
+      caption: "Background operations show how long each one ran.",
+    },
+    {
+      src: "/img/blog/v1-3-1/operations-timing.png",
+      alt: "Operation details with started, ended and duration",
+      caption: "The details say when it started and when it ended.",
+    },
+  ]}
+/>
+
+The LLM requests page now charts the time spent in model calls and the calls that failed, overall and per model or operation, so a slow or failing model stands out at a glance. Each model call records the distributed trace it ran in, and background operations link to their model calls and back, so you can go from a slow operation straight to the call that made it slow.
+
+Background operations for memory and knowledge banks now show **how long each one ran**, and the details say when it **started** and when it **ended**. A running operation's duration counts up live, and the same times are in the API.
+
+## How much backs an observation
+
+An observation can come from a single fact or be merged from dozens. Recall now says which: each observation in the results carries how many facts back it. An agent can use that to tell a one-off remark from something confirmed again and again, and the coding-agents integration already shows it next to every observation it puts in context.
+
+Here is the top result for "When is Ana visiting?", from the raw response on the control plane's recall page. Three facts back it: the plan for March, the move to April, and the flight booking.
+
+```js {11}
+{
+  "id": "9a0e3dd3-ec45-4dde-8174-815aad26b142",
+  "text": "Ana is visiting the user in April 2027; earlier she planned to visit in March 2027. (2027-04-19 00:00: Ana booked flights to arrive on April 12, 2027, and will stay for one week.)",
+  "type": "observation",
+  "entities": ["Ana", "user", "flights"],
+  "occurred_start": "2027-03-01T00:00:00+00:00",
+  "occurred_end": "2027-04-30T00:00:00+00:00",
+  "mentioned_at": "2026-12-02T13:33:33.622093+00:00",
+  "tags": [],
+  "source_fact_ids": null,
+  "proof_count": 3, // ← three facts back this observation
+  "scores": { "final": 1.111, "reranker": 0.999, "semantic": 0.837, "keyword": 0.4 }
+}
+```
+
+## Context across chunk boundaries
+
+Retain splits long content into chunks and extracts facts from each one. A chunk that starts with a short reply ("except 5 and 7", "the cheaper one") used to be read without the message it answers, so the fact came out without its meaning. Set `HINDSIGHT_API_RETAIN_CHUNK_CONTEXT_TOKENS` and retain shows the model that many tokens from the end of the previous chunk and the start of the next one. It still only takes facts from the chunk itself. It is off by default; in our tests 300 tokens fixed four out of five split conversations.
+
+![Retain reads a chunk with the end of the previous one as context](/img/blog/v1-3-1/chunk-context.svg)
+
+## Other changes
+
+**API**
+
+- **Stats summary**: one call returns the server-computed totals for a bank over a time window.
+- **`detail=basic`** on the page tree and mental-model list skips the staleness check, for fast listings.
+- **MCP search with rerank**: `search_knowledge_bank` accepts `enable_reranking`.
+- **Older clients keep working**: the Python, TypeScript and Rust clients and the CLI accept values and response shapes added by a newer server.
+- Knowledge banks honor configured text-search and vector extensions, and document IDs with slashes work.
+
+**Better answers**
+
+- Reflect with the decision model stops searching once it has the answer, so fewer LLM calls.
+- A request about the task at hand is stored as a decision, not as a lasting preference.
+
+**Reliability**
+
+- **Consolidation**: provider outages are retried later instead of marking facts as failed, up to `HINDSIGHT_API_CONSOLIDATION_MAX_OUTAGE_RETRIES` times per fact (default 5) so one bad fact can't hold a bank back; no more stalls with Ollama; liveness checks no longer take row locks; failed-fact recovery works in batches on large banks; pages citing memories deleted mid-run are refreshed.
+- **Retain**: tags from fact filtering survive a re-retain; every chunk of a split memory keeps its role and timestamp; failed requests no longer write memory text to logs.
+- **Restore and import**: a retried restore only deletes its own bank; imports tell apart documents with no chunks from documents whose chunks are missing, and use fewer database connections.
+- **Providers**: works with OpenAI client 3.x; LLM failover waits for the earliest provider reset; empty LLM replies fall back to the backup model; Groq tool calls parse instead of retrying; OpenRouter requests carry Hindsight attribution headers; ChatGPT retries when its servers are overloaded.
+- **Workers**: a clean shutdown no longer uses up a retry; failed startup stops the embedded PostgreSQL it launched.
+- **Extensions**: attributes an extension sets on a request are no longer dropped.
+- **MCP**: a bank's MCP instructions reach clients again on FastMCP 4 and MCP SDK 2.
+- **Embedded and Windows**: the embedded CLI installs on Windows; secret and profile files are written owner-only.
+- **Media**: audio and video ingestion works with PyAV 19, and the dependency moved off a yanked version with a memory-safety issue.
+- **New address**: the docs and web links now live at hindsight.ai.
+
+## Try it
+
+- **Self-hosted Hindsight:** pull the latest image, run `pip install -U hindsight-all`, or `helm upgrade hindsight oci://images.hindsight.ai/charts/hindsight`. See [Installation](/developer/installation).
+- **Hindsight Cloud:** [start free](https://ui.hindsight.ai/signup), no server to run.
+- **Everything in this release:** the [changelog](/changelog).
+- Star us on [GitHub](https://github.com/hindsightai/hindsight).
