@@ -51,6 +51,7 @@ from hindsight_api.engine.structured_output import provider_json_schema, strict_
 from hindsight_api.metrics import get_metrics_collector
 from hindsight_api.worker.stage import set_stage
 
+from ..llm_wrapper import validate_reply
 from ..response_models import LLMCallResult
 from .codex_auth import (
     _CODEX_CLIENT_ID,
@@ -749,7 +750,7 @@ class CodexLLM(LLMInterface):
                     if skip_validation:
                         result = json_data
                     else:
-                        result = response_format.model_validate(json_data)
+                        result = validate_reply(response_format, json_data)
                 else:
                     result = content
 

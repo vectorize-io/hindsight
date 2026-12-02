@@ -30,6 +30,7 @@ from hindsight_api.engine.llm_interface import (
     ProviderUnavailableError,
 )
 from hindsight_api.engine.llm_trace import LLMResponseUsage, stash_response_usage
+from hindsight_api.engine.llm_wrapper import validate_reply
 from hindsight_api.engine.providers.openai_compatible_llm import _strip_code_fences
 from hindsight_api.engine.response_models import TokenUsage
 from hindsight_api.engine.structured_output import provider_json_schema
@@ -593,7 +594,7 @@ class GitHubCopilotLLM(LLMInterface):
 
                 if response_format is not None:
                     data = json.loads(_strip_code_fences(invocation.content.strip()))
-                    result = data if skip_validation else response_format.model_validate(data)
+                    result = data if skip_validation else validate_reply(response_format, data)
                 else:
                     if not invocation.content:
                         raise RuntimeError("GitHub Copilot returned an empty response")

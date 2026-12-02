@@ -34,6 +34,7 @@ from hindsight_api.engine.llm_interface import (
     ProviderContentPolicyError,
 )
 from hindsight_api.engine.llm_trace import LLMResponseUsage, stash_response_usage
+from hindsight_api.engine.llm_wrapper import validate_reply
 from hindsight_api.engine.providers.openai_compatible_llm import _strip_code_fences, record_retried_attempt
 from hindsight_api.engine.response_models import (
     LLMCallResult,
@@ -435,7 +436,7 @@ class CursorLLM(LLMInterface):
                             await asyncio.sleep(min(initial_backoff * (2**attempt), max_backoff))
                             continue
                         raise
-                    result = data if skip_validation else response_format.model_validate(data)
+                    result = data if skip_validation else validate_reply(response_format, data)
 
                 self._record(scope, start, messages, result, in_tok, out_tok)
                 return LLMCallResult(

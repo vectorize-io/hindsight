@@ -2,6 +2,7 @@
 LLM wrapper for unified configuration across providers.
 """
 
+import copy
 import importlib.util
 import json
 import logging
@@ -9,10 +10,11 @@ import re
 import time
 from collections.abc import Callable
 from contextlib import AsyncExitStack, asynccontextmanager
-from typing import TYPE_CHECKING, Any, Union
+from typing import TYPE_CHECKING, Any, TypeVar, Union
 
 from json_repair import repair_json
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
+from pydantic_core import ErrorDetails
 
 from .._cross_loop import CrossLoopSemaphore
 from .response_models import LLMCallResult, TokenUsage
@@ -472,6 +474,75 @@ def parse_llm_json(raw: str) -> Any:
         if not repaired:
             raise
         return sanitize_value(repaired)
+
+
+ModelT = TypeVar("ModelT", bound=BaseModel)
+#: Pydantic error types for "wanted an array or object here".
+_CONTAINER_ERRORS = frozenset({"list_type", "dict_type", "model_type", "model_attributes_type", "tuple_type"})
+
+
+def validate_reply(model: type[ModelT], data: Any) -> ModelT:
+    """``model.model_validate(data)``, after decoding any array or object field the model sent as a JSON string.
+
+    Claude Haiku 5.5 on Bedrock opens a string where an array or object belongs and writes the
+    rest of the reply inside it: ``{"facts": "[{...}], \\"deletes\\": []}"}`` (#7075, and the same
+    habit as reflect's ``call``, #6956). Pydantic names each field that wanted an array or object and
+    got a string; only those are decoded, so a real string field is never touched. The string is read
+    as the rest of its parent object first, which gives back the siblings it swallowed (``deletes``
+    above); failing that, as one value with whatever trails it ignored. Anything else still raises.
+    """
+    copied = False
+    while True:
+        try:
+            return model.model_validate(data)
+        except ValidationError as exc:
+            errors = [e for e in exc.errors() if e["type"] in _CONTAINER_ERRORS]
+            if not errors:
+                raise
+            if not copied:  # decoded in place, so never on the caller's reply
+                data, copied = copy.deepcopy(data), True
+            decoded = [".".join(map(str, e["loc"])) for e in errors if _decode_stringified(data, e)]
+            if not decoded:
+                raise
+            logger.info(f"[{model.__name__}] decoded field(s) the model sent as a JSON string: {', '.join(decoded)}")
+
+
+def _decode_stringified(data: Any, error: ErrorDetails) -> bool:
+    """Decode, in place, the string a validation error points at. True when it changed ``data``."""
+    *path, key = error["loc"] or (None,)
+    parent = data
+    for step in path:
+        try:
+            parent = parent[step]
+        except (KeyError, IndexError, TypeError):
+            return False
+    if not isinstance(parent, dict | list) or isinstance(parent, list) and not isinstance(key, int):
+        return False
+    try:
+        value = parent[key]
+    except (KeyError, IndexError, TypeError):
+        return False
+    if not isinstance(value, str):
+        return False
+    decoder = json.JSONDecoder()
+    if isinstance(parent, dict) and isinstance(key, str):
+        try:
+            rest, _ = decoder.raw_decode("{" + json.dumps(key) + ": " + value.strip())
+        except json.JSONDecodeError:
+            pass
+        else:
+            parent[key] = rest[key]
+            for sibling, v in rest.items():
+                parent.setdefault(sibling, v)
+            return True
+    try:
+        decoded, _ = decoder.raw_decode(value.strip())
+    except json.JSONDecodeError:
+        return False
+    if not isinstance(decoded, dict | list):
+        return False
+    parent[key] = decoded
+    return True
 
 
 def reask_messages(messages: list[dict[str, Any]], reply: Any, correction: str) -> list[dict[str, Any]]:
