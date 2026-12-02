@@ -1,7 +1,7 @@
 {
   "name": "@vectorize-io/zapier-hindsight",
   "version": "1.0.0",
-  "description": "Hindsight long-term memory for Zapier \u2014 retain, recall, reflect, and memory-event triggers",
+  "description": "Hindsight long-term memory for Zapier — retain, recall, reflect, and memory-event triggers",
   "license": "MIT",
   "private": true,
   "repository": {
@@ -36,6 +36,7 @@
     "tar": ">=7.5.18 <8.0.0",
     "tmp": "^0.2.6",
     "yeoman-environment": {
+      ".": "^6.0.1",
       "minimatch": ">=11.0.1 <12.0.0"
     },
     "adm-zip": ">=0.6.1",
