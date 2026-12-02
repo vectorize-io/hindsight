@@ -77,7 +77,9 @@ DAEMON_STARTUP_TERMINATE_TIMEOUT = 10
 # control-plane package and prints nothing while it does (#6531). A fixed 30 s
 # wait failed every first start, so the wait now lasts while the process is
 # alive; this cap only stops a UI that hangs for good.
-UI_STARTUP_TIMEOUT = int(os.getenv("HINDSIGHT_EMBED_UI_STARTUP_TIMEOUT", "600"))
+UI_STARTUP_TIMEOUT = _parse_non_negative_int(
+    os.getenv("HINDSIGHT_EMBED_UI_STARTUP_TIMEOUT"), 600, "HINDSIGHT_EMBED_UI_STARTUP_TIMEOUT"
+)
 # After this long without an answer, say that a first start is downloading.
 UI_DOWNLOAD_HINT_AFTER = 10
 UI_LOG_TAIL_LINES = 20
@@ -309,7 +311,7 @@ def _kill_process_tree(pid: int) -> None:
 
 
 def _terminate_startup_process(process: subprocess.Popen) -> None:
-    """Stop the daemon child owned by a failed startup attempt, escalating to kill."""
+    """Stop the daemon or UI child owned by a failed startup attempt, escalating to kill."""
     if process.poll() is not None:
         return
     try:
