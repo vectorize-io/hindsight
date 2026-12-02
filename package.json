@@ -35,12 +35,13 @@
     "brace-expansion": ">=1.1.18 <2.0.0 || >=2.1.4 <3.0.0",
     "lodash-es": ">=4.18.1",
     "mermaid": ">=11.16.1",
-    "websocket-driver": ">=0.7.5",
-    "http-proxy-middleware": ">=2.0.10 <3",
+    "websocket-driver": ">=0.8.1 <0.9.0",
+    "http-proxy-middleware": ">=2.0.12 <3",
     "next": ">=16.4.1 <17",
     "fast-uri": ">=3.1.9 <4",
     "sharp": ">=0.35.4",
     "shell-quote": ">=1.9.0",
+    "cross-spawn": ">=7.1.2 <8.0.0",
     "@istanbuljs/load-nyc-config": {
       "js-yaml": "^3.15.2"
     },
