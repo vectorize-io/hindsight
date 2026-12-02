@@ -14,7 +14,7 @@ from dataclasses import dataclass, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterator, List, Optional
 
-from ._async import ensure_loop, run_sync
+from ._async import ensure_loop
 from .config import (
     DEFAULT_BANK_ID,
     DEFAULT_HINDSIGHT_API_URL,
@@ -1125,6 +1125,7 @@ class HindsightOpenAI:
             }
             if settings.effective_document_id:
                 retain_kwargs["document_id"] = settings.effective_document_id
+                # Server-side append, not read + replace: that lost turns on overlap or a failed read (#5378).
                 retain_kwargs["update_mode"] = "append"
             if settings.tags:
                 retain_kwargs["tags"] = settings.tags
@@ -1521,6 +1522,7 @@ class HindsightAnthropic:
             }
             if settings.effective_document_id:
                 retain_kwargs["document_id"] = settings.effective_document_id
+                # Server-side append, not read + replace: that lost turns on overlap or a failed read (#5378).
                 retain_kwargs["update_mode"] = "append"
             if settings.tags:
                 retain_kwargs["tags"] = settings.tags

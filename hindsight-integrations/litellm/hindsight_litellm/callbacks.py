@@ -156,8 +156,8 @@ class HindsightCallback(CustomLogger):
         return _merge_call_settings(defaults, kwargs)
 
     @staticmethod
-    def _headers(config: HindsightConfig, *, json_body: bool) -> Dict[str, str]:
-        headers = {"Content-Type": "application/json"} if json_body else {}
+    def _headers(config: HindsightConfig) -> Dict[str, str]:
+        headers = {"Content-Type": "application/json"}
         if config.api_key:
             headers["Authorization"] = f"Bearer {config.api_key}"
         return headers
@@ -202,7 +202,7 @@ class HindsightCallback(CustomLogger):
         """
         try:
             response = self._get_http_session().post(
-                url, json=json_data, headers=self._headers(config, json_body=True), timeout=_HTTP_TIMEOUT_SECONDS
+                url, json=json_data, headers=self._headers(config), timeout=_HTTP_TIMEOUT_SECONDS
             )
             response.raise_for_status()
             return response.json()
@@ -218,9 +218,7 @@ class HindsightCallback(CustomLogger):
             HindsightError: If the request fails for any reason.
         """
         try:
-            async with self._get_aiohttp_session().post(
-                url, json=json_data, headers=self._headers(config, json_body=True)
-            ) as response:
+            async with self._get_aiohttp_session().post(url, json=json_data, headers=self._headers(config)) as response:
                 response.raise_for_status()
                 return await response.json(content_type=None)
         except Exception as e:
@@ -672,7 +670,11 @@ class HindsightCallback(CustomLogger):
         settings: HindsightDefaults,
         config: HindsightConfig,
     ) -> _HindsightRequest:
-        """Build the retain call. With a session document, the server appends this turn to it."""
+        """Build the retain call. With a session document, the server appends this turn to it.
+
+        Only the new turn is sent: reading the document and storing the joined text with
+        replace lost turns when stores overlapped or the read failed (#5378).
+        """
         item_data: Dict[str, Any] = {
             "content": plan.new_conversation_text,
             "context": f"conversation:litellm:{model}",

@@ -1045,7 +1045,13 @@ def _store_conversation_sync(
 ) -> None:
     """Actually store the conversation (runs in background thread).
 
-    If document_id is set, the server appends this turn to that document.
+    If document_id is set, the server appends this turn to that document. This used to
+    GET the document and store the joined text with replace, which lost turns when two
+    stores overlapped or the GET failed (#5378); the server-side append redoes itself on
+    a race, so neither can happen.
+
+    sync=True: this already runs in its own thread, so wait for the POST here and let
+    a failure reach get_pending_storage_errors() instead of a second, unwatched thread.
     """
     global _pending_storage_errors
     try:
