@@ -1458,7 +1458,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       HINDSIGHT_API_VLM_PROVIDER: vertexai
@@ -1825,7 +1826,8 @@ jobs:
         HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
         HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
         # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-        HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+        # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+        HINDSIGHT_API_LLM_MAX_RETRIES: "14"
         HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
         HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
         HINDSIGHT_API_VLM_PROVIDER: vertexai
@@ -1876,7 +1878,8 @@ jobs:
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY: /tmp/gcp-credentials.json
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -2009,7 +2012,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       # json_object mode makes Gemma open with an empty key ({"": "", "facts": []})
       # about 1 time in 3; schema-in-prompt only was 20/20 on the temporal test.
@@ -2210,7 +2214,8 @@ jobs:
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY: /tmp/gcp-credentials.json
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -2356,7 +2361,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       HINDSIGHT_API_VLM_PROVIDER: vertexai
@@ -2483,7 +2489,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       HINDSIGHT_API_VLM_PROVIDER: vertexai
@@ -2628,7 +2635,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       HINDSIGHT_API_VLM_PROVIDER: vertexai
@@ -2824,7 +2832,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       HINDSIGHT_API_VLM_PROVIDER: vertexai
@@ -3020,7 +3029,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       HINDSIGHT_API_VLM_PROVIDER: vertexai
@@ -3232,7 +3242,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       HINDSIGHT_API_VLM_PROVIDER: vertexai
@@ -3363,7 +3374,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       HINDSIGHT_API_VLM_PROVIDER: vertexai
@@ -3468,7 +3480,8 @@ jobs:
 
     - name: Run Go client tests
       working-directory: ./hindsight-clients/go
-      run: go test -v -tags=integration
+      # go test's default 10m cap is shorter than a busy shared LLM's retries can run (#7114).
+      run: go test -v -tags=integration -timeout 25m
 
     - name: Show API server logs
       if: always()
@@ -3493,7 +3506,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       HINDSIGHT_API_VLM_PROVIDER: vertexai
@@ -3638,7 +3652,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       HINDSIGHT_API_VLM_PROVIDER: vertexai
@@ -4897,7 +4912,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       HINDSIGHT_API_VLM_PROVIDER: vertexai
@@ -5018,7 +5034,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       HINDSIGHT_API_VLM_PROVIDER: vertexai
@@ -5094,7 +5111,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       HINDSIGHT_API_VLM_PROVIDER: vertexai
@@ -5345,7 +5363,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       HINDSIGHT_API_VLM_PROVIDER: vertexai
@@ -5454,7 +5473,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       HINDSIGHT_API_VLM_PROVIDER: vertexai
@@ -5616,7 +5636,8 @@ jobs:
       HINDSIGHT_API_LLM_API_KEY: ${{ secrets.HINDSIGHT_INFERENCE_DEV_API_KEY }}
       HINDSIGHT_API_LLM_MODEL: gemma-4-26b-a4b
       # One dev GPU serves all of CI: wait out "capacity is busy" (429) instead of failing.
-      HINDSIGHT_API_LLM_MAX_RETRIES: "8"
+      # 14 retries, 2s doubling to the 60s cap: ~10 min (#7109, #7114, #7120).
+      HINDSIGHT_API_LLM_MAX_RETRIES: "14"
       HINDSIGHT_API_LLM_INITIAL_BACKOFF: "2"
       HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE: "false"
       HINDSIGHT_API_VLM_PROVIDER: vertexai

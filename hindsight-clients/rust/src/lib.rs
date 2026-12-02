@@ -157,9 +157,9 @@ mod tests {
         let api_url = std::env::var("HINDSIGHT_API_URL")
             .unwrap_or_else(|_| "http://localhost:8888".to_string());
 
-        // Use a custom reqwest client with longer timeout for LLM operations
+        // Outlast CI's LLM retries: 14 attempts on a busy shared LLM (429) take ~10 min (#7120).
         let http_client = reqwest::Client::builder()
-            .timeout(std::time::Duration::from_secs(120))
+            .timeout(std::time::Duration::from_secs(900))
             .build()
             .expect("Failed to build HTTP client");
         let client = Client::new_with_client(&api_url, http_client);

@@ -15,12 +15,14 @@ from hindsight_client import Hindsight
 
 # Test configuration
 HINDSIGHT_API_URL = os.getenv("HINDSIGHT_API_URL", "http://localhost:8888")
+# CI's LLM_MAX_RETRIES=14 waits up to ~10 min for a busy shared LLM (429); outlast it.
+LLM_BUSY_TIMEOUT = 900
 
 
 @pytest.fixture
 def client():
     """Create a Hindsight client for testing."""
-    with Hindsight(base_url=HINDSIGHT_API_URL) as client:
+    with Hindsight(base_url=HINDSIGHT_API_URL, timeout=LLM_BUSY_TIMEOUT) as client:
         yield client
 
 
@@ -1019,7 +1021,7 @@ class TestKnowledgeBanks:
     @pytest.mark.asyncio
     async def test_async_twins(self, kb_id):
         # Its own client: the shared fixture's session belongs to another event loop.
-        aclient = Hindsight(base_url=HINDSIGHT_API_URL)
+        aclient = Hindsight(base_url=HINDSIGHT_API_URL, timeout=LLM_BUSY_TIMEOUT)
         try:
             await aclient.aingest_knowledge_texts(kb_id, [{"document_id": "a", "text": "Async ingest works."}])
             found = await aclient.asearch_knowledge_bank(kb_id, query="async ingest")
