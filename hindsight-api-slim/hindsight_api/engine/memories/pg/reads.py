@@ -144,7 +144,7 @@ class _ScanCursor:
     unit_id: uuid.UUID
 
 
-def _encode_page_token(created_at: datetime, unit_id: Any) -> str:
+def _encode_page_token(created_at: datetime, unit_id: uuid.UUID | str) -> str:
     return f"{created_at.isoformat()}|{unit_id}"
 
 

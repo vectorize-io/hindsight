@@ -6,6 +6,7 @@ and a row deleted behind the cursor shifts the next page so it skips a live row.
 """
 
 import uuid
+from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
 
 import pytest
@@ -18,7 +19,11 @@ pytestmark = [pytest.mark.asyncio, pytest.mark.memory_backend_incompatible]
 
 
 async def _seed(conn, bank_id: str, n: int) -> list[str]:
-    """``n`` memories sharing one created_at, so only ``id`` orders them."""
+    """``n`` memories sharing one created_at, so only ``id`` orders them.
+
+    Raw SQL on purpose: this tests the Postgres scan itself, so the rows are seeded as
+    bare rows (no embeddings, entities or links) with a created_at tie, the case the
+    cursor's ``id`` tiebreak must get right."""
     same_instant = datetime(2026, 1, 1, tzinfo=timezone.utc)
     ids = sorted(uuid.uuid4() for _ in range(n))
     for i, unit_id in enumerate(ids):
@@ -32,7 +37,9 @@ async def _seed(conn, bank_id: str, n: int) -> list[str]:
     return [str(i) for i in ids]
 
 
-async def _walk(conn, bank_id: str, *, limit: int, between_pages=None) -> list[str]:
+async def _walk(
+    conn, bank_id: str, *, limit: int, between_pages: Callable[[list[str]], Awaitable[None]] | None = None
+) -> list[str]:
     seen: list[str] = []
     token = ""
     while True:
@@ -65,6 +72,8 @@ async def test_row_deleted_behind_the_cursor_does_not_skip_a_live_row(memory):
         async def delete_first_seen(seen: list[str]) -> None:
             if not deleted:
                 deleted.add(seen[0])
+                # Raw SQL: the race under test is one row vanishing between two pages of a walk,
+                # and only the row itself must go — not the cleanup a full memory delete runs.
                 await conn.execute("DELETE FROM memory_units WHERE id = $1", uuid.UUID(seen[0]))
 
         seen = await _walk(conn, bank_id, limit=2, between_pages=delete_first_seen)
