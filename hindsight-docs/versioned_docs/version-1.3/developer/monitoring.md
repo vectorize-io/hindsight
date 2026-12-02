@@ -87,8 +87,9 @@ point at pool exhaustion, a slow query at the database itself:
 :::warning Never point a liveness probe at a dependency check
 A liveness failure means "restart this process." If your liveness probe checks the
 database, then a slow database restarts every pod at once: in-flight requests are
-dropped, claimed async operations are requeued with `retry_count` incremented
-toward the permanent-failure cliff, and each restarted pod reconnects to re-warm
+dropped, claimed async operations start over on another pod (and a pod killed
+before it hands them back charges each one a retry toward the permanent-failure
+cliff), and each restarted pod reconnects to re-warm
 its pool against a database that is already struggling. Readiness failing is the
 correct response — it takes the pod out of the Service and puts it back when the
 database recovers.
@@ -412,4 +413,10 @@ Standalone worker processes honour the same `HINDSIGHT_API_OTEL_*` variables as 
 
 Give the worker its own `HINDSIGHT_API_OTEL_SERVICE_NAME` to separate it from the API in your tracing backend. When left unset, workers report themselves as `hindsight-worker`.
 
-Worker spans are currently their own traces: a background operation is not linked to the request that queued it, because it runs long after that request has returned.
+A background operation queued by a request carries that request's trace context, so the worker's spans continue the caller's trace. Work the server schedules on its own (such as consolidation) starts a trace of its own.
+
+### Joining Model-Call History to a Trace
+
+When [LLM request tracing](./configuration#llm-request-tracing) is on, every recorded model call also stores the distributed trace it ran in as `metadata.otel_trace_id` (32 lowercase hex characters). It is written for any valid trace context, sampled or not, including the one a worker resumed for queued work, so it does not depend on your sampling rate. Filter the history by it with `GET /v1/default/banks/{bank_id}/llm-requests?otel_trace_id=<trace id>`.
+
+The row's own `trace_id` is unchanged: it groups the calls of one operation run, and several runs can share one distributed trace.

@@ -99,7 +99,7 @@ docker run -it --pull always --name hindsight --restart unless-stopped --shm-siz
   -p 8888:8888 -p 9999:9999 \
   -e HINDSIGHT_API_LLM_API_KEY=$OPENAI_API_KEY \
   -v hindsight-data:/home/hindsight/.pg0 \
-  ghcr.io/vectorize-io/hindsight:latest
+  images.hindsight.ai/hindsight:latest
 ```
 
 - **API Server**: http://localhost:8888
@@ -166,26 +166,28 @@ If you use a non-default local embedder or reranker, bake the models into a cust
 
 ```bash
 # Standalone (API + Control Plane)
-ghcr.io/vectorize-io/hindsight:latest        # Full, latest release
-ghcr.io/vectorize-io/hindsight:latest-slim          # Slim, latest release
-ghcr.io/vectorize-io/hindsight:0.4.9         # Full, specific version
-ghcr.io/vectorize-io/hindsight:0.4.9-slim    # Slim, specific version
+images.hindsight.ai/hindsight:latest        # Full, latest release
+images.hindsight.ai/hindsight:latest-slim          # Slim, latest release
+images.hindsight.ai/hindsight:0.4.9         # Full, specific version
+images.hindsight.ai/hindsight:0.4.9-slim    # Slim, specific version
 
 # API only
-ghcr.io/vectorize-io/hindsight-api:latest
-ghcr.io/vectorize-io/hindsight-api:latest-slim
+images.hindsight.ai/hindsight-api:latest
+images.hindsight.ai/hindsight-api:latest-slim
 
 # Control Plane only
-ghcr.io/vectorize-io/hindsight-control-plane:latest
+images.hindsight.ai/hindsight-control-plane:latest
 ```
+
+`images.hindsight.ai` serves the images published at `ghcr.io/vectorize-io/<name>`; both names pull the same image (same digest), so existing `ghcr.io/vectorize-io/...` references keep working.
 
 ### Verifying image signatures
 
 Images are signed with [Cosign](https://docs.sigstore.dev/cosign/signing/overview/) keyless OIDC. To verify any tag:
 
 ```bash
-cosign verify ghcr.io/vectorize-io/hindsight:<tag> \
-  --certificate-identity-regexp '^https://github\.com/vectorize-io/hindsight/\.github/workflows/(sign-images|release)\.yml@.*' \
+cosign verify images.hindsight.ai/hindsight:<tag> \
+  --certificate-identity-regexp '^https://github\.com/(vectorize-io|hindsightai)/hindsight/\.github/workflows/(sign-images|release)\.yml@.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
@@ -197,23 +199,23 @@ cosign verify ghcr.io/vectorize-io/hindsight:<tag> \
 
 ```bash
 # Install with built-in PostgreSQL
-helm install hindsight oci://ghcr.io/vectorize-io/charts/hindsight \
+helm install hindsight oci://images.hindsight.ai/charts/hindsight \
   --set api.llm.provider=groq \
   --set api.llm.apiKey=gsk_xxxxxxxxxxxx \
   --set postgresql.enabled=true
 
 # Or use external PostgreSQL
-helm install hindsight oci://ghcr.io/vectorize-io/charts/hindsight \
+helm install hindsight oci://images.hindsight.ai/charts/hindsight \
   --set api.llm.provider=groq \
   --set api.llm.apiKey=gsk_xxxxxxxxxxxx \
   --set postgresql.enabled=false \
   --set api.database.url=postgresql://user:pass@postgres.example.com:5432/hindsight
 
 # Install a specific version
-helm install hindsight oci://ghcr.io/vectorize-io/charts/hindsight --version 0.1.3
+helm install hindsight oci://images.hindsight.ai/charts/hindsight --version 0.1.3
 
 # Upgrade to latest
-helm upgrade hindsight oci://ghcr.io/vectorize-io/charts/hindsight
+helm upgrade hindsight oci://images.hindsight.ai/charts/hindsight
 ```
 
 **Requirements**:
@@ -225,7 +227,7 @@ helm upgrade hindsight oci://ghcr.io/vectorize-io/charts/hindsight
 For high-throughput deployments, enable dedicated worker pods to scale task processing independently:
 
 ```bash
-helm install hindsight oci://ghcr.io/vectorize-io/charts/hindsight \
+helm install hindsight oci://images.hindsight.ai/charts/hindsight \
   --set worker.enabled=true \
   --set worker.replicaCount=3
 ```

@@ -10,10 +10,10 @@ Hindsight runs three ways. All of them use the same memory engine: the same reta
 
 | | Self-hosted (open source) | Hindsight Cloud | Hindsight Enterprise |
 |---|---|---|---|
-| **What it is** | The open-source engine, run by you | Managed, self-serve, multi-tenant service | A single-tenant deployment, installed and run with Vectorize |
+| **What it is** | The open-source engine, run by you | Managed, self-serve, multi-tenant service | A single-tenant deployment, installed and run with Hindsight AI |
 | **Where it runs** | Anywhere: your laptop, Docker, Kubernetes | Hindsight Cloud | Our cloud, your AWS, Google Cloud or Azure account, or your data center |
-| **Who runs it** | You | Vectorize | Vectorize, or you with Vectorize's help on-premises |
-| **Memory store** | PostgreSQL (or Oracle) | Managed by Vectorize | PostgreSQL, or [Hindsight Memlake](./enterprise.md#hindsight-memlake) on object storage |
+| **Who runs it** | You | Hindsight AI | Hindsight AI, or you with Hindsight AI's help on-premises |
+| **Memory store** | PostgreSQL (or Oracle) | Managed by Hindsight AI | PostgreSQL, or [Hindsight Memlake](./enterprise.md#hindsight-memlake) on object storage |
 | **Models** | Bring your own LLM and embeddings | Included | Included, or your own (Bedrock, Vertex AI, Azure OpenAI) |
 | **Sign-in and access** | API keys you configure | Console, teams and API keys | Plus SSO, enforced MFA and private networking |
 | **Pricing** | Free (MIT license) | Pay as you go, from prepaid credits | Contract |

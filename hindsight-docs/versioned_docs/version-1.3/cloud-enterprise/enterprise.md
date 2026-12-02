@@ -5,7 +5,7 @@ description: Hindsight Enterprise is a single-tenant Hindsight deployment, in ou
 
 # Hindsight Enterprise
 
-Hindsight Enterprise is Hindsight for organizations that need their own deployment. Instead of sharing the multi-tenant Hindsight Cloud, you get a **single-tenant** installation that Vectorize sets up and runs with you. It includes everything in Hindsight Cloud, plus the security, compliance, networking and scale features below.
+Hindsight Enterprise is Hindsight for organizations that need their own deployment. Instead of sharing the multi-tenant Hindsight Cloud, you get a **single-tenant** installation that Hindsight AI sets up and runs with you. It includes everything in Hindsight Cloud, plus the security, compliance, networking and scale features below.
 
 **[Book a call](https://calendly.com/d/dvy5-v3f-jhg?utm_source=oss_docs&utm_campaign=enterprise_docs)** · **[Hindsight Enterprise docs](https://docs.hindsight.ai/enterprise)**
 
@@ -13,10 +13,10 @@ Hindsight Enterprise is Hindsight for organizations that need their own deployme
 
 | Option | Where it runs | Who runs it |
 |---|---|---|
-| **Hindsight Cloud with Enterprise features** | Hindsight Cloud (multi-tenant) | Vectorize |
-| **Private cloud** | A dedicated deployment in Vectorize's cloud account, in the region you choose | Vectorize |
-| **Bring your own cloud (BYOC)** | Your AWS, Google Cloud or Azure account | Vectorize, through access you grant |
-| **On-premises** | Your Kubernetes infrastructure, including air-gapped | You, with Vectorize's help |
+| **Hindsight Cloud with Enterprise features** | Hindsight Cloud (multi-tenant) | Hindsight AI |
+| **Private cloud** | A dedicated deployment in Hindsight AI's cloud account, in the region you choose | Hindsight AI |
+| **Bring your own cloud (BYOC)** | Your AWS, Google Cloud or Azure account | Hindsight AI, through access you grant |
+| **On-premises** | Your Kubernetes infrastructure, including air-gapped | You, with Hindsight AI's help |
 
 Private cloud and BYOC can be reached over private networking (AWS PrivateLink, Google Cloud Private Service Connect, Azure Private Link), so traffic never crosses the public internet. See [Choosing a deployment option](https://docs.hindsight.ai/enterprise/deployment/overview) for a full comparison, including who is responsible for what.
 
