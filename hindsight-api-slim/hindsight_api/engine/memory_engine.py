@@ -22,8 +22,10 @@ import logging
 import random
 import sys
 import tempfile
+import threading
 import time
 import uuid
+import weakref
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterable, Iterator, Mapping, Sequence
 from contextlib import AsyncExitStack, asynccontextmanager, contextmanager, nullcontext
 from dataclasses import dataclass, field, replace
@@ -1756,6 +1758,7 @@ def _build_observation_tree_from_units(
     entity_map: dict[str, list[dict[str, str]]],
     bank_id: str,
     tz: tzinfo,
+    stop: threading.Event,
 ) -> "TreeFolder":
     """The observation tree of ``units``. CPU only, so callers run it off the event loop."""
     from .observation_tree import TreeObservation, build_observation_tree
@@ -1774,7 +1777,7 @@ def _build_observation_tree_from_units(
         )
         for u in units
     ]
-    return build_observation_tree(observations, bank_id, tz)
+    return build_observation_tree(observations, bank_id, tz, stop)
 
 
 def _is_foreign_key_violation(e: Exception) -> bool:
@@ -3199,6 +3202,12 @@ class MemoryEngine(MemoryEngineInterface):
             config.read_database_url if self._database_backend_type == "postgresql" else None
         )
         self._initialized = False
+        # One observation-tree build per bank at a time (see get_observation_tree), keyed by the
+        # running loop too: an asyncio.Lock binds to the loop that first waits on it, and this engine
+        # can be driven from more than one. Weak values: a lock goes away with its last build.
+        self._observation_tree_locks: weakref.WeakValueDictionary[
+            tuple[asyncio.AbstractEventLoop, str], asyncio.Lock
+        ] = weakref.WeakValueDictionary()
         self._pool_min_size = pool_min_size if pool_min_size is not None else config.db_pool_min_size
         self._pool_max_size = pool_max_size if pool_max_size is not None else config.db_pool_max_size
         self._read_pool_min_size = config.read_db_pool_min_size
@@ -17258,52 +17267,64 @@ class MemoryEngine(MemoryEngineInterface):
         # The caller's tag scope narrows the tree like any other read's.
         if tag_scope:
             tag_groups = [*(tag_groups or []), *tag_scope]
-        store = get_memories()
-        async with self._store_read_conn(bank_id) as conn:
-            units = await store.scan_all_memories(
-                conn=conn,
-                fq_table=fq_table,
-                bank_id=bank_id,
-                fact_types=["observation"],
-                tags=tags,
-                tags_match=tags_match,
-                tag_groups=tag_groups or None,
-            )
-            if store.store_owned_for(bank_id):
-                # A store that owns its memories returns each one with its full entity ids, an
-                # observation's included (unioned from its sources when written), as export
-                # relies on. So only the names are left to look up: `entity_map_for_units` would
-                # read every observation a second time to recover ids already in hand, which
-                # on a bank with ~16k observations is about half the entity step. The map is
-                # built the way recall builds it from ids in hand, in the SQL path's shape.
-                ids_by_unit = {u.unit_id: u.entity_ids for u in units}
-                names = await store.resolve_entity_names(
+        # One build per bank at a time: each holds every observation and its features in memory, and a
+        # refresh or a second tab used to start another alongside (~15 GiB and an OOM kill, #7029).
+        # A waiter whose client leaves is cancelled while queued.
+        # ponytail: per-process lock; with several workers each can still run one build.
+        lock = self._observation_tree_locks.setdefault((asyncio.get_running_loop(), bank_id), asyncio.Lock())
+        async with lock:
+            store = get_memories()
+            async with self._store_read_conn(bank_id) as conn:
+                units = await store.scan_all_memories(
                     conn=conn,
                     fq_table=fq_table,
                     bank_id=bank_id,
-                    entity_ids=list({e for ids in ids_by_unit.values() for e in ids}),
+                    fact_types=["observation"],
+                    tags=tags,
+                    tags_match=tags_match,
+                    tag_groups=tag_groups or None,
                 )
-                entity_map = _entity_map_from_results(ids_by_unit, names)
-            else:
-                # SQL stores leave `entity_ids` empty on a scanned row, and an observation
-                # inherits its source memories' entities, which this resolves. In pages: one
-                # query for every observation returned millions of rows and held the event loop
-                # while they became Python objects (#7029); a page at a time keeps each step short.
-                unit_ids = [u.unit_id for u in units]
-                entity_map = {}
-                for start in range(0, len(unit_ids), _OBSERVATION_TREE_ENTITY_PAGE):
-                    entity_map.update(
-                        await store.entity_map_for_units(
-                            conn=conn,
-                            fq_table=fq_table,
-                            bank_id=bank_id,
-                            unit_ids=unit_ids[start : start + _OBSERVATION_TREE_ENTITY_PAGE],
-                        )
+                if store.store_owned_for(bank_id):
+                    # A store that owns its memories returns each one with its full entity ids, an
+                    # observation's included (unioned from its sources when written), as export
+                    # relies on. So only the names are left to look up: `entity_map_for_units` would
+                    # read every observation a second time to recover ids already in hand, which
+                    # on a bank with ~16k observations is about half the entity step. The map is
+                    # built the way recall builds it from ids in hand, in the SQL path's shape.
+                    ids_by_unit = {u.unit_id: u.entity_ids for u in units}
+                    names = await store.resolve_entity_names(
+                        conn=conn,
+                        fq_table=fq_table,
+                        bank_id=bank_id,
+                        entity_ids=list({e for ids in ids_by_unit.values() for e in ids}),
                     )
-        tz = bank_timezone(await self._config_resolver.resolve_full_config(bank_id, request_context))
-        # Off the event loop, like the entity graph: building the observations and the tree is
-        # seconds of CPU on a large bank, and health checks and every other request wait meanwhile.
-        return await asyncio.to_thread(_build_observation_tree_from_units, units, entity_map, bank_id, tz)
+                    entity_map = _entity_map_from_results(ids_by_unit, names)
+                else:
+                    # SQL stores leave `entity_ids` empty on a scanned row, and an observation
+                    # inherits its source memories' entities, which this resolves. In pages: one
+                    # query for every observation returned millions of rows and held the event loop
+                    # while they became Python objects (#7029); a page at a time keeps each step short.
+                    unit_ids = [u.unit_id for u in units]
+                    entity_map = {}
+                    for start in range(0, len(unit_ids), _OBSERVATION_TREE_ENTITY_PAGE):
+                        entity_map.update(
+                            await store.entity_map_for_units(
+                                conn=conn,
+                                fq_table=fq_table,
+                                bank_id=bank_id,
+                                unit_ids=unit_ids[start : start + _OBSERVATION_TREE_ENTITY_PAGE],
+                            )
+                        )
+            tz = bank_timezone(await self._config_resolver.resolve_full_config(bank_id, request_context))
+            # Off the event loop, like the entity graph: building the observations and the tree is
+            # seconds of CPU on a large bank, and health checks and every other request wait meanwhile.
+            stop = threading.Event()
+            try:
+                return await asyncio.to_thread(_build_observation_tree_from_units, units, entity_map, bank_id, tz, stop)
+            except asyncio.CancelledError:
+                # The request was abandoned; the thread can't be cancelled, so tell it to stop.
+                stop.set()
+                raise
 
     async def get_entity_graph(
         self,
