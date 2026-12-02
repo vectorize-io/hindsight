@@ -23,7 +23,7 @@ import math
 import re
 import time
 import uuid
-from collections import defaultdict
+from collections import defaultdict, deque
 from collections.abc import Callable
 from contextlib import AsyncExitStack
 from dataclasses import asdict, dataclass, field
@@ -1685,17 +1685,33 @@ def _fair_group_slice(memories: list[StoredMemory], limit: int, quota: int) -> l
     of their oldest fact, and the round fills from the front. Keying is
     ``_consolidation_batch_key``, the same key the dispatcher groups by, so a round that
     holds N keys gives the dispatcher N groups to run in parallel.
+
+    When too few groups are waiting to fill the round under the quota, the rest is topped
+    up from the facts the quota skipped, one per group in turn, so the extra work spreads
+    over every group that has more rather than piling onto one (a group runs its batches
+    serially). A short round would make the caller ask again for only what is left, with a
+    quota shrunk to match — a tail of ever-smaller one-group rounds, each one LLM call at a
+    time (#7164).
     """
     taken: list[StoredMemory] = []
+    skipped: defaultdict[tuple[str, ...], deque[StoredMemory]] = defaultdict(deque)
     seen: defaultdict[tuple[str, ...], int] = defaultdict(int)
     for m in memories:
         key = _consolidation_batch_key({"tags": list(m.tags or []), "observation_scopes": m.observation_scopes})
         if seen[key] >= quota:
+            skipped[key].append(m)
             continue
         seen[key] += 1
         taken.append(m)
         if len(taken) >= limit:
-            break
+            return taken
+    while skipped and len(taken) < limit:
+        for key in list(skipped):
+            taken.append(skipped[key].popleft())
+            if not skipped[key]:
+                del skipped[key]
+            if len(taken) >= limit:
+                break
     return taken
 
 
@@ -1721,9 +1737,10 @@ async def _fetch_unconsolidated_rows(
     round means one LLM call at a time, whatever the parallelism, and a big group's backlog
     starves every other group until it drains (#4823). So read a window of
     ``_FAIR_FETCH_OVERFETCH`` rounds and take at most ``ceil(limit / llm_parallelism)`` facts
-    per group, leaving enough distinct groups in the round to fill the parallel slots. Facts
-    are still consumed oldest-first *within* a group, which is the ordering consolidation
-    actually depends on.
+    per group, leaving enough distinct groups in the round to fill the parallel slots; when
+    the window holds too few groups for that, the round is topped up past the quota rather
+    than returned short (see ``_fair_group_slice``). Facts are still consumed oldest-first
+    *within* a group, which is the ordering consolidation actually depends on.
     """
     store = get_memories()
     scopes: list[list[str] | None] = list(observation_scopes) if observation_scopes else [None]
