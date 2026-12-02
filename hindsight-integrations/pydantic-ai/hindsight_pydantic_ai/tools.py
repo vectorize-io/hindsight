@@ -1,6 +1,6 @@
 """Pydantic AI tools for Hindsight memory operations.
 
-Provides factory functions that create Pydantic AI ``Tool`` instances
+Provides the ``HindsightMemory`` capability and the factory functions it builds on,
 backed by Hindsight's retain/recall/reflect APIs.
 """
 
@@ -13,6 +13,8 @@ from typing import Any
 
 from hindsight_client import Hindsight
 from pydantic_ai import RunContext, Tool
+from pydantic_ai.capabilities import AbstractCapability
+from pydantic_ai.toolsets import FunctionToolset
 
 from .config import get_config
 from .errors import HindsightError
@@ -245,3 +247,96 @@ def memory_instructions(
             return ""
 
     return _instructions
+
+
+class HindsightMemory(AbstractCapability[Any]):
+    """Hindsight memory as one Pydantic AI capability: tools and recalled-memory instructions.
+
+    Pass it via ``Agent(capabilities=[HindsightMemory(...)])``. Bank, client, tags and
+    budget are set once and shared by the tools and the instructions.
+
+    Args:
+        bank_id: The Hindsight memory bank to operate on.
+        client: Pre-configured Hindsight client (preferred).
+        hindsight_api_url: API URL (used if no client provided).
+        api_key: API key (used if no client provided).
+        retain: Add the retain (store) tool.
+        recall: Add the recall (search) tool.
+        reflect: Add the reflect (synthesize) tool.
+        auto_recall: Recall memories on every run and add them to the instructions.
+        recall_query: The query ``auto_recall`` searches with.
+        max_results: Maximum memories ``auto_recall`` adds.
+        budget: Recall/reflect budget level (low/mid/high).
+        max_tokens: Maximum tokens for recall results.
+        tags: Tags applied when storing memories via retain.
+        recall_tags: Tags to filter recall (tool and ``auto_recall``); defaults to ``configure()``'s.
+        recall_tags_match: Tag matching mode (any/all/any_strict/all_strict).
+
+    Raises:
+        HindsightError: If no client or API URL can be resolved.
+    """
+
+    def __init__(
+        self,
+        *,
+        bank_id: str,
+        client: Hindsight | None = None,
+        hindsight_api_url: str | None = None,
+        api_key: str | None = None,
+        retain: bool = True,
+        recall: bool = True,
+        reflect: bool = False,
+        auto_recall: bool = True,
+        recall_query: str = "relevant context about the user",
+        max_results: int = 5,
+        budget: str = "mid",
+        max_tokens: int = 4096,
+        tags: list[str] | None = None,
+        recall_tags: list[str] | None = None,
+        recall_tags_match: str = "any",
+    ) -> None:
+        # Built on AbstractCapability, not the ready-made Capability helper: that helper only
+        # exists after pydantic-ai-slim 1.100, and we support 1.71.0 (the first release with
+        # capabilities). AbstractCapability is a dataclass(init=False), so there is no parent
+        # __init__ to call and the id is set directly.
+        self.id = "hindsight_memory"
+        resolved_client = _resolve_client(client, hindsight_api_url, api_key)
+        # create_hindsight_tools falls back to configure()'s recall_tags but memory_instructions
+        # does not; resolve it here so the recall tool and auto-recall filter the same way.
+        config = get_config()
+        if recall_tags is None and config is not None:
+            recall_tags = config.recall_tags
+        self._toolset = FunctionToolset(
+            create_hindsight_tools(
+                bank_id=bank_id,
+                client=resolved_client,
+                budget=budget,
+                max_tokens=max_tokens,
+                tags=tags,
+                recall_tags=recall_tags,
+                recall_tags_match=recall_tags_match,
+                include_retain=retain,
+                include_recall=recall,
+                include_reflect=reflect,
+            )
+        )
+        self._instructions = (
+            memory_instructions(
+                bank_id=bank_id,
+                client=resolved_client,
+                query=recall_query,
+                budget=budget,
+                max_results=max_results,
+                max_tokens=max_tokens,
+                tags=recall_tags,
+                tags_match=recall_tags_match,
+            )
+            if auto_recall
+            else None
+        )
+
+    def get_toolset(self) -> FunctionToolset[Any]:
+        return self._toolset
+
+    def get_instructions(self) -> Callable[[RunContext[Any]], Awaitable[str]] | None:
+        return self._instructions

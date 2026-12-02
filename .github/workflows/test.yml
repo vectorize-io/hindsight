@@ -4526,6 +4526,11 @@ jobs:
       needs.detect-changes.outputs.ci == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # uv.lock pins 1.x; the oldest supported (1.71.0) and 2.x are overlaid on top of it.
+        pydantic-ai: ["locked", "pydantic-ai-slim==1.71.0", "pydantic-ai-slim>=2,<3"]
 
     steps:
     - uses: actions/checkout@v6
@@ -4553,7 +4558,14 @@ jobs:
 
     - name: Run tests
       working-directory: ./hindsight-integrations/pydantic-ai
-      run: uv run pytest tests -v
+      env:
+        PYDANTIC_AI: ${{ matrix.pydantic-ai }}
+      run: |
+        if [ "$PYDANTIC_AI" = "locked" ]; then
+          uv run pytest tests -v
+        else
+          uv run --with "$PYDANTIC_AI" pytest tests -v
+        fi
 
   test-hermes-integration:
     needs: [detect-changes]

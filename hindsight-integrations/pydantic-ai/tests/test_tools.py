@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from hindsight_pydantic_ai import (
+    HindsightMemory,
     configure,
     create_hindsight_tools,
     memory_instructions,
@@ -448,3 +449,124 @@ class TestMemoryInstructions:
         reset_config()
         with pytest.raises(HindsightError, match="No Hindsight API URL"):
             memory_instructions(bank_id="test")
+
+
+class TestAgentRun:
+    """Runs a real Agent so a Pydantic AI upgrade that breaks the wiring fails here (CI runs 1.x and 2.x)."""
+
+    @pytest.mark.asyncio
+    async def test_agent_calls_every_tool_and_gets_memory_instructions(self):
+        from pydantic_ai import Agent
+        from pydantic_ai.models.test import TestModel
+
+        client = _mock_client()
+        client.aretain.return_value = _mock_retain_response()
+        client.arecall.return_value = _mock_recall_response(["Likes Python"])
+        client.areflect.return_value = _mock_reflect_response("User likes Python")
+        model = TestModel()
+        agent = Agent(
+            model,
+            tools=create_hindsight_tools(bank_id="test-bank", client=client),
+            instructions=[memory_instructions(bank_id="test-bank", client=client)],
+        )
+
+        await agent.run("What do I like?")
+
+        client.aretain.assert_awaited()
+        client.areflect.assert_awaited()
+        # once for the instructions, once for the recall tool
+        assert client.arecall.await_count >= 2
+        params = model.last_model_request_parameters
+        assert params is not None
+        assert {t.name for t in params.function_tools} == {"hindsight_retain", "hindsight_recall", "hindsight_reflect"}
+
+
+class TestHindsightMemoryCapability:
+    @staticmethod
+    def _client():
+        client = _mock_client()
+        client.aretain.return_value = _mock_retain_response()
+        client.arecall.return_value = _mock_recall_response(["Likes Python"])
+        client.areflect.return_value = _mock_reflect_response("User likes Python")
+        return client
+
+    @pytest.mark.asyncio
+    async def test_agent_gets_tools_and_recalled_memories(self):
+        from pydantic_ai import Agent
+        from pydantic_ai.models.test import TestModel
+
+        client = self._client()
+        model = TestModel()
+        agent = Agent(
+            model,
+            capabilities=[
+                HindsightMemory(
+                    client=client,
+                    bank_id="user-1",
+                    tags=["t:retain"],
+                    recall_tags=["t:recall"],
+                    budget="high",
+                )
+            ],
+        )
+
+        result = await agent.run("What do I like?")
+
+        params = model.last_model_request_parameters
+        assert params is not None
+        assert {t.name for t in params.function_tools} == {"hindsight_retain", "hindsight_recall"}
+        instructions = result.all_messages()[0].instructions or ""
+        assert "1. Likes Python" in instructions
+        # shared settings reach both the tools and the auto-recall
+        assert client.aretain.call_args.kwargs["tags"] == ["t:retain"]
+        for call in client.arecall.call_args_list:
+            assert call.kwargs["bank_id"] == "user-1"
+            assert call.kwargs["tags"] == ["t:recall"]
+            assert call.kwargs["budget"] == "high"
+        assert client.arecall.await_count >= 2  # auto-recall + recall tool
+
+    @pytest.mark.asyncio
+    async def test_flags_pick_tools_and_auto_recall(self):
+        from pydantic_ai import Agent
+        from pydantic_ai.models.test import TestModel
+
+        client = self._client()
+        model = TestModel()
+        agent = Agent(
+            model,
+            capabilities=[
+                HindsightMemory(client=client, bank_id="b", retain=False, recall=False, reflect=True, auto_recall=False)
+            ],
+        )
+
+        result = await agent.run("hi")
+
+        params = model.last_model_request_parameters
+        assert params is not None
+        assert {t.name for t in params.function_tools} == {"hindsight_reflect"}
+        assert not result.all_messages()[0].instructions
+        client.arecall.assert_not_awaited()
+
+    def test_raises_without_url(self):
+        reset_config()
+        with pytest.raises(HindsightError):
+            HindsightMemory(bank_id="b")
+
+    @pytest.mark.asyncio
+    async def test_auto_recall_uses_global_recall_tags(self):
+        from pydantic_ai import Agent
+        from pydantic_ai.models.test import TestModel
+
+        client = self._client()
+        configure(hindsight_api_url="http://unused", recall_tags=["scope:global"])
+        try:
+            agent = Agent(
+                TestModel(call_tools=[]),
+                capabilities=[HindsightMemory(client=client, bank_id="b", retain=False, recall=False)],
+            )
+            await agent.run("hi")
+        finally:
+            reset_config()
+
+        client.arecall.assert_awaited_once()
+        assert client.arecall.call_args.kwargs["tags"] == ["scope:global"]
