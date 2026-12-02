@@ -10,7 +10,7 @@ from dataclasses import asdict, dataclass
 
 from .. import daemon_client
 from .._http_probe import ProbeResponse, probe_get
-from ..profile_manager import ENV_API_PORT, ENV_CP_PORT, ProfileManager, parse_env_file
+from ..profile_manager import ENV_API_PORT, ENV_CP_PORT, ProfileManager, parse_env_file, write_private_file
 
 # Env var names the wizard owns. Writing config replaces these; everything else
 # in the profile (idle timeout, bank id, custom keys) is preserved untouched.
@@ -173,9 +173,8 @@ def _write_raw_env(name: str, env: dict[str, str]) -> None:
     else:
         path = pm.resolve_profile_paths("").config
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("".join(f"{k}={v}\n" for k, v in env.items()), encoding="utf-8")
-    # The .env holds the API key — keep it owner-only.
-    path.chmod(0o600)
+        # The .env holds the API key — keep it owner-only.
+        write_private_file(path, "".join(f"{k}={v}\n" for k, v in env.items()))
 
 
 def list_profiles() -> list[ProfileSummary]:
@@ -409,8 +408,7 @@ def write_env_file(name: str, content: str) -> EnvFileView:
     # Normalize to a trailing newline so the file stays POSIX-clean.
     if content and not content.endswith("\n"):
         content += "\n"
-    path.write_text(content, encoding="utf-8")
-    path.chmod(0o600)
+    write_private_file(path, content)
     return read_env_file(name)
 
 

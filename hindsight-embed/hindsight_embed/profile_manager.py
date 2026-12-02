@@ -185,6 +185,20 @@ def unlock_file(file_obj: IO[str]) -> None:
 _REPLACE_RETRY_BUDGET = 2.0
 
 
+def write_private_file(path: Path, text: str) -> None:
+    """Write `text` to `path`, readable by the owner only (0600).
+
+    These files hold API keys and tokens. `write_text()` then `chmod()` leaves the
+    file readable by everyone for a moment, so create it 0600 before any byte is
+    written (#7053). On Windows chmod only sets the read-only bit, so it is harmless.
+    """
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        # os.open only applies the mode to a new file; an existing one keeps its old mode.
+        os.chmod(path, 0o600)
+        f.write(text)
+
+
 def replace_file(src: Path, dst: Path) -> None:
     """`src.replace(dst)`, retrying briefly while Windows refuses it.
 
@@ -472,12 +486,8 @@ class ProfileManager:
         # intact, so drop the temp file and let it raise.
         temp_path = config_path.with_name(f"{config_path.name}.{os.getpid()}.tmp")
         try:
-            # The profile holds API keys: create the temp file owner-only (0600)
-            # before any byte is written; the swap keeps the temp file's mode (#7053).
-            fd = os.open(temp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-            with os.fdopen(fd, "w", encoding="utf-8") as f:
-                os.chmod(temp_path, 0o600)  # a leftover temp file keeps its old mode
-                f.write(render_config(config))
+            # The swap keeps the temp file's mode, so the profile ends up 0600 (#7053).
+            write_private_file(temp_path, render_config(config))
             replace_file(temp_path, config_path)
         except OSError:
             temp_path.unlink(missing_ok=True)
