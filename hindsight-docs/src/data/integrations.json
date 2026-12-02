@@ -73,7 +73,7 @@
     {
       "id": "pydantic-ai",
       "name": "Pydantic AI",
-      "description": "Integrate Hindsight memory into Pydantic AI agents with a simple dependency injection pattern.",
+      "description": "Give Pydantic AI agents long-term memory with one capability: retain, recall and reflect tools, plus relevant memories recalled into every run.",
       "type": "official",
       "by": "hindsight",
       "category": "framework",

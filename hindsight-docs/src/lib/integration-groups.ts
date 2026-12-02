@@ -54,7 +54,7 @@ export const INTEGRATION_GROUPS: IntegrationGroup[] = [
   {
     label: 'Frameworks & SDKs',
     categories: ['framework'],
-    previewIds: ['langgraph', 'vercel-ai-sdk', 'vercel-chat', 'eve', 'crewai'],
+    previewIds: ['langgraph', 'vercel-ai-sdk', 'vercel-chat', 'pydantic-ai', 'eve', 'crewai'],
   },
   // Chat apps, note-taking, voice platforms, MCP gateways — and the catch-all: an entry whose
   // category isn't listed above lands here rather than silently vanishing from the sidebar.

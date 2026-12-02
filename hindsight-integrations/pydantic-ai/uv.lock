@@ -493,7 +493,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "hindsight-client", specifier = ">=0.4.0" },
-    { name = "pydantic-ai-slim", specifier = ">=1.0.0" },
+    { name = "pydantic-ai-slim", specifier = ">=1.71.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.0.0" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.23.0" },
     { name = "pytest-mock", marker = "extra == 'dev'", specifier = ">=3.10.0" },
