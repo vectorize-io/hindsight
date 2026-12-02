@@ -27,7 +27,7 @@ from hindsight_api.engine.llm_interface import (
     ProviderRateLimitResetError,
 )
 from hindsight_api.engine.llm_trace import LLMResponseUsage, stash_response_usage
-from hindsight_api.engine.llm_wrapper import parse_llm_json
+from hindsight_api.engine.llm_wrapper import parse_llm_json, validate_reply
 from hindsight_api.engine.providers.openai_compatible_llm import _strip_code_fences, record_retried_attempt
 from hindsight_api.engine.response_models import TokenUsage
 from hindsight_api.engine.structured_output import provider_json_schema
@@ -521,7 +521,7 @@ class ClaudeCodeLLM(LLMInterface):
                     if skip_validation:
                         result = json_data
                     else:
-                        result = response_format.model_validate(json_data)
+                        result = validate_reply(response_format, json_data)
                 else:
                     result = full_text
 

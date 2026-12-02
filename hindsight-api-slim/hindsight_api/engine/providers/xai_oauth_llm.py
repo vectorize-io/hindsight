@@ -62,6 +62,7 @@ from hindsight_api.engine.cache_affinity import XAI_CONV_ID_HEADER, cache_affini
 from hindsight_api.engine.llm_interface import LLMInterface, ProviderContentPolicyError
 from hindsight_api.engine.llm_trace import LLMResponseUsage, stash_response_usage
 from hindsight_api.engine.llm_transport import build_aiohttp_timeout
+from hindsight_api.engine.llm_wrapper import validate_reply
 from hindsight_api.engine.providers.openai_compatible_llm import _strip_code_fences, record_retried_attempt
 from hindsight_api.engine.providers.xai_oauth_auth import (
     DEFAULT_REFRESH_SKEW_SECONDS,
@@ -771,7 +772,7 @@ class XaiOAuthLLM(LLMInterface):
                             last_exception = json_err
                             continue
                         raise
-                    result = json_data if skip_validation else response_format.model_validate(json_data)
+                    result = json_data if skip_validation else validate_reply(response_format, json_data)
                 else:
                     result = content
 

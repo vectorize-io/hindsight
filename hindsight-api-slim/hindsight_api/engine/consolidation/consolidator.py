@@ -63,7 +63,7 @@ from ..llm_trace import (
     set_trace_context,
     trace_context_of,
 )
-from ..llm_wrapper import reask_messages, sanitize_llm_output
+from ..llm_wrapper import reask_messages, sanitize_llm_output, validate_reply
 from ..memories import StoredMemory, get_memories
 from ..remote_retry import is_transient_remote_error, status_code_of
 from ..response_models import Budget
@@ -4011,7 +4011,7 @@ async def _call_with_one_reask(
     first = (await llm_config.call(**call_kwargs, skip_validation=True)).content
     try:
         # A provider (or test double) may have built the answer already.
-        answer = first if isinstance(first, _FactBatchResponse) else response_model.model_validate(first)
+        answer = first if isinstance(first, _FactBatchResponse) else validate_reply(response_model, first)
     except ValidationError as exc:
         errors = "\n".join(f"- {'.'.join(map(str, e['loc'])) or '(top level)'}: {e['msg']}" for e in exc.errors()[:10])
         why = "it did not match the schema"
