@@ -9,25 +9,13 @@ names must survive the serialization into the tool result the agent reads.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from hindsight_api.engine.reflect.tools import tool_recall, tool_search_observations
 from hindsight_api.engine.response_models import MemoryFact, RecallResult
-
-
-@dataclass
-class _FakeRequestContext:
-    """Dataclass stand-in matching the fields used by ``dataclasses.replace``."""
-
-    api_key: str | None = None
-    api_key_id: str | None = None
-    tenant_id: str | None = None
-    internal: bool = False
-    mcp_authenticated: bool = False
-    user_initiated: bool = False
+from hindsight_api.models import RequestContext
 
 
 def _fact_with_entities() -> MemoryFact:
@@ -50,7 +38,7 @@ class TestReflectRecallRequestsEntities:
     async def test_recall_passes_include_entities(self):
         engine = _mock_engine()
 
-        await tool_recall(engine, "bank-1", "query", _FakeRequestContext())
+        await tool_recall(engine, "bank-1", "query", RequestContext())
 
         assert engine.recall_async.call_args.kwargs["include_entities"] is True
 
@@ -58,7 +46,7 @@ class TestReflectRecallRequestsEntities:
     async def test_search_observations_passes_include_entities(self):
         engine = _mock_engine()
 
-        await tool_search_observations(engine, "bank-1", "query", _FakeRequestContext())
+        await tool_search_observations(engine, "bank-1", "query", RequestContext())
 
         assert engine.recall_async.call_args.kwargs["include_entities"] is True
 
@@ -68,7 +56,7 @@ class TestReflectRecallRequestsEntities:
         trimming): the canonical names land in the payload the agent reads."""
         engine = _mock_engine(results=[_fact_with_entities()])
 
-        result = await tool_recall(engine, "bank-1", "query", _FakeRequestContext())
+        result = await tool_recall(engine, "bank-1", "query", RequestContext())
 
         assert result["memories"][0]["entities"] == ["Robert Smith"]
 
@@ -76,6 +64,6 @@ class TestReflectRecallRequestsEntities:
     async def test_observation_entity_names_reach_the_agent(self):
         engine = _mock_engine(results=[_fact_with_entities()])
 
-        result = await tool_search_observations(engine, "bank-1", "query", _FakeRequestContext())
+        result = await tool_search_observations(engine, "bank-1", "query", RequestContext())
 
         assert result["observations"][0]["entities"] == ["Robert Smith"]
