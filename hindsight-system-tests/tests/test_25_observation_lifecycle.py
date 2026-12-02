@@ -45,6 +45,14 @@ async def observed_bank(client, llm, bank_id, settled) -> str:
     return bank_id
 
 
+def _rebuild_keeps_nothing(llm) -> None:
+    """Clearing requeues the facts, and the server's reconcile job may run a pass on
+    them at any moment. Answer that pass with nothing kept, so the cleared layer stays
+    empty whether or not the pass lands before the test reads the bank (#7147)."""
+    llm.reset()
+    llm.on_step("consolidate").returns(consolidation())
+
+
 async def test_the_starting_point(client, observed_bank):
     observations, raw = await _split(client, observed_bank)
 
@@ -52,9 +60,10 @@ async def test_the_starting_point(client, observed_bank):
     assert raw == sorted([BERLIN, LEASE])
 
 
-async def test_clearing_observations_leaves_every_fact_behind(client, observed_bank, settled):
+async def test_clearing_observations_leaves_every_fact_behind(client, llm, observed_bank, settled):
     """The layer is derived, so it must be safe to throw away and rebuild. That
     is only true if clearing it cannot reach the facts underneath."""
+    _rebuild_keeps_nothing(llm)
     result = await client.banks.clear_observations(observed_bank)
     await settled(observed_bank)
 
@@ -66,7 +75,8 @@ async def test_clearing_observations_leaves_every_fact_behind(client, observed_b
     assert raw == sorted([BERLIN, LEASE]), "clearing the derived layer must not touch the source facts"
 
 
-async def test_a_cleared_observation_stops_answering_recalls(client, observed_bank, settled):
+async def test_a_cleared_observation_stops_answering_recalls(client, llm, observed_bank, settled):
+    _rebuild_keeps_nothing(llm)
     await client.banks.clear_observations(observed_bank)
     await settled(observed_bank)
 

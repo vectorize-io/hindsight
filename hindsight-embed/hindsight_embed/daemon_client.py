@@ -30,7 +30,8 @@ CLI_INSTALLER_URL = CLI_INSTALLER_URLS[0]
 
 def cli_installer_command(urls: tuple[str, ...] = CLI_INSTALLER_URLS) -> str:
     """Shell command that downloads the installer from the first URL that answers and runs it."""
-    download = " || ".join(f"curl -fsSL {url}" for url in urls)
+    # --retry rides out a brief outage: curl retries timeouts and 408/429/5xx answers with backoff.
+    download = " || ".join(f"curl -fsSL --retry 3 {url}" for url in urls)
     return f"({download}) | bash"
 
 

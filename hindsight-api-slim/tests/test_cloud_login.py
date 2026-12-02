@@ -219,15 +219,14 @@ def test_login_shows_the_new_key_and_how_to_use_it(home):
 
 
 async def test_signed_in_page_names_the_org_safely():
-    port = cloud_auth._free_port()
-    wait = await cloud_auth._start_callback_listener(port, "s", timeout=10)
+    listener = await cloud_auth._start_callback_listener(0, "s", timeout=10)
     params = {"state": "s", "key": "hsk_k", "org_name": "<script>x</script> Co"}
     async with (
         aiohttp.ClientSession() as session,
-        session.get(f"http://127.0.0.1:{port}/callback", params=params) as response,
+        session.get(f"http://127.0.0.1:{listener.port}/callback", params=params) as response,
     ):
         page = await response.text()
-    await wait()
+    await listener.wait()
     assert "Signed in to &lt;script&gt;x&lt;/script&gt; Co" in page
     assert "<script>" not in page
     assert 'src="data:image/png;base64,' in page  # no second request: the listener is gone by then

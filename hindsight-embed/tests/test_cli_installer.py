@@ -1,8 +1,10 @@
 """The CLI installer is fetched from its current address, falling back to the previous one."""
 
+import http.server
 import shutil
 import subprocess
 import sys
+import threading
 
 import pytest
 
@@ -47,3 +49,29 @@ def test_uses_the_first_address_when_it_answers(tmp_path):
 def test_fails_when_no_address_answers(tmp_path):
     result = _run((f"file://{tmp_path}/missing-1", f"file://{tmp_path}/missing-2"))
     assert result.stdout == ""
+
+
+@needs_bash
+def test_retries_a_transient_server_error():
+    hits = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            hits.append(self.path)
+            body = b"echo recovered\n"
+            self.send_response(503 if len(hits) == 1 else 200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        result = _run((f"http://127.0.0.1:{server.server_port}/get-cli",))
+    finally:
+        server.shutdown()
+    assert result.stdout.strip() == "recovered"
+    assert len(hits) == 2

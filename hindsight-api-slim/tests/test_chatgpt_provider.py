@@ -12,7 +12,6 @@ import asyncio
 import base64
 import hashlib
 import json
-import socket
 import stat
 import time
 from datetime import UTC, datetime, timedelta
@@ -78,12 +77,6 @@ def _write(home: Path, cred: dict[str, Any]) -> Path:
     path = home / auth.CREDENTIAL_FILE
     auth.write_credential(path, auth.ChatGPTCredential.model_validate(cred))
     return path
-
-
-def _free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
 
 
 @pytest.fixture
@@ -318,7 +311,6 @@ async def _drive_login(
     """
     key, jwks = rsa_jwks
     seen: dict[str, Any] = {"printed": [], "stray_statuses": []}
-    port = _free_port()
     async with stub_server(_issuer_handler(key, jwks, seen, scope=scope)) as base:
         point_auth_at(base)
 
@@ -341,7 +333,7 @@ async def _drive_login(
 
         credential = await auth.login(
             tmp_path,
-            port=port,
+            port=0,  # any free port; the redirect URI carries the bound one
             open_browser=browser,
             out=seen["printed"].append,
             enable_plan_usage=enable_plan_usage,
@@ -380,7 +372,6 @@ async def test_login_registers_exchanges_and_saves(tmp_path, point_auth_at, rsa_
 
 async def test_login_keeps_issued_client_id_when_exchange_fails(tmp_path, point_auth_at, rsa_jwks):
     """A failed first registration must not leave the next login registering a second client."""
-    port = _free_port()
 
     async def handler(request: web.Request) -> web.StreamResponse:
         return web.json_response({"error": "invalid_grant"}, status=400)
@@ -402,7 +393,7 @@ async def test_login_keeps_issued_client_id_when_exchange_fails(tmp_path, point_
             return True
 
         with pytest.raises(auth.ChatGPTAuthError, match="Code exchange failed"):
-            await auth.login(tmp_path, port=port, open_browser=browser, out=lambda _line: None)
+            await auth.login(tmp_path, port=0, open_browser=browser, out=lambda _line: None)
         await task["t"]
     stored = auth.read_credential(tmp_path / auth.CREDENTIAL_FILE)
     assert stored.client_id == ISSUED_CLIENT_ID and not stored.is_active
@@ -1031,10 +1022,11 @@ async def test_stray_callbacks_do_not_abort_pending_login(tmp_path, point_auth_a
     [({"code": "c"}, "Sign-in received"), ({"error": "access_denied"}, "Sign-in not completed")],
 )
 async def test_callback_page_is_self_contained_html(query, heading):
-    port = _free_port()
-    wait = await auth._start_callback_listener(port, timeout=5, expected_state="s1")
+    listener = await auth._start_callback_listener(0, timeout=5, expected_state="s1")
     async with aiohttp.ClientSession() as session:
-        async with session.get(f"http://127.0.0.1:{port}{auth.CALLBACK_PATH}", params={**query, "state": "s1"}) as resp:
+        async with session.get(
+            f"http://127.0.0.1:{listener.port}{auth.CALLBACK_PATH}", params={**query, "state": "s1"}
+        ) as resp:
             page = await resp.text()
             assert resp.status == 200
             assert resp.content_type == "text/html"
@@ -1042,7 +1034,7 @@ async def test_callback_page_is_self_contained_html(query, heading):
             assert resp.headers["Referrer-Policy"] == "no-referrer"
     assert heading in page
     assert "http" not in page  # nothing loaded from elsewhere
-    assert (await wait())["state"] == "s1"
+    assert (await listener.wait())["state"] == "s1"
 
 
 def test_parse_callback_rejects_non_ascii_state_without_type_error():
