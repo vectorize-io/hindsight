@@ -873,8 +873,9 @@ async def test_unsupported_capability_is_not_retried(make_llm):
     assert len(upstream.requests) == 1
 
 
-async def test_usage_unavailable_in_stream_retries(make_llm):
-    upstream = _Upstream([(200, _failed("subscription_sharing_usage_unavailable")), (200, _completed())])
+@pytest.mark.parametrize("code", ["subscription_sharing_usage_unavailable", "server_is_overloaded"])
+async def test_transient_stream_failure_retries(make_llm, code):
+    upstream = _Upstream([(200, _failed(code)), (200, _completed())])
     llm = await make_llm(upstream)
     result = await llm.call(messages=[{"role": "user", "content": "hi"}], max_retries=2, initial_backoff=0.01)
     assert result.content == "hello"

@@ -88,6 +88,7 @@ _TRANSIENT_STREAM_CODES = frozenset(
         "subscription_sharing_usage_unavailable",
         "subscription_sharing_user_unavailable",
         "server_error",
+        "server_is_overloaded",
         "rate_limit_exceeded",
     }
 )
