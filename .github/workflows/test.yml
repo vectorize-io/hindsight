@@ -1424,12 +1424,23 @@ jobs:
     - name: Install dependencies
       run: npm ci --workspace=hindsight-docs
 
-    # Include the unreleased docs/ tree too: without it CI only builds the released
-    # snapshots, and a broken page under docs/ would surface only at release time.
+    # Exit 13 is Node saying the build's top-level await never settled: the
+    # Rspack compiler dropped its callback a few seconds in, printing nothing
+    # (#7078). It is not our pages, and a rerun passes, so say what happened and
+    # build once more. Any other failure fails right away.
     - name: Build docs
-      run: npm run build --workspace=hindsight-docs
+      run: |
+        npm run build --workspace=hindsight-docs && exit 0 || code=$?
+        [ "$code" -eq 13 ] || exit "$code"
+        echo "::warning::Docusaurus build exited 13 with no error (the bundler never answered, #7078); building once more"
+        npm run build --workspace=hindsight-docs
       env:
+        # Include the unreleased docs/ tree too: without it CI only builds the released
+        # snapshots, and a broken page under docs/ would surface only at release time.
         INCLUDE_CURRENT_VERSION: 'true'
+        # Rspack's experimental disk cache starts cold here and is thrown away
+        # with the runner, so it saves nothing; off, it is one suspect less for #7078.
+        DOCUSAURUS_NO_PERSISTENT_CACHE: 'true'
 
   test-rust-cli:
     needs: [detect-changes]
