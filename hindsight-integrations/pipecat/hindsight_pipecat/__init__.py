@@ -32,9 +32,8 @@ from .config import (
     reset_config,
 )
 from .errors import HindsightPipecatError
+from .memory import _VERSION as __version__
 from .memory import HindsightMemoryService
-
-__version__ = "0.1.0"
 
 __all__ = [
     "configure",

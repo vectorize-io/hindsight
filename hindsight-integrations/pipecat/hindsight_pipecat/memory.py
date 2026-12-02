@@ -10,7 +10,8 @@ Placement::
 On each turn the service:
 1. Retains any new complete user+assistant turn pairs (fire-and-forget).
 2. Recalls relevant memories for the current user query.
-3. Injects recalled memories as a system message into the LLM context.
+3. Puts recalled memories in a system message just before that query,
+   replacing (or, when nothing was recalled, removing) the previous turn's.
 """
 
 from __future__ import annotations
@@ -36,6 +37,24 @@ except metadata.PackageNotFoundError:
 _USER_AGENT = f"hindsight-pipecat/{_VERSION}"
 
 _MEMORY_MARKER = "<hindsight_memories>"
+_MEMORY_END = "</hindsight_memories>"
+
+
+def _is_memory_block(msg: Any) -> bool:
+    """True for the system message this service wrote, and nothing else.
+
+    Matches the whole wrapper so a user's own system prompt that merely
+    mentions ``<hindsight_memories>`` is never replaced or removed.
+    """
+    if not isinstance(msg, dict) or msg.get("role") != "system":
+        return False
+    content = msg.get("content")
+    return isinstance(content, str) and content.startswith(f"{_MEMORY_MARKER}\n") and content.endswith(_MEMORY_END)
+
+
+def _role(msg: Any) -> str | None:
+    """Role of a standard message; None for ``LLMSpecificMessage`` and other non-dicts."""
+    return msg.get("role") if isinstance(msg, dict) else None
 
 
 def _resolve_client(
@@ -83,8 +102,11 @@ class HindsightMemoryService(FrameProcessor):
     1. Retains any new complete user+assistant pairs from prior turns
        (non-blocking, fire-and-forget).
     2. Recalls relevant memories using the latest user message as the query.
-    3. Injects memories as a ``<hindsight_memories>`` system message into
-       the LLM context before forwarding it downstream.
+    3. Puts memories in a ``<hindsight_memories>`` system message right
+       before the latest user message, replacing the previous turn's block, or
+       removing it when this turn recalled nothing. The context's own leading
+       system prompt stays first, so LLM adapters that lift ``messages[0]``
+       into the system instruction (Anthropic, Gemini, ...) still find it.
 
     Args:
         bank_id: Hindsight memory bank to read from and write to.
@@ -92,7 +114,9 @@ class HindsightMemoryService(FrameProcessor):
         hindsight_api_url: API URL (used if no client provided).
         api_key: API key (used if no client provided).
         recall_budget: Recall budget level — ``"low"``, ``"mid"``, ``"high"``.
-        recall_max_tokens: Maximum tokens for recall results.
+            Defaults to the ``configure()`` value, else ``"mid"``.
+        recall_max_tokens: Maximum tokens for recall results. Defaults to the
+            ``configure()`` value, else 4096.
         enable_recall: Inject recalled memories before each LLM call.
         enable_retain: Store conversation turns after each exchange.
         memory_prefix: Text prepended to the recalled memory block.
@@ -105,8 +129,8 @@ class HindsightMemoryService(FrameProcessor):
         client: Hindsight | None = None,
         hindsight_api_url: str | None = None,
         api_key: str | None = None,
-        recall_budget: str = "mid",
-        recall_max_tokens: int = 4096,
+        recall_budget: str | None = None,
+        recall_max_tokens: int | None = None,
         enable_recall: bool = True,
         enable_retain: bool = True,
         memory_prefix: str = "Relevant memories from past conversations:\n",
@@ -121,9 +145,11 @@ class HindsightMemoryService(FrameProcessor):
         self._enable_recall = enable_recall
         self._enable_retain = enable_retain
         self._memory_prefix = memory_prefix
-        # Track how many messages have already been retained.
-        # Messages are stored as a flat list; complete turns are user+assistant pairs.
+        # How many conversation messages (memory blocks excluded) have already
+        # been scanned for user+assistant pairs to retain.
         self._last_retained_count: int = 0
+        # Strong references, so fire-and-forget retains are not garbage-collected mid-flight.
+        self._retain_tasks: set[asyncio.Task[None]] = set()
 
     async def process_frame(self, frame: Frame, direction: FrameDirection) -> None:
         await super().process_frame(frame, direction)
@@ -134,50 +160,48 @@ class HindsightMemoryService(FrameProcessor):
             await self.push_frame(frame, direction)
 
     async def _handle_context_frame(self, frame: LLMContextFrame) -> None:
-        messages: list[dict[str, Any]] = frame.context.messages or []
+        messages: list[Any] = frame.context.messages
 
         # 1. Retain any new complete turns (user+assistant pairs) non-blockingly.
         if self._enable_retain:
             pairs = self._extract_new_turn_pairs(messages)
             for pair_content in pairs:
-                asyncio.create_task(self._retain(pair_content))
+                task = asyncio.create_task(self._retain(pair_content))
+                self._retain_tasks.add(task)
+                task.add_done_callback(self._retain_tasks.discard)
 
-        # 2. Recall relevant memories for the current user query.
+        # 2. Recall for the current user query. The block always reflects this
+        #    turn: an empty or failed recall removes the previous turn's block.
         if self._enable_recall:
             query = self._extract_last_user_message(messages)
-            if query:
-                memories = await self._recall(query)
-                if memories:
-                    self._inject_memories(frame.context, memories)
+            memories = await self._recall(query) if query else None
+            self._set_memories(messages, memories)
 
         await self.push_frame(frame, FrameDirection.DOWNSTREAM)
 
-    def _extract_last_user_message(self, messages: list[dict[str, Any]]) -> str | None:
-        """Return the content of the last user message, or None."""
+    def _extract_last_user_message(self, messages: list[Any]) -> str | None:
+        """Return the text of the last user message (text parts joined), or None."""
         for msg in reversed(messages):
-            if msg.get("role") == "user":
-                content = msg.get("content", "")
-                if isinstance(content, str):
-                    return content
-                # Multimodal content is a list of parts; extract text parts.
-                if isinstance(content, list):
-                    texts = [p.get("text", "") for p in content if p.get("type") == "text"]
-                    return " ".join(texts) if texts else None
+            if _role(msg) == "user":
+                return self._extract_content_text(msg) or None
         return None
 
-    def _extract_new_turn_pairs(self, messages: list[dict[str, Any]]) -> list[str]:
+    def _extract_new_turn_pairs(self, messages: list[Any]) -> list[str]:
         """Return formatted strings for any new complete user+assistant turn pairs.
 
         A complete pair is a user message immediately followed by an assistant
         message. Updates ``_last_retained_count`` to skip already-retained pairs.
         """
+        # Skip our own memory block: it is added and removed between turns,
+        # which would otherwise shift the saved position.
+        messages = [m for m in messages if not _is_memory_block(m)]
         pairs: list[str] = []
         i = self._last_retained_count
 
         while i < len(messages) - 1:
             msg = messages[i]
             next_msg = messages[i + 1]
-            if msg.get("role") == "user" and next_msg.get("role") == "assistant":
+            if _role(msg) == "user" and _role(next_msg) == "assistant":
                 user_text = self._extract_content_text(msg)
                 assistant_text = self._extract_content_text(next_msg)
                 if user_text and assistant_text:
@@ -189,29 +213,37 @@ class HindsightMemoryService(FrameProcessor):
 
         return pairs
 
-    def _extract_content_text(self, msg: dict[str, Any]) -> str:
+    def _extract_content_text(self, msg: Any) -> str:
         """Extract plain text from a message content field."""
-        content = msg.get("content", "")
+        content = msg.get("content", "") if isinstance(msg, dict) else ""
         if isinstance(content, str):
             return content
         if isinstance(content, list):
-            texts = [p.get("text", "") for p in content if p.get("type") == "text"]
+            texts = [p.get("text", "") for p in content if isinstance(p, dict) and p.get("type") == "text"]
             return " ".join(texts)
         return ""
 
-    def _inject_memories(self, context: Any, memories: str) -> None:
-        """Inject memories as a system message, replacing any prior memory injection."""
-        messages: list[dict[str, Any]] = context.messages or []
-        memory_block = f"{_MEMORY_MARKER}\n{memories}\n</hindsight_memories>"
+    def _set_memories(self, messages: list[Any], memories: str | None) -> None:
+        """Replace this service's memory block, or drop it when ``memories`` is None.
 
-        # Replace existing memory system message if present.
-        for i, msg in enumerate(messages):
-            if msg.get("role") == "system" and _MEMORY_MARKER in msg.get("content", ""):
-                messages[i] = {"role": "system", "content": memory_block}
-                return
+        Edits ``messages`` (the live context list) in place. The new block goes
+        right before the latest user message, never at position 0.
 
-        # Prepend a new system message.
-        messages.insert(0, {"role": "system", "content": memory_block})
+        Before 0.1.3 the block was prepended at position 0 and only replaced
+        when a recall returned something. Pipecat's Anthropic/Gemini adapters
+        lift ``messages[0]`` into the system instruction, so the block displaced
+        the app's own system prompt (and was discarded outright when the LLM
+        service sets ``system_instruction``); and an empty recall left the
+        previous turn's memories in place (#7050).
+        """
+        messages[:] = [m for m in messages if not _is_memory_block(m)]
+        if not memories:
+            return
+        at = next(
+            (i for i in range(len(messages) - 1, -1, -1) if _role(messages[i]) == "user"),
+            len(messages),
+        )
+        messages.insert(at, {"role": "system", "content": f"{_MEMORY_MARKER}\n{memories}\n{_MEMORY_END}"})
 
     async def _recall(self, query: str) -> str | None:
         """Call Hindsight recall and return a formatted string of memories, or None."""

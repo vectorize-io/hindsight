@@ -69,7 +69,7 @@ New turn starts
 On each `OpenAILLMContextFrame`:
 
 1. **Retain** — any new complete user+assistant turn pairs are sent to Hindsight asynchronously (non-blocking)
-2. **Recall** — the latest user message is used as the search query; results are injected as a system message before the LLM sees the context
+2. **Recall** — the latest user message is used as the search query; results go in a `<hindsight_memories>` system message just before that user message, replacing the previous turn's block (or removing it when nothing was recalled). Your own system prompt stays first, so it still reaches the LLM as its system instruction
 3. **Forward** — the enriched context frame is pushed downstream
 
 Memory accumulates across calls. By the third or fourth turn, recall starts surfacing useful context that the pipeline didn't have to re-establish.
