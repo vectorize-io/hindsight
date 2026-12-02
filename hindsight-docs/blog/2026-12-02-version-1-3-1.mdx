@@ -105,12 +105,13 @@ Retain splits long content into chunks and extracts facts from each one. A chunk
 
 **Reliability**
 
-- **Consolidation**: provider outages are retried later instead of marking facts as failed; no more stalls with Ollama; liveness checks no longer take row locks; failed-fact recovery works in batches on large banks; pages citing memories deleted mid-run are refreshed.
+- **Consolidation**: provider outages are retried later instead of marking facts as failed, up to `HINDSIGHT_API_CONSOLIDATION_MAX_OUTAGE_RETRIES` times per fact (default 5) so one bad fact can't hold a bank back; no more stalls with Ollama; liveness checks no longer take row locks; failed-fact recovery works in batches on large banks; pages citing memories deleted mid-run are refreshed.
 - **Retain**: tags from fact filtering survive a re-retain; every chunk of a split memory keeps its role and timestamp; failed requests no longer write memory text to logs.
 - **Restore and import**: a retried restore only deletes its own bank; imports tell apart documents with no chunks from documents whose chunks are missing, and use fewer database connections.
-- **Providers**: works with OpenAI client 3.x; LLM failover waits for the earliest provider reset; empty LLM replies fall back to the backup model; Groq tool calls parse instead of retrying; OpenRouter requests carry Hindsight attribution headers.
+- **Providers**: works with OpenAI client 3.x; LLM failover waits for the earliest provider reset; empty LLM replies fall back to the backup model; Groq tool calls parse instead of retrying; OpenRouter requests carry Hindsight attribution headers; ChatGPT retries when its servers are overloaded.
 - **Workers**: a clean shutdown no longer uses up a retry; failed startup stops the embedded PostgreSQL it launched.
 - **Extensions**: attributes an extension sets on a request are no longer dropped.
+- **MCP**: a bank's MCP instructions reach clients again on FastMCP 4 and MCP SDK 2.
 - **Embedded and Windows**: the embedded CLI installs on Windows; secret and profile files are written owner-only.
 - **Media**: audio and video ingestion works with PyAV 19, and the dependency moved off a yanked version with a memory-safety issue.
 - **New address**: the docs and web links now live at hindsight.ai.
