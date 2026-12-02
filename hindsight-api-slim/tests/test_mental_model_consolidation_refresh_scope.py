@@ -14,6 +14,7 @@ and refresh submission is monkeypatched.
 
 import json
 import uuid
+from typing import Any
 
 import pytest
 
@@ -143,6 +144,34 @@ async def test_tag_groups_model_skipped_when_only_untagged_consolidated(
     )
 
     assert mm_id not in submitted
+
+
+@pytest.mark.asyncio
+@pytest.mark.memory_backend_incompatible
+async def test_null_tag_groups_model_not_a_candidate_for_untagged_run(
+    memory: MemoryEngine, request_context, monkeypatch
+):
+    """POST /mental-models stores ``"tag_groups": null``. That means no groups, so a
+    tagged model must not even reach the staleness check after an untagged-only run (#7156)."""
+    bank = await _make_bank(memory, request_context)
+    async with memory._pool.acquire() as conn:
+        mm_id = await _insert_mm(conn, bank, tags=["alpha"], trigger_extra={"tag_groups": None})
+        await _insert_fact(conn, bank)
+
+    checked: list[str] = []
+    real_is_stale = memory.compute_mental_model_is_stale
+
+    async def _spy(conn: Any, bank_id: str, row: Any) -> bool:
+        checked.append(row["id"])
+        return await real_is_stale(conn, bank_id, row)
+
+    monkeypatch.setattr(memory, "compute_mental_model_is_stale", _spy)
+    _patch_submit(memory, monkeypatch)
+    await _trigger_mental_model_refreshes(
+        memory_engine=memory, bank_id=bank, request_context=request_context, consolidated_tags=None
+    )
+
+    assert mm_id not in checked
 
 
 @pytest.mark.asyncio
