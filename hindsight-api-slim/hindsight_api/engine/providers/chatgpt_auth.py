@@ -628,10 +628,14 @@ def _callback_page(*, ok: bool, heading: str, body: str) -> str:
     )
 
 
-async def _start_callback_listener(
-    port: int, timeout: float, expected_state: str
-) -> Callable[[], Awaitable[dict[str, str]]]:
-    """Start the loopback listener on 127.0.0.1; return a waiter for the callback query.
+@dataclass(frozen=True)
+class _CallbackListener:
+    port: int  # the bound port, so ``port=0`` (any free port) works
+    wait: Callable[[], Awaitable[dict[str, str]]]
+
+
+async def _start_callback_listener(port: int, timeout: float, expected_state: str) -> _CallbackListener:
+    """Start the loopback listener on 127.0.0.1; return its port and a waiter for the callback query.
 
     Only a request carrying this attempt's ``state`` completes the wait, so a stray
     or forged request to the port cannot abort a pending sign-in.
@@ -676,7 +680,7 @@ async def _start_callback_listener(
         finally:
             await runner.cleanup()
 
-    return wait
+    return _CallbackListener(port=runner.addresses[0][1], wait=wait)
 
 
 async def login(
@@ -704,7 +708,8 @@ async def login(
     client_id = existing.client_id or DYNAMIC_CLIENT_ID
     pkce = new_pkce()
     state, nonce = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
-    redirect_uri = redirect_uri_for(port)
+    listener = await _start_callback_listener(port, _LOGIN_TIMEOUT_SECONDS, state)
+    redirect_uri = redirect_uri_for(listener.port)
     declined_before = bool(existing.client_id and existing.scopes and not existing.has_plan_scope)
 
     def authorize_url(id_token_hint: str | None) -> str:
@@ -720,13 +725,12 @@ async def login(
             prompt="consent" if (enable_plan_usage or declined_before) and client_id != DYNAMIC_CLIENT_ID else None,
         )
 
-    wait = await _start_callback_listener(port, _LOGIN_TIMEOUT_SECONDS, state)
     if open_browser is None or not open_browser(authorize_url(existing.id_token)):
         out(f"Open this URL in a browser on this machine to continue:\n\n{authorize_url(None)}\n")
     else:
         out("Opened your browser to sign in with ChatGPT. Waiting for the callback...")
     try:
-        query = await wait()
+        query = await listener.wait()
     except TimeoutError:
         raise ChatGPTAuthError("Timed out waiting for the browser sign-in.") from None
 

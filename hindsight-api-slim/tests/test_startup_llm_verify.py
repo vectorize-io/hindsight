@@ -78,12 +78,16 @@ async def test_engine_starts_while_llm_backend_is_busy(
     pg0_db_url, embeddings, cross_encoder, query_analyzer, monkeypatch, caplog
 ):
     """The real startup path: a probe stuck behind a busy backend used to hold
-    initialize() for the whole model-init budget and then fail it."""
-    monkeypatch.setenv("HINDSIGHT_API_MODEL_INIT_TIMEOUT", "5")
+    initialize() for the whole model-init budget and then fail it.
+
+    The probe gives up after 0.1s (autouse fixture). The init budget is generous so
+    slow real init on a loaded runner fits, yet still far below the busy backend's
+    wait: a probe that blocked startup would exhaust it and fail initialize()."""
+    monkeypatch.setenv("HINDSIGHT_API_MODEL_INIT_TIMEOUT", "60")
     clear_config_cache()
 
     async def busy(self):
-        await asyncio.sleep(60)
+        await asyncio.sleep(3600)
 
     monkeypatch.setattr(LLMConfig, "verify_connection", busy)
     mem = MemoryEngine(

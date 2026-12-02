@@ -76,7 +76,7 @@ export HERMES_COMPAT_PROFILE="hermes-ci"
 # Hermes' installer and updater edit shell rc files and ~/.local/bin; give them
 # a throwaway HOME so a local run leaves the developer's machine alone. Every
 # other command keeps the real HOME, so the daemon reuses the uv / HuggingFace
-# caches and its logs land where the CI failure step looks
+# caches and its logs land where cleanup() prints them on failure
 # (~/.hindsight/profiles/hermes-ci*). The "hermes-ci" profile keeps it clear of
 # a developer's real "hermes" profile.
 INSTALL_HOME="$WORKDIR/home"
@@ -99,6 +99,14 @@ PYVENV
 cleanup() {
     local status=$?
     cd / || true
+    # A daemon that never came up says why only in these logs (#7172).
+    if [ "$status" != "0" ]; then
+        for log in "$HERMES_HOME/logs/hindsight-embed.log" "$HOME/.hindsight/profiles/$HERMES_COMPAT_PROFILE.log"; do
+            [ -f "$log" ] || continue
+            echo "--- tail of $log ---" >&2
+            tail -n 200 "$log" >&2
+        done
+    fi
     # Best-effort daemon stop so a failed run doesn't strand a pg0 instance.
     if [ -x "$HERMES" ]; then
         "$(hermes_python)" - <<'PYSTOP' || echo "  (daemon stop failed; it may still be running)" >&2

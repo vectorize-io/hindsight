@@ -18,6 +18,7 @@ import asyncio
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -90,10 +91,13 @@ class APIServer:
 
     def start(self):
         """Start the API server."""
+        # Run from outside the repo: the server loads the nearest .env above its working
+        # directory with override=True, so the repo-root .env CI writes (LLM_PROVIDER=openai)
+        # would silently replace the env passed here, e.g. LLM_PROVIDER=none (#7176).
         cmd = [
             "uv",
             "run",
-            "--directory",
+            "--project",
             str(API_PATH),
             "hindsight-api",
             "--host",
@@ -106,7 +110,7 @@ class APIServer:
         self.log_file = open(log_file, "w")
 
         self.process = subprocess.Popen(
-            cmd, env=self.env, stdout=self.log_file, stderr=subprocess.STDOUT
+            cmd, cwd=tempfile.gettempdir(), env=self.env, stdout=self.log_file, stderr=subprocess.STDOUT
         )
 
         # Wait for server to be ready

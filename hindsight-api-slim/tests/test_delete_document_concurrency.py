@@ -165,6 +165,24 @@ async def test_document_mutation_and_relink_preserve_queue(
     relinking, release = asyncio.Event(), asyncio.Event()
     ops_type = type(worker._backend.ops)
     original_finish = ops_type.finish_graph_maintenance_batch
+    original_claim = ops_type.claim_graph_maintenance_batch
+
+    async def claim_once(
+        ops: DataAccessOps,
+        conn: DatabaseConnection,
+        table: str,
+        bank_id: str,
+        limit: int,
+        claimed_at: datetime,
+        stale_before: datetime,
+    ) -> list[str]:
+        # End the pass after the paused batch. relink_pass loops until a claim
+        # comes back empty, so a second claim that ran after the mutation's
+        # commit would legitimately take b again and drain it, leaving the
+        # queue empty or not by scheduling alone (#6916, #7128).
+        if bank_id == bank and relinking.is_set():
+            return []
+        return await original_claim(ops, conn, table, bank_id, limit, claimed_at, stale_before)
 
     async def pause_finish(
         ops: DataAccessOps,
@@ -200,6 +218,7 @@ async def test_document_mutation_and_relink_preserve_queue(
                 )
 
     monkeypatch.setattr(ops_type, "finish_graph_maintenance_batch", pause_finish)
+    monkeypatch.setattr(ops_type, "claim_graph_maintenance_batch", claim_once)
     worker_task = asyncio.create_task(
         relink_pass(backend=worker._backend, fq_table=fq_store_table, bank_id=bank, config=None)
     )
@@ -238,6 +257,7 @@ async def test_document_mutation_and_relink_preserve_queue(
         )
         assert [row["unit_id"] for row in queued] == [units["b"]]
         monkeypatch.setattr(ops_type, "finish_graph_maintenance_batch", original_finish)
+        monkeypatch.setattr(ops_type, "claim_graph_maintenance_batch", original_claim)
         await relink_pass(backend=worker._backend, fq_table=fq_store_table, bank_id=bank, config=None)
         assert not await race.setup.fetchval(
             "SELECT EXISTS(SELECT 1 FROM graph_maintenance_queue WHERE bank_id=$1)",
