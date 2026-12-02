@@ -35,7 +35,10 @@
     "serialize-javascript": "^7.1.3",
     "tar": ">=7.5.18 <8.0.0",
     "tmp": "^0.2.6",
-    "yeoman-environment": "^6.0.1",
+    "yeoman-environment": {
+      ".": "^6.0.1",
+      "minimatch": ">=11.0.1 <12.0.0"
+    },
     "adm-zip": ">=0.6.1",
     "brace-expansion@^1.0.0": "^1.1.21",
     "brace-expansion@^2.0.0": "^2.1.7",
@@ -44,7 +47,40 @@
     "ip-address": ">=10.5.1 <11.0.0",
     "undici": ">=6.29.1 <7.0.0",
     "browserslist": ">=4.28.7 <5.0.0",
-    "simple-git": ">=4.0.1 <5.0.0"
+    "simple-git": ">=4.0.1 <5.0.0",
+    "@npmcli/arborist": {
+      "minimatch": ">=11.0.1 <12.0.0"
+    },
+    "@npmcli/map-workspaces": {
+      "minimatch": ">=11.0.1 <12.0.0"
+    },
+    "@npmcli/package-json": {
+      "minimatch": ">=11.0.1 <12.0.0"
+    },
+    "@oclif/core": {
+      "minimatch": ">=11.0.1 <12.0.0"
+    },
+    "@tufjs/models": {
+      "minimatch": ">=11.0.1 <12.0.0"
+    },
+    "@yeoman/conflicter": {
+      "minimatch": ">=11.0.1 <12.0.0"
+    },
+    "@yeoman/transform": {
+      "minimatch": ">=11.0.1 <12.0.0"
+    },
+    "archiver-utils": {
+      "minimatch": ">=11.0.1 <12.0.0"
+    },
+    "cacache": {
+      "minimatch": ">=11.0.1 <12.0.0"
+    },
+    "ignore-walk": {
+      "minimatch": ">=11.0.1 <12.0.0"
+    },
+    "mem-fs-editor": {
+      "minimatch": ">=11.0.1 <12.0.0"
+    }
   },
   "engines": {
     "node": ">=20",
