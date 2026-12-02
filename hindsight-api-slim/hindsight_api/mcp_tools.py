@@ -861,17 +861,18 @@ def register_mcp_tools(
 
 
 class BankServerInstructionsMiddleware(Middleware):
-    """Send the bank's ``mcp_server_instructions`` as the initialize response's instructions.
+    """Send the bank's ``mcp_server_instructions`` in the handshake response.
 
-    The MCP SDK builds a session's initialization options, instructions included,
-    when the session starts, and the initialize response is sent from them before
-    any middleware sees it. So the bank's text is written onto the session's options
-    here, before the handler runs. ``_init_options`` is private to the SDK's
-    ``ServerSession``; ``test_mcp_server_instructions.py`` drives a real initialize
-    so an SDK change that moves it fails there rather than silently sending nothing.
+    MCP SDK 2.x (FastMCP 4.x) sends whatever the middleware returns, for both
+    handshakes: ``initialize`` and the newer ``server/discover``. So the bank's text
+    is written onto the returned result.
 
-    The options are copied, not mutated: they may be shared, and one bank's text must
-    never reach another bank's session.
+    MCP SDK 1.x (FastMCP 3.x) sends the initialize response from the session's
+    options before the middleware gets the result back, so there the text is also
+    written onto a copy of those options (``_init_options``, private to the SDK).
+    Copied, not mutated: they may be shared, and one bank's text must never reach
+    another bank's session. ``test_mcp_server_instructions.py`` drives a real
+    handshake so an SDK change that breaks either path fails there.
     """
 
     def __init__(self, memory: MemoryEngine, config: MCPToolsConfig) -> None:
@@ -888,7 +889,20 @@ class BankServerInstructionsMiddleware(Middleware):
         options = getattr(session, "_init_options", None)
         if instructions and options is not None:
             session._init_options = options.model_copy(update={"instructions": instructions})
-        return await call_next(context)
+        result = await call_next(context)
+        if instructions and result is not None:
+            result = result.model_copy(update={"instructions": instructions})
+        return result
+
+    async def on_discover(self, context: MiddlewareContext[Any], call_next: CallNext[Any, Any]) -> Any:
+        # SDK 2.x only. The result may be a model or its serialized dict.
+        result = await call_next(context)
+        instructions = await self._bank_instructions()
+        if not instructions:
+            return result
+        if isinstance(result, dict):
+            return {**result, "instructions": instructions}
+        return result.model_copy(update={"instructions": instructions})
 
     async def _bank_instructions(self) -> str | None:
         bank_id = self._config.bank_id_resolver()
