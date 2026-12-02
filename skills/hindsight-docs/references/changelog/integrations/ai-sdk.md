@@ -8,6 +8,12 @@ import PageHero from '@site/src/components/PageHero';
 
 [← Vercel AI SDK integration](../../sdks/integrations/ai-sdk.md)
 
+## [0.5.3](https://github.com/vectorize-io/hindsight/tree/integrations/ai-sdk/v0.5.3)
+
+[Commits in this release →](https://github.com/vectorize-io/hindsight/commits/integrations/ai-sdk/v0.5.3)
+
+*This release contains internal maintenance and infrastructure changes only.*
+
 ## [0.5.2](https://github.com/vectorize-io/hindsight/tree/integrations/ai-sdk/v0.5.2)
 
 [Commits in this release →](https://github.com/vectorize-io/hindsight/commits/integrations/ai-sdk/v0.5.2)
