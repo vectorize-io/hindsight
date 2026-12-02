@@ -31,29 +31,40 @@ def _pg_schema_prefix() -> str:
     return f'"{schema}".' if schema else ""
 
 
+# The curation archive mirrors memory_units column for column (curation moves rows between them).
+_TABLES = ("memory_units", "invalidated_memory_units")
+
+
 def _pg_upgrade() -> None:
     schema = _pg_schema_prefix()
-    op.execute(f"ALTER TABLE {schema}memory_units ADD COLUMN IF NOT EXISTS consolidation_outage_failures INTEGER")
-    op.execute(
-        f"ALTER TABLE {schema}memory_units ADD COLUMN IF NOT EXISTS consolidation_outage_at TIMESTAMP WITH TIME ZONE"
-    )
+    for table in _TABLES:
+        op.execute(
+            f"ALTER TABLE {schema}{table} "
+            "ADD COLUMN IF NOT EXISTS consolidation_outage_failures INTEGER, "
+            "ADD COLUMN IF NOT EXISTS consolidation_outage_at TIMESTAMP WITH TIME ZONE"
+        )
 
 
 def _pg_downgrade() -> None:
     schema = _pg_schema_prefix()
-    op.execute(f"ALTER TABLE {schema}memory_units DROP COLUMN IF EXISTS consolidation_outage_failures")
-    op.execute(f"ALTER TABLE {schema}memory_units DROP COLUMN IF EXISTS consolidation_outage_at")
+    for table in _TABLES:
+        op.execute(
+            f"ALTER TABLE {schema}{table} "
+            "DROP COLUMN IF EXISTS consolidation_outage_failures, DROP COLUMN IF EXISTS consolidation_outage_at"
+        )
 
 
 def _oracle_upgrade() -> None:
-    op.execute(
-        "ALTER TABLE memory_units ADD (consolidation_outage_failures NUMBER(10), "
-        "consolidation_outage_at TIMESTAMP WITH TIME ZONE)"
-    )
+    for table in _TABLES:
+        op.execute(
+            f"ALTER TABLE {table} ADD (consolidation_outage_failures NUMBER(10), "
+            "consolidation_outage_at TIMESTAMP WITH TIME ZONE)"
+        )
 
 
 def _oracle_downgrade() -> None:
-    op.execute("ALTER TABLE memory_units DROP (consolidation_outage_failures, consolidation_outage_at)")
+    for table in _TABLES:
+        op.execute(f"ALTER TABLE {table} DROP (consolidation_outage_failures, consolidation_outage_at)")
 
 
 def upgrade() -> None:

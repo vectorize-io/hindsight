@@ -65,6 +65,7 @@ from ..llm_trace import (
 )
 from ..llm_wrapper import reask_messages, sanitize_llm_output, validate_reply
 from ..memories import StoredMemory, get_memories
+
 # Safe only while memory_engine imports consolidation inside functions, never at module level.
 from ..memory_engine import _CONSOLIDATION_RETRY_BACKOFF_MAX_SECONDS
 from ..remote_retry import is_transient_remote_error, status_code_of
