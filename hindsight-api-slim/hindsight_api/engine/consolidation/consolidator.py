@@ -2622,7 +2622,19 @@ async def _run_consolidation_job(
 # Those tagged models are excluded again since #4857: their refresh still *reads*
 # untagged memories, but staleness counts only writes carrying their tags, so an
 # untagged-only consolidation can never make them stale and asking would be wasted.
-_MM_SCOPE_REACHES_UNTAGGED = "((tags IS NULL OR tags = '{}') OR trigger ? 'tag_groups')"
+#
+# ``tag_groups`` counts only when it holds a list. POST /mental-models and bank
+# templates store ``"tag_groups": null`` (it means "no groups"), and the old
+# ``trigger ? 'tag_groups'`` key check made every such tagged model a candidate
+# after every untagged consolidation (#7156). Oracle keeps that key check: its SQL
+# translator rewrites ``?`` to ``JSON_EXISTS`` but has no form for the type check.
+# There a null still only costs the staleness check, which rejects the model.
+def _mm_scope_reaches_untagged() -> str:
+    if get_config().database_backend == "oracle":
+        tag_groups_set = "trigger ? 'tag_groups'"
+    else:
+        tag_groups_set = "jsonb_typeof(trigger->'tag_groups') = 'array'"
+    return f"((tags IS NULL OR tags = '{{}}') OR {tag_groups_set})"
 
 
 async def _trigger_mental_model_refreshes(
@@ -2670,7 +2682,7 @@ async def _trigger_mental_model_refreshes(
                   AND (trigger->>'refresh_after_consolidation')::boolean = true
                   AND (
                     (tags IS NOT NULL AND tags != '{{}}' AND tags && $2::varchar[])
-                    OR {_MM_SCOPE_REACHES_UNTAGGED}
+                    OR {_mm_scope_reaches_untagged()}
                   )
                 """,
                 bank_id,
@@ -2683,7 +2695,7 @@ async def _trigger_mental_model_refreshes(
                 FROM {fq_table("mental_models")}
                 WHERE bank_id = $1
                   AND (trigger->>'refresh_after_consolidation')::boolean = true
-                  AND {_MM_SCOPE_REACHES_UNTAGGED}
+                  AND {_mm_scope_reaches_untagged()}
                 """,
                 bank_id,
             )
