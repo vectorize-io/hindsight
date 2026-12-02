@@ -211,28 +211,6 @@ class HindsightCallback(CustomLogger):
                 logger.error(f"HTTP POST failed: {e}")
             raise HindsightError(f"Hindsight API request failed: {e}") from e
 
-    def _http_get(self, url: str, config: HindsightConfig) -> Optional[dict]:
-        """Make a synchronous HTTP GET request (sync hooks only).
-
-        Returns:
-            Response JSON dict, or None if 404 (not found).
-
-        Raises:
-            HindsightError: If the request fails for reasons other than 404.
-        """
-        try:
-            response = self._get_http_session().get(
-                url, headers=self._headers(config, json_body=False), timeout=_HTTP_TIMEOUT_SECONDS
-            )
-            if response.status_code == 404:
-                return None
-            response.raise_for_status()
-            return response.json()
-        except Exception as e:
-            if config.verbose:
-                logger.error(f"HTTP GET failed: {e}")
-            raise HindsightError(f"Hindsight API request failed: {e}") from e
-
     async def _ahttp_post(self, url: str, json_data: dict, config: HindsightConfig) -> dict:
         """Async HTTP POST on the running loop.
 
@@ -248,26 +226,6 @@ class HindsightCallback(CustomLogger):
         except Exception as e:
             if config.verbose:
                 logger.error(f"HTTP POST failed: {e}")
-            raise HindsightError(f"Hindsight API request failed: {e}") from e
-
-    async def _ahttp_get(self, url: str, config: HindsightConfig) -> Optional[dict]:
-        """Async HTTP GET on the running loop.
-
-        Returns:
-            Response JSON dict, or None if 404 (not found).
-
-        Raises:
-            HindsightError: If the request fails for reasons other than 404.
-        """
-        try:
-            async with self._get_aiohttp_session().get(url, headers=self._headers(config, json_body=False)) as response:
-                if response.status == 404:
-                    return None
-                response.raise_for_status()
-                return await response.json(content_type=None)
-        except Exception as e:
-            if config.verbose:
-                logger.error(f"HTTP GET failed: {e}")
             raise HindsightError(f"Hindsight API request failed: {e}") from e
 
     def _should_skip_model(self, model: str, config: HindsightConfig) -> bool:
@@ -708,30 +666,21 @@ class HindsightCallback(CustomLogger):
         return _StorePlan(bank_id=bank_id, new_conversation_text="\n\n".join(items), metadata=metadata)
 
     @staticmethod
-    def _document_url(plan: _StorePlan, settings: HindsightDefaults, config: HindsightConfig) -> str:
-        return f"{config.hindsight_api_url}/v1/default/banks/{plan.bank_id}/documents/{settings.effective_document_id}"
-
-    @staticmethod
     def _store_request(
         plan: _StorePlan,
         model: str,
         settings: HindsightDefaults,
         config: HindsightConfig,
-        existing_doc: Optional[dict],
     ) -> _HindsightRequest:
-        """Build the retain call, appending to the existing document's text when there is one."""
-        conversation_text = plan.new_conversation_text
-        if existing_doc and existing_doc.get("original_text"):
-            conversation_text = f"{existing_doc['original_text']}\n\n{plan.new_conversation_text}"
-            if config.verbose:
-                logger.debug(f"Appending to existing document: {settings.effective_document_id}")
-
+        """Build the retain call. With a session document, the server appends this turn to it."""
         item_data: Dict[str, Any] = {
-            "content": conversation_text,
+            "content": plan.new_conversation_text,
             "context": f"conversation:litellm:{model}",
             "metadata": plan.metadata,
             "document_id": settings.effective_document_id,  # Group by session/document
         }
+        if settings.effective_document_id:
+            item_data["update_mode"] = "append"
         if settings.tags:
             item_data["tags"] = settings.tags
 
@@ -757,17 +706,7 @@ class HindsightCallback(CustomLogger):
         if plan is None:
             return
 
-        # If document_id is set, fetch existing content and append
-        # This ensures the full conversation accumulates in one document
-        existing_doc = None
-        if settings.effective_document_id:
-            try:
-                existing_doc = self._http_get(self._document_url(plan, settings, config), config)
-            except Exception as e:
-                if config.verbose:
-                    logger.debug(f"No existing document found, creating new: {e}")
-
-        request = self._store_request(plan, model, settings, config, existing_doc)
+        request = self._store_request(plan, model, settings, config)
         try:
             self._http_post(request.url, request.body, config)
             if config.verbose:
@@ -794,15 +733,7 @@ class HindsightCallback(CustomLogger):
         if plan is None:
             return
 
-        existing_doc = None
-        if settings.effective_document_id:
-            try:
-                existing_doc = await self._ahttp_get(self._document_url(plan, settings, config), config)
-            except Exception as e:
-                if config.verbose:
-                    logger.debug(f"No existing document found, creating new: {e}")
-
-        request = self._store_request(plan, model, settings, config, existing_doc)
+        request = self._store_request(plan, model, settings, config)
         try:
             await self._ahttp_post(request.url, request.body, config)
             if config.verbose:

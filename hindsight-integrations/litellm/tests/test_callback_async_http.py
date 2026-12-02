@@ -5,6 +5,7 @@ stub is a real ``aiohttp.web`` server: requests, status handling and JSON
 parsing all go through the actual transport.
 """
 
+import asyncio
 import json
 from dataclasses import dataclass, field
 from types import SimpleNamespace
@@ -21,7 +22,6 @@ BANK = "bank-a"
 RECALL = ("POST", f"/v1/default/banks/{BANK}/memories/recall")
 REFLECT = ("POST", f"/v1/default/banks/{BANK}/reflect")
 RETAIN = ("POST", f"/v1/default/banks/{BANK}/memories")
-DOCUMENT = ("GET", f"/v1/default/banks/{BANK}/documents/sess-1")
 
 
 @dataclass
@@ -126,27 +126,45 @@ class TestAsyncSuccessEvent:
             "hindsight_session_id": "sess-1",
         }
 
-    async def test_appends_to_existing_document(self, hindsight, callback):
-        hindsight.routes[DOCUMENT] = (200, {"original_text": "USER: earlier"})
+    async def test_session_turn_is_appended_by_the_server(self, hindsight, callback):
+        # Only the new turn is sent; the server joins it onto the session document (#5378).
+        # Nothing is read first, so a failed read can no longer wipe earlier turns.
         hindsight.routes[RETAIN] = (200, {"success": True})
 
         await callback.async_log_success_event(self._kwargs(), _llm_response("Hi there"), 0.0, 1.0)
 
-        assert hindsight.calls() == [DOCUMENT, RETAIN]
-        item = hindsight.requests[1].body["items"][0]
-        assert item["content"] == "USER: earlier\n\nUSER: Hello\n\nASSISTANT: Hi there"
+        assert hindsight.calls() == [RETAIN]
+        item = hindsight.requests[0].body["items"][0]
+        assert item["content"] == "USER: Hello\n\nASSISTANT: Hi there"
+        assert item["update_mode"] == "append"
         assert item["document_id"] == "sess-1"
         assert item["metadata"]["source"] == "litellm"
-        assert hindsight.requests[1].headers["Authorization"] == "Bearer tok"
+        assert hindsight.requests[0].headers["Authorization"] == "Bearer tok"
 
-    async def test_missing_document_starts_a_new_one(self, hindsight, callback):
-        # DOCUMENT is not stubbed: the stub answers 404.
+    async def test_overlapping_stores_each_send_only_their_own_turn(self, hindsight, callback):
         hindsight.routes[RETAIN] = (200, {"success": True})
+        first = {**self._kwargs(), "messages": [{"role": "user", "content": "turn 1"}]}
+        second = {**self._kwargs(), "messages": [{"role": "user", "content": "turn 2"}]}
 
-        await callback.async_log_success_event(self._kwargs(), _llm_response("Hi there"), 0.0, 1.0)
+        await asyncio.gather(
+            callback.async_log_success_event(first, _llm_response("reply 1"), 0.0, 1.0),
+            callback.async_log_success_event(second, _llm_response("reply 2"), 0.0, 1.0),
+        )
 
-        assert hindsight.calls() == [DOCUMENT, RETAIN]
-        assert hindsight.requests[1].body["items"][0]["content"] == "USER: Hello\n\nASSISTANT: Hi there"
+        items = [r.body["items"][0] for r in hindsight.requests]
+        assert sorted(i["content"] for i in items) == [
+            "USER: turn 1\n\nASSISTANT: reply 1",
+            "USER: turn 2\n\nASSISTANT: reply 2",
+        ]
+        assert all(i["update_mode"] == "append" for i in items)
+
+    async def test_no_session_stores_without_update_mode(self, hindsight, callback):
+        hindsight.routes[RETAIN] = (200, {"success": True})
+        kwargs = {k: v for k, v in self._kwargs().items() if k != "hindsight_session_id"}
+
+        await callback.async_log_success_event(kwargs, _llm_response("Hi there"), 0.0, 1.0)
+
+        assert "update_mode" not in hindsight.requests[0].body["items"][0]
 
     async def test_store_failure_raises(self, hindsight, callback):
         hindsight.routes[RETAIN] = (503, {"detail": "unavailable"})
