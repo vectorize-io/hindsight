@@ -10,10 +10,11 @@ from hindsight_api.models import RequestContext
 
 
 def _authenticated() -> RequestContext:
-    ctx = RequestContext(api_key="k", api_key_id="key-1", tenant_id="t1", extra_headers={"x-a": "1"})
+    ctx = RequestContext(
+        api_key="k", api_key_id="key-1", tenant_id="t1", extra_headers={"x-a": "1"}, authenticated_schema="tenant_t1"
+    )
     # What a TenantExtension may attach during authentication: not a declared field.
     ctx.allowed_bank_ids = ["bank-a"]
-    ctx.authenticated_schema = "tenant_t1"
     return ctx
 
 
@@ -54,7 +55,7 @@ def test_no_request_context_is_copied_with_replace():
                 and getattr(node.func, "id", getattr(node.func, "attr", None)) == "replace"
                 and node.args
                 and isinstance(node.args[0], ast.Name)
-                and "context" in node.args[0].id
+                and ("context" in node.args[0].id or "ctx" in node.args[0].id)
             ):
                 offenders.append(f"{path.relative_to(root)}:{node.lineno}")
     assert offenders == []
