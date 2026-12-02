@@ -109,6 +109,10 @@ def test_ui_that_exits_fails_fast_with_the_log_tail(run_ui, monkeypatch):
 def test_ui_that_never_answers_hits_the_cap_and_is_terminated(run_ui, monkeypatch):
     monkeypatch.setattr(daemon_embed_manager, "UI_STARTUP_TIMEOUT", 2)
     monkeypatch.setattr(daemon_embed_manager, "UI_DOWNLOAD_HINT_AFTER", 0)
+    # The fake never answers, so skip the real probe: on Windows a refused loopback
+    # connect takes ~2s per address, which alone outran the 2s cap before the loop
+    # ever drew the hint.
+    monkeypatch.setattr(DaemonEmbedManager, "_reachable_ui_host", lambda *_args: None)
     result = run_ui("hang", 0)
     assert not result.ok
     assert "no answer after 2s" in result.output
