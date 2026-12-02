@@ -60,6 +60,8 @@ async def test_a_chunkless_document_sends_an_empty_body_part_ahead_of_its_facts(
 
     body = [p for p in parts if not p.facts]
     assert len(body) == 1, "the chunkless document's body part was not sent"
+    assert parts[0] is body[0], "the body part must reach the session before the facts"
+    assert len(parts) == 2
     assert body[0].document_id == "doc"
     assert body[0].chunk_offset == 0
     assert body[0].chunk_texts == []
