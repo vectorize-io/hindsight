@@ -10,7 +10,12 @@ BLUE='\033[0;34m'
 DIM='\033[2m'
 NC='\033[0m'
 
-ALL_INTEGRATIONS=("ag2" "agentcore" "agno" "ai-sdk" "autogen" "chat" "claude-agent-sdk" "claude-code" "cline" "cloudflare-oauth-proxy" "codex" "crewai" "cursor" "cursor-cli" "dify" "flowise" "gemini-spark" "google-adk" "haystack" "langgraph" "litellm" "llamaindex" "n8n" "nemoclaw" "obsidian" "omo" "openai-agents" "openclaw" "opencode" "paperclip" "pipecat" "pydantic-ai" "roo-code" "smolagents" "strands" "superagent" "vapi")
+# Same list the release script accepts, so the two never drift apart.
+ALL_INTEGRATIONS=($(sed -n 's/^VALID_INTEGRATIONS=(\(.*\))$/\1/p' scripts/release-integration.sh | tr -d '"'))
+if [ ${#ALL_INTEGRATIONS[@]} -eq 0 ]; then
+    echo -e "${RED}Could not read VALID_INTEGRATIONS from scripts/release-integration.sh${NC}"
+    exit 1
+fi
 
 usage() {
     echo "Usage: $0 [integration]"
