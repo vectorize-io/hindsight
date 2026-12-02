@@ -44,6 +44,7 @@ Low-level API access::
 """
 
 import warnings
+from typing import Any
 
 from hindsight_client_api.models.bank_profile_response import BankProfileResponse
 from hindsight_client_api.models.disposition_traits import DispositionTraits
@@ -167,14 +168,14 @@ def _warn_dict_access(key: str) -> None:
     )
 
 
-def _memory_unit_getitem(self, key: str):
+def _memory_unit_getitem(self: _MemoryUnitResponse, key: str) -> Any:
     _warn_dict_access(key)
     if key not in _MEMORY_UNIT_FIELD_BY_KEY:
         raise KeyError(key)
     return getattr(self, _MEMORY_UNIT_FIELD_BY_KEY[key])
 
 
-def _memory_unit_get(self, key: str, default=None):
+def _memory_unit_get(self: _MemoryUnitResponse, key: str, default: Any = None) -> Any:
     _warn_dict_access(key)
     if key not in _MEMORY_UNIT_FIELD_BY_KEY:
         return default
