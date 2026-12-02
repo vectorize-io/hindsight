@@ -495,6 +495,12 @@ class RetainDocumentPart:
     content_hash: str
     chunk_offset: int
     #: Empty on a facts-only part. A part never carries a PARTIAL chunk list for its offset.
+    #:
+    #: A document that has NO chunks at all (an imported document whose archive carries facts but
+    #: no chunk rows) is sent as a part at offset 0 with neither chunk texts nor facts, alongside the
+    #: parts carrying its facts. That empty part is how a store tells "this document has no chunks"
+    #: from "this document's chunks never arrived": it writes the facts of the first without a chunk
+    #: (as Postgres stores them, with no `chunk_id`), and may refuse facts in the second case.
     chunk_texts: list[str] = field(default_factory=list)
     facts: list["FactRecord"] = field(default_factory=list)
     tags: list[str] = field(default_factory=list)

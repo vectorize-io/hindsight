@@ -1906,7 +1906,9 @@ async def _write_document_to_store(
     try:
         # The document body rides the session, as it does on retain: a session owns the body and
         # commits it in the same entry as the facts. A store may write facts only once it holds
-        # their document's chunks, so a session handed facts alone can drop them.
+        # their document's chunks, so a session handed facts alone can drop them. Sent even when the
+        # archive has no chunks for the document: the empty part is what says it has none (see
+        # `RetainDocumentPart.chunk_texts`).
         await session.add(
             RetainDocumentPart(
                 document_id=target_id,
