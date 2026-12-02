@@ -8,15 +8,18 @@ so only a real handshake proves they reach the client.
 
 import uuid
 from contextlib import AsyncExitStack, asynccontextmanager
-from unittest.mock import patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
 import pytest
+from fastmcp.server.middleware import MiddlewareContext
+from mcp import types as mcp_types
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 from hindsight_api.api.mcp import MCPMiddleware, create_mcp_server
 from hindsight_api.config import MCP_SERVER_INSTRUCTIONS_MAX_CHARS
+from hindsight_api.mcp_tools import BankServerInstructionsMiddleware, MCPToolsConfig
 
 
 async def _not_found(scope, receive, send):
@@ -156,3 +159,64 @@ async def test_non_string_instructions_are_rejected(memory, request_context):
             await memory._config_resolver.update_bank_config(
                 bank_id, {"mcp_server_instructions": {"text": "not a string"}}, request_context
             )
+
+
+# MCP SDK 2.x (FastMCP 4.x) sends the result the middleware returns, for ``initialize``
+# and ``server/discover`` alike. The pinned SDK is 1.x, so the handshakes above never
+# reach that path; these drive the hooks directly (#7181).
+
+
+def _middleware(instructions: str | None) -> BankServerInstructionsMiddleware:
+    memory = MagicMock()
+    memory._config_resolver.get_bank_config = AsyncMock(return_value={"mcp_server_instructions": instructions})
+    return BankServerInstructionsMiddleware(memory, MCPToolsConfig(bank_id_resolver=lambda: "bank-a"))
+
+
+def _context(method: str) -> MiddlewareContext:
+    return MiddlewareContext(message=None, method=method, fastmcp_context=None)
+
+
+def _initialize_result() -> mcp_types.InitializeResult:
+    return mcp_types.InitializeResult(
+        protocolVersion="2025-06-18",
+        capabilities=mcp_types.ServerCapabilities(),
+        serverInfo=mcp_types.Implementation(name="hindsight-mcp-server", version="1"),
+    )
+
+
+@pytest.mark.asyncio
+async def test_initialize_result_returned_by_the_middleware_carries_the_instructions():
+    original = _initialize_result()
+    result = await _middleware("Read house-rules first.").on_initialize(
+        _context("initialize"), AsyncMock(return_value=original)
+    )
+
+    assert result.instructions == "Read house-rules first."
+    assert original.instructions is None  # copied, never mutated
+
+
+@pytest.mark.asyncio
+async def test_initialize_result_is_untouched_without_instructions():
+    original = _initialize_result()
+    result = await _middleware(None).on_initialize(_context("initialize"), AsyncMock(return_value=original))
+
+    assert result is original
+
+
+@pytest.mark.asyncio
+async def test_discover_result_carries_the_instructions_as_model_or_dict():
+    middleware = _middleware("Read house-rules first.")
+
+    as_model = await middleware.on_discover(_context("server/discover"), AsyncMock(return_value=_initialize_result()))
+    as_dict = await middleware.on_discover(_context("server/discover"), AsyncMock(return_value={"capabilities": {}}))
+
+    assert as_model.instructions == "Read house-rules first."
+    assert as_dict == {"capabilities": {}, "instructions": "Read house-rules first."}
+
+
+@pytest.mark.asyncio
+async def test_discover_result_is_untouched_without_instructions():
+    original = {"capabilities": {}}
+    result = await _middleware("   ").on_discover(_context("server/discover"), AsyncMock(return_value=original))
+
+    assert result is original

@@ -38,7 +38,7 @@ dependencies = [
     # Contained to engine/token_encoding.py — see that module for the rationale.
     "toktok-rs>=0.5.0",
     "httpx>=0.27.0",
-    "fastmcp>=3.2.0", # SSRF/path traversal, OAuth confused deputy, command injection fixes
+    "fastmcp>=3.2.0,<4", # >=3.2.0: SSRF/path traversal, OAuth confused deputy, command injection fixes. <4: 4.x (MCP SDK 2) is untested (#7181)
     "python-dateutil>=2.8.0",
     # Two coupled reasons for these floors — keep all six pins moving together:
     # (1) opentelemetry-exporter-prometheus calls
