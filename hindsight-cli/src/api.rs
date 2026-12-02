@@ -773,7 +773,7 @@ impl ApiClient {
                 .get_memory(bank_id, memory_id, None)
                 .humanized()
                 .await?;
-            Ok(response.into_inner())
+            Ok(serde_json::to_value(response.into_inner())?)
         })
     }
 

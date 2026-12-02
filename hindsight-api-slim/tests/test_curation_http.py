@@ -182,3 +182,44 @@ async def test_patch_resolve_entities_reaches_the_engine(api_client, memory):
     assert resp.status_code == 422
 
     await memory.delete_bank(bank_id, request_context=RequestContext())
+
+
+@pytest.mark.asyncio
+@pytest.mark.memory_backend_incompatible
+async def test_get_and_patch_body_is_the_store_dict_unchanged(api_client, memory):
+    """Typing the response (#6550) must not add, drop or null out a key the store emits."""
+    bank_id = f"curation-http-typed-{uuid.uuid4().hex[:8]}"
+    mem_id = await _insert_fact(memory, bank_id, "srv-09 runs Redis 7.")
+    store = await memory.get_memory_unit(bank_id=bank_id, memory_id=mem_id, request_context=RequestContext())
+    assert store is not None
+
+    resp = await api_client.get(f"/v1/default/banks/{bank_id}/memories/{mem_id}")
+    assert resp.status_code == 200, resp.text
+    assert resp.json() == store
+    # The observation-only keys stay absent on a world fact instead of turning into nulls.
+    assert "history" not in resp.json()
+    assert "source_memories" not in resp.json()
+
+    resp = await api_client.patch(
+        f"/v1/default/banks/{bank_id}/memories/{mem_id}",
+        json={"state": "invalidated", "reason": "retired"},
+    )
+    assert resp.status_code == 200, resp.text
+    store = await memory.get_memory_unit(bank_id=bank_id, memory_id=mem_id, request_context=RequestContext())
+    assert resp.json() == store
+    assert resp.json()["state"] == "invalidated"
+
+    await memory.delete_bank(bank_id, request_context=RequestContext())
+
+
+def test_get_and_patch_memory_declare_a_typed_200_schema(memory):
+    """GET and PATCH /memories/{memory_id} publish the memory-unit model, not an empty schema (#6550)."""
+    spec = create_app(memory, initialize_memory=False).openapi()
+    path = spec["paths"]["/v1/default/banks/{bank_id}/memories/{memory_id}"]
+    for method in ("get", "patch"):
+        schema = path[method]["responses"]["200"]["content"]["application/json"]["schema"]
+        assert schema == {"$ref": "#/components/schemas/MemoryUnitResponse"}, (method, schema)
+    model = spec["components"]["schemas"]["MemoryUnitResponse"]
+    for field in ("id", "text", "type", "state", "invalidation_reason", "invalidated_at", "edited_at"):
+        assert field in model["properties"], field
+    assert spec["components"]["schemas"]["MemoryUnitState"]["enum"] == ["valid", "invalidated"]

@@ -144,3 +144,40 @@ async def test_curating_one_memory_leaves_its_neighbour_alone(client, curated_ba
 
     response = await client.arecall(bank_id=curated_bank, query="Where does Alice live?")
     assert BERLIN in [r.text for r in response.results]
+
+
+async def test_the_curated_memory_comes_back_typed(client, curated_bank):
+    """A caller that curates a memory reads the outcome straight off the answer,
+    and can fetch that one memory later by id with its paper trail. Both answers
+    used to be an untyped object in every generated client (#6550), so a typed
+    caller had to cast and check each curation field by hand."""
+    target = await _memory_named(client, curated_bank, "cello")
+
+    before = await client.memory.get_memory(curated_bank, target.id)
+    assert before.id == target.id
+    assert before.text == target.text
+    assert before.type == target.fact_type
+    assert "Alice" in before.entities
+    assert before.state == "valid"
+    assert before.invalidation_reason is None
+
+    patched = await client.memory.update_memory(
+        curated_bank, target.id, {"state": "invalidated", "reason": "Alice never played the cello"}
+    )
+    assert patched.id == target.id
+    assert patched.text == target.text
+    assert patched.state == "invalidated"
+    assert patched.invalidation_reason == "Alice never played the cello"
+    assert patched.invalidated_at is not None
+
+    # Read back later by id: still there, with the reason and the time it was retracted.
+    fetched = await client.memory.get_memory(curated_bank, target.id)
+    assert fetched.text == target.text
+    assert fetched.state == "invalidated"
+    assert fetched.invalidation_reason == "Alice never played the cello"
+    assert fetched.invalidated_at == patched.invalidated_at
+
+    # Reverting is the same round trip the other way: the answer says it is valid again.
+    restored = await client.memory.update_memory(curated_bank, target.id, {"state": "valid"})
+    assert restored.state == "valid"
+    assert restored.invalidation_reason is None

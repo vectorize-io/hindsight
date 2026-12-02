@@ -2572,6 +2572,78 @@ class MemoryUnitListItem(OpenRowModel):
     )
 
 
+class MemoryUnitState(StrEnum):
+    """Curation state of a memory unit. A named enum, not a Literal, so generated clients
+    don't name it after the field (see ``ObservationTreeFileKind``)."""
+
+    VALID = "valid"
+    INVALIDATED = "invalidated"
+
+
+class MemoryUnitSourceMemory(OpenRowModel):
+    """A source fact an observation was consolidated from, as the detail view shows it."""
+
+    id: str = Field(description="Source memory unit ID")
+    text: str = Field(default="", description="The source fact text")
+    type: str | None = Field(default=None, description="Fact type of the source fact")
+    context: str | None = Field(default=None, description="Context the source fact was captured in")
+    occurred_start: str | None = Field(default=None, description="Start of the event interval (ISO 8601)")
+    mentioned_at: str | None = Field(default=None, description="When the source fact was mentioned (ISO 8601)")
+
+
+class MemoryUnitResponse(OpenRowModel):
+    """One memory unit, as GET and PATCH /memories/{memory_id} return it.
+
+    The routes answer with the store's dict as-is: they are served with
+    ``response_model_exclude_unset``, so a key the store did not emit (``history``,
+    ``source_memory_ids``, ``source_memories``, ``attachments``) stays absent rather than
+    turning into a null, and ``extra="allow"`` keeps any key not declared here.
+    """
+
+    # Only the id is required: a store that owns its rows renders this dict itself and may
+    # leave out keys, and validating the response must not turn that into a 500.
+    id: str = Field(description="Memory unit ID")
+    text: str = Field(default="", description="The fact text")
+    context: str = Field(default="", description="Context the memory was captured in")
+    date: str = Field(default="", description="Event date (ISO 8601), empty when unknown")
+    type: str | None = Field(default=None, description="Fact type: world, experience or observation")
+    mentioned_at: str | None = Field(default=None, description="When the memory was mentioned (ISO 8601)")
+    occurred_start: str | None = Field(default=None, description="Start of the event interval (ISO 8601)")
+    occurred_end: str | None = Field(default=None, description="End of the event interval (ISO 8601)")
+    entities: list[str] = FieldWithDefault(list, description="Canonical names of the entities the memory mentions")
+    document_id: str | None = Field(default=None, description="Source document ID")
+    chunk_id: str | None = Field(default=None, description="Source chunk ID")
+    tags: list[str] = FieldWithDefault(list, description="Tags on this memory unit")
+    metadata: dict[str, Any] = FieldWithDefault(dict, description="Arbitrary metadata stored with the memory")
+    observation_scopes: str | list[list[str]] | None = Field(
+        default=None, description="Observation scopes the memory was retained with"
+    )
+    state: MemoryUnitState = Field(
+        default=MemoryUnitState.VALID, description="Curation state: 'valid' or 'invalidated'"
+    )
+    invalidation_reason: str | None = Field(default=None, description="Why the fact was invalidated, if it was")
+    invalidated_at: str | None = Field(default=None, description="When the fact was invalidated (ISO 8601)")
+    edited_at: str | None = Field(default=None, description="When the fact was last edited by hand (ISO 8601)")
+    consolidated_at: str | None = Field(default=None, description="When consolidation last succeeded (ISO 8601)")
+    consolidation_failed_at: str | None = Field(
+        default=None, description="When consolidation last failed permanently (ISO 8601)"
+    )
+    history: list[Any] | None = Field(
+        default=None,
+        deprecated=True,
+        description="Deprecated, always empty, observations only. Use GET /memories/{memory_id}/history.",
+    )
+    source_memory_ids: list[str] | None = Field(
+        default=None, description="An observation's source facts. Absent for a source fact."
+    )
+    source_memories: list[MemoryUnitSourceMemory] | None = Field(
+        default=None, description="An observation's source facts, resolved. Absent for a source fact."
+    )
+    attachments: list[ChunkAttachment] | None = Field(
+        default=None, description="Attachments the memory came from. Omitted when there are none."
+    )
+
+
 class ListMemoryUnitsResponse(BaseModel):
     """Response model for list memory units endpoint."""
 
@@ -5494,6 +5566,8 @@ def _register_routes(app: FastAPI):
         summary="Get memory unit",
         description="Get a single memory unit by ID with all its metadata including entities and tags. Note: the 'history' field is deprecated and always returns an empty list - use GET /memories/{memory_id}/history instead.",
         operation_id="get_memory",
+        response_model=MemoryUnitResponse,
+        response_model_exclude_unset=True,
         tags=["Memory"],
     )
     async def api_get_memory(
@@ -5529,6 +5603,8 @@ def _register_routes(app: FastAPI):
         "consolidation, and graph maintenance but kept for audit (reversible). "
         "Only world/experience facts can be curated; observations are derived.",
         operation_id="update_memory",
+        response_model=MemoryUnitResponse,
+        response_model_exclude_unset=True,
         tags=["Memory"],
     )
     @audited("update_memory")

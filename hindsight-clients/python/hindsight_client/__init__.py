@@ -43,9 +43,13 @@ Low-level API access::
     entities = asyncio.run(client.entities.list_entities("alice"))
 """
 
+import warnings
+from typing import Any
+
 from hindsight_client_api.models.bank_profile_response import BankProfileResponse
 from hindsight_client_api.models.disposition_traits import DispositionTraits
 from hindsight_client_api.models.list_memory_units_response import ListMemoryUnitsResponse
+from hindsight_client_api.models.memory_unit_response import MemoryUnitResponse as _MemoryUnitResponse
 from hindsight_client_api.models.recall_response import RecallResponse as _RecallResponse
 from hindsight_client_api.models.recall_result import RecallResult as _RecallResult
 from hindsight_client_api.models.reflect_fact import ReflectFact
@@ -144,6 +148,42 @@ _RecallResponse.__repr__ = _recall_response_repr
 _RecallResponse.__iter__ = _recall_response_iter
 _RecallResponse.__len__ = _recall_response_len
 _RecallResponse.__getitem__ = _recall_response_getitem
+
+
+# `client.memory.get_memory` / `update_memory` returned a plain dict until the API typed
+# their response (#6550). Keep `memory["text"]` and `memory.get("text")` working for code
+# written against the dict, with a warning pointing at attribute access. Keys are the wire
+# names, so `memory["date"]` still reads the field the model calls `var_date`.
+_MEMORY_UNIT_FIELD_BY_KEY = {
+    (field.alias or name): name for name, field in _MemoryUnitResponse.model_fields.items()
+}
+
+
+def _warn_dict_access(key: str) -> None:
+    warnings.warn(
+        f"Reading a memory like a dict (memory[{key!r}]) is deprecated; "
+        f"use attribute access instead, e.g. memory.{_MEMORY_UNIT_FIELD_BY_KEY.get(key, 'text')}.",
+        DeprecationWarning,
+        stacklevel=3,
+    )
+
+
+def _memory_unit_getitem(self: _MemoryUnitResponse, key: str) -> Any:
+    _warn_dict_access(key)
+    if key not in _MEMORY_UNIT_FIELD_BY_KEY:
+        raise KeyError(key)
+    return getattr(self, _MEMORY_UNIT_FIELD_BY_KEY[key])
+
+
+def _memory_unit_get(self: _MemoryUnitResponse, key: str, default: Any = None) -> Any:
+    _warn_dict_access(key)
+    if key not in _MEMORY_UNIT_FIELD_BY_KEY:
+        return default
+    return getattr(self, _MEMORY_UNIT_FIELD_BY_KEY[key])
+
+
+_MemoryUnitResponse.__getitem__ = _memory_unit_getitem
+_MemoryUnitResponse.get = _memory_unit_get
 
 # Re-export with patched repr
 RecallResult = _RecallResult

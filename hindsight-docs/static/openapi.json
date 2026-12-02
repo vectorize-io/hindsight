@@ -2439,7 +2439,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryUnitResponse"
+                }
               }
             }
           },
@@ -2513,7 +2515,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryUnitResponse"
+                }
               }
             }
           },
@@ -19636,6 +19640,359 @@
         ],
         "title": "MemoryUnitListItem",
         "description": "One row of the memory-unit listing.\n\nExtra keys are allowed and passed through: the rows used to be an open object, and\ntyping them must not drop a field an older or newer server also returns."
+      },
+      "MemoryUnitResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Memory unit ID"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "The fact text",
+            "default": ""
+          },
+          "context": {
+            "type": "string",
+            "title": "Context",
+            "description": "Context the memory was captured in",
+            "default": ""
+          },
+          "date": {
+            "type": "string",
+            "title": "Date",
+            "description": "Event date (ISO 8601), empty when unknown",
+            "default": ""
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type",
+            "description": "Fact type: world, experience or observation"
+          },
+          "mentioned_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mentioned At",
+            "description": "When the memory was mentioned (ISO 8601)"
+          },
+          "occurred_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred Start",
+            "description": "Start of the event interval (ISO 8601)"
+          },
+          "occurred_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred End",
+            "description": "End of the event interval (ISO 8601)"
+          },
+          "entities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Entities",
+            "description": "Canonical names of the entities the memory mentions",
+            "default": []
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id",
+            "description": "Source document ID"
+          },
+          "chunk_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chunk Id",
+            "description": "Source chunk ID"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags",
+            "description": "Tags on this memory unit",
+            "default": []
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata",
+            "description": "Arbitrary metadata stored with the memory",
+            "default": {}
+          },
+          "observation_scopes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observation Scopes",
+            "description": "Observation scopes the memory was retained with"
+          },
+          "state": {
+            "$ref": "#/components/schemas/MemoryUnitState",
+            "description": "Curation state: 'valid' or 'invalidated'",
+            "default": "valid"
+          },
+          "invalidation_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invalidation Reason",
+            "description": "Why the fact was invalidated, if it was"
+          },
+          "invalidated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invalidated At",
+            "description": "When the fact was invalidated (ISO 8601)"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At",
+            "description": "When the fact was last edited by hand (ISO 8601)"
+          },
+          "consolidated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consolidated At",
+            "description": "When consolidation last succeeded (ISO 8601)"
+          },
+          "consolidation_failed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consolidation Failed At",
+            "description": "When consolidation last failed permanently (ISO 8601)"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History",
+            "description": "Deprecated, always empty, observations only. Use GET /memories/{memory_id}/history.",
+            "deprecated": true
+          },
+          "source_memory_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Memory Ids",
+            "description": "An observation's source facts. Absent for a source fact."
+          },
+          "source_memories": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/MemoryUnitSourceMemory"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Memories",
+            "description": "An observation's source facts, resolved. Absent for a source fact."
+          },
+          "attachments": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ChunkAttachment"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attachments",
+            "description": "Attachments the memory came from. Omitted when there are none."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "MemoryUnitResponse",
+        "description": "One memory unit, as GET and PATCH /memories/{memory_id} return it.\n\nThe routes answer with the store's dict as-is: they are served with\n``response_model_exclude_unset``, so a key the store did not emit (``history``,\n``source_memory_ids``, ``source_memories``, ``attachments``) stays absent rather than\nturning into a null, and ``extra=\"allow\"`` keeps any key not declared here."
+      },
+      "MemoryUnitSourceMemory": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Source memory unit ID"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "The source fact text",
+            "default": ""
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type",
+            "description": "Fact type of the source fact"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context",
+            "description": "Context the source fact was captured in"
+          },
+          "occurred_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred Start",
+            "description": "Start of the event interval (ISO 8601)"
+          },
+          "mentioned_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mentioned At",
+            "description": "When the source fact was mentioned (ISO 8601)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "MemoryUnitSourceMemory",
+        "description": "A source fact an observation was consolidated from, as the detail view shows it."
+      },
+      "MemoryUnitState": {
+        "type": "string",
+        "enum": [
+          "valid",
+          "invalidated"
+        ],
+        "title": "MemoryUnitState",
+        "description": "Curation state of a memory unit. A named enum, not a Literal, so generated clients\ndon't name it after the field (see ``ObservationTreeFileKind``)."
       },
       "MentalModelDeltaOperations": {
         "properties": {

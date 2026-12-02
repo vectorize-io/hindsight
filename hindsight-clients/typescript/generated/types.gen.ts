@@ -5214,6 +5214,217 @@ export type MemoryUnitListItem = {
 };
 
 /**
+ * MemoryUnitResponse
+ *
+ * One memory unit, as GET and PATCH /memories/{memory_id} return it.
+ *
+ * The routes answer with the store's dict as-is: they are served with
+ * ``response_model_exclude_unset``, so a key the store did not emit (``history``,
+ * ``source_memory_ids``, ``source_memories``, ``attachments``) stays absent rather than
+ * turning into a null, and ``extra="allow"`` keeps any key not declared here.
+ */
+export type MemoryUnitResponse = {
+  /**
+   * Id
+   *
+   * Memory unit ID
+   */
+  id: string;
+  /**
+   * Text
+   *
+   * The fact text
+   */
+  text?: string;
+  /**
+   * Context
+   *
+   * Context the memory was captured in
+   */
+  context?: string;
+  /**
+   * Date
+   *
+   * Event date (ISO 8601), empty when unknown
+   */
+  date?: string;
+  /**
+   * Type
+   *
+   * Fact type: world, experience or observation
+   */
+  type?: string | null;
+  /**
+   * Mentioned At
+   *
+   * When the memory was mentioned (ISO 8601)
+   */
+  mentioned_at?: string | null;
+  /**
+   * Occurred Start
+   *
+   * Start of the event interval (ISO 8601)
+   */
+  occurred_start?: string | null;
+  /**
+   * Occurred End
+   *
+   * End of the event interval (ISO 8601)
+   */
+  occurred_end?: string | null;
+  /**
+   * Entities
+   *
+   * Canonical names of the entities the memory mentions
+   */
+  entities?: Array<string>;
+  /**
+   * Document Id
+   *
+   * Source document ID
+   */
+  document_id?: string | null;
+  /**
+   * Chunk Id
+   *
+   * Source chunk ID
+   */
+  chunk_id?: string | null;
+  /**
+   * Tags
+   *
+   * Tags on this memory unit
+   */
+  tags?: Array<string>;
+  /**
+   * Metadata
+   *
+   * Arbitrary metadata stored with the memory
+   */
+  metadata?: {
+    [key: string]: unknown;
+  };
+  /**
+   * Observation Scopes
+   *
+   * Observation scopes the memory was retained with
+   */
+  observation_scopes?: string | Array<Array<string>> | null;
+  /**
+   * Curation state: 'valid' or 'invalidated'
+   */
+  state?: MemoryUnitState;
+  /**
+   * Invalidation Reason
+   *
+   * Why the fact was invalidated, if it was
+   */
+  invalidation_reason?: string | null;
+  /**
+   * Invalidated At
+   *
+   * When the fact was invalidated (ISO 8601)
+   */
+  invalidated_at?: string | null;
+  /**
+   * Edited At
+   *
+   * When the fact was last edited by hand (ISO 8601)
+   */
+  edited_at?: string | null;
+  /**
+   * Consolidated At
+   *
+   * When consolidation last succeeded (ISO 8601)
+   */
+  consolidated_at?: string | null;
+  /**
+   * Consolidation Failed At
+   *
+   * When consolidation last failed permanently (ISO 8601)
+   */
+  consolidation_failed_at?: string | null;
+  /**
+   * History
+   *
+   * Deprecated, always empty, observations only. Use GET /memories/{memory_id}/history.
+   *
+   * @deprecated
+   */
+  history?: Array<unknown> | null;
+  /**
+   * Source Memory Ids
+   *
+   * An observation's source facts. Absent for a source fact.
+   */
+  source_memory_ids?: Array<string> | null;
+  /**
+   * Source Memories
+   *
+   * An observation's source facts, resolved. Absent for a source fact.
+   */
+  source_memories?: Array<MemoryUnitSourceMemory> | null;
+  /**
+   * Attachments
+   *
+   * Attachments the memory came from. Omitted when there are none.
+   */
+  attachments?: Array<ChunkAttachment> | null;
+};
+
+/**
+ * MemoryUnitSourceMemory
+ *
+ * A source fact an observation was consolidated from, as the detail view shows it.
+ */
+export type MemoryUnitSourceMemory = {
+  /**
+   * Id
+   *
+   * Source memory unit ID
+   */
+  id: string;
+  /**
+   * Text
+   *
+   * The source fact text
+   */
+  text?: string;
+  /**
+   * Type
+   *
+   * Fact type of the source fact
+   */
+  type?: string | null;
+  /**
+   * Context
+   *
+   * Context the source fact was captured in
+   */
+  context?: string | null;
+  /**
+   * Occurred Start
+   *
+   * Start of the event interval (ISO 8601)
+   */
+  occurred_start?: string | null;
+  /**
+   * Mentioned At
+   *
+   * When the source fact was mentioned (ISO 8601)
+   */
+  mentioned_at?: string | null;
+};
+
+/**
+ * MemoryUnitState
+ *
+ * Curation state of a memory unit. A named enum, not a Literal, so generated clients
+ * don't name it after the field (see ``ObservationTreeFileKind``).
+ */
+export type MemoryUnitState = "valid" | "invalidated";
+
+/**
  * MentalModelDeltaOperations
  *
  * Structured operations a delta refresh emitted against the existing document.
@@ -10131,8 +10342,10 @@ export type GetMemoryResponses = {
   /**
    * Successful Response
    */
-  200: unknown;
+  200: MemoryUnitResponse;
 };
+
+export type GetMemoryResponse = GetMemoryResponses[keyof GetMemoryResponses];
 
 export type UpdateMemoryData = {
   body: UpdateMemoryRequest;
@@ -10169,8 +10382,10 @@ export type UpdateMemoryResponses = {
   /**
    * Successful Response
    */
-  200: unknown;
+  200: MemoryUnitResponse;
 };
+
+export type UpdateMemoryResponse = UpdateMemoryResponses[keyof UpdateMemoryResponses];
 
 export type GetObservationHistoryData = {
   body?: never;
