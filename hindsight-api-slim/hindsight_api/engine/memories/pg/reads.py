@@ -12,11 +12,14 @@ each one runs inside whatever transaction the caller already holds; none of them
 acquires a connection of its own.
 
 **Cursor semantics.** ``scan_memories``'s ``page_token`` is opaque to callers, and
-for Postgres it is simply a *numeric offset rendered as a decimal string* against
-the scan's fixed ``ORDER BY created_at, id``. An empty token means "start at the
-beginning", and an empty token comes back once the walk is exhausted (i.e. the
-final short page). An offset cursor is a position rather than a snapshot — exactly
-the guarantee :class:`~hindsight_api.engine.memories.base.ScanPage` documents:
+here it is a *keyset* — ``<created_at iso>|<id>`` of the last row returned — against
+the scan's fixed ``ORDER BY created_at, id``. Each page seeks past that row instead
+of counting rows from the start, so a full walk is linear rather than quadratic, and
+a row deleted behind the cursor no longer shifts the next page onto a row it skips.
+An empty token means "start at the beginning", and an empty token comes back once
+the walk is exhausted (i.e. the final short page). A keyset cursor is still a
+position rather than a snapshot — exactly the guarantee
+:class:`~hindsight_api.engine.memories.base.ScanPage` documents:
 rows written or deleted mid-walk can shift later pages, so a scan is
 eventually-complete browsing rather than a consistent iterator. ``skip`` is applied
 *on top of* the decoded cursor, so a caller that pages with both should pass
@@ -52,8 +55,8 @@ _MEMORY_COLUMNS = """
     created_at, updated_at, source_memory_ids, consolidated_at, observation_scopes
 """
 
-# The scan's order. Fixed (created_at, id) like the export loader's, because an
-# offset cursor is only meaningful against a total order.
+# The scan's order. Fixed (created_at, id) like the export loader's, because a
+# keyset cursor is only meaningful against a total order.
 _SCAN_ORDER = "ORDER BY created_at, id"
 
 
@@ -133,15 +136,27 @@ def _stored_from_row(row: Any) -> StoredMemory:
     )
 
 
-def _decode_page_token(page_token: str) -> int:
-    """Decode the offset cursor. Empty, malformed or negative all mean "start"."""
+@dataclass(frozen=True)
+class _ScanCursor:
+    """The last row a scan page returned: where the next page starts after."""
+
+    created_at: datetime
+    unit_id: uuid.UUID
+
+
+def _encode_page_token(created_at: datetime, unit_id: uuid.UUID | str) -> str:
+    return f"{created_at.isoformat()}|{unit_id}"
+
+
+def _decode_page_token(page_token: str) -> _ScanCursor | None:
+    """Decode the keyset cursor. Empty or malformed both mean "start"."""
     if not page_token:
-        return 0
+        return None
     try:
-        offset = int(page_token)
-    except (TypeError, ValueError):
-        return 0
-    return offset if offset > 0 else 0
+        created_at, unit_id = page_token.split("|", 1)
+        return _ScanCursor(created_at=datetime.fromisoformat(created_at), unit_id=uuid.UUID(unit_id))
+    except ValueError:
+        return None
 
 
 async def get_memories(
@@ -211,7 +226,7 @@ async def scan_memories(
 ) -> ScanPage:
     """Page through stored memories. A full walk — for browsing and export only.
 
-    See the module docstring for the ``page_token`` (offset) cursor semantics.
+    See the module docstring for the ``page_token`` (keyset) cursor semantics.
     """
     if limit is None or limit <= 0:
         return ScanPage()
@@ -248,7 +263,15 @@ async def scan_memories(
     group_params = built.params
     params.extend(group_params)
 
-    offset = _decode_page_token(page_token) + max(int(skip or 0), 0)
+    # Seek past the last row returned. Spelled out rather than as a row comparison
+    # `(created_at, id) > (...)` because Oracle runs this same statement and has none.
+    cursor = _decode_page_token(page_token)
+    if cursor is not None:
+        params.extend([cursor.created_at, cursor.unit_id])
+        at, uid = len(params) - 1, len(params)
+        where.append(f"(created_at > ${at} OR (created_at = ${at} AND id > ${uid}))")
+
+    offset = max(int(skip or 0), 0)
     params.append(limit)
     limit_idx = len(params)
     params.append(offset)
@@ -274,7 +297,7 @@ async def scan_memories(
             memory.semantic_edges = edges.get(memory.unit_id, [])
 
     # A short page means the walk is exhausted, so the cursor goes empty.
-    next_token = str(offset + len(rows)) if len(rows) == limit else ""
+    next_token = _encode_page_token(rows[-1]["created_at"], rows[-1]["id"]) if len(rows) == limit else ""
     return ScanPage(memories=memories, next_page_token=next_token)
 
 
