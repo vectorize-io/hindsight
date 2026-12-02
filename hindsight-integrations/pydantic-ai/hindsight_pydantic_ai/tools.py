@@ -269,7 +269,7 @@ class HindsightMemory(AbstractCapability[Any]):
         budget: Recall/reflect budget level (low/mid/high).
         max_tokens: Maximum tokens for recall results.
         tags: Tags applied when storing memories via retain.
-        recall_tags: Tags to filter recall (tool and ``auto_recall``).
+        recall_tags: Tags to filter recall (tool and ``auto_recall``); defaults to ``configure()``'s.
         recall_tags_match: Tag matching mode (any/all/any_strict/all_strict).
 
     Raises:
@@ -295,8 +295,17 @@ class HindsightMemory(AbstractCapability[Any]):
         recall_tags: list[str] | None = None,
         recall_tags_match: str = "any",
     ) -> None:
+        # Built on AbstractCapability, not the ready-made Capability helper: that helper only
+        # exists after pydantic-ai-slim 1.100, and we support 1.71.0 (the first release with
+        # capabilities). AbstractCapability is a dataclass(init=False), so there is no parent
+        # __init__ to call and the id is set directly.
         self.id = "hindsight_memory"
         resolved_client = _resolve_client(client, hindsight_api_url, api_key)
+        # create_hindsight_tools falls back to configure()'s recall_tags but memory_instructions
+        # does not; resolve it here so the recall tool and auto-recall filter the same way.
+        config = get_config()
+        if recall_tags is None and config is not None:
+            recall_tags = config.recall_tags
         self._toolset = FunctionToolset(
             create_hindsight_tools(
                 bank_id=bank_id,

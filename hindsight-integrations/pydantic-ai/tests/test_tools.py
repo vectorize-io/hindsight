@@ -551,3 +551,22 @@ class TestHindsightMemoryCapability:
         reset_config()
         with pytest.raises(HindsightError):
             HindsightMemory(bank_id="b")
+
+    @pytest.mark.asyncio
+    async def test_auto_recall_uses_global_recall_tags(self):
+        from pydantic_ai import Agent
+        from pydantic_ai.models.test import TestModel
+
+        client = self._client()
+        configure(hindsight_api_url="http://unused", recall_tags=["scope:global"])
+        try:
+            agent = Agent(
+                TestModel(call_tools=[]),
+                capabilities=[HindsightMemory(client=client, bank_id="b", retain=False, recall=False)],
+            )
+            await agent.run("hi")
+        finally:
+            reset_config()
+
+        client.arecall.assert_awaited_once()
+        assert client.arecall.call_args.kwargs["tags"] == ["scope:global"]
