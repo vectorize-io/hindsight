@@ -93,3 +93,30 @@ async def test_execute_task_without_a_traceparent_starts_its_own_trace(tracing_o
     await MemoryEngine.execute_task(stub, {"type": "consolidation", "bank_id": "bank-a"})
 
     assert observed and observed[0] != 0
+
+
+async def test_queued_consolidation_runs_inside_a_consolidation_span(tracing_on, monkeypatch):
+    """Issue #7127: the worker's consolidation opens hindsight.consolidation, like the direct path."""
+    import hindsight_api.engine.consolidation as consolidation
+
+    seen: list[tuple[str, int]] = []
+
+    async def _fake_job(**kwargs):
+        span = trace.get_current_span()
+        seen.append((span.name, span.get_span_context().trace_id))
+        return {"memories_processed": 0}
+
+    async def _no_maintenance(*args, **kwargs):
+        return None
+
+    monkeypatch.setattr(consolidation, "run_consolidation_job", _fake_job)
+    stub = types.SimpleNamespace(
+        _llm_config=types.SimpleNamespace(provider="mock"),
+        _submit_vector_index_maintenance_quietly=_no_maintenance,
+    )
+    await MemoryEngine._handle_consolidation(stub, {"type": "consolidation", "bank_id": "bank-a"})
+
+    assert len(seen) == 1
+    name, trace_id = seen[0]
+    assert name == "hindsight.consolidation"
+    assert trace_id != 0
