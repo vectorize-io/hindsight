@@ -109,6 +109,9 @@ def test_ui_that_exits_fails_fast_with_the_log_tail(run_ui, monkeypatch):
 def test_ui_that_never_answers_hits_the_cap_and_is_terminated(run_ui, monkeypatch):
     monkeypatch.setattr(daemon_embed_manager, "UI_STARTUP_TIMEOUT", 2)
     monkeypatch.setattr(daemon_embed_manager, "UI_DOWNLOAD_HINT_AFTER", 0)
+    # The fake UI never listens, and on Windows each refused loopback probe takes
+    # ~2s, so one real probe pass outlasts the 2s cap before any status is drawn.
+    monkeypatch.setattr(DaemonEmbedManager, "_reachable_ui_host", lambda *_args, **_kwargs: None)
     result = run_ui("hang", 0)
     assert not result.ok
     assert "no answer after 2s" in result.output
