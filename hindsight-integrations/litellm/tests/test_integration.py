@@ -751,6 +751,42 @@ class TestStreamingResponseHandling:
             mock_retain.assert_called_once()
             assert mock_retain.call_args.kwargs.get("sync") is True
 
+    def test_background_session_store_appends_on_the_server(self):
+        """Regression #5378: the default (background) store with a session sends only the
+        new turn with update_mode="append", and blocks its own thread on the POST so
+        errors are reported. It no longer reads the document and replaces it."""
+        import threading
+        from unittest.mock import patch, MagicMock
+        import hindsight_litellm
+
+        configure(hindsight_api_url="http://localhost:8888", sync_storage=False, store_conversations=True)
+        set_defaults(bank_id="test-bank", session_id="sess-1")
+
+        messages = [{"role": "user", "content": "Hi"}]
+        response = MagicMock()
+        response.choices = [MagicMock()]
+        response.choices[0].message.content = "Hello back."
+        response.choices[0].message.tool_calls = None
+
+        stored = threading.Event()
+        with patch.object(hindsight_litellm, "retain", side_effect=lambda **_: stored.set()) as mock_retain:
+            hindsight_litellm._store_conversation(messages, response, "gpt-4o-mini")
+            assert stored.wait(5)
+        kwargs = mock_retain.call_args.kwargs
+        assert kwargs["update_mode"] == "append"
+        assert kwargs["document_id"] == "sess-1"
+        assert kwargs["sync"] is True
+        assert kwargs["content"].startswith("USER: Hi")
+
+    def test_wrapper_retain_forwards_update_mode(self):
+        from unittest.mock import patch, MagicMock
+        from hindsight_litellm import wrappers
+
+        client = MagicMock()
+        with patch.object(wrappers, "_get_client", return_value=client):
+            wrappers.retain("turn", bank_id="b", hindsight_api_url="http://x", update_mode="append", sync=True)
+        assert client.retain.call_args.kwargs["update_mode"] == "append"
+
     def test_wrapped_completion_returns_stream_wrapper(self):
         """Test that completion() wraps streaming responses for deferred storage."""
         from unittest.mock import patch, MagicMock
@@ -981,6 +1017,59 @@ class TestStreamingSupport:
             call_kwargs = mock_hindsight_client.retain.call_args[1]
             assert "USER: Hello" in call_kwargs["content"]
             assert "ASSISTANT: Hello world!" in call_kwargs["content"]
+
+    def test_wrap_openai_session_appends_on_the_server(self):
+        """Regression #5378: a session conversation is appended by the server, not read and replaced."""
+        from unittest.mock import Mock, MagicMock, patch
+        from hindsight_litellm.wrappers import wrap_openai
+
+        mock_client = Mock()
+        reply = MagicMock()
+        reply.choices[0].message.content = "Hi there"
+        mock_client.chat.completions.create.return_value = reply
+        wrapped = wrap_openai(
+            mock_client,
+            hindsight_api_url="http://localhost:8888",
+            bank_id="test-agent",
+            document_id="sess-1",
+            inject_memories=False,
+        )
+
+        mock_hindsight_client = MagicMock()
+        with patch.object(wrapped, "_get_hindsight_client", return_value=mock_hindsight_client):
+            wrapped.chat.completions.create(model="gpt-4o-mini", messages=[{"role": "user", "content": "Hello"}])
+
+        call_kwargs = mock_hindsight_client.retain.call_args.kwargs
+        assert call_kwargs["content"] == "USER: Hello\n\nASSISTANT: Hi there"
+        assert call_kwargs["update_mode"] == "append"
+        assert call_kwargs["document_id"] == "sess-1"
+
+    def test_wrap_anthropic_session_appends_on_the_server(self):
+        """Regression #5378: same as the OpenAI wrapper, for the Anthropic one."""
+        from types import SimpleNamespace
+        from unittest.mock import Mock, MagicMock, patch
+        from hindsight_litellm.wrappers import wrap_anthropic
+
+        mock_client = Mock()
+        mock_client.messages.create.return_value = SimpleNamespace(content=[SimpleNamespace(text="Hi there")])
+        wrapped = wrap_anthropic(
+            mock_client,
+            hindsight_api_url="http://localhost:8888",
+            bank_id="test-agent",
+            document_id="sess-1",
+            inject_memories=False,
+        )
+
+        mock_hindsight_client = MagicMock()
+        with patch.object(wrapped, "_get_hindsight_client", return_value=mock_hindsight_client):
+            wrapped.messages.create(
+                model="claude-sonnet-4-20250514", max_tokens=64, messages=[{"role": "user", "content": "Hello"}]
+            )
+
+        call_kwargs = mock_hindsight_client.retain.call_args.kwargs
+        assert call_kwargs["content"] == "USER: Hello\n\nASSISTANT: Hi there"
+        assert call_kwargs["update_mode"] == "append"
+        assert call_kwargs["document_id"] == "sess-1"
 
     def test_wrap_anthropic_stream_stores_conversation(self):
         """Test that streaming stores conversation after all chunks are consumed."""

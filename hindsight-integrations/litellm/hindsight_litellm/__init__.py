@@ -1035,48 +1035,6 @@ _pending_storage_errors: List[Exception] = []
 _storage_error_lock = threading.Lock()
 
 
-def _get_existing_document_content(bank_id: str, document_id: str, verbose: bool) -> Optional[str]:
-    """Fetch existing document content for accumulation via low-level API.
-
-    Returns:
-        The existing document's original_text, or None if not found.
-    """
-    config = get_config()
-    if not config:
-        return None
-
-    try:
-        import hindsight_client_api
-        from hindsight_client_api.api import documents_api
-
-        api_config = hindsight_client_api.Configuration(host=config.hindsight_api_url, access_token=config.api_key)
-        api_client = hindsight_client_api.ApiClient(api_config)
-        api_client.user_agent = USER_AGENT
-        if config.api_key:
-            api_client.set_default_header("Authorization", f"Bearer {config.api_key}")
-        docs_api = documents_api.DocumentsApi(api_client)
-
-        async def _fetch():
-            try:
-                doc = await docs_api.get_document(bank_id, document_id)
-                return doc.original_text if doc else None
-            except Exception as e:
-                if "404" in str(e) or "Not Found" in str(e):
-                    return None
-                raise
-            finally:
-                await api_client.close()
-
-        original_text = run_sync(_fetch())
-        if original_text and verbose:
-            _storage_logger.debug(f"Fetched existing document: {document_id}")
-        return original_text
-    except Exception as e:
-        if verbose:
-            _storage_logger.debug(f"No existing document found: {e}")
-        return None
-
-
 def _store_conversation_sync(
     conversation_text: str,
     bank_id: str,
@@ -1087,27 +1045,25 @@ def _store_conversation_sync(
 ) -> None:
     """Actually store the conversation (runs in background thread).
 
-    If document_id is set, fetches existing document content and appends
-    to accumulate the full conversation in one document.
+    If document_id is set, the server appends this turn to that document. This used to
+    GET the document and store the joined text with replace, which lost turns when two
+    stores overlapped or the GET failed (#5378); the server-side append redoes itself on
+    a race, so neither can happen.
+
+    sync=True: this already runs in its own thread, so wait for the POST here and let
+    a failure reach get_pending_storage_errors() instead of a second, unwatched thread.
     """
     global _pending_storage_errors
     try:
-        # If document_id is set, fetch existing content and append
-        content_to_store = conversation_text
-        if document_id:
-            existing_content = _get_existing_document_content(bank_id, document_id, verbose)
-            if existing_content:
-                content_to_store = f"{existing_content}\n\n{conversation_text}"
-                if verbose:
-                    _storage_logger.debug(f"Appending to existing document: {document_id}")
-
         retain(
-            content=content_to_store,
+            content=conversation_text,
             bank_id=bank_id,
             context=f"conversation:litellm:{model}",
             document_id=document_id,
             tags=tags,
             metadata={"source": "litellm", "model": model},
+            update_mode="append" if document_id else None,
+            sync=True,
         )
         if verbose:
             _storage_logger.info(f"Stored conversation to bank: {bank_id}")
@@ -1154,20 +1110,15 @@ def _store_conversation_from_text(conversation_text: str, model: str, bank_id_ov
 
     if config.sync_storage:
         try:
-            content_to_store = conversation_text
             effective_doc_id = defaults.effective_document_id if defaults else None
-            if effective_doc_id:
-                existing_content = _get_existing_document_content(effective_bank_id, effective_doc_id, config.verbose)
-                if existing_content:
-                    content_to_store = f"{existing_content}\n\n{conversation_text}"
-
             retain(
-                content=content_to_store,
+                content=conversation_text,
                 bank_id=effective_bank_id,
                 context=f"conversation:litellm:{model}",
                 document_id=effective_doc_id,
                 tags=defaults.tags if defaults else None,
                 metadata={"source": "litellm", "model": model},
+                update_mode="append" if effective_doc_id else None,
                 sync=True,
             )
             if config.verbose:
@@ -1225,21 +1176,14 @@ def _store_conversation(
     # Sync mode: run directly and raise errors
     if config.sync_storage:
         try:
-            content_to_store = conversation_text
-            if effective_doc_id:
-                existing_content = _get_existing_document_content(effective_bank_id, effective_doc_id, config.verbose)
-                if existing_content:
-                    content_to_store = f"{existing_content}\n\n{conversation_text}"
-                    if config.verbose:
-                        _storage_logger.debug(f"Appending to existing document: {effective_doc_id}")
-
             retain(
-                content=content_to_store,
+                content=conversation_text,
                 bank_id=effective_bank_id,
                 context=f"conversation:litellm:{model}",
                 document_id=effective_doc_id,
                 tags=defaults.tags if defaults else None,
                 metadata={"source": "litellm", "model": model},
+                update_mode="append" if effective_doc_id else None,
                 sync=True,
             )
             if config.verbose:

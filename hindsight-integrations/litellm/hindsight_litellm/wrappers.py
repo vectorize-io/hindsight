@@ -14,7 +14,7 @@ from dataclasses import dataclass, fields
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterator, List, Optional
 
-from ._async import ensure_loop, run_sync
+from ._async import ensure_loop
 from .config import (
     DEFAULT_BANK_ID,
     DEFAULT_HINDSIGHT_API_URL,
@@ -463,6 +463,7 @@ def _retain_sync(
     metadata: Optional[Dict[str, str]],
     verbose: bool,
     api_key: Optional[str] = None,
+    update_mode: Optional[str] = None,
 ) -> RetainResult:
     """Internal synchronous retain implementation."""
     client = None
@@ -480,6 +481,8 @@ def _retain_sync(
         }
         if tags:
             retain_kwargs["tags"] = tags
+        if update_mode:
+            retain_kwargs["update_mode"] = update_mode
 
         # Call retain API
         result = client.retain(**retain_kwargs)
@@ -528,6 +531,7 @@ def _retain_background(
     metadata: Optional[Dict[str, str]],
     verbose: bool,
     api_key: Optional[str] = None,
+    update_mode: Optional[str] = None,
 ) -> None:
     """Background thread worker for async retain."""
     global _retain_errors
@@ -542,6 +546,7 @@ def _retain_background(
             metadata=metadata,
             verbose=verbose,
             api_key=api_key,
+            update_mode=update_mode,
         )
     except Exception as e:
         with _retain_errors_lock:
@@ -581,6 +586,7 @@ def retain(
     metadata: Optional[Dict[str, str]] = None,
     hindsight_api_url: Optional[str] = None,
     sync: bool = False,
+    update_mode: Optional[str] = None,
 ) -> RetainResult:
     """Store content to Hindsight memory.
 
@@ -600,6 +606,9 @@ def retain(
         sync: If True, block until storage completes. If False (default),
             run in background thread for better performance. Use
             get_pending_retain_errors() to check for async failures.
+        update_mode: How to handle an existing document with the same
+            document_id: "replace" (server default) or "append", which adds
+            content to the end of the stored document on the server.
 
     Returns:
         RetainResult indicating success. For async mode (sync=False),
@@ -649,6 +658,7 @@ def retain(
             metadata=metadata,
             verbose=verbose,
             api_key=api_key,
+            update_mode=update_mode,
         )
     else:
         # Async mode - run in background thread
@@ -664,6 +674,7 @@ def retain(
                 metadata,
                 verbose,
                 api_key,
+                update_mode,
             ),
             daemon=True,
         )
@@ -681,6 +692,7 @@ async def aretain(
     metadata: Optional[Dict[str, str]] = None,
     hindsight_api_url: Optional[str] = None,
     sync: bool = False,
+    update_mode: Optional[str] = None,
 ) -> RetainResult:
     """Async version of retain().
 
@@ -700,6 +712,7 @@ async def aretain(
             metadata=metadata,
             hindsight_api_url=hindsight_api_url,
             sync=sync,
+            update_mode=update_mode,
         ),
     )
 
@@ -1075,32 +1088,6 @@ class HindsightOpenAI:
                 logger.warning(f"Failed to reflect: {e}")
             return ""
 
-    def _get_document_content(self, bank_id: str, document_id: str) -> Optional[str]:
-        """Fetch existing document content using the low-level API.
-
-        Returns:
-            The document's original_text, or None if not found.
-        """
-        from hindsight_client_api.api import documents_api
-
-        try:
-            client = self._get_hindsight_client()
-            docs_api = documents_api.DocumentsApi(client._api_client)
-
-            async def _fetch():
-                try:
-                    doc = await docs_api.get_document(bank_id, document_id)
-                    return doc.original_text if doc else None
-                except Exception as e:
-                    if "404" in str(e) or "Not Found" in str(e):
-                        return None
-                    raise
-
-            return run_sync(_fetch())
-        except Exception as e:
-            logger.debug(f"Failed to fetch document: {e}")
-            return None
-
     def _store_conversation(
         self,
         user_input: str,
@@ -1125,15 +1112,6 @@ class HindsightOpenAI:
             client = self._get_hindsight_client()
             new_exchange = f"USER: {user_input}\n\nASSISTANT: {assistant_output}"
 
-            # If document_id is set, fetch existing content and append
-            conversation_text = new_exchange
-            if settings.effective_document_id:
-                existing_content = self._get_document_content(settings.bank_id, settings.effective_document_id)
-                if existing_content:
-                    conversation_text = f"{existing_content}\n\n{new_exchange}"
-                    if settings.verbose:
-                        logger.debug(f"Appending to existing document: {settings.effective_document_id}")
-
             metadata = {
                 "source": "openai-wrapper",
                 "model": model,
@@ -1141,12 +1119,14 @@ class HindsightOpenAI:
 
             retain_kwargs = {
                 "bank_id": settings.bank_id,
-                "content": conversation_text,
+                "content": new_exchange,
                 "context": f"conversation:openai:{model}",
                 "metadata": metadata,
             }
             if settings.effective_document_id:
                 retain_kwargs["document_id"] = settings.effective_document_id
+                # Server-side append, not read + replace: that lost turns on overlap or a failed read (#5378).
+                retain_kwargs["update_mode"] = "append"
             if settings.tags:
                 retain_kwargs["tags"] = settings.tags
 
@@ -1505,32 +1485,6 @@ class HindsightAnthropic:
                 logger.warning(f"Failed to reflect: {e}")
             return ""
 
-    def _get_document_content(self, bank_id: str, document_id: str) -> Optional[str]:
-        """Fetch existing document content using the low-level API.
-
-        Returns:
-            The document's original_text, or None if not found.
-        """
-        from hindsight_client_api.api import documents_api
-
-        try:
-            client = self._get_hindsight_client()
-            docs_api = documents_api.DocumentsApi(client._api_client)
-
-            async def _fetch():
-                try:
-                    doc = await docs_api.get_document(bank_id, document_id)
-                    return doc.original_text if doc else None
-                except Exception as e:
-                    if "404" in str(e) or "Not Found" in str(e):
-                        return None
-                    raise
-
-            return run_sync(_fetch())
-        except Exception as e:
-            logger.debug(f"Failed to fetch document: {e}")
-            return None
-
     def _store_conversation(
         self,
         user_input: str,
@@ -1555,15 +1509,6 @@ class HindsightAnthropic:
             client = self._get_hindsight_client()
             new_exchange = f"USER: {user_input}\n\nASSISTANT: {assistant_output}"
 
-            # If document_id is set, fetch existing content and append
-            conversation_text = new_exchange
-            if settings.effective_document_id:
-                existing_content = self._get_document_content(settings.bank_id, settings.effective_document_id)
-                if existing_content:
-                    conversation_text = f"{existing_content}\n\n{new_exchange}"
-                    if settings.verbose:
-                        logger.debug(f"Appending to existing document: {settings.effective_document_id}")
-
             metadata = {
                 "source": "anthropic-wrapper",
                 "model": model,
@@ -1571,12 +1516,14 @@ class HindsightAnthropic:
 
             retain_kwargs = {
                 "bank_id": settings.bank_id,
-                "content": conversation_text,
+                "content": new_exchange,
                 "context": f"conversation:anthropic:{model}",
                 "metadata": metadata,
             }
             if settings.effective_document_id:
                 retain_kwargs["document_id"] = settings.effective_document_id
+                # Server-side append, not read + replace: that lost turns on overlap or a failed read (#5378).
+                retain_kwargs["update_mode"] = "append"
             if settings.tags:
                 retain_kwargs["tags"] = settings.tags
 
