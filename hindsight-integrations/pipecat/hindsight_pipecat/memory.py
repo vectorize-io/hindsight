@@ -228,6 +228,13 @@ class HindsightMemoryService(FrameProcessor):
 
         Edits ``messages`` (the live context list) in place. The new block goes
         right before the latest user message, never at position 0.
+
+        Before 0.1.3 the block was prepended at position 0 and only replaced
+        when a recall returned something. Pipecat's Anthropic/Gemini adapters
+        lift ``messages[0]`` into the system instruction, so the block displaced
+        the app's own system prompt (and was discarded outright when the LLM
+        service sets ``system_instruction``); and an empty recall left the
+        previous turn's memories in place (#7050).
         """
         messages[:] = [m for m in messages if not _is_memory_block(m)]
         if not memories:
