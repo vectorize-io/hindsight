@@ -120,6 +120,7 @@ The control center runs as a separate process from the memory daemon. Stopping o
 | `HINDSIGHT_API_LLM_MODEL` | Model name | `gpt-5-nano` |
 | `HINDSIGHT_EMBED_DAEMON_LOG_MAX_BYTES` | Rotate the daemon log at startup when it reaches this size; `0` disables rotation | `10485760` (10 MiB) |
 | `HINDSIGHT_EMBED_DAEMON_LOG_BACKUP_COUNT` | Retained backups; `0` truncates a full log at startup | `3` |
+| `HINDSIGHT_EMBED_UI_STARTUP_TIMEOUT` | Longest `ui start` waits for the UI to answer, in seconds. It fails sooner if the UI process exits. The first start downloads the UI package (~80 MB) | `600` |
 | `HINDSIGHT_EMBED_CONTROL_PORT` | Default port for `hindsight-embed control start` | `7878` |
 
 The size is checked only when a daemon starts, so a single uninterrupted run is never truncated and can

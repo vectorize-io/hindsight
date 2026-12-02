@@ -73,6 +73,16 @@ def _parse_non_negative_int(value: str | None, default: int, name: str) -> int:
 # runners than POSIX.
 DAEMON_STARTUP_TIMEOUT = int(os.getenv("HINDSIGHT_EMBED_DAEMON_STARTUP_TIMEOUT", "180"))
 DAEMON_STARTUP_TERMINATE_TIMEOUT = 10
+# The UI is started with npx, which on a cold cache first downloads the ~80 MB
+# control-plane package and prints nothing while it does (#6531). A fixed 30 s
+# wait failed every first start, so the wait now lasts while the process is
+# alive; this cap only stops a UI that hangs for good.
+UI_STARTUP_TIMEOUT = _parse_non_negative_int(
+    os.getenv("HINDSIGHT_EMBED_UI_STARTUP_TIMEOUT"), 600, "HINDSIGHT_EMBED_UI_STARTUP_TIMEOUT"
+)
+# After this long without an answer, say that a first start is downloading.
+UI_DOWNLOAD_HINT_AFTER = 10
+UI_LOG_TAIL_LINES = 20
 # How long a start waits for the daemon it replaces to finish exiting. A stopping
 # daemon frees its port first, then drains in-flight work (up to
 # HINDSIGHT_API_WORKER_SHUTDOWN_DRAIN_SECONDS, 20s by default), and only then stops
@@ -301,7 +311,7 @@ def _kill_process_tree(pid: int) -> None:
 
 
 def _terminate_startup_process(process: subprocess.Popen) -> None:
-    """Stop the daemon child owned by a failed startup attempt, escalating to kill."""
+    """Stop the daemon or UI child owned by a failed startup attempt, escalating to kill."""
     if process.poll() is not None:
         return
     try:
@@ -313,6 +323,22 @@ def _terminate_startup_process(process: subprocess.Popen) -> None:
             process.wait(timeout=DAEMON_STARTUP_TERMINATE_TIMEOUT)
     except ProcessLookupError:
         return
+
+
+def _terminate_ui_process(process: subprocess.Popen) -> None:
+    """Stop a UI we started, child processes included."""
+    if platform.system() == "Windows":
+        # npx is a .cmd shim there: kill() would stop cmd.exe and leave node
+        # (the actual UI) running, so take down the whole tree.
+        _kill_process_tree(process.pid)
+    _terminate_startup_process(process)
+
+
+def _log_tail(path: Path, lines: int = UI_LOG_TAIL_LINES) -> str:
+    try:
+        return "\n".join(path.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:])
+    except OSError:
+        return ""
 
 
 # Runs hindsight_api.main on a base interpreter after adding a venv's site-packages (argv[1])
@@ -1517,7 +1543,7 @@ class DaemonEmbedManager(EmbedManager):
 
         try:
             with open(ui_log, "wb") as log_file:
-                subprocess.Popen(cmd, env=env, **_detach_popen_kwargs(log_file))
+                ui_process = subprocess.Popen(cmd, env=env, **_detach_popen_kwargs(log_file))
 
             # Wait for UI to be ready
             start_time = time.time()
@@ -1530,7 +1556,8 @@ class DaemonEmbedManager(EmbedManager):
                 live.update(panel)
                 live.refresh()
 
-                while time.time() - start_time < 30:
+                failure = ""
+                while True:
                     if self._reachable_ui_host(profile, ui_port) is not None:
                         self._record_ui_port(paths, ui_port)
                         # "localhost" rather than a loopback literal: the UI may
@@ -1548,24 +1575,37 @@ class DaemonEmbedManager(EmbedManager):
                         console.print()
                         return True
 
-                    elapsed = int(time.time() - start_time)
-                    status_msg = f"⏳ Waiting for UI... ({elapsed}s elapsed)"
-                    if log_lines and log_lines[-1].startswith("⏳"):
-                        log_lines[-1] = status_msg
-                    else:
-                        log_lines.append(status_msg)
+                    # The control plane runs in the foreground of the process we
+                    # started, so its exit means the start failed: report it now
+                    # instead of waiting out the cap.
+                    exit_code = ui_process.poll()
+                    if exit_code is not None:
+                        failure = f"exited with code {exit_code}"
+                        break
 
-                    content = Text("\n".join(log_lines), style="dim")
+                    elapsed = time.time() - start_time
+                    if elapsed >= UI_STARTUP_TIMEOUT:
+                        _terminate_ui_process(ui_process)
+                        failure = f"no answer after {UI_STARTUP_TIMEOUT}s"
+                        break
+
+                    status = [f"⏳ Waiting for UI... ({int(elapsed)}s elapsed)"]
+                    if elapsed >= UI_DOWNLOAD_HINT_AFTER:
+                        status.append("First start downloads the UI package (~80 MB). This can take a few minutes.")
+                    content = Text("\n".join(log_lines + status), style="dim")
                     panel = Panel(content, title=title, border_style="cyan", padding=(1, 2))
                     live.update(panel)
                     live.refresh()
                     time.sleep(0.5)
 
-            # Timeout
+            tail = _log_tail(ui_log)
+            message = f"UI failed to start ({failure})"
+            if tail:
+                message += f"\n\nLast lines of the log:\n{tail}"
             console.print(
                 Panel(
-                    Text(f"UI failed to start (timeout)\n\nSee full log: {ui_log}", style="dim"),
-                    title=f"[bold red]✗ UI Failed (Timeout)[/bold red] [dim](:{ui_port})[/dim]",
+                    Text(f"{message}\n\nSee full log: {ui_log}", style="dim"),
+                    title=f"[bold red]✗ UI Failed[/bold red] [dim](:{ui_port})[/dim]",
                     border_style="red",
                     padding=(1, 2),
                 )

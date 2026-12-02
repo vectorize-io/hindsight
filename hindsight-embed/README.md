@@ -158,6 +158,7 @@ Run `hindsight-embed configure` for a guided setup that saves to `~/.hindsight/e
 | `HINDSIGHT_EMBED_API_DATABASE_URL` | Database URL for daemon (`HINDSIGHT_API_DATABASE_URL` is used when this is unset) | `pg0://hindsight-embed` |
 | `HINDSIGHT_EMBED_DAEMON_LOG_MAX_BYTES` | Rotate the daemon log at startup at this size; `0` disables rotation | `10485760` (10 MiB) |
 | `HINDSIGHT_EMBED_DAEMON_LOG_BACKUP_COUNT` | Retained backups; `0` truncates a full log at startup | `3` |
+| `HINDSIGHT_EMBED_UI_STARTUP_TIMEOUT` | Longest `ui start` waits for the UI to answer, in seconds. It fails sooner if the UI process exits. The first start downloads the UI package (~80 MB) | `600` |
 
 The size is checked only when a daemon starts, so a single uninterrupted run is never truncated and can
 grow past `MAX_BYTES` — and at the next start that whole file is kept as the first backup. Retained size
