@@ -521,7 +521,7 @@ async def record_consolidation_outage(
                 ELSE COALESCE(consolidation_outage_failures, 0) END,
             consolidation_outage_at = CASE
                 WHEN consolidation_outage_at IS NULL OR consolidation_outage_at <= $3
-                THEN $4 ELSE consolidation_outage_at END
+                THEN CAST($4 AS TIMESTAMP WITH TIME ZONE) ELSE consolidation_outage_at END
         WHERE bank_id = $1 AND id = $2
         RETURNING consolidation_outage_failures
         """,

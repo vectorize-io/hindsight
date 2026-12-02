@@ -65,6 +65,7 @@ from ..llm_trace import (
 )
 from ..llm_wrapper import reask_messages, sanitize_llm_output, validate_reply
 from ..memories import StoredMemory, get_memories
+from ..memory_engine import _CONSOLIDATION_RETRY_BACKOFF_MAX_SECONDS
 from ..remote_retry import is_transient_remote_error, status_code_of
 from ..response_models import Budget
 from ..retain import embedding_utils
@@ -3955,11 +3956,11 @@ def _build_observations_for_llm(
 # by the caller's adaptive bisection when it is input-shaped, and by retrying the whole
 # operation later when it is a provider outage (#7025).
 _OUTER_RETRY_INITIAL_BACKOFF = 1.0
-# A fact's outage count goes up at most once per this long: the operation retry's backoff cap
-# (memory_engine._CONSOLIDATION_RETRY_BACKOFF_MAX_SECONDS). Its first retries are seconds apart, and
-# a newer consolidation of a busy bank supersedes a retrying one and starts them over, so counting
-# every run would use the bound up minutes into an outage.
-_OUTAGE_COUNT_INTERVAL = timedelta(minutes=30)
+# A fact's outage count goes up at most once per this long: the operation retry's backoff cap.
+# Its first retries are seconds apart, and a newer consolidation of a busy bank supersedes a
+# retrying one and starts them over, so counting every run would use the bound up minutes into
+# an outage.
+_OUTAGE_COUNT_INTERVAL = timedelta(seconds=_CONSOLIDATION_RETRY_BACKOFF_MAX_SECONDS)
 _OUTER_RETRY_MAX_BACKOFF = 8.0
 
 

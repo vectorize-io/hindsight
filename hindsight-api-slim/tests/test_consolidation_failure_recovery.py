@@ -18,9 +18,9 @@ from hindsight_api.config import _get_raw_config
 from hindsight_api.engine.consolidation import consolidator
 from hindsight_api.engine.consolidation.consolidator import run_consolidation_job
 from hindsight_api.engine.memories import get_memories
-from hindsight_api.engine.schema import fq_table
 from hindsight_api.engine.memory_engine import MemoryEngine
 from hindsight_api.engine.providers.mock_llm import MockLLM
+from hindsight_api.engine.schema import fq_table
 from hindsight_api.engine.task_backend import SyncTaskBackend
 from tests.consolidation_answers import fact_answer
 
