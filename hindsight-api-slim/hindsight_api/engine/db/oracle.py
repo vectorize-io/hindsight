@@ -856,6 +856,7 @@ class OracleConnection(DatabaseConnection):
         if returning_cols is not None:
             # Column names that are known to be numeric
             _NUMERIC_COLS = {
+                "consolidation_outage_failures",
                 "max_tokens",
                 "priority",
                 "proof_count",

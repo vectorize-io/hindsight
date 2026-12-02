@@ -41,7 +41,7 @@ import uuid
 from abc import ABC, abstractmethod
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
 from ...config import DEFAULT_RECENCY_ALPHA
@@ -2216,6 +2216,20 @@ class MemoriesExtension(Extension, ABC):
         This is scheduler state, not an edit: it must leave the memory's
         ``updated_at`` alone (see :data:`META_UPDATED_AT`).
         """
+
+    async def record_consolidation_outage(
+        self, *, conn, fq_table, bank_id: str, unit_id: str, now: datetime, min_interval: timedelta
+    ) -> int:
+        """Count a consolidation run a provider outage stopped on ``unit_id``; return the total.
+
+        Counted at most once per ``min_interval`` (a run inside it returns the count unchanged),
+        and reset when the memory consolidates or is requeued. Consolidation marks the memory
+        failed once this reaches ``consolidation_max_outage_retries``, so one memory the provider
+        always errors on cannot hold its bank's consolidation back forever. Bookkeeping:
+        ``updated_at`` stays put. A store that does not track it returns 1: with the bound above
+        1 its memories never give up on an outage.
+        """
+        return 1
 
     @abstractmethod
     async def entity_memory_counts(

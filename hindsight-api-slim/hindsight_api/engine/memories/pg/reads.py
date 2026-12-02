@@ -29,7 +29,7 @@ import json
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from ...search.tags import (
@@ -490,16 +490,47 @@ async def mark_consolidated(
         return
     column = "consolidation_failed_at" if failed else "consolidated_at"
     guard = "" if when is not None else " AND fact_type IN ('experience', 'world')"
+    # A fact that consolidates (or is requeued) starts its outage count over.
+    reset = "" if failed else ", consolidation_outage_failures = NULL, consolidation_outage_at = NULL"
     await conn.execute(
         f"""
         UPDATE {fq_table("memory_units")}
-        SET {column} = $1
+        SET {column} = $1{reset}
         WHERE bank_id = $2 AND id = ANY($3::uuid[]){guard}
         """,
         when,
         bank_id,
         ids,
     )
+
+
+async def record_consolidation_outage(
+    *, conn, fq_table: Callable[[str], str], bank_id: str, unit_id: str, now: datetime, min_interval: timedelta
+) -> int:
+    """Count a consolidation run a provider outage stopped on this memory; return the total.
+
+    Counted at most once per ``min_interval``: a run inside it returns the count unchanged.
+    Bookkeeping like ``mark_consolidated``: ``updated_at`` stays put.
+    """
+    count = await conn.fetchval(
+        f"""
+        UPDATE {fq_table("memory_units")}
+        SET consolidation_outage_failures = CASE
+                WHEN consolidation_outage_at IS NULL OR consolidation_outage_at <= $3
+                THEN COALESCE(consolidation_outage_failures, 0) + 1
+                ELSE COALESCE(consolidation_outage_failures, 0) END,
+            consolidation_outage_at = CASE
+                WHEN consolidation_outage_at IS NULL OR consolidation_outage_at <= $3
+                THEN CAST($4 AS TIMESTAMP WITH TIME ZONE) ELSE consolidation_outage_at END
+        WHERE bank_id = $1 AND id = $2
+        RETURNING consolidation_outage_failures
+        """,
+        bank_id,
+        _as_uuids([unit_id])[0],
+        now - min_interval,
+        now,
+    )
+    return int(count or 0)
 
 
 async def any_memory_updated_since(

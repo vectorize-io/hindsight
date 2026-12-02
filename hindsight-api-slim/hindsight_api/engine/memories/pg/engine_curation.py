@@ -224,7 +224,8 @@ async def requeue_failed_consolidation(*, conn, fq_table: Callable[[str], str], 
         status = await conn.execute(
             f"""
             UPDATE {fq_table("memory_units")}
-            SET consolidation_failed_at = NULL, consolidated_at = NULL
+            SET consolidation_failed_at = NULL, consolidated_at = NULL,
+                consolidation_outage_failures = NULL, consolidation_outage_at = NULL
             WHERE bank_id = $1
               AND id = ANY($2::uuid[])
               AND consolidation_failed_at IS NOT NULL
