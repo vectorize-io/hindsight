@@ -6242,8 +6242,9 @@ class HindsightConfig:
             consolidation_max_attempts=int(
                 os.getenv(ENV_CONSOLIDATION_MAX_ATTEMPTS, str(DEFAULT_CONSOLIDATION_MAX_ATTEMPTS))
             ),
-            consolidation_max_outage_retries=int(
-                os.getenv(ENV_CONSOLIDATION_MAX_OUTAGE_RETRIES, str(DEFAULT_CONSOLIDATION_MAX_OUTAGE_RETRIES))
+            # At least 1: 1 marks a fact failed on its first outage, as before #7025.
+            consolidation_max_outage_retries=max(
+                1, int(os.getenv(ENV_CONSOLIDATION_MAX_OUTAGE_RETRIES, str(DEFAULT_CONSOLIDATION_MAX_OUTAGE_RETRIES)))
             ),
             observations_mission=os.getenv(ENV_OBSERVATIONS_MISSION) or DEFAULT_OBSERVATIONS_MISSION,
             max_observations_per_scope=int(

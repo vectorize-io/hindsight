@@ -4,7 +4,9 @@ A single memory whose consolidation call keeps failing with an outage-shaped err
 timeout, connection error, 402) retries the whole operation later instead of being marked
 failed (#7025). Without a count, a memory that fails that way every time holds its bank's
 consolidation back forever. The count lets it give up after
-``HINDSIGHT_API_CONSOLIDATION_MAX_OUTAGE_RETRIES`` runs. NULL reads as 0, so no backfill.
+``HINDSIGHT_API_CONSOLIDATION_MAX_OUTAGE_RETRIES`` runs. ``consolidation_outage_at`` is when the
+count last went up: it goes up at most once per retry-backoff cap, so a few quick retries at the
+start of an outage cannot use the bound up in minutes. NULL reads as 0 / never, so no backfill.
 
 Revision ID: d4f8b2e6a1c9
 Revises: c0a5f7e2d913
@@ -32,19 +34,26 @@ def _pg_schema_prefix() -> str:
 def _pg_upgrade() -> None:
     schema = _pg_schema_prefix()
     op.execute(f"ALTER TABLE {schema}memory_units ADD COLUMN IF NOT EXISTS consolidation_outage_failures INTEGER")
+    op.execute(
+        f"ALTER TABLE {schema}memory_units ADD COLUMN IF NOT EXISTS consolidation_outage_at TIMESTAMP WITH TIME ZONE"
+    )
 
 
 def _pg_downgrade() -> None:
     schema = _pg_schema_prefix()
     op.execute(f"ALTER TABLE {schema}memory_units DROP COLUMN IF EXISTS consolidation_outage_failures")
+    op.execute(f"ALTER TABLE {schema}memory_units DROP COLUMN IF EXISTS consolidation_outage_at")
 
 
 def _oracle_upgrade() -> None:
-    op.execute("ALTER TABLE memory_units ADD (consolidation_outage_failures NUMBER(10))")
+    op.execute(
+        "ALTER TABLE memory_units ADD (consolidation_outage_failures NUMBER(10), "
+        "consolidation_outage_at TIMESTAMP WITH TIME ZONE)"
+    )
 
 
 def _oracle_downgrade() -> None:
-    op.execute("ALTER TABLE memory_units DROP COLUMN consolidation_outage_failures")
+    op.execute("ALTER TABLE memory_units DROP (consolidation_outage_failures, consolidation_outage_at)")
 
 
 def upgrade() -> None:
