@@ -4963,15 +4963,18 @@ class MemoryEngine(MemoryEngineInterface):
             retry_count=task_dict.get("_retry_count", 0),
             operation_id=task_dict.get("_operation_id"),
         )
-        result = await run_consolidation_job(
-            memory_engine=self,
-            bank_id=bank_id,
-            request_context=internal_context,
-            operation_id=task_dict.get("operation_id"),
-            observation_scopes=task_dict.get("observation_scopes"),
-            pending_refresh_tags=task_dict.get("pending_refresh_tags"),
-            caller_requested=task_dict.get("caller_requested", False),
-        )
+        # Same span as the direct run_consolidation path, so a queued
+        # consolidation exports a trace and its model calls carry its id.
+        with create_operation_span("consolidation", bank_id):
+            result = await run_consolidation_job(
+                memory_engine=self,
+                bank_id=bank_id,
+                request_context=internal_context,
+                operation_id=task_dict.get("operation_id"),
+                observation_scopes=task_dict.get("observation_scopes"),
+                pending_refresh_tags=task_dict.get("pending_refresh_tags"),
+                caller_requested=task_dict.get("caller_requested", False),
+            )
 
         logger.info(f"[CONSOLIDATION] bank={bank_id} completed: {result.get('memories_processed', 0)} processed")
 
