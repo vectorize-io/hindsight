@@ -697,6 +697,7 @@ async def _run_reflect_agent_inner(
         directives=directives,
         has_mental_models=has_mental_models,
         include_observations=include_observations,
+        include_recall=include_recall,
         budget=budget,
         answer_as_document=answer_as_document,
         llm_output_language=llm_output_language,
