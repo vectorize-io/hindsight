@@ -4456,6 +4456,17 @@ paths:
           title: Offset
           type: integer
         style: form
+      - description: "The previous page's `next_cursor`: resumes right after it, with\
+          \ the same filters, instead of counting `offset` rows from the start. Use\
+          \ it to walk every page of a large bank. Not combined with `offset`."
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
       - explode: false
         in: header
         name: authorization
@@ -13185,6 +13196,9 @@ components:
             \ is a lower bound rather than an exact count. Always false without `q`."
           title: Total Is Estimate
           type: boolean
+        next_cursor:
+          nullable: true
+          type: string
       required:
       - items
       - limit

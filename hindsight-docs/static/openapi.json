@@ -6449,6 +6449,24 @@
             }
           },
           {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The previous page's `next_cursor`: resumes right after it, with the same filters, instead of counting `offset` rows from the start. Use it to walk every page of a large bank. Not combined with `offset`.",
+              "title": "Cursor"
+            },
+            "description": "The previous page's `next_cursor`: resumes right after it, with the same filters, instead of counting `offset` rows from the start. Use it to walk every page of a large bank. Not combined with `offset`."
+          },
+          {
             "name": "authorization",
             "in": "header",
             "required": false,
@@ -18563,6 +18581,18 @@
             "title": "Total Is Estimate",
             "description": "True when a `q` search stopped at its match cap, so `total` is a lower bound rather than an exact count. Always false without `q`.",
             "default": false
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "Pass as `cursor` to get the next page; absent on the last page. On pages fetched with a cursor, `total` is the count from the first page."
           }
         },
         "type": "object",

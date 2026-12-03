@@ -723,6 +723,7 @@ type ApiListDocumentsRequest struct {
 	endDate *string
 	limit *int32
 	offset *int32
+	cursor *string
 	authorization *string
 }
 
@@ -770,6 +771,12 @@ func (r ApiListDocumentsRequest) Limit(limit int32) ApiListDocumentsRequest {
 
 func (r ApiListDocumentsRequest) Offset(offset int32) ApiListDocumentsRequest {
 	r.offset = &offset
+	return r
+}
+
+// The previous page&#39;s &#x60;next_cursor&#x60;: resumes right after it, with the same filters, instead of counting &#x60;offset&#x60; rows from the start. Use it to walk every page of a large bank. Not combined with &#x60;offset&#x60;.
+func (r ApiListDocumentsRequest) Cursor(cursor string) ApiListDocumentsRequest {
+	r.cursor = &cursor
 	return r
 }
 
@@ -861,6 +868,9 @@ func (a *DocumentsAPIService) ListDocumentsExecute(r ApiListDocumentsRequest) (*
 	} else {
 		var defaultValue int32 = 0
 		r.offset = &defaultValue
+	}
+	if r.cursor != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "cursor", r.cursor, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}

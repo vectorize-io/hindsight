@@ -2924,6 +2924,13 @@ class ListDocumentsResponse(BaseModel):
             "exact count. Always false without `q`."
         ),
     )
+    next_cursor: str | None = Field(
+        default=None,
+        description=(
+            "Pass as `cursor` to get the next page; absent on the last page. On pages fetched with a cursor, "
+            "`total` is the count from the first page."
+        ),
+    )
 
 
 class TagItem(BaseModel):
@@ -7672,6 +7679,14 @@ def _register_routes(app: FastAPI):
             TRIM_TO_PAGE,
         ] = 100,
         offset: int = Query(default=0, ge=0),
+        cursor: str | None = Query(
+            None,
+            description=(
+                "The previous page's `next_cursor`: resumes right after it, with the same filters, instead of "
+                "counting `offset` rows from the start. Use it to walk every page of a large bank. Not combined "
+                "with `offset`."
+            ),
+        ),
         request_context: RequestContext = Depends(get_request_context),
     ):
         """
@@ -7687,6 +7702,7 @@ def _register_routes(app: FastAPI):
             end_date: Exclusive upper bound on time_field (ISO-8601)
             limit: Maximum number of results (default: 100)
             offset: Offset for pagination (default: 0)
+            cursor: The previous page's next_cursor
         """
         try:
             data = await app.state.memory.list_documents(
@@ -7699,6 +7715,7 @@ def _register_routes(app: FastAPI):
                 end_date=_parse_iso_datetime(end_date, "end_date"),
                 limit=limit,
                 offset=offset,
+                cursor=cursor,
                 request_context=request_context,
             )
             return data

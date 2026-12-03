@@ -64,6 +64,31 @@ describe("HindsightClient document-list safety", () => {
     );
   });
 
+  it("follows next_cursor instead of stepping offset when the server hands one out", async () => {
+    const client = new HindsightClient({ apiUrl: "http://x", bank: "shared-bank" });
+    const fullPage = (from: number) =>
+      Array.from({ length: 500 }, (_, i) => ({ id: `git:${from + i}` }));
+    const fetchMock = vi.fn(async (_url: string | URL | Request) => {
+      const url = String(_url);
+      if (url.includes("cursor=c2"))
+        return jsonResponse(200, { items: [{ id: "git:1000" }], total: 1001 });
+      if (url.includes("cursor=c1"))
+        return jsonResponse(200, { items: fullPage(500), total: 1001, next_cursor: "c2" });
+      return jsonResponse(200, { items: fullPage(0), total: 1001, next_cursor: "c1" });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const ids = await client.listDocumentIds("source:git", "all_strict");
+
+    expect(ids.size).toBe(1001);
+    const urls = fetchMock.mock.calls.map((call) => String(call[0]));
+    expect(urls).toHaveLength(3);
+    expect(urls[0]).toContain("limit=500&offset=0");
+    expect(urls[1]).toContain("limit=500&cursor=c1");
+    expect(urls[2]).toContain("limit=500&cursor=c2");
+    expect(urls.slice(1).some((u) => u.includes("offset="))).toBe(false);
+  });
+
   it("preserves the inclusive all mode for existing callers that do not opt into strict matching", async () => {
     const client = new HindsightClient({ apiUrl: "http://x", bank: "shared-bank" });
     const fetchMock = vi.fn(async (_url: string | URL | Request) =>

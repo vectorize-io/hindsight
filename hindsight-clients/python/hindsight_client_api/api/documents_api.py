@@ -1577,6 +1577,7 @@ class DocumentsApi:
         end_date: Annotated[Optional[StrictStr], Field(description="Filter until this ISO datetime (exclusive)")] = None,
         limit: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Maximum number of documents to return. Values above 1000 are trimmed to 1000.")] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        cursor: Annotated[Optional[StrictStr], Field(description="The previous page's `next_cursor`: resumes right after it, with the same filters, instead of counting `offset` rows from the start. Use it to walk every page of a large bank. Not combined with `offset`.")] = None,
         authorization: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1613,6 +1614,8 @@ class DocumentsApi:
         :type limit: int
         :param offset:
         :type offset: int
+        :param cursor: The previous page's `next_cursor`: resumes right after it, with the same filters, instead of counting `offset` rows from the start. Use it to walk every page of a large bank. Not combined with `offset`.
+        :type cursor: str
         :param authorization:
         :type authorization: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1647,6 +1650,7 @@ class DocumentsApi:
             end_date=end_date,
             limit=limit,
             offset=offset,
+            cursor=cursor,
             authorization=authorization,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1682,6 +1686,7 @@ class DocumentsApi:
         end_date: Annotated[Optional[StrictStr], Field(description="Filter until this ISO datetime (exclusive)")] = None,
         limit: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Maximum number of documents to return. Values above 1000 are trimmed to 1000.")] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        cursor: Annotated[Optional[StrictStr], Field(description="The previous page's `next_cursor`: resumes right after it, with the same filters, instead of counting `offset` rows from the start. Use it to walk every page of a large bank. Not combined with `offset`.")] = None,
         authorization: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1718,6 +1723,8 @@ class DocumentsApi:
         :type limit: int
         :param offset:
         :type offset: int
+        :param cursor: The previous page's `next_cursor`: resumes right after it, with the same filters, instead of counting `offset` rows from the start. Use it to walk every page of a large bank. Not combined with `offset`.
+        :type cursor: str
         :param authorization:
         :type authorization: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1752,6 +1759,7 @@ class DocumentsApi:
             end_date=end_date,
             limit=limit,
             offset=offset,
+            cursor=cursor,
             authorization=authorization,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1787,6 +1795,7 @@ class DocumentsApi:
         end_date: Annotated[Optional[StrictStr], Field(description="Filter until this ISO datetime (exclusive)")] = None,
         limit: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Maximum number of documents to return. Values above 1000 are trimmed to 1000.")] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        cursor: Annotated[Optional[StrictStr], Field(description="The previous page's `next_cursor`: resumes right after it, with the same filters, instead of counting `offset` rows from the start. Use it to walk every page of a large bank. Not combined with `offset`.")] = None,
         authorization: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1823,6 +1832,8 @@ class DocumentsApi:
         :type limit: int
         :param offset:
         :type offset: int
+        :param cursor: The previous page's `next_cursor`: resumes right after it, with the same filters, instead of counting `offset` rows from the start. Use it to walk every page of a large bank. Not combined with `offset`.
+        :type cursor: str
         :param authorization:
         :type authorization: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1857,6 +1868,7 @@ class DocumentsApi:
             end_date=end_date,
             limit=limit,
             offset=offset,
+            cursor=cursor,
             authorization=authorization,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1887,6 +1899,7 @@ class DocumentsApi:
         end_date,
         limit,
         offset,
+        cursor,
         authorization,
         _request_auth,
         _content_type,
@@ -1944,6 +1957,10 @@ class DocumentsApi:
         if offset is not None:
             
             _query_params.append(('offset', offset))
+            
+        if cursor is not None:
+            
+            _query_params.append(('cursor', cursor))
             
         # process the header parameters
         if authorization is not None:

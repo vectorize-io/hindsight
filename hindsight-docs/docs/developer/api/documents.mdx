@@ -200,6 +200,9 @@ Because filtering and ordering follow the same column, `total` counts only the d
 | `tags` | Filter by document tags. Accepts multiple values. |
 | `tags_match` | How to match tags (default: `any_strict`). See below. |
 | `limit` / `offset` | Pagination. Default limit is 100. |
+| `cursor` | The previous page's `next_cursor`. Resumes right after it instead of counting `offset` rows from the start. Send the same filters with it, and no `offset`. |
+
+To read every document in a large bank, follow `next_cursor` from page to page until it is absent rather than stepping `offset`: each `offset` page makes the server sort every document before it and count the bank again. On a page fetched with a cursor, `total` is the count from the first page.
 
 When `q` is set, each returned row carries `matched_fields`: `["id"]`, `["original_text"]`, or both, so a caller can tell why a document matched.
 
