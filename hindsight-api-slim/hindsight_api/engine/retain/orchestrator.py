@@ -48,7 +48,7 @@ if TYPE_CHECKING:
     from ...config import HindsightConfig
     from ...extensions.operation_validator import OperationValidatorExtension
     from ...models import RequestContext
-    from ..memories.base import EntityResolverHandle
+    from ..memories.base import EntityResolverHandle, ExistingChunk, MemoriesExtension
     from .attachment_store import RetainAttachmentLoader
 
 
@@ -4236,19 +4236,19 @@ async def _try_delta_retain(
         else None
     )
     if frozen is not None:
-        new_chunks_with_contents = frozen.chunks
+        new_chunks_with_contents = frozen.texts
     else:
         _diff_contents = [RetainContent(content=delta_full_body)] if delta_full_body is not None else contents
         new_chunks_with_contents = _chunk_contents_for_delta(_diff_contents, config)
     # The re-cut last chunk holds text that was stored before this append. With no date on the item
     # its facts would be dated now; give its pieces the date that chunk was first retained (#7212).
-    # ponytail: the piece that mixes old and new text takes the OLD date, so the new turn's facts in
-    # it are early by the gap since the previous append; split dates per turn if that matters.
+    # ponytail: a piece mixing old and new text takes the OLD date, and the next append reads that
+    # date back, so every turn appended while the last chunk fills is dated when that chunk was
+    # first retained; date per turn if the gap matters.
     recut_dates: dict[int, datetime] = {}
-    if frozen is not None and contents and contents[0].event_date_defaulted:
-        prior = await _load_prior_chunk_dates(pool, bank_id, effective_doc_id, new_content_hash="")
-        first_retained = prior.by_hash.get(existing_chunks[-1].content_hash or "")
-        if first_retained is not None and contents[0].event_date is not None:
+    if frozen is not None and contents and contents[0].event_date_defaulted and contents[0].event_date is not None:
+        first_retained = await _first_retained_date(pool, bank_id, existing_chunks[-1].chunk_id)
+        if first_retained is not None:
             first_retained = first_retained.astimezone(contents[0].event_date.tzinfo)
             recut_dates = {idx: first_retained for idx in frozen.old_text_indices}
     log_buffer.append(
@@ -4256,7 +4256,11 @@ async def _try_delta_retain(
     )
 
     existing_by_index = {c.chunk_index: c for c in existing_chunks}
-    new_hashes = {idx: chunk_storage.compute_chunk_hash(text) for idx, text in new_chunks_with_contents.items()}
+    new_hashes = (
+        frozen.hashes
+        if frozen is not None
+        else {idx: chunk_storage.compute_chunk_hash(text) for idx, text in new_chunks_with_contents.items()}
+    )
 
     diff = _classify_chunk_diff(existing_by_index, new_hashes)
     unchanged_indices = diff.unchanged
@@ -5001,73 +5005,135 @@ class _AppendSplit:
     tail: str
 
 
-def _ends_alike(body: str, chunk: str) -> bool:
-    """Whether ``chunk`` ends where ``body`` ends, ignoring what a JSON re-serialization changes
-    (quotes, brackets, spacing). A partly written document fails this: its last stored chunk sits
-    mid-body, and the chunks after it still have to be extracted."""
-    body_tail = "".join(ch for ch in body[-4000:] if ch.isalnum())
-    chunk_tail = "".join(ch for ch in chunk[-4000:] if ch.isalnum())[-200:]
-    return bool(chunk_tail) and body_tail.endswith(chunk_tail)
+def _alnum(text: str) -> str:
+    return "".join(ch for ch in text if ch.isalnum())
+
+
+def _json_tail_of(chunk: Any, body: Any) -> bool:
+    """Whether the parsed ``chunk`` is the end of the parsed ``body``: a cut keeps the other fields of
+    an entry it splits and cuts its largest field, so a string may be a suffix, a list ends with the
+    last item (itself possibly cut), a mapping carries each of its fields as an end of the body's."""
+    if isinstance(chunk, str) and isinstance(body, str):
+        return bool(chunk) and body.endswith(chunk)
+    if isinstance(chunk, list) and isinstance(body, list):
+        return bool(chunk) and bool(body) and _json_tail_of(chunk[-1], body[-1])
+    if isinstance(chunk, dict) and isinstance(body, dict):
+        return all(k in body and (v == body[k] or _json_tail_of(v, body[k])) for k, v in chunk.items())
+    return chunk == body
+
+
+def _last_json_entry(text: str) -> Any:
+    """The last entry of a JSON array or of JSONL text, or None when ``text`` is neither."""
+    try:
+        parsed = json.loads(text)
+    except ValueError:
+        lines = [line for line in text.splitlines() if line.strip()]
+        try:
+            parsed = [json.loads(line) for line in lines[-1:]]
+        except ValueError:
+            return None
+    if isinstance(parsed, dict):
+        return parsed
+    return parsed[-1] if isinstance(parsed, list) and parsed else None
+
+
+def _chunk_ends_body(body: str, chunk: str) -> bool:
+    """Whether the stored ``chunk`` ends where the stored ``body`` ends. A partly written document
+    fails this: its last stored chunk sits mid-body, and the chunks after it still need extracting.
+
+    Structured text is compared parsed, so how either side was serialized (escapes, spacing) does not
+    matter; anything else, including a piece an older chunker cut out of a JSON string, by the
+    letters and digits it ends with."""
+    chunk_entry = _last_json_entry(chunk)
+    if chunk_entry is not None:
+        body_entry = _last_json_entry(body)
+        return body_entry is not None and _json_tail_of(chunk_entry, body_entry)
+    chunk_tail = _alnum(chunk[-4000:])[-200:]
+    unescaped_body = join_document_parts([body])
+    return bool(chunk_tail) and any(_alnum(b[-4000:]).endswith(chunk_tail) for b in (body, unescaped_body))
 
 
 @dataclass
 class _FrozenAppend:
     """An append's chunks with the stored ones kept as they are (#7212)."""
 
-    #: chunk index -> text: the stored chunks up to the last, then the last re-cut with the new text
-    chunks: dict[int, str]
+    #: chunk index -> content hash, for every chunk of the document after this append
+    hashes: dict[int, str]
+    #: chunk index -> text, for the chunks this append extracts and their neighbours. Every chunk
+    #: when the store owns its documents: it rewrites the whole chunk list.
+    texts: dict[int, str]
     #: indices of the re-cut pieces that hold text stored before this append
     old_text_indices: list[int]
 
 
 async def _frozen_append_chunks(
-    store: Any,
+    store: "MemoriesExtension",
     pool: Any,
     bank_id: str,
     document_id: str,
-    existing_chunks: list[Any],
+    existing_chunks: list["ExistingChunk"],
     append: _AppendSplit,
-    config: Any,
+    config: "HindsightConfig",
 ) -> _FrozenAppend | None:
     """Keep the stored chunks; re-cut only the last one with the new text. None to re-cut the whole body.
 
     Only the last chunk is re-cut, so the chunker in use today decides nothing about the text before
     it: a chunker change reaches new text and the one chunk the new text joins, and that chunk is
     marked changed, so its facts are replaced by design.
+
+    Postgres reads only the last two chunks (the re-cut one and its neighbour, shown to extraction as
+    context); the earlier ones are kept by their stored hashes. A store that owns its documents keeps
+    every chunk text on the one record and rewrites the whole list, so it reads them all.
     """
+    count = len(existing_chunks)
+    if [c.chunk_index for c in existing_chunks] != list(range(count)):
+        return None
+    first = 0 if store.store_owned_for(bank_id) else max(count - 2, 0)
     page = await store.list_document_chunks(
-        backend=pool, fq_table=fq_table, bank_id=bank_id, document_id=document_id, limit=len(existing_chunks), offset=0
+        backend=pool, fq_table=fq_table, bank_id=bank_id, document_id=document_id, limit=count - first, offset=first
     )
-    stored = sorted((page or {}).get("items") or [], key=lambda item: item["chunk_index"])
-    texts = [item.get("chunk_text") or "" for item in stored]
-    # Every stored chunk must be readable and be what its hash says, or the diff would mark a frozen
-    # chunk changed (or worse, keep one whose text we never saw).
-    # And they must cover the whole stored body: an interrupted retain leaves chunks unwritten.
-    if (
-        [item["chunk_index"] for item in stored] != list(range(len(existing_chunks)))
-        or [c.chunk_index for c in existing_chunks] != list(range(len(existing_chunks)))
-        or any(
-            not text or chunk_storage.compute_chunk_hash(text) != chunk.content_hash
-            for text, chunk in zip(texts, existing_chunks)
-        )
-        or not _ends_alike(append.stored_body, texts[-1])
+    texts = {item["chunk_index"]: item.get("chunk_text") or "" for item in (page or {}).get("items") or []}
+    last = count - 1
+    # The chunks read must be what their stored hashes say, and the last must end the stored body.
+    if sorted(texts) != list(range(first, count)) or any(
+        not texts[i] or chunk_storage.compute_chunk_hash(texts[i]) != existing_chunks[i].content_hash for i in texts
     ):
         return None
-    last = len(texts) - 1
+    if not _chunk_ends_body(append.stored_body, texts[last]):
+        return None
 
-    def _cut(text: str) -> list[str]:
-        return fact_extraction.chunk_text(
-            text,
-            config.retain_chunk_size,
-            structured_chunk_size=config.retain_structured_chunk_size,
-            max_attachments_per_chunk=config.retain_max_attachments_per_chunk,
-        )
+    recut = list(
+        _chunk_contents_for_delta(
+            [RetainContent(content=join_document_parts([texts[last], append.tail]))], config
+        ).values()
+    )
+    old_pieces = min(len(_chunk_contents_for_delta([RetainContent(content=texts[last])], config)), len(recut))
+    hashes = {c.chunk_index: c.content_hash or "" for c in existing_chunks[:last]}
+    del texts[last]
+    for offset, piece in enumerate(recut):
+        texts[last + offset] = piece
+        hashes[last + offset] = chunk_storage.compute_chunk_hash(piece)
+    return _FrozenAppend(hashes=hashes, texts=texts, old_text_indices=list(range(last, last + old_pieces)))
 
-    recut = _cut(join_document_parts([texts[last], append.tail]))
-    chunks = dict(enumerate(texts[:last]))
-    chunks.update({last + offset: piece for offset, piece in enumerate(recut)})
-    old_pieces = min(len(_cut(texts[last])), len(recut))
-    return _FrozenAppend(chunks=chunks, old_text_indices=list(range(last, last + old_pieces)))
+
+async def _first_retained_date(pool: Any, bank_id: str, chunk_id: str) -> datetime | None:
+    """The earliest ``mentioned_at`` of the facts one stored chunk produced."""
+    from ..memories import get_memories
+
+    store = get_memories()
+
+    async def _read(conn: Any) -> datetime | None:
+        ids = await store.memory_ids_for_chunks(conn=conn, fq_table=fq_table, bank_id=bank_id, chunk_ids=[chunk_id])
+        memories = await store.get_memories(conn=conn, fq_table=fq_table, bank_id=bank_id, unit_ids=ids) if ids else []
+        dates = [
+            m.mentioned_at for m in memories if m.mentioned_at is not None and m.fact_type in ("world", "experience")
+        ]
+        return min(dates, default=None)
+
+    if store.store_owned_for(bank_id):
+        return await _read(None)
+    async with acquire_with_retry(pool) as conn:
+        return await _read(conn)
 
 
 def _chunk_contents_for_delta(contents: list[RetainContent], config) -> dict[int, str]:

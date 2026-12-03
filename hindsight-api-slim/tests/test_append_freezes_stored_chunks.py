@@ -14,16 +14,17 @@ import dataclasses
 import json
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import pytest
 
 from hindsight_api.config import clear_config_cache
 from hindsight_api.engine.memories import set_memories
-from hindsight_api.engine.memory_engine import InvalidRetainRequestError
 from hindsight_api.engine.retain import fact_extraction
 from hindsight_api.engine.retain.chunk_storage import compute_chunk_hash
+from hindsight_api.engine.retain.fact_extraction import chunk_text
+from hindsight_api.engine.retain.orchestrator import _chunk_ends_body
 from tests.test_memories_extension import InMemoryMemories
 
 TAIL_TEXT = "One more short message."
@@ -217,7 +218,6 @@ async def run_frozen_case(
 
         # The cut changes: re-cutting the stored body now would move every boundary.
         await memory.update_bank_config(bank_id, case.append_config, request_context=request_context)
-        appended_at = datetime.now(timezone.utc)
         if before_append is not None:
             before_append()
         for n in range(case.appends):
@@ -245,11 +245,24 @@ async def run_frozen_case(
         # Only the facts of the one re-cut chunk were replaced: every fact of an earlier chunk is kept.
         frozen_facts = {u["id"] for u in units_before if _chunk_index(u) < len(stored) - 1}
         assert frozen_facts <= kept, f"{len(frozen_facts - kept)} facts of untouched chunks were replaced"
-        # No fact of the stored text is dated at the append: the re-cut chunk keeps its first date.
-        old = [u for u in units_after if case.explicit_date is False or u["id"] in kept]
-        assert all(datetime.fromisoformat(u["mentioned_at"]) < appended_at for u in old), [
-            u["mentioned_at"] for u in old
-        ]
+        # A kept fact keeps its exact date.
+        before_dates = {u["id"]: u["mentioned_at"] for u in units_before}
+        after_by_id = {u["id"]: u for u in units_after}
+        assert all(after_by_id[i]["mentioned_at"] == before_dates[i] for i in kept)
+        if not case.explicit_date:
+            # The re-cut chunk's facts are new rows dated when that chunk was first retained, the new
+            # turn's facts included: it shares the one piece with the old text, and a piece has one
+            # date. By design (#7212): back-dating the new turn beats re-dating the stored text.
+            first_retained = min(
+                datetime.fromisoformat(u["mentioned_at"]) for u in units_before if _chunk_index(u) == len(stored) - 1
+            )
+            replaced = [u for u in units_after if u["id"] not in kept]
+            assert replaced
+            # (plus the milliseconds extraction adds per fact to keep their order)
+            assert all(
+                timedelta(0) <= datetime.fromisoformat(u["mentioned_at"]) - first_retained < timedelta(minutes=1)
+                for u in replaced
+            ), [u["mentioned_at"] for u in replaced]
     finally:
         await memory.delete_bank(bank_id, request_context=request_context)
 
@@ -309,29 +322,6 @@ async def _append_and_check(memory, request_context, bank_id, document_id, body,
     chunks = await _chunks(memory, bank_id, document_id, request_context)
     assert any(TAIL_TEXT in c for c in chunks if c) or not any(chunks), "the appended text must be chunked"
     assert await _units(memory, bank_id, document_id, request_context), "the document must keep facts"
-
-
-@pytest.mark.asyncio
-async def test_append_without_stored_text_is_rejected(memory, request_context):
-    """With store_document_text off there is no stored body to append to, so append never runs."""
-    bank_id = f"test_append_freeze_nostore_{_ts()}"
-    document_id = "doc"
-    body, tail = _conversation()
-    try:
-        await memory.update_bank_config(
-            bank_id, {**_SMALL, "store_document_text": False}, request_context=request_context
-        )
-        await memory.retain_batch_async(
-            bank_id=bank_id, contents=[{"content": body, "document_id": document_id}], request_context=request_context
-        )
-        with pytest.raises(InvalidRetainRequestError):
-            await memory.retain_batch_async(
-                bank_id=bank_id,
-                contents=[{"content": tail, "document_id": document_id, "update_mode": "append"}],
-                request_context=request_context,
-            )
-    finally:
-        await memory.delete_bank(bank_id, request_context=request_context)
 
 
 @pytest.mark.asyncio
@@ -439,3 +429,31 @@ async def test_append_to_a_document_with_attachments_keeps_them(memory, api_clie
         await _assert_held(memory, bank_id, PNG, OTHER)
     finally:
         await memory.delete_bank(bank_id, request_context=request_context)
+
+
+# ---- the check that decides whether the stored chunks can be kept: does the last one end the body?
+
+_ENDS_BODY_SHAPES = {
+    # the issue's shape: a long turn cut into pieces, the last piece short
+    "short_last_piece_of_a_long_turn": json.dumps(
+        [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "word " * 190 + "end."}]
+    ),
+    # a Python client's json.dumps escapes non-ASCII; the chunker writes it unescaped
+    "escaped_non_ascii": json.dumps([{"role": "user", "content": f"Città {i} è bella, perché?"} for i in range(60)]),
+    "raw_non_ascii": json.dumps(
+        [{"role": "user", "content": f"Città {i} è bella, perché?"} for i in range(60)], ensure_ascii=False
+    ),
+    "jsonl": "\n".join(json.dumps({"role": "user", "content": f"turn {i} " * 20}) for i in range(30)),
+    "plain_text": " ".join(f"Sentence {i} about gardens." for i in range(400)),
+}
+
+
+@pytest.mark.parametrize("body", list(_ENDS_BODY_SHAPES.values()), ids=list(_ENDS_BODY_SHAPES))
+def test_the_last_chunk_ends_the_body_and_a_middle_one_does_not(body: str):
+    """A middle chunk stands for a partly written document (an interrupted retain left the chunks
+    after it unwritten): the append must then re-cut the whole body, so those still get extracted.
+    The end-to-end fallback is `test_append_to_partially_written_document_saves_batch_by_batch`."""
+    chunks = chunk_text(body, 900)
+    assert len(chunks) > 2
+    assert _chunk_ends_body(body, chunks[-1])
+    assert not _chunk_ends_body(body, chunks[len(chunks) // 2])
