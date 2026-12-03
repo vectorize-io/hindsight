@@ -295,9 +295,10 @@ async def test_append_under_the_batch_api_sends_only_the_re_cut_chunk(memory, re
 
     async def batch_api(contents, llm_config, config, pool=None, operation_id=None, schema=None):
         sent.append(list(contents))
-        result = await real_extract(contents, llm_config, dataclasses.replace(config, retain_batch_enabled=False))
-        finished_at.append(datetime.now(timezone.utc))
-        return result
+        try:
+            return await real_extract(contents, llm_config, dataclasses.replace(config, retain_batch_enabled=False))
+        finally:
+            finished_at.append(datetime.now(timezone.utc))
 
     monkeypatch.setattr(fact_extraction, "extract_facts_from_contents_batch_api", batch_api)
     monkeypatch.setattr(memory._config_resolver._global_config, "retain_batch_enabled", True)
