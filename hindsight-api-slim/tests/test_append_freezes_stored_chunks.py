@@ -465,6 +465,17 @@ _ENDS_BODY_SHAPES = {
             )
         ]
     ),
+    # turns long enough to be cut into pieces, with "continue" alone in a chunk between them
+    "split_turns_and_repeated_turns": json.dumps(
+        [
+            turn
+            for i in range(4)
+            for turn in (
+                {"role": "assistant", "content": " ".join(f"Turn {i} sentence {k} is unique." for k in range(80))},
+                {"role": "user", "content": "continue"},
+            )
+        ]
+    ),
 }
 
 
@@ -475,5 +486,5 @@ def test_the_last_chunk_ends_the_body_and_a_middle_one_does_not(body: str):
     The end-to-end fallback is `test_append_to_partially_written_document_saves_batch_by_batch`."""
     chunks = chunk_text(body, 900)
     assert len(chunks) > 2
-    assert _chunk_ends_body(body, chunks[-1])
-    assert not _chunk_ends_body(body, chunks[len(chunks) // 2])
+    ends = [_chunk_ends_body(body, chunk, chunks[i - 1] if i else None) for i, chunk in enumerate(chunks)]
+    assert ends == [False] * (len(chunks) - 1) + [True], ends

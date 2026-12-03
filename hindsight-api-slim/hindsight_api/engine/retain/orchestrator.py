@@ -5036,24 +5036,37 @@ def _json_entries(text: str) -> list[Any] | None:
     return parsed if isinstance(parsed, list) and parsed else None
 
 
-def _chunk_ends_body(body: str, chunk: str) -> bool:
+def _entries_end(chunk_entries: list[Any], body_entries: list[Any]) -> bool:
+    """Whether ``chunk_entries`` are the last entries of ``body_entries``, entry by entry. The first
+    and the last may be the end of an entry the cut split; every one between must be whole."""
+    if len(body_entries) < len(chunk_entries):
+        return False
+    tail = body_entries[len(body_entries) - len(chunk_entries) :]
+    first_ok = chunk_entries[0] == tail[0] or _json_tail_of(chunk_entries[0], tail[0])
+    last_ok = chunk_entries[-1] == tail[-1] or _json_tail_of(chunk_entries[-1], tail[-1])
+    return first_ok and last_ok and chunk_entries[1:-1] == tail[1:-1]
+
+
+def _chunk_ends_body(body: str, chunk: str, previous: str | None = None) -> bool:
     """Whether the stored ``chunk`` ends where the stored ``body`` ends. A partly written document
     fails this: its last stored chunk sits mid-body, and the chunks after it still need extracting.
 
     Structured text is compared parsed, so how either side was serialized (escapes, spacing) does not
     matter, and entry by entry against the body's last entries, so a conversation that repeats a turn
-    ("continue") does not pass a middle chunk for the end. The chunk's first entry may be the end
-    of a turn the cut split. Anything else, including a piece an older chunker cut out of a JSON
-    string, is compared by the letters and digits it ends with."""
+    ("continue") does not pass a middle chunk for the end. When the chunk starts with a whole entry,
+    such a turn can fill a chunk alone, so the ``previous`` chunk must also end the body just before
+    it. Anything else, including a piece an older chunker cut out of a JSON string, is compared by
+    the letters and digits it ends with."""
     chunk_entries = _json_entries(chunk)
     if chunk_entries is not None:
         body_entries = _json_entries(body)
-        if body_entries is None or len(body_entries) < len(chunk_entries):
+        if body_entries is None or not _entries_end(chunk_entries, body_entries):
             return False
-        tail = body_entries[len(body_entries) - len(chunk_entries) :]
-        first_ok = chunk_entries[0] == tail[0] or _json_tail_of(chunk_entries[0], tail[0])
-        last_ok = chunk_entries[-1] == tail[-1] or _json_tail_of(chunk_entries[-1], tail[-1])
-        return first_ok and last_ok and chunk_entries[1:-1] == tail[1:-1]
+        starts_whole = chunk_entries[0] == body_entries[len(body_entries) - len(chunk_entries)]
+        previous_entries = _json_entries(previous) if previous is not None else None
+        if starts_whole and previous_entries is not None:
+            return _entries_end(previous_entries, body_entries[: len(body_entries) - len(chunk_entries)])
+        return True
     chunk_tail = _alnum(chunk[-4000:])[-200:]
     unescaped_body = join_document_parts([body])
     return bool(chunk_tail) and any(_alnum(b[-4000:]).endswith(chunk_tail) for b in (body, unescaped_body))
@@ -5105,7 +5118,7 @@ async def _frozen_append_chunks(
         not texts[i] or chunk_storage.compute_chunk_hash(texts[i]) != existing_chunks[i].content_hash for i in texts
     ):
         return None
-    if not _chunk_ends_body(append.stored_body, texts[last]):
+    if not _chunk_ends_body(append.stored_body, texts[last], texts.get(last - 1)):
         return None
 
     recut = list(
