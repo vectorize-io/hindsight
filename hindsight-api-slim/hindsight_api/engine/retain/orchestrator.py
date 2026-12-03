@@ -4251,15 +4251,15 @@ async def _try_delta_retain(
         if first_retained is not None:
             first_retained = first_retained.astimezone(contents[0].event_date.tzinfo)
             recut_dates = {idx: first_retained for idx in frozen.old_text_indices}
-    log_buffer.append(
-        f"[delta] Chunked new content: {len(new_chunks_with_contents)} chunks in {time.perf_counter() - step_start:.3f}s"
-    )
 
     existing_by_index = {c.chunk_index: c for c in existing_chunks}
     new_hashes = (
         frozen.hashes
         if frozen is not None
         else {idx: chunk_storage.compute_chunk_hash(text) for idx, text in new_chunks_with_contents.items()}
+    )
+    log_buffer.append(
+        f"[delta] Chunked new content: {len(new_hashes)} chunks in {time.perf_counter() - step_start:.3f}s"
     )
 
     diff = _classify_chunk_diff(existing_by_index, new_hashes)
@@ -5022,19 +5022,18 @@ def _json_tail_of(chunk: Any, body: Any) -> bool:
     return chunk == body
 
 
-def _last_json_entry(text: str) -> Any:
-    """The last entry of a JSON array or of JSONL text, or None when ``text`` is neither."""
+def _json_entries(text: str) -> list[Any] | None:
+    """The entries of a JSON array, a lone JSON object or JSONL text; None when ``text`` is none."""
     try:
         parsed = json.loads(text)
     except ValueError:
-        lines = [line for line in text.splitlines() if line.strip()]
         try:
-            parsed = [json.loads(line) for line in lines[-1:]]
+            parsed = [json.loads(line) for line in text.splitlines() if line.strip()]
         except ValueError:
             return None
     if isinstance(parsed, dict):
-        return parsed
-    return parsed[-1] if isinstance(parsed, list) and parsed else None
+        return [parsed]
+    return parsed if isinstance(parsed, list) and parsed else None
 
 
 def _chunk_ends_body(body: str, chunk: str) -> bool:
@@ -5042,12 +5041,19 @@ def _chunk_ends_body(body: str, chunk: str) -> bool:
     fails this: its last stored chunk sits mid-body, and the chunks after it still need extracting.
 
     Structured text is compared parsed, so how either side was serialized (escapes, spacing) does not
-    matter; anything else, including a piece an older chunker cut out of a JSON string, by the
-    letters and digits it ends with."""
-    chunk_entry = _last_json_entry(chunk)
-    if chunk_entry is not None:
-        body_entry = _last_json_entry(body)
-        return body_entry is not None and _json_tail_of(chunk_entry, body_entry)
+    matter, and entry by entry against the body's last entries, so a conversation that repeats a turn
+    ("continue") does not pass a middle chunk for the end. The chunk's first entry may be the end
+    of a turn the cut split. Anything else, including a piece an older chunker cut out of a JSON
+    string, is compared by the letters and digits it ends with."""
+    chunk_entries = _json_entries(chunk)
+    if chunk_entries is not None:
+        body_entries = _json_entries(body)
+        if body_entries is None or len(body_entries) < len(chunk_entries):
+            return False
+        tail = body_entries[len(body_entries) - len(chunk_entries) :]
+        first_ok = chunk_entries[0] == tail[0] or _json_tail_of(chunk_entries[0], tail[0])
+        last_ok = chunk_entries[-1] == tail[-1] or _json_tail_of(chunk_entries[-1], tail[-1])
+        return first_ok and last_ok and chunk_entries[1:-1] == tail[1:-1]
     chunk_tail = _alnum(chunk[-4000:])[-200:]
     unescaped_body = join_document_parts([body])
     return bool(chunk_tail) and any(_alnum(b[-4000:]).endswith(chunk_tail) for b in (body, unescaped_body))

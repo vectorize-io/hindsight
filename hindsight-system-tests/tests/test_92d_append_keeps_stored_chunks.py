@@ -8,7 +8,9 @@ changed through the bank config, which moves every boundary the same way an upgr
 
 The story: a conversation is stored, the cut changes, one short turn is appended. Only the last
 stored chunk may go back to the model; every other chunk, and every fact drawn from it, stays as it
-was, and no fact of the stored conversation is dated at the append.
+was. The last chunk is re-cut together with the new turn into one piece, and a piece has one date:
+it keeps the date that chunk was first retained, so the new turn's facts take that date too. That is
+the chosen trade-off: back-dating the new turn beats re-dating the stored conversation.
 """
 
 from __future__ import annotations
@@ -28,6 +30,8 @@ TURNS = []
 for _i in range(6):
     TURNS.append({"role": "user", "content": f"How do I care for bed {_i}?"})
     TURNS.append({"role": "assistant", "content": ANSWER.replace("{i}", str(_i))})
+#: The stored conversation's date. Far from the test's clock, so a fact wrongly dated at the append shows.
+SEED_DATE = "2025-01-01T00:00:00+00:00"
 NEW_TURN = {"role": "user", "content": "Thanks, one more question about compost."}
 
 
@@ -62,7 +66,7 @@ async def appended(client, llm, bank_id, settled) -> Appended:
     llm.on_step("extract_facts").answers_with(record)
     llm.on_step("consolidate").returns(consolidation())
 
-    await client.aretain(bank_id=bank_id, content=json.dumps(TURNS), document_id="chat")
+    await client.aretain(bank_id=bank_id, content=json.dumps(TURNS), document_id="chat", timestamp=SEED_DATE)
     await settled(bank_id)
     stored = _ordered(await client.documents.list_document_chunks(bank_id, "chat"))
     facts_before = (await client.memory.list_memories(bank_id, document_id="chat", limit=500)).items
@@ -112,7 +116,8 @@ async def test_the_re_cut_chunk_keeps_the_date_it_was_first_retained(appended: A
     piece has one date. By design (#7212): back-dating the new turn beats re-dating the stored text."""
     last = appended.stored[-1].chunk_id
     first_retained = min(_when(m) for m in appended.facts_before if m.chunk_id == last)
+    assert first_retained - datetime.fromisoformat(SEED_DATE) < timedelta(seconds=5)
     replaced = [m for m in appended.facts_after if m.chunk_id == last]
     assert replaced
     # (plus the milliseconds extraction adds per fact to keep their order)
-    assert all(timedelta(0) <= _when(m) - first_retained < timedelta(minutes=1) for m in replaced)
+    assert all(timedelta(0) <= _when(m) - first_retained < timedelta(seconds=5) for m in replaced)

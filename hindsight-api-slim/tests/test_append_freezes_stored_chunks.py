@@ -28,6 +28,8 @@ from hindsight_api.engine.retain.orchestrator import _chunk_ends_body
 from tests.test_memories_extension import InMemoryMemories
 
 TAIL_TEXT = "One more short message."
+#: The stored text's date. Far from the test's clock, so a fact wrongly dated at the append shows.
+SEED_DATE = datetime(2025, 1, 1, tzinfo=timezone.utc)
 
 
 def _ts() -> float:
@@ -119,7 +121,11 @@ FROZEN_CASES = {
     "wide_neighbour_context": Case(_conversation, _SMALL, _LARGE, server_config={"retain_chunk_context_tokens": 4000}),
     "two_appends_in_a_row": Case(_conversation, _SMALL, _LARGE, appends=2),
     "explicit_date_on_the_append": Case(
-        _conversation, _SMALL, _LARGE, append_item={"timestamp": "2026-04-01T10:00:00Z"}, explicit_date=True
+        _conversation,
+        _SMALL,
+        _LARGE,
+        append_item={"event_date": datetime(2026, 4, 1, 10, tzinfo=timezone.utc)},
+        explicit_date=True,
     ),
     "one_chunk_document": Case(_one_chunk, _SMALL, _LARGE),
 }
@@ -145,6 +151,8 @@ async def _retain(memory, bank_id, item, request_context, *, transport: str, api
     if transport == "queued":
         await memory.submit_async_retain(bank_id, [item], request_context=request_context)
     elif transport in ("http_sync", "http_async"):
+        if "event_date" in item:  # the HTTP API names the date `timestamp`
+            item = {**{k: v for k, v in item.items() if k != "event_date"}, "timestamp": item["event_date"].isoformat()}
         response = await api_client.post(
             f"/v1/default/banks/{bank_id}/memories",
             json={"items": [item], "async": transport == "http_async"},
@@ -207,7 +215,7 @@ async def run_frozen_case(
         await _retain(
             memory,
             bank_id,
-            {"content": body, "document_id": document_id, **case.seed_item},
+            {"content": body, "document_id": document_id, "event_date": SEED_DATE, **case.seed_item},
             request_context,
             transport=case.transport,
             api_client=api_client,
@@ -256,11 +264,12 @@ async def run_frozen_case(
             first_retained = min(
                 datetime.fromisoformat(u["mentioned_at"]) for u in units_before if _chunk_index(u) == len(stored) - 1
             )
+            assert first_retained - SEED_DATE < timedelta(seconds=5)
             replaced = [u for u in units_after if u["id"] not in kept]
             assert replaced
             # (plus the milliseconds extraction adds per fact to keep their order)
             assert all(
-                timedelta(0) <= datetime.fromisoformat(u["mentioned_at"]) - first_retained < timedelta(minutes=1)
+                timedelta(0) <= datetime.fromisoformat(u["mentioned_at"]) - first_retained < timedelta(seconds=5)
                 for u in replaced
             ), [u["mentioned_at"] for u in replaced]
     finally:
@@ -445,6 +454,17 @@ _ENDS_BODY_SHAPES = {
     ),
     "jsonl": "\n".join(json.dumps({"role": "user", "content": f"turn {i} " * 20}) for i in range(30)),
     "plain_text": " ".join(f"Sentence {i} about gardens." for i in range(400)),
+    # a turn that repeats ("continue") must not make a middle chunk look like the end
+    "repeated_turns": json.dumps(
+        [
+            turn
+            for i in range(20)
+            for turn in (
+                {"role": "assistant", "content": f"Step {i}: " + "dig the bed and water it. " * 4},
+                {"role": "user", "content": "continue"},
+            )
+        ]
+    ),
 }
 
 
