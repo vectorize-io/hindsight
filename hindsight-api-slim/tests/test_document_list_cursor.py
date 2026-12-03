@@ -6,6 +6,7 @@ resumes right after the previous page's last row and carries the first page's `t
 """
 
 import uuid
+from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta, timezone
 
 import httpx
@@ -49,7 +50,13 @@ async def bank_with_ties(memory):
         await conn.execute("DELETE FROM documents WHERE bank_id = $1", bank_id)
 
 
-async def _walk(client, bank_id, *, params=None, between_pages=None):
+async def _walk(
+    client: httpx.AsyncClient,
+    bank_id: str,
+    *,
+    params: dict[str, str] | None = None,
+    between_pages: Callable[[], Awaitable[None]] | None = None,
+) -> list[dict]:
     """Every page of a cursor walk, as the list of page bodies."""
     pages = []
     cursor = None
@@ -65,7 +72,7 @@ async def _walk(client, bank_id, *, params=None, between_pages=None):
             await between_pages()
 
 
-async def _offset_order(client, bank_id, params=None):
+async def _offset_order(client: httpx.AsyncClient, bank_id: str, params: dict[str, str] | None = None) -> list[str]:
     response = await client.get(f"/v1/default/banks/{bank_id}/documents", params=dict(params or {}, limit=100))
     return [item["id"] for item in response.json()["items"]]
 
@@ -111,6 +118,9 @@ async def test_a_document_deleted_behind_the_cursor_does_not_skip_a_live_one(api
     [
         {"cursor": "not-a-cursor"},
         {"cursor": "eyJzZXJ2ZWQiOiAxfQ=="},  # valid base64 and JSON, but not a cursor we issued
+        {
+            "cursor": "eyJzZXJ2ZWQiOiAtNSwgInRvdGFsIjogOSwgImFmdGVyIjogWyIyMDI2LTAxLTAxVDAwOjAwOjAwKzAwOjAwIiwgIjIwMjYtMDEtMDFUMDA6MDA6MDArMDA6MDAiLCAiZG9jLTAiXX0="
+        },  # well-formed, but a negative position
     ],
 )
 async def test_a_cursor_we_did_not_issue_is_a_400(api_client, bank_with_ties, params):

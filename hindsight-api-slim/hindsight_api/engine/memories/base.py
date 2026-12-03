@@ -45,7 +45,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from ...config import DEFAULT_RECENCY_ALPHA
 from ...extensions.base import Extension
@@ -462,8 +462,8 @@ class DocumentCursor(BaseModel):
     a ``q`` search inside its match cap.
     """
 
-    served: int
-    total: int
+    served: int = Field(ge=0)
+    total: int = Field(ge=0)
     total_is_estimate: bool = False
     after: list[str] | None = None
 
