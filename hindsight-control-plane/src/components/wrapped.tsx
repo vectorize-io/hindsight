@@ -73,12 +73,18 @@ async function inPool<T, R>(items: T[], fn: (item: T) => Promise<R>): Promise<R[
   return out;
 }
 
+// The server's page cap. The bank list is ordered by each bank's last write, which the server
+// works out for every bank on every request, so each page costs the whole tenant: at 100 per page
+// 25k banks took 106 s, at 1000 they take 10 s (#7184).
+// ponytail: still one full ranking per page; persist each bank's write time to make pages O(page).
+const BANK_PAGE = 1000;
+
 async function listAllBanks(): Promise<BankInfo[]> {
   const banks: BankInfo[] = [];
-  for (let offset = 0; ; offset += 100) {
-    const r = await client.listBanks({ limit: 100, offset });
+  for (let offset = 0; ; offset += BANK_PAGE) {
+    const r = await client.listBanks({ limit: BANK_PAGE, offset });
     banks.push(...r.banks);
-    if (r.banks.length < 100 || banks.length >= r.total) return banks;
+    if (r.banks.length < BANK_PAGE || banks.length >= r.total) return banks;
   }
 }
 

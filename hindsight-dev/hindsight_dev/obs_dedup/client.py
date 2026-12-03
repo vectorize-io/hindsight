@@ -47,10 +47,14 @@ class ObservationClient:
         self,
         bank_id: str,
         *,
-        page_size: int = 200,
+        page_size: int = 1000,
         progress: ProgressCallback | None = None,
     ) -> list[Observation]:
-        """Fetch every observation for ``bank_id``, following pagination."""
+        """Fetch every observation for ``bank_id``, following pagination.
+
+        ``page_size`` defaults to the server's cap: each offset page re-sorts every row before it,
+        so on 100k observations a 200-row page took 26 s and a 1000-row page takes 7 s (#7184).
+        """
         url = f"{self._base}/v1/{self._tenant}/banks/{bank_id}/memories/list"
         observations: list[Observation] = []
         offset = 0
