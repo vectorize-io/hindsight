@@ -2001,6 +2001,9 @@ async def retain_batch(
     # The same hash is what serializes appends on a store that owns its documents: there is no row
     # to lock, so the store's write is a compare-and-set on it (``_append_expectation``).
     append_base_hash: str | None = None
+    # The stored body and the appended text, when this append became ONE item. Delta keeps the
+    # stored chunks as they are and re-cuts only the last one with the new text (#7212).
+    append_split: _AppendSplit | None = None
     is_append = update_mode == "append" and bool(effective_doc_id) and is_first_batch
 
     if is_append:
@@ -2068,6 +2071,8 @@ async def retain_batch(
                 if merged_filenames:
                     merged_item["attachment_filenames"] = merged_filenames
                 contents_dicts = [merged_item]
+                if existing_text and full_document_body is None:
+                    append_split = _AppendSplit(stored_body=existing_text, tail=join_document_parts(_parts[1:]))
             if existing_text or _merged_text is not None:
                 # Rebuild contents list to match
                 contents = _build_contents(contents_dicts, document_tags, bank_timezone(config))
@@ -2190,6 +2195,7 @@ async def retain_batch(
                 delta_full_body=_delta_full_body,
                 document_body_hash=document_body_hash,
                 append_base_hash=append_base_hash,
+                append_split=append_split,
                 attachment_loader=attachment_loader,
                 fact_filter=fact_filter,
                 vlm_config=vlm_config,
@@ -4103,6 +4109,7 @@ async def _try_delta_retain(
     delta_full_body: str | None = None,
     document_body_hash: str | None = None,
     append_base_hash: str | None = None,
+    append_split: "_AppendSplit | None" = None,
     attachment_loader: "RetainAttachmentLoader | None" = None,
     fact_filter: "RetainFactFilter | None" = None,
     vlm_config: "LLMConfig | None" = None,
@@ -4217,8 +4224,33 @@ async def _try_delta_retain(
     # like with like. It is None for an append, whose complete body is the already-prepended
     # `contents` — see the gate in `retain_batch`.
     step_start = time.perf_counter()
-    _diff_contents = [RetainContent(content=delta_full_body)] if delta_full_body is not None else contents
-    new_chunks_with_contents = _chunk_contents_for_delta(_diff_contents, config)
+    #
+    # An append whose stored chunks can be read keeps them as they are and re-cuts only the last
+    # one together with the new text (#7212). Re-cutting the whole body instead let any change to
+    # the chunker move every stored boundary, and the next append re-extracted most of the document.
+    frozen = (
+        await _frozen_append_chunks(
+            _delta_store, pool, bank_id, effective_doc_id, existing_chunks, append_split, config
+        )
+        if append_split is not None
+        else None
+    )
+    if frozen is not None:
+        new_chunks_with_contents = frozen.chunks
+    else:
+        _diff_contents = [RetainContent(content=delta_full_body)] if delta_full_body is not None else contents
+        new_chunks_with_contents = _chunk_contents_for_delta(_diff_contents, config)
+    # The re-cut last chunk holds text that was stored before this append. With no date on the item
+    # its facts would be dated now; give its pieces the date that chunk was first retained (#7212).
+    # ponytail: the piece that mixes old and new text takes the OLD date, so the new turn's facts in
+    # it are early by the gap since the previous append; split dates per turn if that matters.
+    recut_dates: dict[int, datetime] = {}
+    if frozen is not None and contents and contents[0].event_date_defaulted:
+        prior = await _load_prior_chunk_dates(pool, bank_id, effective_doc_id, new_content_hash="")
+        first_retained = prior.by_hash.get(existing_chunks[-1].content_hash or "")
+        if first_retained is not None and contents[0].event_date is not None:
+            first_retained = first_retained.astimezone(contents[0].event_date.tzinfo)
+            recut_dates = {idx: first_retained for idx in frozen.old_text_indices}
     log_buffer.append(
         f"[delta] Chunked new content: {len(new_chunks_with_contents)} chunks in {time.perf_counter() - step_start:.3f}s"
     )
@@ -4238,7 +4270,9 @@ async def _try_delta_retain(
         f"{len(removed_indices)} removed"
     )
 
-    if not unchanged_indices:
+    # A frozen append with no unchanged chunk is a one-chunk document: its plan is still exactly
+    # "re-cut the last chunk with the new text", so it stays on delta and keeps that chunk's date.
+    if not unchanged_indices and frozen is None:
         # `delta_full_body`, not `full_document_body`: this branch is the OVERSIZED REPLACEMENT
         # safety valve, and an append must not reach it. An append's `full_document_body` now
         # carries the complete body (stored base + tail), so it satisfies "strictly appends" by
@@ -4308,7 +4342,9 @@ async def _try_delta_retain(
         )
 
     # Build content items for only the changed/new chunks
-    delta_contents, delta_chunk_map = _build_delta_contents(contents, new_chunks_with_contents, chunks_to_process)
+    delta_contents, delta_chunk_map = _build_delta_contents(
+        contents, new_chunks_with_contents, chunks_to_process, recut_dates
+    )
 
     # Only bail out to the metadata-only path when there is genuinely nothing to WRITE — not
     # merely nothing to EXTRACT. A re-retain that only DELETES content (drop the last section of
@@ -4425,7 +4461,9 @@ async def _try_delta_retain(
         is_final = group_no == len(groups) - 1
         group_set = set(group)
         if len(groups) > 1:
-            delta_contents, delta_chunk_map = _build_delta_contents(contents, new_chunks_with_contents, group)
+            delta_contents, delta_chunk_map = _build_delta_contents(
+                contents, new_chunks_with_contents, group, recut_dates
+            )
             log_buffer.append(f"[delta] Batch {group_no + 1}/{len(groups)}: {len(group)} chunks")
         # Extract facts and generate embeddings (shared pipeline). Attribute these
         # extraction calls to the document so the delta re-retain's trace also binds
@@ -4955,6 +4993,83 @@ def _build_contents(
     return contents
 
 
+@dataclass
+class _AppendSplit:
+    """An append's two halves: the body stored before it and the text it adds."""
+
+    stored_body: str
+    tail: str
+
+
+def _ends_alike(body: str, chunk: str) -> bool:
+    """Whether ``chunk`` ends where ``body`` ends, ignoring what a JSON re-serialization changes
+    (quotes, brackets, spacing). A partly written document fails this: its last stored chunk sits
+    mid-body, and the chunks after it still have to be extracted."""
+    body_tail = "".join(ch for ch in body[-4000:] if ch.isalnum())
+    chunk_tail = "".join(ch for ch in chunk[-4000:] if ch.isalnum())[-200:]
+    return bool(chunk_tail) and body_tail.endswith(chunk_tail)
+
+
+@dataclass
+class _FrozenAppend:
+    """An append's chunks with the stored ones kept as they are (#7212)."""
+
+    #: chunk index -> text: the stored chunks up to the last, then the last re-cut with the new text
+    chunks: dict[int, str]
+    #: indices of the re-cut pieces that hold text stored before this append
+    old_text_indices: list[int]
+
+
+async def _frozen_append_chunks(
+    store: Any,
+    pool: Any,
+    bank_id: str,
+    document_id: str,
+    existing_chunks: list[Any],
+    append: _AppendSplit,
+    config: Any,
+) -> _FrozenAppend | None:
+    """Keep the stored chunks; re-cut only the last one with the new text. None to re-cut the whole body.
+
+    Only the last chunk is re-cut, so the chunker in use today decides nothing about the text before
+    it: a chunker change reaches new text and the one chunk the new text joins, and that chunk is
+    marked changed, so its facts are replaced by design.
+    """
+    page = await store.list_document_chunks(
+        backend=pool, fq_table=fq_table, bank_id=bank_id, document_id=document_id, limit=len(existing_chunks), offset=0
+    )
+    stored = sorted((page or {}).get("items") or [], key=lambda item: item["chunk_index"])
+    texts = [item.get("chunk_text") or "" for item in stored]
+    # Every stored chunk must be readable and be what its hash says, or the diff would mark a frozen
+    # chunk changed (or worse, keep one whose text we never saw).
+    # And they must cover the whole stored body: an interrupted retain leaves chunks unwritten.
+    if (
+        [item["chunk_index"] for item in stored] != list(range(len(existing_chunks)))
+        or [c.chunk_index for c in existing_chunks] != list(range(len(existing_chunks)))
+        or any(
+            not text or chunk_storage.compute_chunk_hash(text) != chunk.content_hash
+            for text, chunk in zip(texts, existing_chunks)
+        )
+        or not _ends_alike(append.stored_body, texts[-1])
+    ):
+        return None
+    last = len(texts) - 1
+
+    def _cut(text: str) -> list[str]:
+        return fact_extraction.chunk_text(
+            text,
+            config.retain_chunk_size,
+            structured_chunk_size=config.retain_structured_chunk_size,
+            max_attachments_per_chunk=config.retain_max_attachments_per_chunk,
+        )
+
+    recut = _cut(join_document_parts([texts[last], append.tail]))
+    chunks = dict(enumerate(texts[:last]))
+    chunks.update({last + offset: piece for offset, piece in enumerate(recut)})
+    old_pieces = min(len(_cut(texts[last])), len(recut))
+    return _FrozenAppend(chunks=chunks, old_text_indices=list(range(last, last + old_pieces)))
+
+
 def _chunk_contents_for_delta(contents: list[RetainContent], config) -> dict[int, str]:
     """
     Chunk contents the same way the streaming path does, returning a map of
@@ -4988,6 +5103,7 @@ def _build_delta_contents(
     original_contents: list[RetainContent],
     new_chunks_with_contents: dict[int, str],
     chunks_to_process: list[int],
+    event_dates: dict[int, datetime] | None = None,
 ) -> tuple[list[RetainContent], dict[int, int]]:
     """
     Build RetainContent items containing only the chunks that need processing.
@@ -5010,7 +5126,7 @@ def _build_delta_contents(
         delta_content = RetainContent(
             content=chunk_text,
             context=template_content.context,
-            event_date=template_content.event_date,
+            event_date=(event_dates or {}).get(original_chunk_idx, template_content.event_date),
             metadata=template_content.metadata,
             entities=template_content.entities,
             resolve_entities=template_content.resolve_entities,
