@@ -193,7 +193,9 @@ async def _list(client: Hindsight, bank_id: str, kind: str) -> list[MemoryUnitLi
     items: list[MemoryUnitListItem] = []
     offset = 0
     while True:
-        page = await client.alist_memories(bank_id, type=kind, limit=500, offset=offset)
+        # The server's page cap: each offset page re-sorts every row before it, so on 100k
+        # memories 500 per page took 12 s and 1000 takes 7 s (#7184).
+        page = await client.alist_memories(bank_id, type=kind, limit=1000, offset=offset)
         items += page.items
         offset += len(page.items)
         if not page.items or offset >= page.total:

@@ -52,7 +52,9 @@ def _build_parser() -> argparse.ArgumentParser:
         default=2,
         help="Minimum cluster size to report (default: 2).",
     )
-    parser.add_argument("--page-size", type=int, default=200, help="API pagination page size (default: 200).")
+    parser.add_argument(
+        "--page-size", type=int, default=1000, help="API pagination page size (default: 1000, the server cap)."
+    )
     parser.add_argument(
         "--embedding-model",
         default=DEFAULT_EMBEDDINGS_LOCAL_MODEL,
