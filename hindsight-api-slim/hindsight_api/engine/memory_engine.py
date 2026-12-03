@@ -6685,33 +6685,42 @@ class MemoryEngine(MemoryEngineInterface):
                 # serve a batch (any member of a chain will do).
                 await validate_retain_batch_support(self._retain_llm_config, get_config())
 
-        # Build list of initialization tasks. The cross-encoder is initialized
-        # eagerly here (single-threaded, before any request is served) so that
-        # the per-request ensure_initialized() guard always short-circuits and
-        # concurrent cold-start recalls can never double-load the model.
-        # Shielded so a timeout cancelling the gather does not abandon a pg0
-        # start halfway; initialize() waits for it on the failure path.
-        self._pg0_starting = asyncio.ensure_future(start_pg0())
-        init_tasks = [
-            asyncio.shield(self._pg0_starting),
-            init_embeddings(),
-            init_query_analyzer(),
-            init_cross_encoder(),
-            init_memories(),
-        ]
+        async def init_all():
+            # The query analyzer loads first, alone. Importing its model library walks the
+            # process's loaded native libraries (threadpoolctl's dl_iterate_phdr), which holds
+            # the dynamic loader's lock while calling back into Python for the GIL. A native
+            # extension imported on another thread at that moment holds the GIL while it waits
+            # for the loader's lock, and the two deadlock -- with the event loop frozen, so the
+            # timeout below never fires. The load takes about half a second.
+            await init_query_analyzer()
 
-        # Only verify LLM if not skipping
-        if not self._skip_llm_verification:
-            init_tasks.append(verify_llm())
+            # The cross-encoder is initialized eagerly here (single-threaded, before any
+            # request is served) so that the per-request ensure_initialized() guard always
+            # short-circuits and concurrent cold-start recalls can never double-load the model.
+            # Shielded so a timeout cancelling the gather does not abandon a pg0 start
+            # halfway; initialize() waits for it on the failure path.
+            self._pg0_starting = asyncio.ensure_future(start_pg0())
+            init_tasks = [
+                asyncio.shield(self._pg0_starting),
+                init_embeddings(),
+                init_cross_encoder(),
+                init_memories(),
+            ]
 
-        # Run pg0 and selected model initializations in parallel.
+            # Only verify LLM if not skipping
+            if not self._skip_llm_verification:
+                init_tasks.append(verify_llm())
+
+            # Run pg0 and the remaining model initializations in parallel.
+            await asyncio.gather(*init_tasks)
+
         # Cap the whole thing with a wall-clock timeout so a hung init task
         # (e.g. an offline HuggingFace download or an unreachable provider)
         # fails the daemon fast instead of leaving it stuck forever — neither
         # started nor errored.
         init_timeout = get_config().model_init_timeout
         try:
-            await asyncio.wait_for(asyncio.gather(*init_tasks), timeout=init_timeout)
+            await asyncio.wait_for(init_all(), timeout=init_timeout)
         except TimeoutError as e:
             raise RuntimeError(
                 f"Model/connection initialization did not complete within "
