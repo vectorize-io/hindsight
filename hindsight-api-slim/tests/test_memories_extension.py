@@ -37,6 +37,7 @@ from hindsight_api.engine.memories.base import (
     DOC_META_FILE_STORAGE_KEY,
     DOC_META_RETAIN_PARAMS,
     META_OBSERVATION_SCOPES,
+    DocumentCursor,
     EntityPrunePassResult,
     MemoriesExtension,
     RecallArms,
@@ -3055,3 +3056,39 @@ async def test_engine_scope_patch_is_refused_by_a_store_without_support(memory, 
         await memory.update_document("d", "seam-bank", observation_scopes="shared", request_context=request_context)
     assert e.value.status_code == 400
     assert [(m.metadata or {}).get(META_OBSERVATION_SCOPES) for m in store.rows.values()] == [None]
+
+
+async def test_a_store_that_pages_by_position_walks_with_a_cursor_and_keeps_the_first_total():
+    """The document cursor is one token for every store (#7184). A store that only pages by
+    position resumes at the rows already served, and later pages keep the first page's total
+    even when the store's own count moves mid-walk."""
+    store = InMemoryMemories({})
+    store.documents = {f"doc-{i}": {"metadata": {}} for i in range(5)}
+    page_args = dict(
+        backend=None,
+        fq_table=None,
+        bank_id="b",
+        search_query=None,
+        tags=None,
+        tags_match="any_strict",
+        tag_groups=None,
+        time_field=None,
+        start_date=None,
+        end_date=None,
+        limit=2,
+        offset=0,
+    )
+    seen: list[str] = []
+    totals: list[int] = []
+    cursor = None
+    while True:
+        page = await store.list_documents_page(**page_args, cursor=DocumentCursor.decode(cursor) if cursor else None)
+        seen += [item["id"] for item in page["items"]]
+        totals.append(page["total"])
+        cursor = page["next_cursor"]
+        if not cursor:
+            break
+        store.documents[f"late-{len(seen)}"] = {"metadata": {}}  # the store's count moves mid-walk
+
+    assert seen[:5] == [f"doc-{i}" for i in range(5)]
+    assert totals == [5] * len(totals)

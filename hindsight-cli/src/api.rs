@@ -507,6 +507,7 @@ impl ApiClient {
         q: Option<&str>,
         limit: Option<i32>,
         offset: Option<i32>,
+        cursor: Option<&str>,
         _verbose: bool,
     ) -> Result<types::ListDocumentsResponse> {
         self.runtime.block_on(async {
@@ -514,6 +515,7 @@ impl ApiClient {
                 .client
                 .list_documents(
                     agent_id,
+                    cursor,
                     None, // end_date
                     limit.map(|l| l as u64),
                     offset.map(|o| o as u64),

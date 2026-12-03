@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hindsight_client_api.models.document_list_item import DocumentListItem
 from typing import Optional, Set
@@ -32,7 +32,8 @@ class ListDocumentsResponse(BaseModel):
     limit: StrictInt
     offset: StrictInt
     total_is_estimate: Optional[StrictBool] = Field(default=False, description="True when a `q` search stopped at its match cap, so `total` is a lower bound rather than an exact count. Always false without `q`.")
-    __properties: ClassVar[List[str]] = ["items", "total", "limit", "offset", "total_is_estimate"]
+    next_cursor: Optional[StrictStr] = None
+    __properties: ClassVar[List[str]] = ["items", "total", "limit", "offset", "total_is_estimate", "next_cursor"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -80,6 +81,11 @@ class ListDocumentsResponse(BaseModel):
                 if _item_items:
                     _items.append(_item_items.to_dict())
             _dict['items'] = _items
+        # set to None if next_cursor (nullable) is None
+        # and model_fields_set contains the field
+        if self.next_cursor is None and "next_cursor" in self.model_fields_set:
+            _dict['next_cursor'] = None
+
         return _dict
 
     @classmethod
@@ -96,7 +102,8 @@ class ListDocumentsResponse(BaseModel):
             "total": obj.get("total"),
             "limit": obj.get("limit"),
             "offset": obj.get("offset"),
-            "total_is_estimate": obj.get("total_is_estimate") if obj.get("total_is_estimate") is not None else False
+            "total_is_estimate": obj.get("total_is_estimate") if obj.get("total_is_estimate") is not None else False,
+            "next_cursor": obj.get("next_cursor")
         })
         return _obj
 

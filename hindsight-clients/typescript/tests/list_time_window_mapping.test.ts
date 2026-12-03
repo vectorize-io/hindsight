@@ -76,6 +76,13 @@ describe("list time window mapping", () => {
     expect(query.q).toBe("onboarding");
   });
 
+  test("listDocuments forwards the cursor", async () => {
+    await client.listDocuments("bank", { cursor: "abc" });
+
+    const query = mockedListDocuments.mock.calls[0][0].query as any;
+    expect(query.cursor).toBe("abc");
+  });
+
   test("the window is absent unless asked for", async () => {
     await client.listMemories("bank");
 

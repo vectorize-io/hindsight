@@ -27,6 +27,7 @@ from ...time_filter import DOCUMENT_TIME_FIELDS, build_time_clause
 from ..base import (
     AttachmentRef,
     DeletedDocument,
+    DocumentCursor,
     DocumentSourceUnits,
     DocumentTags,
     ObservationChunkIds,
@@ -582,12 +583,17 @@ async def list_documents(
     end_date: datetime | None,
     limit: int,
     offset: int,
+    cursor: DocumentCursor | None = None,
 ) -> dict[str, Any]:
     """A page of the bank's `documents` rows with their memory counts —
-    ``{items, total, limit, offset, total_is_estimate}``.
+    ``{items, total, limit, offset, total_is_estimate, next_cursor}``.
 
     A `q` search is capped at `DOCUMENT_SEARCH_CAP` matches: past it, ``total`` is the cap,
-    ``total_is_estimate`` is true, and no page reaches beyond it."""
+    ``total_is_estimate`` is true, and no page reaches beyond it.
+
+    ``cursor`` resumes a walk by seeking past the previous page's last row instead of an OFFSET,
+    and reuses the first page's count instead of counting again. Both used to run per page, so a
+    walk of N documents re-sorted and re-counted up to N rows on every page (#7184)."""
     async with acquire_with_retry(backend) as conn:
         # Build query conditions
         query_conditions = []
@@ -645,9 +651,16 @@ async def list_documents(
             # tags_clause starts with "AND", append after WHERE conditions
             where_clause = where_clause + " " + tags_clause if where_clause else "WHERE " + tags_clause[4:].lstrip()
 
+        # Rows handed out before this page: an offset, or what the cursor says it covered.
+        served = cursor.served if cursor else offset
         total_is_estimate = False
         page_limit = limit
-        if search_query:
+        if cursor:
+            total = cursor.total
+            total_is_estimate = cursor.total_is_estimate
+            if search_query:
+                page_limit = max(0, min(limit, DOCUMENT_SEARCH_CAP - served))
+        elif search_query:
             # One row past the cap is enough to know there are more; the LIMIT is what lets the
             # scan stop early instead of reading every document's text in the bank.
             count_query = f"""
@@ -667,6 +680,30 @@ async def list_documents(
             """
             total = (await conn.fetchrow(count_query, *query_params))["total"]
 
+        # The order is total (both timestamps are NOT NULL, `id` is unique per bank; a time window
+        # excludes NULLs on its axis), so the last row's key is an exact place to resume. Spelled out
+        # instead of a row comparison: the columns sort in mixed directions, and Oracle has none.
+        order_by = window.order_by or "updated_at DESC, created_at DESC, id"
+        page_where = where_clause
+        if cursor:
+            key_columns = [time_field or "updated_at"] if window.order_by else ["updated_at", "created_at"]
+            after = cursor.after or []
+            if len(after) != len(key_columns) + 1:
+                raise ValueError("Invalid cursor: it belongs to a listing with a different time_field")
+            try:
+                key = [datetime.fromisoformat(v) for v in after[:-1]]
+            except ValueError as e:
+                raise ValueError("Invalid cursor: pass back the next_cursor of the previous page") from e
+            query_params.extend([*key, after[-1]])
+            first = param_count + 1
+            param_count += len(after)
+            # (a < x) OR (a = x AND (b < y OR (b = y AND id > z))), innermost first.
+            seek = f"id > ${param_count}"
+            for i in reversed(range(len(key_columns))):
+                col, p = key_columns[i], f"${first + i}"
+                seek = f"{col} < {p} OR ({col} = {p} AND ({seek}))"
+            page_where = f"{where_clause} AND ({seek})"
+
         # Get documents with limit and offset (without original_text for performance)
         param_count += 1
         limit_param = f"${param_count}"
@@ -674,7 +711,7 @@ async def list_documents(
 
         param_count += 1
         offset_param = f"${param_count}"
-        query_params.append(offset)
+        query_params.append(0 if cursor else offset)
 
         documents = await conn.fetch(
             f"""
@@ -689,8 +726,8 @@ async def list_documents(
                 tags,
                 {match_columns}
             FROM {fq_table("documents")}
-            {where_clause}
-            ORDER BY {window.order_by or "updated_at DESC, created_at DESC, id"}
+            {page_where}
+            ORDER BY {order_by}
             LIMIT {limit_param} OFFSET {offset_param}
         """,
             *query_params,
@@ -737,12 +774,24 @@ async def list_documents(
                 }
             )
 
+        next_cursor = None
+        if limit > 0 and len(documents) == limit:
+            last = documents[-1]
+            keys = [last[time_field or "updated_at"]] if window.order_by else [last["updated_at"], last["created_at"]]
+            next_cursor = DocumentCursor(
+                served=served + len(documents),
+                total=total,
+                total_is_estimate=total_is_estimate,
+                after=[k.isoformat() for k in keys] + [last["id"]],
+            ).encode()
+
         return {
             "items": items,
             "total": total,
             "limit": limit,
             "offset": offset,
             "total_is_estimate": total_is_estimate,
+            "next_cursor": next_cursor,
         }
 
 

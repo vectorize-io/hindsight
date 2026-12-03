@@ -33,6 +33,7 @@ export async function GET(request: NextRequest) {
   const q = searchParams.get("q") || undefined;
   const limit = searchParams.get("limit") ? Number(searchParams.get("limit")) : undefined;
   const offset = searchParams.get("offset") ? Number(searchParams.get("offset")) : undefined;
+  const cursor = searchParams.get("cursor") || undefined;
   const tagList = searchParams.getAll("tags").filter((tag) => tag.length > 0);
   const tags = tagList.length > 0 ? tagList : undefined;
   // Only forward tags_match alongside tags — on its own it would override the
@@ -63,6 +64,7 @@ export async function GET(request: NextRequest) {
       end_date: endDate,
       limit,
       offset,
+      cursor,
     },
   });
   return respondWithSdk(response, "Failed to fetch documents", { request });

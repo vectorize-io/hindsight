@@ -14471,6 +14471,7 @@ class MemoryEngine(MemoryEngineInterface):
         end_date: datetime | None = None,
         limit: int = 100,
         offset: int = 0,
+        cursor: str | None = None,
         request_context: "RequestContext",
     ):
         """
@@ -14492,10 +14493,13 @@ class MemoryEngine(MemoryEngineInterface):
             end_date: Exclusive upper bound on ``time_field`` (half-open window).
             limit: Maximum number of results
             offset: Offset for pagination
+            cursor: The previous page's ``next_cursor``, to walk every page without re-sorting and
+                re-counting the bank on each one. Pass the same filters with it; not with ``offset``.
             request_context: Request context for authentication.
 
         Returns:
-            Dict with items (list of documents without original_text), total count and ``total_is_estimate``
+            Dict with items (list of documents without original_text), total count, ``total_is_estimate``
+            and ``next_cursor``
         """
         await self._authenticate_tenant(request_context)
 
@@ -14508,8 +14512,11 @@ class MemoryEngine(MemoryEngineInterface):
         validate_time_window(
             time_field=time_field, start_date=start_date, end_date=end_date, allowed=DOCUMENT_TIME_FIELDS
         )
+        if cursor and offset:
+            raise ValueError("Pass either cursor or offset, not both")
 
         from .memories import get_memories
+        from .memories.base import DocumentCursor
 
         # `tags`/`tags_match` and the time window go WITH the call: a store that owns its documents
         # once dropped them and returned the unfiltered page, with a `total` that ignored the filter.
@@ -14526,6 +14533,7 @@ class MemoryEngine(MemoryEngineInterface):
             end_date=end_date,
             limit=limit,
             offset=offset,
+            cursor=DocumentCursor.decode(cursor) if cursor else None,
         )
 
     async def get_observation_history(

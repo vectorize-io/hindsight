@@ -31,6 +31,7 @@ pub fn list(
         query.as_deref(),
         Some(limit),
         Some(offset),
+        None,
         verbose,
     );
 
@@ -144,32 +145,29 @@ fn list_with_date(
     Ok(())
 }
 
-/// Fetch all documents with pagination
+/// Fetch all documents, following `next_cursor` page to page.
+///
+/// It used to step `offset` by 500, which made the server re-sort every document before each
+/// page and re-count the bank on every request (#7184).
 fn fetch_all_documents(
     client: &ApiClient,
     bank_id: &str,
     verbose: bool,
 ) -> Result<Vec<serde_json::Value>> {
     let mut all_docs = Vec::new();
-    let mut offset = 0;
-    let limit = 500;
+    let mut cursor: Option<String> = None;
 
     loop {
-        let response = client.list_documents(bank_id, None, Some(limit), Some(offset), verbose)?;
-
-        if response.items.is_empty() {
-            break;
-        }
+        let response =
+            client.list_documents(bank_id, None, Some(500), None, cursor.as_deref(), verbose)?;
 
         for item in &response.items {
             all_docs.push(serde_json::to_value(item)?);
         }
 
-        offset += limit;
-
-        // Check if we've fetched everything
-        if all_docs.len() >= response.total as usize {
-            break;
+        match response.next_cursor {
+            Some(next) => cursor = Some(next),
+            None => break,
         }
     }
 

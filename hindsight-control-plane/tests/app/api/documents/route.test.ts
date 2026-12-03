@@ -42,6 +42,12 @@ describe("GET /api/documents", () => {
     expect(listDocuments.mock.calls[0][0].query).toMatchObject({ q: "my-doc-id" });
   });
 
+  it("forwards the `cursor` of the previous page to the dataplane", async () => {
+    await GET(makeRequest("http://localhost/api/documents?bank_id=b1&limit=25&cursor=abc"));
+
+    expect(listDocuments.mock.calls[0][0].query).toMatchObject({ cursor: "abc" });
+  });
+
   it("omits `q` when no search term is provided", async () => {
     await GET(makeRequest("http://localhost/api/documents?bank_id=b1&limit=25&offset=0"));
 

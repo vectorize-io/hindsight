@@ -4538,6 +4538,12 @@ export type ListDocumentsResponse = {
    * True when a `q` search stopped at its match cap, so `total` is a lower bound rather than an exact count. Always false without `q`.
    */
   total_is_estimate?: boolean;
+  /**
+   * Next Cursor
+   *
+   * Pass as `cursor` to get the next page; absent on the last page. On pages fetched with a cursor, `total` is the count from the first page.
+   */
+  next_cursor?: string | null;
 };
 
 /**
@@ -12475,6 +12481,12 @@ export type ListDocumentsData = {
      * Offset
      */
     offset?: number;
+    /**
+     * Cursor
+     *
+     * The previous page's `next_cursor`: resumes right after it, with the same filters, instead of counting `offset` rows from the start. Use it to walk every page of a large bank. Not combined with `offset`.
+     */
+    cursor?: string | null;
   };
   url: "/v1/default/banks/{bank_id}/documents";
 };

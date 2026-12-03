@@ -767,19 +767,30 @@ export class HindsightClient {
   ): Promise<Set<string>> {
     const ids = new Set<string>();
     const limit = 500;
+    // Follow `next_cursor` when the server hands one out: stepping `offset` made it re-sort every
+    // document before each page and re-count the bank on every request (#7184). A server older
+    // than the cursor ignores the param and sends none, so the walk falls back to `offset`.
+    let cursor: string | undefined;
     for (let offset = 0; ; offset += limit) {
-      const q = `?tags=${encodeURIComponent(tag)}&tags_match=${tagsMatch}&limit=${limit}&offset=${offset}`;
+      const page = cursor ? `cursor=${encodeURIComponent(cursor)}` : `offset=${offset}`;
+      const q = `?tags=${encodeURIComponent(tag)}&tags_match=${tagsMatch}&limit=${limit}&${page}`;
       const r = await this.req("GET", this.bankUrl(`/documents${q}`), undefined, [], timeoutMs);
       let items: { id?: string }[] = [];
       let total = 0;
       try {
-        const j = (await r.json()) as { items?: { id?: string }[]; total?: number };
+        const j = (await r.json()) as {
+          items?: { id?: string }[];
+          total?: number;
+          next_cursor?: string | null;
+        };
         items = j.items || [];
         total = j.total ?? 0;
+        cursor = j.next_cursor ?? undefined;
       } catch {
         break;
       }
       for (const it of items) if (it.id) ids.add(it.id);
+      if (cursor) continue;
       if (items.length < limit || ids.size >= total) break; // last page reached
     }
     return ids;

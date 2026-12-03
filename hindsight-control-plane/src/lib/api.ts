@@ -1231,6 +1231,8 @@ export class ControlPlaneClient {
     end_date?: string;
     limit?: number;
     offset?: number;
+    /** The previous page's `next_cursor`: resumes right after it (same filters, no `offset`). */
+    cursor?: string;
   }) {
     const queryParams = new URLSearchParams();
     queryParams.append("bank_id", params.bank_id);
@@ -1244,6 +1246,7 @@ export class ControlPlaneClient {
     if (params.end_date) queryParams.append("end_date", params.end_date);
     if (params.limit) queryParams.append("limit", params.limit.toString());
     if (params.offset) queryParams.append("offset", params.offset.toString());
+    if (params.cursor) queryParams.append("cursor", params.cursor);
     return this.fetchApi(`/api/documents?${queryParams}`);
   }
 
