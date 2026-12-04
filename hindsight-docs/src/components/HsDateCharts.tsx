@@ -99,7 +99,7 @@ export function SpeedChart() {
   ];
   return (
     <figure className={styles.chart}>
-      <figcaption className={styles.title}>Slowest 5% of questions (p95)</figcaption>
+      <figcaption className={styles.title}>Time per question, slowest 5% (p95)</figcaption>
       <div className={styles.rows}>
         {rows.map((r) => (
           <div key={r.label} className={styles.row} title={`${r.label}: ${r.text}`}>
@@ -111,7 +111,7 @@ export function SpeedChart() {
           </div>
         ))}
       </div>
-      <p className={styles.note}>dateparser takes 0.1 to 16 ms, depending on the question. hs-date-1 takes about 1 ms for any question.</p>
+      <p className={styles.note}>Bars show the slowest 5% of questions; dateparser's 57 ms is on its slowest test set. Median times: dateparser 0.1 to 16 ms depending on the test set, hs-date-1 about 1 ms on every set.</p>
     </figure>
   );
 }
