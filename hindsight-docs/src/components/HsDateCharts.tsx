@@ -116,52 +116,6 @@ export function SpeedChart() {
   );
 }
 
-export function MeaningFlow() {
-  const examples = [
-    {q: 'what did I decide last week', code: 'week -1', dates: 'Nov 9 – 15'},
-    {q: '三天前 (three days ago)', code: 'day -3', dates: 'Nov 15'},
-    {q: 'the 3rd of last month', code: 'month -1 day 3', dates: 'Oct 3'},
-    {q: 'what is my wifi password', code: 'none', dates: 'no date'},
-  ];
-  return (
-    <figure className={styles.chart}>
-      <div className={styles.flowHead}>
-        <span>Question</span>
-        <span>hs-date-1 writes the meaning</span>
-        <span>Plain code does the calendar</span>
-      </div>
-      {examples.map((e) => (
-        <div key={e.code} className={styles.flowRow}>
-          <span className={styles.flowQ}>{e.q}</span>
-          <code className={styles.flowCode}>{e.code}</code>
-          <span className={styles.flowDates}>{e.dates}</span>
-        </div>
-      ))}
-      <p className={styles.note}>Asked on Wednesday 18 November 2026. The model learns language; the calendar math is never its job.</p>
-    </figure>
-  );
-}
-
-export function TrainingRecipe() {
-  const steps = [
-    {big: '940k', small: 'checked questions, 16 languages'},
-    {big: '20', small: 'passes from scratch, ~6 h on a laptop'},
-    {big: '3', small: 'fine-tunes on Chinese gaps'},
-    {big: '6.4M → 4.8M', small: 'weights after pruning'},
-    {big: '9.7 MB', small: 'final file, runs on numpy'},
-  ];
-  return (
-    <div className={styles.recipe}>
-      {steps.map((s) => (
-        <div key={s.big} className={styles.step}>
-          <div className={styles.statBig}>{s.big}</div>
-          <div className={styles.statSmall}>{s.small}</div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /** The network left to right, on a real question. Bytes, shapes and the code were checked against hs-date-1. */
 export function ArchitectureDiagram() {
   const bytes = 'e4 b8 8a e4 b8 aa e6 9c 88 20 e4 bc 9a e8 ae ae'.split(' ');
@@ -265,34 +219,6 @@ export function WeightBudget() {
 }
 
 /** Meaning first, words second: how each training row is made and checked. */
-export function DataPipeline() {
-  const steps = [
-    {n: '1', title: 'Pick a meaning', text: 'Code draws a random meaning code and writes it out in plain English: "the week before last".'},
-    {n: '2', title: 'An LLM writes the question', text: 'Gemma 4 writes it in one of 16 languages, mixing 31 topics, 12 writing styles and 12 personas.'},
-    {n: '3', title: 'Read it back', text: 'A second call reads the question cold. Kept only if its dates match the meaning we asked for.'},
-    {n: '4', title: 'Second opinion on "no date"', text: 'No-date rows the model dates are re-read: real traps stay, wrong labels are fixed, disagreements are dropped.'},
-    {n: '5', title: 'Clean', text: 'Drop anything in a test set; apply the label conventions ("last Monday" = the latest Monday).'},
-  ];
-  return (
-    <figure className={styles.chart}>
-      <figcaption className={styles.title}>How each of the 940,000 training questions was made</figcaption>
-      <ol className={styles.pipe}>
-        {steps.map((s) => (
-          <li key={s.n} className={styles.pipeStep}>
-            <span className={styles.pipeNum}>{s.n}</span>
-            <strong>{s.title}</strong>
-            <span>{s.text}</span>
-          </li>
-        ))}
-      </ol>
-      <div className={styles.loop}>
-        <span className={styles.loopIcon} aria-hidden>↻</span>
-        <span><strong>Then, again and again:</strong> run the model on a fresh pool of questions, keep the ones it gets wrong, and train on them. Those hard examples count 3 times in the mix.</span>
-      </div>
-    </figure>
-  );
-}
-
 /** How often each augmentation fires on a training row (training/model/model.py). */
 export function AugmentChart() {
   const rows = [
@@ -329,32 +255,6 @@ export function AugmentChart() {
 }
 
 /** The training settings, as a spec sheet. */
-export function HyperParams() {
-  const specs = [
-    ['Optimizer', 'AdamW, β 0.9 / 0.98, weight decay 0.01'],
-    ['Learning rate', '1e-3, warm-up then cosine decay to 0'],
-    ['Batch', '128 questions, grouped by length'],
-    ['Loss', 'Cross-entropy, label smoothing 0.05'],
-    ['Gradient clip', '1.0'],
-    ['From scratch', '20 passes, ~6 h on an M-series Mac'],
-    ['Fine-tune', '3 passes at 3e-4, ~1 h'],
-    ['Data mix', 'LLM base ×1 · new + templates ×2 · month-ends, counts, hard examples ×3'],
-  ];
-  return (
-    <figure className={styles.chart}>
-      <figcaption className={styles.title}>Training settings</figcaption>
-      <dl className={styles.spec}>
-        {specs.map(([k, v]) => (
-          <React.Fragment key={k}>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
-          </React.Fragment>
-        ))}
-      </dl>
-    </figure>
-  );
-}
-
 /** Feed-forward units kept per encoder layer after pruning (counted from the shipped weights). */
 export function PruneChart() {
   const kept = [1016, 364, 296, 330, 334, 419];
@@ -380,34 +280,4 @@ export function PruneChart() {
 }
 
 /** Two ways to combine runs, and why only one works. */
-export function SoupCompare() {
-  return (
-    <div className={styles.compare}>
-      <div className={styles.compareCard}>
-        <div className={styles.compareTag}>Works</div>
-        <strong>Average fine-tunes of one model</strong>
-        <span>Fine-tune the same model 2 to 3 times with a different data order, then average the weights. They stay close together, so the average is better than each one.</span>
-      </div>
-      <div className={`${styles.compareCard} ${styles.compareBad}`}>
-        <div className={styles.compareTag}>Breaks</div>
-        <strong>Average runs trained from scratch</strong>
-        <span>Even from the same starting weights, they end up far apart. Averaging three of them broke 387 of Hindsight's 451 date tests.</span>
-      </div>
-    </div>
-  );
-}
-
 /** The confidence cut-off as a formula card. */
-export function CutoffFormula() {
-  return (
-    <figure className={styles.chart}>
-      <figcaption className={styles.title}>Picking the confidence cut-off</figcaption>
-      <div className={styles.formula}>
-        score = <b>exact</b> − 3 × <b>made-up date rate</b>
-      </div>
-      <p className={styles.note}>
-        Confidence = the probability of the least sure word in the code. We tried cut-offs from 0.0 to 0.8 on a separate tuning set (never the test sets) and 0.5 scored best. Made-up dates count 3 times because a wrong window hides the right memories, while a missing one just searches everything.
-      </p>
-    </figure>
-  );
-}

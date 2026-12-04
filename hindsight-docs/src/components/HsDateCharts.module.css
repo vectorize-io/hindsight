@@ -1,7 +1,6 @@
 /* Two series: dateparser recedes in grey, hs-date-1 carries the site accent.
    Text always uses the theme's text colours, never the series colour. */
-.chart,
-.recipe {
+.chart {
   --hd-accent: var(--ifm-color-primary);
   --hd-muted: var(--ifm-color-emphasis-400);
   margin: 1.5rem 0 2rem;
@@ -121,71 +120,6 @@
   margin: 0.9rem 0 0;
 }
 
-.step {
-  border: 1px solid var(--ifm-color-emphasis-200);
-  border-radius: 12px;
-  padding: 0.9rem 1rem;
-}
-
-.statBig {
-  font-size: 1.7rem;
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--hd-accent);
-  font-variant-numeric: tabular-nums;
-}
-
-.statSmall {
-  font-size: 0.85rem;
-  margin-top: 0.3rem;
-}
-
-/* Training recipe: five steps, left to right */
-.recipe {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.5rem;
-}
-
-.step .statBig {
-  font-size: 1.15rem;
-  white-space: nowrap;
-}
-
-/* Question -> meaning code -> dates */
-.flowHead,
-.flowRow {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 0.8fr;
-  gap: 0.75rem;
-  align-items: center;
-}
-
-.flowHead {
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--ifm-color-emphasis-600);
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid var(--ifm-color-emphasis-200);
-}
-
-.flowRow {
-  padding: 0.5rem 0;
-  border-bottom: 1px dashed var(--ifm-color-emphasis-200);
-  font-size: 0.9rem;
-}
-
-.flowCode {
-  justify-self: start;
-  border-left: 3px solid var(--hd-accent);
-}
-
-.flowDates {
-  font-weight: 600;
-}
-
 @media (max-width: 600px) {
   .row {
     grid-template-columns: 6.5rem 1fr;
@@ -193,20 +127,6 @@
 
   .label {
     font-size: 0.78rem;
-  }
-
-  .flowHead,
-  .flowRow {
-    grid-template-columns: 1fr;
-    gap: 0.2rem;
-  }
-
-  .flowHead span:not(:first-child) {
-    display: none;
-  }
-
-  .recipe {
-    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -421,95 +341,10 @@
   background: var(--hd-accent);
 }
 
-/* Data pipeline: numbered steps across, then the loop */
-.pipe {
-  list-style: none;
-  padding: 0;
-  margin: 0.6rem 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.pipeStep {
-  border: 1px solid var(--ifm-color-emphasis-200);
-  border-radius: 10px;
-  padding: 0.6rem 0.8rem;
-  display: grid;
-  grid-template-columns: 1.6rem 11rem 1fr;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0;
-}
-
-.pipeStep strong {
-  font-size: 0.88rem;
-}
-
-.pipeStep > span:last-child {
-  font-size: 0.82rem;
-  line-height: 1.4;
-  color: var(--ifm-color-emphasis-700);
-}
-
-.pipeNum {
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--hindsight-gradient-horizontal);
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.8rem;
-}
-
-.loop {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
-  margin-top: 0.75rem;
-  padding: 0.7rem 0.9rem;
-  border-radius: 10px;
-  border: 1px dashed var(--hd-accent);
-  font-size: 0.85rem;
-}
-
-.loopIcon {
-  font-size: 1.6rem;
-  color: var(--hd-accent);
-  line-height: 1;
-}
-
 .ex {
   font-style: normal;
   color: var(--ifm-color-emphasis-600);
   margin-left: 0.4rem;
-}
-
-/* Spec sheet */
-.spec {
-  display: grid;
-  grid-template-columns: 9rem 1fr;
-  margin: 0.4rem 0 0;
-  font-size: 0.87rem;
-}
-
-.spec dt,
-.spec dd {
-  margin: 0;
-  padding: 0.45rem 0;
-  border-bottom: 1px solid var(--ifm-color-emphasis-200);
-}
-
-.spec dt {
-  font-weight: 700;
-  color: var(--ifm-color-emphasis-700);
-}
-
-.spec dd {
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 0.8rem;
 }
 
 /* Pruning: kept part on a full-width track */
@@ -523,52 +358,6 @@
 
 .prunedTrack .barHs {
   height: 100%;
-}
-
-/* Works / breaks cards */
-.compare {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin: 1.5rem 0 2rem;
-}
-
-.compareCard {
-  border: 1px solid var(--ifm-color-emphasis-200);
-  border-top: 4px solid var(--ifm-color-primary);
-  border-radius: 10px;
-  padding: 0.9rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.87rem;
-}
-
-.compareBad {
-  border-top-color: var(--ifm-color-emphasis-500);
-}
-
-.compareTag {
-  font-size: 0.7rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ifm-color-emphasis-600);
-}
-
-/* Formula */
-.formula {
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 1.15rem;
-  text-align: center;
-  padding: 1rem;
-  margin-top: 0.5rem;
-  border-radius: 10px;
-  background: var(--ifm-color-emphasis-100);
-}
-
-.formula b {
-  color: var(--ifm-color-primary);
 }
 
 @media (max-width: 760px) {
@@ -585,32 +374,10 @@
     height: auto;
     padding: 0.4rem 0;
   }
-
-  .pipeStep {
-    grid-template-columns: 1.6rem 1fr;
-  }
-
-  .pipeStep > span:last-child {
-    grid-column: 2;
-  }
-
-  .compare {
-    grid-template-columns: 1fr;
-  }
-
-  .spec {
-    grid-template-columns: 1fr;
-  }
-
-  .spec dt {
-    border-bottom: 0;
-    padding-bottom: 0;
-  }
 }
 
 /* Blog posts underline bold text; labels inside these figures are not emphasis. */
-.chart strong,
-.compareCard strong {
+.chart strong {
   text-decoration: none !important;
 }
 
