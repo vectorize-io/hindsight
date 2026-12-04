@@ -726,5 +726,7 @@ def test_tools_prompt_without_recall_never_mentions_recall(has_mental_models, in
         include_recall=False,
     )
     assert "recall" not in prompt.lower()
-    # The budget lines' "next level" is the recall level, which this call does not have.
-    assert "go on to the next level" not in prompt
+    # The budget lines' "next level" is the level below: observations under mental models
+    # still have one, a single level has none.
+    if budget in ("low", "mid"):
+        assert ("go on to the next level" in prompt) == (has_mental_models and include_observations)

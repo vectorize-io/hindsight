@@ -509,6 +509,9 @@ def build_system_prompt_for_tools(
     # what came back does not answer the question. The absence rule itself is NOT
     # repeated here: it lives once in the RAW FACTS level above and once on the
     # ``done`` tool, because every line here is paid for on every reflect (#4716).
+    # "The next level" is recall when it is offered; without recall it still exists when
+    # observations sit below mental models, and only a single level leaves nowhere to go.
+    has_next_level = include_recall or len(levels) > 1
     if budget:
         budget_lower = budget.lower()
         if budget_lower == "low":
@@ -526,7 +529,7 @@ def build_system_prompt_for_tools(
                             "- If what you found does not cover the question, go on to the next level rather than "
                             "answering from it"
                         ]
-                        if include_recall
+                        if has_next_level
                         else []
                     ),
                     "",
@@ -541,7 +544,7 @@ def build_system_prompt_for_tools(
                     "- Verify stale data if it's central to the answer",
                     "- A result that is merely on the same topic does not answer the question: when it does not "
                     "cover it, go on to the next level"
-                    if include_recall
+                    if has_next_level
                     else "- A result that is merely on the same topic does not answer the question",
                     "- Don't over-explore, but ensure reasonable coverage",
                     "",
