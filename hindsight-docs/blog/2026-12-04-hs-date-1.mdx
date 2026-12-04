@@ -1,5 +1,5 @@
 ---
-title: "hs-date-1: a 10 MB model that knows what \"last week\" means, in 16 languages"
+title: "How Hindsight understands dates in 16 languages: meet hs-date-1"
 description: "How we trained hs-date-1, the tiny model behind recall's dates in Hindsight 1.3.1: 98.7% right on Hindsight's own tests (dateparser: 91.0%), 16 languages, about 1 ms on a CPU, open weights and open data."
 authors: [nicoloboschi]
 date: 2026-12-04
@@ -8,9 +8,13 @@ tags: [models, recall, hindsight]
 hide_table_of_contents: false
 ---
 
+import {AccuracyChart, HeadlineStats, MadeUpDatesChart, MeaningFlow, SpeedChart, TrainingRecipe} from "@site/src/components/HsDateCharts";
+
 **Ask your agent "what did I decide last week?" and its memory has to know which week.** Since [Hindsight 1.3.1](/blog/2026/12/02/version-1-3-1#dates-in-recall-queries), recall reads the dates in a question with **hs-date-1**, a small model we trained for exactly this job. It gets the dates right far more often than [dateparser](https://github.com/scrapinghub/dateparser), the library we used before. It speaks 16 languages. And it knows when a question has no date at all. This post is about the model: what it can do, how we trained it, and why it beats a rule-based parser.
 
 ## TL;DR
+
+<HeadlineStats />
 
 - **Far more right.** On Hindsight's own date tests, 98.7% right instead of 91.0%. On everyday English questions, 98.7% instead of 55.9%.
 - **It stops inventing dates.** "She may have been right" used to search May. Questions with no date now get a date by mistake 1.1% of the time in English, instead of 24.4%.
@@ -65,31 +69,17 @@ dateparser is a good library for a different job: turning a date string like "12
 
 **3. Every fix is another rule.** We kept a growing pile of hand-written rules on top of dateparser for the cases it missed, especially in Chinese. Every new phrasing meant another rule, in every language.
 
-Here is the full comparison, on held-out questions: about 3,000 per language, every kind of date. **Right** = every date range exactly right. **Made-up dates** = a date found in a question that has none. The dateparser column includes our hand-written rules.
+Here is the full comparison on held-out questions. The dateparser numbers include our hand-written rules.
 
-| Language | Right, dateparser | Right, hs-date-1 | Made-up dates, dateparser | Made-up dates, hs-date-1 |
-|---|---|---|---|---|
-| English | 55.9% | **98.7%** | 24.4% | **1.1%** |
-| Chinese | 66.9% | **97.7%** | 3.1% | **0.4%** |
-| Chinese (traditional) | 63.4% | **96.9%** | 1.8% | **0.6%** |
-| Spanish | 50.3% | **96.4%** | 19.6% | **0.0%** |
-| German | 48.1% | **97.9%** | 18.4% | **0.8%** |
-| Arabic | 42.2% | **94.6%** | 4.3% | **1.1%** |
-| Japanese | 47.0% | **96.2%** | 8.9% | **1.6%** |
-| Korean | 46.4% | **97.6%** | 5.4% | **1.6%** |
-| Italian | 49.9% | **96.5%** | 10.4% | **1.0%** |
-| Portuguese | 41.4% | **96.7%** | 18.3% | **0.7%** |
-| French | 54.2% | **95.6%** | 14.2% | **0.9%** |
-| Vietnamese | 40.4% | **95.0%** | 11.3% | **1.3%** |
-| Indonesian | 40.0% | **95.5%** | 21.9% | **1.6%** |
-| Thai | 43.2% | **95.6%** | 10.0% | **1.2%** |
-| Hindi | 46.9% | **95.2%** | 16.9% | **1.3%** |
-| Russian | 53.3% | **95.4%** | 16.9% | **1.0%** |
-| Hindsight's own date tests (834) | 91.0% | **98.7%** | 5.2% | **1.5%** |
+<AccuracyChart />
+
+<MadeUpDatesChart />
 
 The last row is the strongest test for dateparser: those tests were written for it, rule by rule, over many releases. hs-date-1 was never tuned on them, and it still gets more right.
 
-**It's also steadier.** dateparser took 0.1 to 16 ms per question, with a p95 up to 57 ms. hs-date-1 takes about 1 ms, with a p95 of 1.5 ms, whatever the question.
+**It's also steadier.**
+
+<SpeedChart />
 
 ## How we trained it
 
@@ -98,6 +88,8 @@ The last row is the strongest test for dateparser: those tests were written for 
 The hard part of dates is not the language, it's the calendar: how many days February has, which day of the week it is, when Chinese New Year falls. So we split the job in two.
 
 hs-date-1 writes a short **meaning code**. "Last week" becomes `week -1`. "The past 6 months" becomes `last 6 month`. "三天前" (three days ago) becomes `day -3`. "The 3rd of last month" becomes `month -1 day 3`. "What is my wifi password" becomes `none`.
+
+<MeaningFlow />
 
 Plain Python code then turns that code into dates, for the day and time zone the question was asked in. The model never does calendar math, so the calendar math is always right, and the model only has to learn language. The code has a small grammar (units, months, weekdays, seasons, quarters, holidays, "early / mid / late", open ranges) and a vocabulary of 1,271 words.
 
@@ -114,6 +106,8 @@ Plain Python code then turns that code into dates, for the day and time zone the
 hs-date-1 is a byte-level encoder-decoder transformer. It reads the raw UTF-8 bytes of the question, so any script works without a vocabulary per language. Two convolutions make the input 4 times shorter, then 6 encoder layers read it and 1 decoder layer writes the code. Everything is 256 wide, with 4 attention heads.
 
 The recipe:
+
+<TrainingRecipe />
 
 1. **Train from scratch**, 20 passes over the data. That takes about six hours on a laptop (an M-series Mac).
 2. **Fine-tune on gaps.** hs-date-1 was fine-tuned three times to fix Chinese gaps, each time a few short runs averaged together.
