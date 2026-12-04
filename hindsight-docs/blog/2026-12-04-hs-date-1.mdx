@@ -8,7 +8,7 @@ tags: [models, recall, hindsight]
 hide_table_of_contents: false
 ---
 
-import {AccuracyChart, MadeUpDatesChart, MeaningFlow, SpeedChart, TrainingRecipe} from "@site/src/components/HsDateCharts";
+import {AccuracyChart, ArchitectureDiagram, AugmentChart, CutoffFormula, DataPipeline, HyperParams, MadeUpDatesChart, MeaningFlow, PruneChart, SoupCompare, SpeedChart, TrainingRecipe, WeightBudget} from "@site/src/components/HsDateCharts";
 
 **Ask your agent "what did I decide last week?" and its memory has to know which week.** Since [Hindsight 1.3.1](/blog/2026/12/02/version-1-3-1#dates-in-recall-queries), recall reads the dates in a question with **hs-date-1**, a small model we trained for exactly this job. It gets the dates right far more often than [dateparser](https://github.com/scrapinghub/dateparser), the library we used before. It speaks 16 languages. And it knows when a question has no date at all. This post is about the model: what it can do, how we trained it, and why it beats a rule-based parser.
 
@@ -89,30 +89,87 @@ hs-date-1 writes a short **meaning code**. "Last week" becomes `week -1`. "The p
 
 <MeaningFlow />
 
-Plain Python code then turns that code into dates, for the day and time zone the question was asked in. The model never does calendar math, so the calendar math is always right, and the model only has to learn language. The code has a small grammar (units, months, weekdays, seasons, quarters, holidays, "early / mid / late", open ranges) and a vocabulary of 1,271 words.
+Plain Python code then turns that code into dates, for the day and time zone the question was asked in. The model never does calendar math, so the calendar math is always right, and the model only has to learn language.
+
+The code is a small language of its own. Its whole grammar fits in a few lines:
+
+```text
+line    := none | range (; range)*
+range   := period | [period] .. [period] | before period | after period
+         | last N unit | next N unit | fuzzy
+period  := [early|mid|late|h1|h2|around] base
+base    := now | unit N | YYYY | YYYY-MM | YYYY-MM-DD | YYYYs
+         | month N day D | week N weekday | sel [N] | holiday ...
+unit    := day | week | month | quarter | year       (N = signed, 0 = this one)
+```
+
+Every word is one token, from a fixed list of 1,271: the grammar words, months and weekdays, numbers from -365 to 365, the years 1800 to 2199 and their decades, and the holidays. A date like `2025-05-12` is written as three tokens (year, month, day), so the model never has to spell out digits one by one.
 
 ### The data: 940,000 checked questions
 
-- **An open LLM wrote the questions.** We picked random meanings and asked Gemma 4 to write everyday questions for them in 16 languages: "a question about the week before last, in Korean", "a question with no date that mentions a product called Office 2019".
-- **Every question was checked.** Its meaning code was turned back into dates and compared with what we asked for. Questions without a date got a second opinion, because "may" and "June" are traps.
+We didn't collect questions and label them. We went the other way: **meaning first, words second**. Code picks the meaning, so every label is right by construction, and an LLM only has to write a question for it.
+
+<DataPipeline />
+
+A few details that mattered:
+
+- **Variety on purpose.** Each request mixes a language, a topic ("the dog", "bugs and incidents", "rent and the landlord"), a writing style ("texting style with abbreviations", "the time phrase in the middle") and a persona ("a nurse working shifts", "a marathon runner"). Test sets use different prompts, personas and seeds than training, so the test is not a copy of the training style.
+- **Traps get their own requests.** For no-date questions, the LLM is asked to use a word that looks like a date but isn't: the verb "may", a person called April, "Office 2019", "winter tires", "the Sunday Times", a price like "$2019".
 - **Templates for search-box queries.** Short queries like "上个月 会议" came from templates, because LLMs write too politely.
-- **Hard examples, again and again.** We ran the model, collected the questions it got wrong, fixed their labels and trained on them again.
-- **No test leaks.** Any question that also appears in a test set was removed from training.
+- **The rare cases are pushed up.** Days 29 to 31 of a month, "N days ago" up to 365, and years far from today each get a fixed share of the meanings. For a long time every sampler stopped at day 28, and the model got the end of the month wrong.
+- **Label conventions are written down.** "Last Monday" is the latest Monday before today. "Last summer" is the latest summer already started. Early, mid and late are thirds. Where Hindsight's old tests and the model disagreed, the model's convention won.
 
-### The model: tiny on purpose
+### Augmentation: a new version of every question, every pass
 
-hs-date-1 is a byte-level encoder-decoder transformer. It reads the raw UTF-8 bytes of the question, so any script works without a vocabulary per language. Two convolutions make the input 4 times shorter, then 6 encoder layers read it and 1 decoder layer writes the code. Everything is 256 wide, with 4 attention heads.
+An LLM writes clean text. People don't. So on every pass over the data, each training question is changed a little, at random, and its label changed with it when needed:
 
-The recipe:
+<AugmentChart />
+
+The first one matters most. **Copying numbers is the model's weakest skill**, so half of the dated questions get new random numbers, in the question and in the code together: "3 weeks ago" with `week -3` becomes "11 weeks ago" with `week -11`. That gives endless fresh practice from the same 940k rows without a single extra LLM call.
+
+### The architecture
+
+<ArchitectureDiagram />
+
+Each choice has a reason:
+
+- **Bytes, not words.** Reading raw UTF-8 bytes means one model for 16 scripts, with no word list per language and no unknown words. Thai, Hindi and Arabic need nothing extra.
+- **Convolutions first.** A Chinese character is 3 bytes, so the first convolution (width 5) sees whole characters and short words. The second one has a stride of 4: the sequence gets 4 times shorter, so attention has 16 times fewer scores to compute.
+- **A narrow byte embedding.** Bytes are embedded 64 wide, not 256: the first convolution runs on every byte, so it's the costliest step at run time.
+- **Deep reader, shallow writer.** 6 encoder layers read the question; 1 decoder layer writes the answer. The output is at most 24 words from a fixed list, so writing it is the easy part.
+- **One word table for input and output.** The decoder's word table is also its output layer, which saves about 325,000 weights.
+
+<WeightBudget />
+
+### The recipe
 
 <TrainingRecipe />
 
-1. **Train from scratch**, 20 passes over the data. That takes about six hours on a laptop (an M-series Mac).
-2. **Fine-tune on gaps.** hs-date-1 was fine-tuned three times to fix Chinese gaps, each time a few short runs averaged together.
-3. **Prune.** We dropped the parts of the network that never switched on: 6.4 million weights became 4.8 million.
-4. **Pick a confidence cut-off.** The model gives a confidence for every answer. Below 0.5, it says "no date" instead of guessing. That number was picked on its own tuning set.
+<HyperParams />
 
-The final file is 9.7 MB in FP16. It runs in numpy alone, about 1 ms per question on one CPU thread.
+1. **Train from scratch**, 20 passes over the data. That takes about six hours on a laptop (an M-series Mac). Questions are batched with others of a similar length, so little time goes into padding. The data mix gives the rare cases more weight: month-ends, large counts and hard examples count 3 times.
+2. **Train 2 to 3 runs, keep the best.** Runs that differ only in the order they see the data land 1 to 3 points apart. The data order matters more than you would think.
+3. **Fine-tune on gaps.** hs-date-1 was fine-tuned three times to fix Chinese gaps: 3 short passes at a lower learning rate, on everything plus the new rows. Each time we ran 2 to 3 fine-tunes with different data orders, and kept the best one or their average.
+4. **Prune.** We dropped the parts of the network that never switched on.
+5. **Pick a confidence cut-off.** Below it, the model says "no date" instead of guessing.
+
+A new version ships only if it is no worse on every test set, in every language, and still passes all of Hindsight's date tests.
+
+**Averaging weights only works one way.** We learned this the hard way:
+
+<SoupCompare />
+
+### Pruning: dropping what never switches on
+
+Each encoder layer has 1,024 feed-forward units, which switch on (go above zero) only for some inputs. We ran 80,000 training questions through the model and recorded which units ever switched on. A unit that stayed at zero for all of them adds nothing to any answer, so we removed it.
+
+<PruneChart />
+
+### Confidence: when to say "no date"
+
+The model writes the code one word at a time and knows how sure it is of each word. Its confidence for a whole answer is the probability of its least sure word: one shaky word is enough to doubt the whole date.
+
+<CutoffFormula />
 
 ### One rule: no hand-written rules
 
@@ -121,6 +178,15 @@ Whenever the model got something wrong, the fix was more training data, never an
 ### We checked it isn't memorizing our tests
 
 After many rounds of fixes, we trained it again from scratch on the same data. It scored within 1 to 2 points of the fixed model in every language, not just on Hindsight's tests. The fixes taught it language, not our test answers.
+
+### Running it in 1 ms, with numpy alone
+
+Training uses PyTorch. Running it doesn't: the runtime is the same network rewritten op for op in numpy (a test checks the two give the same answers), so `pip install text2date` brings no torch and no GPU. A few tricks keep it fast:
+
+- **Exact rewrites at load time.** Each LayerNorm's scale and shift are folded into the matrix after it, and attention's 1/√(head size) into the query weights. Same math, fewer numpy calls: at this size, each call costs more than the arithmetic inside it.
+- **Cached keys and values.** The decoder adds one word per step. The question's keys and values are computed once and laid out per head, and the decoder's own are written into a preallocated buffer.
+- **One math thread.** numpy's math library splits every matrix product across all cores. Ours are tiny, so the split only costs time: with 6 busy processes on 6 cores, a question took about 350 ms instead of 5. text2date runs its math on one thread.
+- **Long text in pieces.** The model reads 256 bytes at a time. Longer text is cut at sentence ends, and the dates found in each piece are combined.
 
 ## How Hindsight uses it
 
