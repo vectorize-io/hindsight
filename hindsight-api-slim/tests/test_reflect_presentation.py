@@ -132,6 +132,24 @@ def test_an_item_already_shown_is_referenced_not_repeated():
     assert again["already_shown"] == {"observations": ["o1"]}
 
 
+def test_a_search_that_matched_only_seen_items_is_not_shown_as_empty():
+    """An empty list beside `already_shown` read as "nothing found".
+
+    A page refresh's repeat search came back as `"observations": []` plus the aliases it
+    matched, and the model wrote "the search returned no results" although it had matched
+    observations on the topic. With every match already shown, the list is left out.
+    """
+    presenter = ToolResultPresenter()
+    presenter.present(_observations("uuid-a", "uuid-b"))
+    again = presenter.present(_observations("uuid-b", "uuid-a"))
+    assert "observations" not in again
+    assert again["already_shown"] == {"observations": ["o2", "o1"]}
+
+
+def test_a_search_that_found_nothing_still_says_so():
+    assert ToolResultPresenter().present(_observations())["observations"] == []
+
+
 def test_reading_a_page_seen_as_a_snippet_returns_its_text():
     """The dedupe keys on the shape, not the id alone.
 
@@ -151,7 +169,6 @@ def test_reading_a_page_seen_as_a_snippet_returns_its_text():
     assert "already_shown" not in read
     # A second read of the same page is still a back-reference.
     assert presenter.present({"mental_models": [{"id": "uuid-a", "content": "Alice lives in Berlin."}]}) == {
-        "mental_models": [],
         "already_shown": {"mental_models": ["p1"]},
     }
 
