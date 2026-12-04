@@ -1,7 +1,6 @@
 /* Two series: dateparser recedes in grey, hs-date-1 carries the site accent.
    Text always uses the theme's text colours, never the series colour. */
 .chart,
-.stats,
 .recipe {
   --hd-accent: var(--ifm-color-primary);
   --hd-muted: var(--ifm-color-emphasis-400);
@@ -122,14 +121,6 @@
   margin: 0.9rem 0 0;
 }
 
-/* Headline numbers */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.75rem;
-}
-
-.stat,
 .step {
   border: 1px solid var(--ifm-color-emphasis-200);
   border-radius: 12px;
@@ -147,12 +138,6 @@
 .statSmall {
   font-size: 0.85rem;
   margin-top: 0.3rem;
-}
-
-.statWas {
-  font-size: 0.78rem;
-  color: var(--ifm-color-emphasis-600);
-  margin-top: 0.4rem;
 }
 
 /* Training recipe: five steps, left to right */

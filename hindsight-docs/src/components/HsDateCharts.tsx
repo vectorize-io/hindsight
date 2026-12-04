@@ -92,26 +92,6 @@ export function MadeUpDatesChart() {
   );
 }
 
-export function HeadlineStats() {
-  const stats = [
-    {big: '98.7%', small: 'right on everyday English questions', was: 'dateparser: 55.9%'},
-    {big: '1.1%', small: 'made-up dates in English', was: 'dateparser: 24.4%'},
-    {big: '16', small: 'languages, ~3,000 test questions each', was: 'dateparser: English-first, rules per language'},
-    {big: '~1 ms', small: 'per question, on one CPU thread', was: 'dateparser: up to 57 ms (p95)'},
-  ];
-  return (
-    <div className={styles.stats}>
-      {stats.map((s) => (
-        <div key={s.big} className={styles.stat}>
-          <div className={styles.statBig}>{s.big}</div>
-          <div className={styles.statSmall}>{s.small}</div>
-          <div className={styles.statWas}>{s.was}</div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function SpeedChart() {
   const rows = [
     {label: 'dateparser', ms: 57, text: 'up to 57 ms'},

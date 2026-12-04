@@ -1,6 +1,6 @@
 ---
 title: "How Hindsight understands dates in 16 languages: meet hs-date-1"
-description: "How we trained hs-date-1, the tiny model behind recall's dates in Hindsight 1.3.1: 98.7% right on Hindsight's own tests (dateparser: 91.0%), 16 languages, about 1 ms on a CPU, open weights and open data."
+description: "How we trained hs-date-1, the tiny model behind recall's dates in Hindsight 1.3.1: 98.7% right on Hindsight's own tests (dateparser: 91.0%), 16 languages, about 1 ms on a CPU, and fully open source: weights, training data and training code."
 authors: [nicoloboschi]
 date: 2026-12-04
 slug: "2026/12/04/hs-date-1"
@@ -8,19 +8,17 @@ tags: [models, recall, hindsight]
 hide_table_of_contents: false
 ---
 
-import {AccuracyChart, HeadlineStats, MadeUpDatesChart, MeaningFlow, SpeedChart, TrainingRecipe} from "@site/src/components/HsDateCharts";
+import {AccuracyChart, MadeUpDatesChart, MeaningFlow, SpeedChart, TrainingRecipe} from "@site/src/components/HsDateCharts";
 
 **Ask your agent "what did I decide last week?" and its memory has to know which week.** Since [Hindsight 1.3.1](/blog/2026/12/02/version-1-3-1#dates-in-recall-queries), recall reads the dates in a question with **hs-date-1**, a small model we trained for exactly this job. It gets the dates right far more often than [dateparser](https://github.com/scrapinghub/dateparser), the library we used before. It speaks 16 languages. And it knows when a question has no date at all. This post is about the model: what it can do, how we trained it, and why it beats a rule-based parser.
 
 ## TL;DR
 
-<HeadlineStats />
-
 - **Far more right.** On Hindsight's own date tests, 98.7% right instead of 91.0%. On everyday English questions, 98.7% instead of 55.9%.
 - **It stops inventing dates.** "She may have been right" used to search May. Questions with no date now get a date by mistake 1.1% of the time in English, instead of 24.4%.
 - **16 languages**, including Chinese, Japanese, Korean, Arabic, Hindi and Thai, each tested on about 3,000 questions.
 - **Tiny and fast.** 4.8 million weights, a 9.7 MB file, about 1 ms per question on the CPU with numpy. No GPU, no download, no LLM call.
-- **Open.** The model is [`hs-date-1`](https://huggingface.co/hindsight-ai/hs-date-1), the 940k training questions are [`hs-date-1-data`](https://huggingface.co/datasets/hindsight-ai/hs-date-1-data), and the code is [text2date](https://github.com/hindsightai/text2date), all MIT. `pip install text2date` to use it anywhere.
+- **Fully open source, not just open weights.** The weights, the training data and the code that trains it are all public under MIT, so anyone can rebuild hs-date-1 from scratch. The model is [`hs-date-1`](https://huggingface.co/hindsight-ai/hs-date-1), the 940k training questions are [`hs-date-1-data`](https://huggingface.co/datasets/hindsight-ai/hs-date-1-data), and the code is [text2date](https://github.com/hindsightai/text2date), `pip install text2date` to use it anywhere.
 
 <!-- truncate -->
 
@@ -40,15 +38,15 @@ It reads a question and gives back the date ranges it talks about, for the day t
 
 | Question | dateparser | hs-date-1 |
 |---|---|---|
-| last quarter | no date | Jul 1 – Sep 30 |
-| the 90s | Nov 18, 2026 | 1990 – 1999 |
-| in march | Mar 18 | Mar 1 – 31 |
-| incidents from the first half of last year | all of 2025 | Jan 1 – Jun 30, 2025 |
-| past two weeks | Nov 4 | Nov 4 – 18 |
-| 先週の会議のメモ (notes from last week's meeting) | no date | Nov 9 – 15 |
-| she may have been right | May 18 | no date |
-| remind me that April is allergic to penicillin | Apr 18 | no date |
-| the Sunday Times article | Nov 15 | no date |
+| last quarter | no date | **Jul 1 – Sep 30** |
+| the 90s | Nov 18, 2026 | **1990 – 1999** |
+| in march | Mar 18 | **Mar 1 – 31** |
+| incidents from the first half of last year | all of 2025 | **Jan 1 – Jun 30, 2025** |
+| past two weeks | Nov 4 | **Nov 4 – 18** |
+| 先週の会議のメモ (notes from last week's meeting) | no date | **Nov 9 – 15** |
+| she may have been right | May 18 | **no date** |
+| remind me that April is allergic to penicillin | Apr 18 | **no date** |
+| the Sunday Times article | Nov 15 | **no date** |
 
 Beyond the everyday cases, it handles:
 
@@ -148,7 +146,7 @@ HINDSIGHT_API_QUERY_ANALYZER=dateparser
 
 - **Whole days only.** "Yesterday at 3pm" gives yesterday.
 - **No Diwali, Holi or other Hindu-calendar days yet**, and personal events ("my birthday") give no date.
-- **Other languages** don't crash, but they aren't trained or tested.
+- **Other languages** don't crash, but they aren't trained or tested yet. Want yours? [Open an issue on GitHub](https://github.com/hindsightai/text2date/issues) and we'll be happy to add it: a new language is a data job, not a code change.
 
 ## Try it
 
@@ -174,4 +172,4 @@ text2date.parse("what is my wifi password")
 
 From an asyncio app, `text2date.ProcessParser` gives the same answers from a helper process, with `aparse()`.
 
-The code is on [GitHub](https://github.com/hindsightai/text2date), the model on [Hugging Face](https://huggingface.co/hindsight-ai/hs-date-1), and the training data on [Hugging Face](https://huggingface.co/datasets/hindsight-ai/hs-date-1-data), all under MIT. To train your own or fix a gap, [TRAINING.md](https://github.com/hindsightai/text2date/blob/main/TRAINING.md) has the full recipe. If it gets a question wrong, [open an issue](https://github.com/hindsightai/text2date/issues) with the question: that becomes training data for the next version.
+The code is on [GitHub](https://github.com/hindsightai/text2date), the model on [Hugging Face](https://huggingface.co/hindsight-ai/hs-date-1), and the training data on [Hugging Face](https://huggingface.co/datasets/hindsight-ai/hs-date-1-data), all under MIT. It's open source end to end, not just open weights: the repo has the scripts that generate the data, train, prune and score the model, and [TRAINING.md](https://github.com/hindsightai/text2date/blob/main/TRAINING.md) walks through the full recipe, so you can train your own or fix a gap. If it gets a question wrong, [open an issue](https://github.com/hindsightai/text2date/issues) with the question: that becomes training data for the next version.
