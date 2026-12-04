@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="540" viewBox="0 0 680 540" role="img" aria-labelledby="title"><title id="title">Edit or invalidate a fact</title><rect width="680" height="540" fill="#18181b"/><g font-family="DejaVu Sans, sans-serif">
+<rect x="28" y="28" width="624" height="99" rx="18" fill="#27272a"/>
+<rect x="28" y="28" width="8" height="99" rx="4" fill="#0074d9"/>
+<text x="54" y="87" fill="#e4e4e7" font-size="30" font-weight="600">Find the wrong fact by ID</text>
+<path d="M340 127v45m-8-8 8 8 8-8" fill="none" stroke="#a1a1aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="28" y="187" width="624" height="131" rx="18" fill="#27272a"/>
+<rect x="28" y="187" width="8" height="131" rx="4" fill="#009296"/>
+<text x="54" y="240" fill="#e4e4e7" font-size="32" font-weight="600">Edit</text>
+<text x="54" y="284" fill="#a1a1aa" font-size="26" font-weight="400">Use verified replacement text.</text>
+<text x="54" y="364" fill="#a1a1aa" font-size="26" font-weight="700">OR</text>
+<rect x="28" y="385" width="624" height="131" rx="18" fill="#27272a"/>
+<rect x="28" y="385" width="8" height="131" rx="4" fill="#0074d9"/>
+<text x="54" y="438" fill="#e4e4e7" font-size="32" font-weight="600">Invalidate</text>
+<text x="54" y="482" fill="#a1a1aa" font-size="26" font-weight="400">Retire the fact from recall.</text>
+</g></svg>

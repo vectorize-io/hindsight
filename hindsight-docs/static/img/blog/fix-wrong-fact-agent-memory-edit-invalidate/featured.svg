@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title"><title id="title">Fix a wrong memory fact</title><rect width="1200" height="630" fill="#18181b"/><g font-family="DejaVu Sans, sans-serif">
+<rect x="58" y="64" width="1084" height="502" rx="30" fill="#27272a"/>
+<rect x="97" y="115" width="48" height="8" rx="4" fill="#0074d9"/>
+<rect x="151" y="115" width="28" height="8" rx="4" fill="#009296"/>
+<text x="97" y="168" fill="#a1a1aa" font-size="24" font-weight="700">AI AGENT MEMORY</text>
+<text x="97" y="275" fill="#e4e4e7" font-size="64" font-weight="600">Fix a wrong</text>
+<text x="97" y="346" fill="#e4e4e7" font-size="64" font-weight="600">memory fact</text>
+<text x="97" y="430" fill="#a1a1aa" font-size="31" font-weight="400">Edit or invalidate one record.</text>
+<rect x="702" y="132" width="375" height="105" rx="18" fill="#18181b"/>
+<rect x="702" y="132" width="8" height="105" rx="4" fill="#0074d9"/>
+<text x="732" y="197" fill="#e4e4e7" font-size="29" font-weight="600">Wrong fact</text>
+<path d="M889 237v44m-8-8 8 8 8-8" fill="none" stroke="#a1a1aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="702" y="295" width="375" height="178" rx="18" fill="#18181b"/>
+<rect x="702" y="295" width="8" height="178" rx="4" fill="#009296"/>
+<text x="732" y="362" fill="#e4e4e7" font-size="29" font-weight="600">Edit the text</text>
+<path d="M732 386h306" fill="none" stroke="#a1a1aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="732" y="439" fill="#e4e4e7" font-size="29" font-weight="600">Or retire from recall</text>
+</g></svg>
