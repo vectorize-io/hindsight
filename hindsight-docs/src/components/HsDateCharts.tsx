@@ -111,7 +111,7 @@ export function SpeedChart() {
           </div>
         ))}
       </div>
-      <p className={styles.note}>dateparser's time swings with the question: 0.1 to 16 ms typical. hs-date-1 takes about 1 ms for any question.</p>
+      <p className={styles.note}>dateparser takes 0.1 to 16 ms, depending on the question. hs-date-1 takes about 1 ms for any question.</p>
     </figure>
   );
 }
@@ -213,7 +213,7 @@ export function WeightBudget() {
           </span>
         ))}
       </div>
-      <p className={styles.note}>Most of the model reads; very little writes. The output is at most 24 words from a fixed list, so one decoder layer is enough.</p>
+      <p className={styles.note}>Most of the model reads the question; very little of it writes the answer. The output is at most 24 words from a fixed list, so one decoder layer is enough.</p>
     </figure>
   );
 }
@@ -249,7 +249,7 @@ export function AugmentChart() {
           </div>
         ))}
       </div>
-      <p className={styles.note}>Every pass over the data sees a different version of every question, at no extra LLM cost. Digits are never typo'd: that would change the answer.</p>
+      <p className={styles.note}>Every pass over the data sees a different version of every question, at no extra LLM cost. Digits never get typos: that would change the answer.</p>
     </figure>
   );
 }
@@ -274,7 +274,7 @@ export function PruneChart() {
           </div>
         ))}
       </div>
-      <p className={styles.note}>A unit that stays at zero for all 80,000 sample questions adds nothing, so it goes. The first layer uses almost all of its units; the rest use about a third. 6.4M weights became 4.8M. An answer can only change if a question would switch a dropped unit on, so every set is scored again after pruning.</p>
+      <p className={styles.note}>A unit that stays at zero for all 80,000 sample questions adds nothing, so we remove it. The first layer uses almost all of its units; the rest use about a third. 6.4M weights became 4.8M. An answer can only change if a question would switch a dropped unit on, so every set is scored again after pruning.</p>
     </figure>
   );
 }

@@ -10,27 +10,27 @@ hide_table_of_contents: false
 
 import {AccuracyChart, ArchitectureDiagram, AugmentChart, MadeUpDatesChart, PruneChart, SpeedChart, WeightBudget} from "@site/src/components/HsDateCharts";
 
-**Ask your agent "what did I decide last week?" and its memory has to know which week.** Since [Hindsight 1.3.1](/blog/2026/12/02/version-1-3-1#dates-in-recall-queries), recall reads the dates in a question with **hs-date-1**, a small model we trained for exactly this job. It gets the dates right far more often than [dateparser](https://github.com/scrapinghub/dateparser), the library we used before. It speaks 16 languages. And it knows when a question has no date at all. This post is about the model: what it can do, how we trained it, and why it beats a rule-based parser.
+**Ask your agent "what did I decide last week?" and its memory has to know which week.** Since [Hindsight 1.3.1](/blog/2026/12/02/version-1-3-1#dates-in-recall-queries), recall reads the dates in a question with **hs-date-1**, a small model we trained for this job. It gets dates right far more often than [dateparser](https://github.com/scrapinghub/dateparser), the library we used before, reads 16 languages, and knows when a question has no date. This post is about the model: what it can do, how we trained it, and why it beats a rule-based parser.
 
 ## TL;DR
 
-- **Far more right.** On Hindsight's own date tests, 98.7% right instead of 91.0%. On everyday English questions, 98.7% instead of 55.9%.
+- **Far more accurate.** On Hindsight's own date tests, 98.7% right instead of 91.0%. On everyday English questions, 98.7% instead of 55.9%.
 - **It stops inventing dates.** "She may have been right" used to search May. Questions with no date now get a date by mistake 1.1% of the time in English, instead of 24.4%.
 - **16 languages**, including Chinese, Japanese, Korean, Arabic, Hindi and Thai, each tested on about 3,000 questions.
 - **Tiny and fast.** 4.8 million weights, a 9.7 MB file, about 1 ms per question on the CPU with numpy. No GPU, no download, no LLM call.
-- **Fully open source, not just open weights.** The weights, the training data and the code that trains it are all public under MIT, so anyone can rebuild hs-date-1 from scratch. The model is [`hs-date-1`](https://huggingface.co/hindsight-ai/hs-date-1), the 940k training questions are [`hs-date-1-data`](https://huggingface.co/datasets/hindsight-ai/hs-date-1-data), and the code is [text2date](https://github.com/hindsightai/text2date), `pip install text2date` to use it anywhere.
+- **Fully open source, not just open weights.** The weights, the training data and the training code are public under MIT, so anyone can rebuild hs-date-1 from scratch. The model is [`hs-date-1`](https://huggingface.co/hindsight-ai/hs-date-1), the 940k training questions are [`hs-date-1-data`](https://huggingface.co/datasets/hindsight-ai/hs-date-1-data), and the code is [text2date](https://github.com/hindsightai/text2date). Run `pip install text2date` to use it anywhere.
 
 <!-- truncate -->
 
 ## Why dates matter in memory
 
-When you recall, Hindsight searches four ways at once: by meaning, by keywords, through the graph of people and things, and **by time**. If the question names a time ("last week", "in March", "上个月"), Hindsight turns it into a date window and looks for the memories from that window ([how recall works](/developer/retrieval#temporal-search)).
+When you recall, Hindsight searches four ways at once: by meaning, by keywords, through the graph of people and things, and **by time**. If the question names a time ("last week", "in March", "上个月"), Hindsight turns it into a date window and searches for memories from that window ([how recall works](/developer/retrieval#temporal-search)).
 
 So the date step has to be right:
 
 - **A wrong date hides the right memories.** If "last quarter" becomes nothing, or "the 90s" becomes today, the memories you wanted never reach the time search.
 - **A made-up date adds noise.** "Remind me that April is allergic to penicillin" is about a person called April, not the month.
-- **No date is safe.** When the question has no date, recall simply searches everything. That's why hs-date-1 says "no date" when it isn't sure.
+- **No date is safe.** When the question has no date, recall searches everything. That's why hs-date-1 says "no date" when it isn't sure.
 
 ## What hs-date-1 can do
 
@@ -75,7 +75,7 @@ Here is the full comparison on held-out questions. The dateparser numbers includ
 
 The last row is the strongest test for dateparser: those tests were written for it, rule by rule, over many releases. hs-date-1 was never tuned on them, and it still gets more right.
 
-**It's also steadier.**
+**It's also faster and steadier.**
 
 <SpeedChart />
 
@@ -83,7 +83,7 @@ The last row is the strongest test for dateparser: those tests were written for 
 
 ### The model writes meaning, not dates
 
-The hard part of dates is not the language, it's the calendar: how many days February has, which day of the week it is, when Chinese New Year falls. So we split the job in two.
+The hard part of dates is the calendar, not the language: how many days February has, which day of the week it is, when Chinese New Year falls. So we split the job in two.
 
 hs-date-1 writes a short **meaning code**. "Last week" becomes `week -1`. "The past 6 months" becomes `last 6 month`. "三天前" (three days ago) becomes `day -3`. "The 3rd of last month" becomes `month -1 day 3`. "What is my wifi password" becomes `none`.
 
@@ -94,7 +94,7 @@ hs-date-1 writes a short **meaning code**. "Last week" becomes `week -1`. "The p
 | the 3rd of last month | `month -1 day 3` | **Oct 3** |
 | what is my wifi password | `none` | **no date** |
 
-Asked on Wednesday 18 November 2026.
+Questions asked on Wednesday 18 November 2026.
 
 Plain Python code then turns that code into dates, for the day and time zone the question was asked in. The model never does calendar math, so the calendar math is always right, and the model only has to learn language.
 
@@ -119,22 +119,22 @@ We didn't collect questions and label them. We went the other way: **meaning fir
 1. **Pick a meaning.** Code draws a random meaning code and writes it out in plain English: "the week before last".
 2. **An LLM writes the question.** Gemma 4 writes it in one of 16 languages.
 3. **Read it back.** A second call reads the question cold. It's kept only if its dates match the meaning we asked for.
-4. **Second opinion on "no date".** No-date questions that the model does date are read again: real traps stay, wrong labels are fixed, disagreements are dropped.
+4. **Second opinion on "no date".** When the model finds a date in a question labelled "no date", the LLM reads it again: real traps stay, wrong labels are fixed, disagreements are dropped.
 5. **Clean.** Anything that's in a test set is dropped, and the label conventions are applied.
 
-Then, again and again: run the model on a fresh pool of questions, keep the ones it gets wrong, and train on them.
+Then we repeat one loop: run the model on a fresh pool of questions, keep the ones it gets wrong, and train on them.
 
 A few details that mattered:
 
-- **Variety on purpose.** Each request mixes a language, one of 31 topics ("the dog", "bugs and incidents", "rent and the landlord"), one of 12 writing styles ("texting style with abbreviations", "the time phrase in the middle") and one of 12 personas ("a nurse working shifts", "a marathon runner"). Test sets use different prompts, personas and seeds than training, so the test is not a copy of the training style.
+- **Variety on purpose.** Each request mixes a language, one of 31 topics ("the dog", "bugs and incidents", "rent and the landlord"), one of 12 writing styles ("texting style with abbreviations", "the time phrase in the middle") and one of 12 personas ("a nurse working shifts", "a marathon runner"). Test sets use different prompts, personas and seeds from training, so the test is not a copy of the training style.
 - **Traps get their own requests.** For no-date questions, the LLM is asked to use a word that looks like a date but isn't: the verb "may", a person called April, "Office 2019", "winter tires", "the Sunday Times", a price like "$2019".
 - **Templates for search-box queries.** Short queries like "上个月 会议" came from templates, because LLMs write too politely.
-- **The rare cases are pushed up.** Days 29 to 31 of a month, "N days ago" up to 365, and years far from today each get a fixed share of the meanings. For a long time every sampler stopped at day 28, and the model got the end of the month wrong.
+- **Rare cases get extra weight.** Days 29 to 31 of a month, "N days ago" up to 365, and years far from today each get a fixed share of the meanings. Early on, every sampler stopped at day 28, and the model got the end of the month wrong.
 - **Label conventions are written down.** "Last Monday" is the latest Monday before today. "Last summer" is the latest summer already started. Early, mid and late are thirds. Where Hindsight's old tests and the model disagreed, the model's convention won.
 
 ### Augmentation: a new version of every question, every pass
 
-An LLM writes clean text. People don't. So on every pass over the data, each training question is changed a little, at random, and its label changed with it when needed:
+An LLM writes clean text. People don't. So on every pass over the data, each training question changes a little at random, and its label changes with it when needed:
 
 <AugmentChart />
 
@@ -201,7 +201,7 @@ Training uses PyTorch. Running it doesn't: the runtime is the same network rewri
 
 - **Exact rewrites at load time.** Each LayerNorm's scale and shift are folded into the matrix after it, and attention's 1/√(head size) into the query weights. Same math, fewer numpy calls: at this size, each call costs more than the arithmetic inside it.
 - **Cached keys and values.** The decoder adds one word per step. The question's keys and values are computed once and laid out per head, and the decoder's own are written into a preallocated buffer.
-- **One math thread.** numpy's math library splits every matrix product across all cores. Ours are tiny, so the split only costs time: with 6 busy processes on 6 cores, a question took about 350 ms instead of 5. text2date runs its math on one thread.
+- **One math thread.** numpy's math library splits every matrix product across all cores. Ours are tiny, so the split only costs time: with 6 busy processes on 6 cores, a question took about 350 ms instead of 5 ms. text2date runs its math on one thread.
 - **Long text in pieces.** The model reads 256 bytes at a time. Longer text is cut at sentence ends, and the dates found in each piece are combined.
 
 ## How Hindsight uses it
@@ -218,7 +218,7 @@ A few rules keep it safe:
 - If you already know the period (a date picker in your app), pass `temporal_window` and Hindsight skips the date step.
 - The model runs in a small helper process, so a busy server never waits on it: with 64 questions at once, the server stays responsive (under about 8 ms of delay, instead of 30 to 60 ms).
 
-It's on by default since 1.3.1. To switch back to dateparser:
+It has been on by default since 1.3.1. To switch back to dateparser:
 
 ```bash
 HINDSIGHT_API_QUERY_ANALYZER=dateparser
@@ -227,7 +227,8 @@ HINDSIGHT_API_QUERY_ANALYZER=dateparser
 ## Limits
 
 - **Whole days only.** "Yesterday at 3pm" gives yesterday.
-- **No Diwali, Holi or other Hindu-calendar days yet**, and personal events ("my birthday") give no date.
+- **No Hindu-calendar days yet**, such as Diwali or Holi.
+- **Personal events** ("my birthday") give no date.
 - **Other languages** don't crash, but they aren't trained or tested yet. Want yours? [Open an issue on GitHub](https://github.com/hindsightai/text2date/issues) and we'll be happy to add it: a new language is a data job, not a code change.
 
 ## Try it
