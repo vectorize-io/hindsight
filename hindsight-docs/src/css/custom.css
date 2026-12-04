@@ -954,23 +954,88 @@ table {
   }
 }
 
-th, td {
-  border: 1px solid var(--ifm-toc-border-color);
-  padding: 0.5rem 0.75rem;
+/* Tables read as cards: a gradient header band (the admonitions' blue-to-teal), hairline rows, a
+   tint on hover. In a blog post, a cell that is only bold text becomes an accent chip, so the winning number in a
+   comparison table stands out the way it would in an infographic. */
+.markdown table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 1.5rem 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
-/* A long value in a cell (an env var with a URL) would hold the column at its full width and push
-   the table past the content column into the table of contents. Let it break instead. */
-td code {
-  overflow-wrap: anywhere;
+th, td {
+  border: 0;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  padding: 0.6rem 0.9rem;
+}
+
+.markdown table tr:last-child td {
+  border-bottom: 0;
+}
+
+.markdown table tr {
+  background: transparent;
+  border: 0;
+  transition: background 0.12s;
+}
+
+.markdown table tbody tr:nth-child(2n) {
+  background: var(--ifm-color-emphasis-100);
+}
+
+.markdown table tbody tr:hover {
+  background: rgba(0, 116, 217, 0.08);
+}
+
+[data-theme='dark'] .markdown table tbody tr:hover {
+  background: rgba(51, 150, 232, 0.14);
+}
+
+.markdown table td:first-child {
+  font-weight: 600;
+}
+
+html.blog-post-page .markdown table td > strong:only-child {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(0, 116, 217, 0.12);
+  color: #005db0;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+html.blog-post-page[data-theme='dark'] .markdown table td > strong:only-child {
+  background: rgba(51, 150, 232, 0.2);
+  color: #cfe6ff;
+}
+
+.markdown table thead tr {
+  background: var(--hindsight-gradient-horizontal);
+}
+
+[data-theme='dark'] .markdown table thead tr {
+  background: linear-gradient(90deg, #1f6fb8, #00999c);
 }
 
 th {
-  background: var(--ifm-background-surface-color);
-  font-weight: 600;
-  font-size: 0.75rem;
+  background: transparent;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.72rem;
   text-transform: uppercase;
-  letter-spacing: 0.025em;
+  letter-spacing: 0.05em;
+  border-bottom: 0;
+}
+
+th code {
+  color: inherit;
+  background: rgba(255, 255, 255, 0.18);
+  border: 0;
 }
 
 /* ── Previous / next ──────────────────────────────────────────────────────

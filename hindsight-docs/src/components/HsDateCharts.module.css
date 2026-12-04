@@ -1,0 +1,425 @@
+/* Two series: dateparser recedes in grey, hs-date-1 carries the site accent.
+   Text always uses the theme's text colours, never the series colour. */
+.chart {
+  --hd-accent: var(--ifm-color-primary);
+  --hd-muted: var(--ifm-color-emphasis-400);
+  margin: 1.5rem 0 2rem;
+}
+
+.chart {
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 12px;
+  padding: 1.1rem 1.25rem 0.9rem;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.legend {
+  display: flex;
+  gap: 1.25rem;
+  font-size: 0.85rem;
+  color: var(--ifm-color-emphasis-700);
+  margin-bottom: 0.9rem;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.swatchDp,
+.swatchHs {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.swatchDp {
+  background: var(--hd-muted);
+}
+
+.swatchHs {
+  background: var(--hd-accent);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 6px;
+}
+
+.row:hover {
+  background: var(--ifm-color-emphasis-100);
+}
+
+.label {
+  font-size: 0.87rem;
+  text-align: right;
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.barLine {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* leave room for the value label at 100% */
+  padding-right: 3.5rem;
+}
+
+.barDp,
+.barHs {
+  display: block;
+  height: 9px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+}
+
+.barDp {
+  background: var(--hd-muted);
+}
+
+.barHs {
+  background: var(--hd-accent);
+}
+
+.value,
+.valueHs {
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.valueHs {
+  font-weight: 700;
+  color: var(--ifm-font-color-base);
+}
+
+.note {
+  font-size: 0.8rem;
+  color: var(--ifm-color-emphasis-600);
+  margin: 0.9rem 0 0;
+}
+
+@media (max-width: 600px) {
+  .row {
+    grid-template-columns: 6.5rem 1fr;
+  }
+
+  .label {
+    font-size: 0.78rem;
+  }
+}
+
+/* Architecture: left to right, like the launch video */
+.archCard {
+  background: radial-gradient(ellipse at top right, rgba(0, 180, 184, 0.08), transparent 60%),
+    radial-gradient(ellipse at bottom left, rgba(0, 116, 217, 0.08), transparent 60%);
+  padding: 1.6rem 1.25rem 1.25rem;
+  text-align: center;
+}
+
+.archTitle {
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.archTitle span {
+  color: var(--hd-accent);
+}
+
+.archSub {
+  font-size: 0.88rem;
+  color: var(--ifm-color-emphasis-700);
+  margin: 0.4rem auto 1.4rem;
+  max-width: 34rem;
+}
+
+.archRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.archCol {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.archCol strong {
+  font-size: 0.85rem;
+  margin-top: 0.6rem;
+}
+
+.archCol > span {
+  font-size: 0.72rem;
+  color: var(--ifm-color-emphasis-600);
+  line-height: 1.3;
+}
+
+.archArt {
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.archArrow {
+  flex: 0 0 22px;
+  height: 130px;
+  position: relative;
+}
+
+.archArrow::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 2px solid var(--hd-accent);
+  opacity: 0.6;
+}
+
+.archArrow::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 3px);
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hd-accent);
+}
+
+.byteGrid {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 3px;
+}
+
+.byteGrid span {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.62rem;
+  padding: 1px 4px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 116, 217, 0.45);
+  background: rgba(0, 116, 217, 0.08);
+  color: var(--ifm-font-color-base);
+}
+
+.convBars,
+.encStack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.convBars span {
+  display: block;
+  width: 58px;
+  height: 22px;
+  border-radius: 5px;
+  background: var(--hindsight-gradient-horizontal);
+}
+
+.convBars span:nth-child(1) {
+  opacity: 0.55;
+}
+
+.convBars span:nth-child(2) {
+  opacity: 0.7;
+}
+
+.convBars span:nth-child(3) {
+  opacity: 0.85;
+}
+
+.encStack span {
+  display: block;
+  width: 100px;
+  height: 15px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 116, 217, 0.25);
+  background: rgba(0, 180, 184, 0.22);
+}
+
+.encStack span:nth-child(2n) {
+  background: rgba(0, 116, 217, 0.14);
+}
+
+.decBlock {
+  width: 70px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--ifm-font-color-base);
+}
+
+.codeOut {
+  font-size: 1rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  border: 1.5px solid var(--hd-accent);
+  color: var(--hd-accent);
+  background: var(--ifm-background-color);
+  white-space: nowrap;
+}
+
+.archChips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.4rem;
+}
+
+.archChips span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.3rem 0.75rem;
+  border-radius: 8px;
+  background: var(--ifm-color-emphasis-100);
+  border: 1px solid var(--ifm-color-emphasis-200);
+}
+
+/* Weight budget: one stacked bar */
+.stack {
+  display: flex;
+  gap: 2px;
+  height: 22px;
+  margin: 0.6rem 0 0.75rem;
+}
+
+.stackPart {
+  flex-basis: 0;
+  background: var(--hd-accent);
+  border-radius: 4px;
+}
+
+.stackLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  font-size: 0.8rem;
+}
+
+.stackLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.stackLegend i {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--hd-accent);
+}
+
+.ex {
+  font-style: normal;
+  color: var(--ifm-color-emphasis-600);
+  margin-left: 0.4rem;
+}
+
+/* Pruning: kept part on a full-width track */
+.prunedTrack {
+  flex: 1;
+  display: block;
+  height: 9px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(135deg, var(--ifm-color-emphasis-200) 0 4px, transparent 4px 8px);
+}
+
+.prunedTrack .barHs {
+  height: 100%;
+}
+
+@media (max-width: 760px) {
+  .archRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .archArrow {
+    display: none;
+  }
+
+  .archArt {
+    height: auto;
+    padding: 0.4rem 0;
+  }
+}
+
+/* Blog posts underline bold text; labels inside these figures are not emphasis. */
+.chart strong {
+  text-decoration: none !important;
+}
+
+/* Augmentation rows: label | fixed bar track | value and example */
+.augRow {
+  display: grid;
+  grid-template-columns: 11rem 7rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 6px;
+}
+
+.augRow:hover {
+  background: var(--ifm-color-emphasis-100);
+}
+
+.augTrack {
+  display: block;
+  height: 9px;
+  border-radius: 4px;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.augTrack .barHs {
+  height: 100%;
+}
+
+.augText {
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+@media (max-width: 760px) {
+  .augRow {
+    grid-template-columns: 1fr 5rem;
+  }
+
+  .augRow .label {
+    text-align: left;
+  }
+
+  .augText {
+    grid-column: 1 / -1;
+  }
+}

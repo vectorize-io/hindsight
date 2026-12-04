@@ -41,7 +41,7 @@ The control plane now has **Hindsight Wrapped 2026**: a summary of your year acr
 
 When you ask "what did I do last Tuesday?", recall has to turn "last Tuesday" into a date range. It now does that with [**text2date**](https://github.com/hindsightai/text2date), a library we built for exactly this job: a small model that reads dates in 16 languages in about a millisecond, with no extra service to run. It is the default from 1.3.1. To go back to the old parser, set `HINDSIGHT_API_QUERY_ANALYZER=dateparser`.
 
-A related fix: the date found in the query now carries through to reranking, so date questions rank the right memories higher. We'll take a closer look at text2date in an upcoming post.
+A related fix: the date found in the query now carries through to reranking, so date questions rank the right memories higher. For how we trained the model behind it, see [How Hindsight understands dates in 16 languages: meet hs-date-1](/blog/2026/12/04/hs-date-1).
 
 ![text2date turns the date words in a recall query into a date range](/img/blog/v1-3-1/text2date.svg)
 
