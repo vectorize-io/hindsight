@@ -30,7 +30,8 @@ So, per reflect:
 * chunk ``chunk_index`` is dropped, and ``truncated`` kept only when true.
 * an item already shown earlier in this reflect is listed by alias under
   ``already_shown`` instead of being written out again: the model has it, and
-  that a later search matched it too is still said.
+  that a later search matched it too is still said. A list left empty that way is
+  dropped, so a search that matched only seen items does not read as empty.
 """
 
 from __future__ import annotations
@@ -177,7 +178,11 @@ class ToolResultPresenter:
                         continue
                     self._shown.add(seen_key)
                     items.append(self._present_item(item, key, alias))
-                out[key] = items
+                # A search whose every match was already shown says so under
+                # `already_shown` alone: next to it, the model read an empty list as a
+                # search that returned no results.
+                if items or key not in shown:
+                    out[key] = items
             elif key == "chunks" and isinstance(value, dict):
                 out[key] = {self.alias(str(cid), "c"): self._present_chunk(chunk) for cid, chunk in value.items()}
             elif key == "source_facts" and isinstance(value, dict):

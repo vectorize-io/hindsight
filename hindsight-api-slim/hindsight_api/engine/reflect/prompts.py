@@ -411,7 +411,7 @@ def build_system_prompt_for_tools(
             recall_body.extend(
                 [
                     "- Use when: no observations exist, they're stale, or you need specific details",
-                    "- MANDATORY: If search_observations returns 0 results or count=0, OR returns observations that do "
+                    "- MANDATORY: If search_observations returns 0 results, OR returns observations that do "
                     "not STATE the answer, you MUST call recall() before giving up. Never report that the bank holds "
                     "nothing about something until recall() has run with the question's key terms verbatim",
                     "- This is the source of truth that observations are built from",
