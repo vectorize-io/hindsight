@@ -19,6 +19,7 @@ import pytest
 from hindsight_api.cancellation import OperationCancelledError
 from hindsight_api.config import HindsightConfig
 from hindsight_api.engine.llm_interface import LLM_TOOL_CHOICE_REQUIRED, LLMToolChoice
+from hindsight_api.engine.reflect import prompts as reflect_prompts
 from hindsight_api.engine.reflect.agent import (
     ReflectNoAnswerError,
     ReflectToolCallError,
@@ -33,7 +34,6 @@ from hindsight_api.engine.reflect.agent import (
     _process_done_tool,
     run_reflect_agent,
 )
-from hindsight_api.engine.reflect import prompts as reflect_prompts
 from hindsight_api.engine.reflect.models import TokenUsageSummary
 from hindsight_api.engine.reflect.presentation import ToolResultPresenter
 from hindsight_api.engine.reflect.structured_doc import DocumentSectionsInvalidError
@@ -847,6 +847,41 @@ class TestReflectAgentMocked:
         mock_llm.call.assert_not_called()
         for function in mock_functions.values():
             function.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_observation_only_reflect_is_not_told_to_recall(self, mock_llm, mock_functions):
+        """A page refresh runs observation-only (no recall tool): neither its system prompt nor its tools name recall."""
+        mock_llm.call_with_tools.side_effect = closing_echo(
+            [
+                LLMToolCallResult(
+                    tool_calls=[LLMToolCall(id="s", name="search_observations", arguments={"query": "q"})],
+                    finish_reason="tool_calls",
+                ),
+                LLMToolCallResult(
+                    tool_calls=[LLMToolCall(id="d", name="done", arguments={"answer": "Nothing is recorded."})],
+                    finish_reason="tool_calls",
+                ),
+            ]
+        )
+
+        await run_reflect_agent(
+            llm_config=mock_llm,
+            bank_id="test-bank",
+            query="test query",
+            bank_profile={"name": "Test", "mission": "Testing"},
+            has_mental_models=False,
+            include_observations=True,
+            include_recall=False,
+            max_iterations=5,
+            **mock_functions,
+        )
+
+        first_turn = mock_llm.call_with_tools.await_args_list[0].kwargs
+        assert "recall" not in first_turn["messages"][0]["content"].lower()
+        # declared_tools carries done too, which the loop turns leave out of the callable list.
+        for tool in first_turn["declared_tools"]:
+            assert "recall" not in json.dumps(tool).lower(), tool["function"]["name"]
+        mock_functions["recall_fn"].assert_not_called()
 
     @pytest.mark.asyncio
     async def test_short_circuited_agent_may_still_retrieve_on_a_free_turn(self, mock_llm, mock_functions):

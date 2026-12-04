@@ -221,6 +221,7 @@ def build_system_prompt_for_tools(
     llm_output_language: str | None = None,
     answer_ready: bool = False,
     tz: tzinfo = timezone.utc,
+    include_recall: bool = True,
 ) -> str:
     """
     Build the system prompt for tool-calling reflect agent.
@@ -241,6 +242,8 @@ def build_system_prompt_for_tools(
         directives: Optional list of directive mental models to inject as hard rules
         has_mental_models: Whether the bank has any mental models (skip if not)
         include_observations: Whether search_observations is in the tool list.
+        include_recall: Whether recall is in the tool list. It is not when the fact types
+            leave out world and experience facts, as a page refresh does.
         budget: Search depth budget - "low", "mid", or "high". Controls exploration thoroughness.
         answer_as_document: Whether done() takes the answer as a markdown document, split into
             sections by its headings (see tools_schema's markdown document tool).
@@ -248,6 +251,10 @@ def build_system_prompt_for_tools(
             (the directive itself goes on the user message, see build_agent_user_prompt).
     """
     mission = bank_profile.get("mission", "")
+    # The tool the Query Strategy examples name: recall when offered, else the search the model has.
+    search_tool = (
+        "recall" if include_recall else "search_observations" if include_observations else "search_mental_models"
+    )
 
     parts = []
 
@@ -303,7 +310,7 @@ def build_system_prompt_for_tools(
             "",
             "A DECISION is different from a state. When the record holds a decision with its rationale (what was decided and why) and a later record changes the same thing WITHOUT stating a reason that overturns that decision (a refactor, a 'simplification', a cleanup, a performance change), the later record does NOT supersede the decision: report the decision as the standing one, and report the later change as a departure from it. Only a later record that itself decides, with its own rationale, replaces an earlier decision. Example: 'Invoices are due net-30; finance chose it for cash flow' (March) and 'cleanup: simplify billing config, terms = net-45' (May) → the rule is net-30; the May cleanup is a change that departed from it, NOT the rule.",
             "",
-            "Example: three count facts come back from recall:",
+            "Example: three count facts come back:",
             "  - 'Team has 2 engineers' (mentioned_at=T1)",
             "  - 'Team now has 1 engineer' (mentioned_at=T2, occurred_start=2026-05-25)",
             "  - 'Team has 5 engineers' (mentioned_at=T3)",
@@ -367,59 +374,69 @@ def build_system_prompt_for_tools(
                 "OBSERVATIONS (search_observations)",
                 [
                     "- Auto-consolidated knowledge from memories",
-                    "- Check `is_stale` field - if stale, ALSO use recall() to verify",
+                    *(["- Check `is_stale` field - if stale, ALSO use recall() to verify"] if include_recall else []),
                     "- Good for understanding patterns and summaries",
                     "- A bracket after an observation's text, `(YYYY-MM-DD HH:MM: …)`, is an EARLIER state "
                     "that the text before it replaced — not the current value",
                 ],
             )
         )
-    recall_body = ["- Individual memories (world facts and experiences)"]
-    if has_mental_models and include_observations:
-        recall_body.extend(
-            [
-                "- Use when: no mental models/observations exist, they're stale, or you need specific details",
-                "- MANDATORY: If search_mental_models and search_observations return 0 results, OR return results that "
-                "do not STATE the answer, you MUST call recall() before giving up. Never report that the bank holds "
-                "nothing about something until recall() has run with the question's key terms (an issue key, name or "
-                "identifier) verbatim",
-                "- This is the source of truth that other levels are built from",
-                "",
-                "**Tool result ordering:** `recall()` and `search_observations()` return their `memories` / `observations` arrays sorted by SEMANTIC RELEVANCE to the query, NOT by time. The POSITION of an entry tells you nothing about when it was retained. For any temporal reasoning — recency, supersession, applying events on top of a state — IGNORE the position and read the per-entry `mentioned_at` field (and `occurred_start` / `occurred_end` for events).",
-                "",
-            ]
-        )
-    elif has_mental_models:
-        recall_body.extend(
-            [
-                "- Use when: no mental model exists, it's stale, or you need specific details",
-                "- MANDATORY: If search_mental_models returns 0 results, OR returns a model that does not STATE the "
-                "answer, you MUST call recall() before giving up. Never report that the bank holds nothing about "
-                "something until recall() has run with the question's key terms verbatim",
-                "- This is the source of truth that mental models are built from",
-            ]
-        )
+    if include_recall:
+        recall_body = ["- Individual memories (world facts and experiences)"]
+        if has_mental_models and include_observations:
+            recall_body.extend(
+                [
+                    "- Use when: no mental models/observations exist, they're stale, or you need specific details",
+                    "- MANDATORY: If search_mental_models and search_observations return 0 results, OR return results that "
+                    "do not STATE the answer, you MUST call recall() before giving up. Never report that the bank holds "
+                    "nothing about something until recall() has run with the question's key terms (an issue key, name or "
+                    "identifier) verbatim",
+                    "- This is the source of truth that other levels are built from",
+                    "",
+                    "**Tool result ordering:** `recall()` and `search_observations()` return their `memories` / `observations` arrays sorted by SEMANTIC RELEVANCE to the query, NOT by time. The POSITION of an entry tells you nothing about when it was retained. For any temporal reasoning — recency, supersession, applying events on top of a state — IGNORE the position and read the per-entry `mentioned_at` field (and `occurred_start` / `occurred_end` for events).",
+                    "",
+                ]
+            )
+        elif has_mental_models:
+            recall_body.extend(
+                [
+                    "- Use when: no mental model exists, it's stale, or you need specific details",
+                    "- MANDATORY: If search_mental_models returns 0 results, OR returns a model that does not STATE the "
+                    "answer, you MUST call recall() before giving up. Never report that the bank holds nothing about "
+                    "something until recall() has run with the question's key terms verbatim",
+                    "- This is the source of truth that mental models are built from",
+                ]
+            )
+        elif include_observations:
+            recall_body.extend(
+                [
+                    "- Use when: no observations exist, they're stale, or you need specific details",
+                    "- MANDATORY: If search_observations returns 0 results or count=0, OR returns observations that do "
+                    "not STATE the answer, you MUST call recall() before giving up. Never report that the bank holds "
+                    "nothing about something until recall() has run with the question's key terms verbatim",
+                    "- This is the source of truth that observations are built from",
+                    "",
+                    "**Tool result ordering:** `recall()` and `search_observations()` return their `memories` / `observations` arrays sorted by SEMANTIC RELEVANCE to the query, NOT by time. The POSITION of an entry tells you nothing about when it was retained. For any temporal reasoning — recency, supersession, applying events on top of a state — IGNORE the position and read the per-entry `mentioned_at` field (and `occurred_start` / `occurred_end` for events).",
+                    "",
+                ]
+            )
+        else:
+            recall_body.extend(
+                [
+                    "- MANDATORY: Call recall() to gather facts before giving up",
+                    "- This is the source of truth.",
+                ]
+            )
+        levels.append(("RAW FACTS (recall) - Ground Truth", recall_body))
     elif include_observations:
-        recall_body.extend(
+        # The ordering note rides on the recall level; without it, observations still need it.
+        levels[-1][1].extend(
             [
-                "- Use when: no observations exist, they're stale, or you need specific details",
-                "- MANDATORY: If search_observations returns 0 results or count=0, OR returns observations that do "
-                "not STATE the answer, you MUST call recall() before giving up. Never report that the bank holds "
-                "nothing about something until recall() has run with the question's key terms verbatim",
-                "- This is the source of truth that observations are built from",
                 "",
-                "**Tool result ordering:** `recall()` and `search_observations()` return their `memories` / `observations` arrays sorted by SEMANTIC RELEVANCE to the query, NOT by time. The POSITION of an entry tells you nothing about when it was retained. For any temporal reasoning — recency, supersession, applying events on top of a state — IGNORE the position and read the per-entry `mentioned_at` field (and `occurred_start` / `occurred_end` for events).",
+                "**Tool result ordering:** `search_observations()` returns its `observations` array sorted by SEMANTIC RELEVANCE to the query, NOT by time. The POSITION of an entry tells you nothing about when it was retained. For any temporal reasoning — recency, supersession, applying events on top of a state — IGNORE the position and read the per-entry `mentioned_at` field (and `occurred_start` / `occurred_end` for events).",
                 "",
             ]
         )
-    else:
-        recall_body.extend(
-            [
-                "- MANDATORY: Call recall() to gather facts before giving up",
-                "- This is the source of truth.",
-            ]
-        )
-    levels.append(("RAW FACTS (recall) - Ground Truth", recall_body))
 
     # Position-dependent suffix for upstream tools; recall already carries its
     # fixed "- Ground Truth" suffix in the header text.
@@ -429,14 +446,12 @@ def build_system_prompt_for_tools(
     if len(levels) == 3:
         suffixes[1] = " - Second Priority"
 
-    if len(levels) == 1:
-        parts.append("You have access to ONE level of knowledge:")
-    else:
+    # "Levels", their count and their numbers only mean something when there are several.
+    if len(levels) > 1:
         word = "TWO" if len(levels) == 2 else "THREE"
-        parts.append(f"You have access to {word} levels of knowledge. Use them in this order:")
-    parts.append("")
+        parts.extend([f"You have access to {word} levels of knowledge. Use them in this order:", ""])
     for idx, ((header, body), suffix) in enumerate(zip(levels, suffixes), 1):
-        parts.append(f"### {idx}. {header}{suffix}")
+        parts.append(f"### {idx}. {header}{suffix}" if len(levels) > 1 else f"### {header}")
         parts.extend(body)
         parts.append("")
 
@@ -469,13 +484,13 @@ def build_system_prompt_for_tools(
     parts.extend(
         [
             "## Query Strategy",
-            "recall() uses semantic search. NEVER just echo the user's question - decompose it into targeted searches:",
+            f"{search_tool}() uses semantic search. NEVER just echo the user's question - decompose it into targeted searches:",
             "",
-            "BAD: User asks 'recurring lesson themes between students' → recall('recurring lesson themes between students')",
+            f"BAD: User asks 'recurring lesson themes between students' → {search_tool}('recurring lesson themes between students')",
             "GOOD: Break it down into component searches:",
-            "  1. recall('lessons') - find all lesson-related memories",
-            "  2. recall('teaching sessions') - alternative phrasing",
-            "  3. recall('student progress') - find student-related memories",
+            f"  1. {search_tool}('lessons') - find all lesson-related memories",
+            f"  2. {search_tool}('teaching sessions') - alternative phrasing",
+            f"  3. {search_tool}('student progress') - find student-related memories",
             "",
             "Think: What ENTITIES and CONCEPTS does this question involve? Search for each separately.",
             "",
@@ -494,6 +509,9 @@ def build_system_prompt_for_tools(
     # what came back does not answer the question. The absence rule itself is NOT
     # repeated here: it lives once in the RAW FACTS level above and once on the
     # ``done`` tool, because every line here is paid for on every reflect (#4716).
+    # "The next level" is recall when it is offered; without recall it still exists when
+    # observations sit below mental models, and only a single level leaves nowhere to go.
+    has_next_level = include_recall or len(levels) > 1
     if budget:
         budget_lower = budget.lower()
         if budget_lower == "low":
@@ -506,8 +524,14 @@ def build_system_prompt_for_tools(
                     "already ran",
                     "- A mental model or observation that ANSWERS the question is enough to stop; one that is "
                     "merely on the same topic is not",
-                    "- If what you found does not cover the question, go on to the next level rather than "
-                    "answering from it",
+                    *(
+                        [
+                            "- If what you found does not cover the question, go on to the next level rather than "
+                            "answering from it"
+                        ]
+                        if has_next_level
+                        else []
+                    ),
                     "",
                 ]
             )
@@ -519,7 +543,9 @@ def build_system_prompt_for_tools(
                     "- Check multiple sources when the question warrants it",
                     "- Verify stale data if it's central to the answer",
                     "- A result that is merely on the same topic does not answer the question: when it does not "
-                    "cover it, go on to the next level",
+                    "cover it, go on to the next level"
+                    if has_next_level
+                    else "- A result that is merely on the same topic does not answer the question",
                     "- Don't over-explore, but ensure reasonable coverage",
                     "",
                 ]
@@ -552,21 +578,22 @@ def build_system_prompt_for_tools(
         else:
             steps.append("First, try search_observations() - check for consolidated knowledge")
     # Recall step phrasing varies with whichever upstream tool(s) precede it.
-    if include_observations:
-        steps.append(
-            "If the levels above are stale, do not state the answer, OR you need specific details, "
-            "use recall() for raw facts. Reporting that nothing is known requires recall() first"
-            if has_mental_models
-            else "If search_observations returns 0 results, is stale, OR does not state the answer, you MUST call "
-            "recall() for raw facts"
-        )
-    elif has_mental_models:
-        steps.append(
-            "If there is no mental model, it's stale, OR it does not state the answer, use recall() for raw facts. "
-            "Reporting that nothing is known requires recall() first"
-        )
-    else:
-        steps.append("Call recall() to gather raw facts")
+    if include_recall:
+        if include_observations:
+            steps.append(
+                "If the levels above are stale, do not state the answer, OR you need specific details, "
+                "use recall() for raw facts. Reporting that nothing is known requires recall() first"
+                if has_mental_models
+                else "If search_observations returns 0 results, is stale, OR does not state the answer, you MUST call "
+                "recall() for raw facts"
+            )
+        elif has_mental_models:
+            steps.append(
+                "If there is no mental model, it's stale, OR it does not state the answer, use recall() for raw facts. "
+                "Reporting that nothing is known requires recall() first"
+            )
+        else:
+            steps.append("Call recall() to gather raw facts")
     steps.append("Use expand() if you need more context on specific memories")
     steps.append(
         "When ready, call answer_ready(); you are then asked for the answer through done()"

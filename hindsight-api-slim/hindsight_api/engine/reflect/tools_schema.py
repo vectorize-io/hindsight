@@ -379,6 +379,31 @@ def _build_done_tool_with_directives(directive_rules: list[str]) -> dict:
 #: ``_DONE_SUFFICIENCY_GATE`` for the tool that decides to stop when that is answer_ready.
 _READY_SUFFICIENCY_GATE = _DONE_SUFFICIENCY_GATE.replace("call done", "call answer_ready")
 
+#: Tool text that assumes recall is offered (it names recall, or the level below
+#: observations), cut when the reflect does not offer it: a page refresh is
+#: observation-only, and told to call a tool it does not have, the model re-runs the
+#: search it has with reworded queries instead.
+_TEXT_ASSUMING_RECALL = (
+    "If an observation is STALE, you should ALSO use recall() to verify with current facts. ",
+    ", so search the next level (search_observations, then recall) instead of answering around it",
+    " from recall results",
+    " Never call done to report that nothing is known unless recall has already run on the question's key terms.",
+    " Never call answer_ready to report that nothing is known unless recall has already run on the question's key "
+    "terms.",
+)
+
+
+def _without_recall(tool: dict) -> dict:
+    """A copy of ``tool`` with the text that assumes recall cut from its descriptions."""
+    tool = copy.deepcopy(tool)
+    function = tool["function"]
+    for holder in [function, *function["parameters"]["properties"].values()]:
+        for text in _TEXT_ASSUMING_RECALL:
+            if "description" in holder:
+                holder["description"] = holder["description"].replace(text, "")
+    return tool
+
+
 #: The stop signal for reflects whose answer is written by the closing step: a turn that
 #: wrote the answer itself (as prose or as ``done``) was thrown away and written again
 #: there, so the model's last free turn cost as much as the answer (#5832).
@@ -448,14 +473,14 @@ def get_reflect_tools(
         # Search returns snippets; this is how the model gets a page in full.
         tools.append(TOOL_READ_MENTAL_MODELS)
     if include_observations:
-        tools.append(TOOL_SEARCH_OBSERVATIONS)
+        tools.append(TOOL_SEARCH_OBSERVATIONS if include_recall else _without_recall(TOOL_SEARCH_OBSERVATIONS))
     if include_recall:
         tools.append(TOOL_RECALL)
 
     if include_expand:
-        tools.append(TOOL_EXPAND)
+        tools.append(TOOL_EXPAND if include_recall else _without_recall(TOOL_EXPAND))
     if answer_ready:
-        tools.append(TOOL_ANSWER_READY)
+        tools.append(TOOL_ANSWER_READY if include_recall else _without_recall(TOOL_ANSWER_READY))
 
     # Use directive-aware done tool if directives are present
     if directive_rules:
@@ -479,6 +504,8 @@ def get_reflect_tools(
     # After the document and answer_ready swaps: those replace the description this appends to.
     if llm_output_language:
         done_tool = _done_tool_for_output_language(done_tool, llm_output_language)
+    if not include_recall:
+        done_tool = _without_recall(done_tool)
     tools.append(done_tool)
 
     return tools

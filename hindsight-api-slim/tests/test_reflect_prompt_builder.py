@@ -76,7 +76,7 @@ When facts about the SAME facet conflict — counts, statuses, ownership, locati
 
 A DECISION is different from a state. When the record holds a decision with its rationale (what was decided and why) and a later record changes the same thing WITHOUT stating a reason that overturns that decision (a refactor, a 'simplification', a cleanup, a performance change), the later record does NOT supersede the decision: report the decision as the standing one, and report the later change as a departure from it. Only a later record that itself decides, with its own rationale, replaces an earlier decision. Example: 'Invoices are due net-30; finance chose it for cash flow' (March) and 'cleanup: simplify billing config, terms = net-45' (May) → the rule is net-30; the May cleanup is a change that departed from it, NOT the rule.
 
-Example: three count facts come back from recall:
+Example: three count facts come back:
   - 'Team has 2 engineers' (mentioned_at=T1)
   - 'Team now has 1 engineer' (mentioned_at=T2, occurred_start=2026-05-25)
   - 'Team has 5 engineers' (mentioned_at=T3)
@@ -222,9 +222,7 @@ Work down the levels in order (Observations → Raw Facts) before you answer:
 """
 
 _RETRIEVAL_RECALL_ONLY = """\
-You have access to ONE level of knowledge:
-
-### 1. RAW FACTS (recall) - Ground Truth
+### RAW FACTS (recall) - Ground Truth
 - Individual memories (world facts and experiences)
 - MANDATORY: Call recall() to gather facts before giving up
 - This is the source of truth.
@@ -709,3 +707,26 @@ def test_agent_user_prompt_restates_the_mission_after_the_question():
 @pytest.mark.parametrize("mission", [None, "", "   "])
 def test_agent_user_prompt_without_a_mission_is_the_question(mission):
     assert prompts.build_agent_user_prompt("Who owns billing?", mission=mission) == "Who owns billing?"
+
+
+@pytest.mark.parametrize("budget", [None, "low", "mid", "high"])
+@pytest.mark.parametrize(
+    "has_mental_models,include_observations",
+    [(True, True), (False, True), (True, False)],
+    ids=["mm+obs", "obs-only", "mm-only"],
+)
+def test_tools_prompt_without_recall_never_mentions_recall(has_mental_models, include_observations, budget):
+    """A reflect whose fact types leave recall out (a page refresh is observation-only) is never
+    told to call it: a model told it MUST call a tool it was not offered re-runs the search it has."""
+    prompt = build_system_prompt_for_tools(
+        BANK,
+        has_mental_models=has_mental_models,
+        include_observations=include_observations,
+        budget=budget,
+        include_recall=False,
+    )
+    assert "recall" not in prompt.lower()
+    # The budget lines' "next level" is the level below: observations under mental models
+    # still have one, a single level has none.
+    if budget in ("low", "mid"):
+        assert ("go on to the next level" in prompt) == (has_mental_models and include_observations)
