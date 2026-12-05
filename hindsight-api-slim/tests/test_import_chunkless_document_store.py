@@ -41,21 +41,23 @@ async def test_a_chunkless_document_sends_an_empty_body_part_ahead_of_its_facts(
 
     monkeypatch.setattr(orchestrator, "_streaming_session_retain", facts_part)
 
-    await importer._write_document_to_store(
+    await importer._write_documents_to_store(
         store=store,
-        backend=None,
         entity_resolver=None,
         config=None,
         bank_id="bank",
-        document=TransferDocument(id="src", original_text="body", chunks=[]),
-        target_id="doc",
-        contents=[],
-        extracted_facts=[],
-        processed_facts=[],
-        chunk_meta=[],
-        legacy_causal_relations=[],
+        prepared=[
+            importer._PreparedDocument(
+                document=TransferDocument(id="src", original_text="body", chunks=[]),
+                target_id="doc",
+                extracted_facts=[],
+                processed_facts=[],
+                retained_index_by_original=[],
+                legacy_causal_relations=[],
+                chunk_meta=[],
+            )
+        ],
         log_buffer=[],
-        outbox_callback=None,
     )
 
     body = [p for p in parts if not p.facts]

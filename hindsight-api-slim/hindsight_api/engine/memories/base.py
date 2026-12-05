@@ -4635,6 +4635,36 @@ class MemoriesExtension(Extension, ABC):
         """
         return await self.get_document_record(bank_id=bank_id, document_id=document_id) is not None
 
+    async def transfer_documents_existing(
+        self, *, backend, fq_table, bank_id: str, document_ids: list[str]
+    ) -> set[str]:
+        """Which of ``document_ids`` the bank already holds — the import's conflict check for a batch.
+
+        This default asks :meth:`transfer_document_exists` once per id, in order. A store whose reads
+        are round trips should override it to ask for the whole batch at once.
+        """
+        found: set[str] = set()
+        for document_id in document_ids:
+            if await self.transfer_document_exists(
+                backend=backend, fq_table=fq_table, bank_id=bank_id, document_id=document_id
+            ):
+                found.add(document_id)
+        return found
+
+    async def restore_documents_created_at(
+        self, *, conn, fq_table, bank_id: str, created_at_by_document: dict[str, datetime]
+    ) -> None:
+        """Stamp a batch of imported documents with the creation times their archive carries.
+
+        This default calls :meth:`restore_document_created_at` once per document (and so raises its
+        ``NotImplementedError`` for a store that keeps no creation time). A store whose writes are
+        round trips should override it to rewrite the batch in one write.
+        """
+        for document_id, created_at in created_at_by_document.items():
+            await self.restore_document_created_at(
+                conn=conn, fq_table=fq_table, bank_id=bank_id, document_id=document_id, created_at=created_at
+            )
+
     async def restore_document_created_at(
         self, *, conn, fq_table, bank_id: str, document_id: str, created_at: datetime
     ) -> None:
